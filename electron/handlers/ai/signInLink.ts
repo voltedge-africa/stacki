@@ -1,6 +1,6 @@
 // The sign-in page an agent's CLI prints, read whole or not at all.
 //
-// Why this is careful (issue 123): the CLI's output reaches Stacki in pseudo-terminal reads of about a kilobyte, and
+// Why this is careful (issue 123): the CLI's output reaches Webstudio in pseudo-terminal reads of about a kilobyte, and
 // Claude Code 2.1.261 to 2.1.322 print a sign-in address of about 500 characters (twice: as an OSC 8 link and as
 // text). A read that ended inside the address was taken for the whole of it, so the browser opened a page cut after
 // `response_type=code&`. The page still loaded and took the person's email, and the emailed link then came back to
@@ -135,7 +135,7 @@ function withoutTrailingPunctuation(address: string): string {
 }
 
 /**
- * Whether `text` is a sign-in page Stacki may open: `link` (its normalised address), `partial` (on an allowed host,
+ * Whether `text` is a sign-in page Webstudio may open: `link` (its normalised address), `partial` (on an allowed host,
  * but an OAuth request missing a parameter it needs), or `refused` (anything else, never opened).
  */
 export function checkSignInLink(

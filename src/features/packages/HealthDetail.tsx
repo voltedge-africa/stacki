@@ -1,6 +1,6 @@
 // The project's problems, drawn inside "Keep things up to date" (owner, 2026-12-03: no popover, no "…"): what stops
 // the site running (Node.js, the package manager) and packages that need a look, in plain words, one line each,
-// reasons as tooltips, never paragraphs. Node.js is never installed by Stacki: when it is too old the line shows how
+// reasons as tooltips, never paragraphs. Node.js is never installed by Webstudio: when it is too old the line shows how
 // to update it. The checks themselves (Astro, updates, security) are the box's own lines (KeepUpToDate.tsx).
 import { useState } from 'react';
 import type { HealthChecks } from '../../../shared/properties/packages/healthChecks';

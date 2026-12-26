@@ -1,5 +1,5 @@
 // Silencing one finding of the project's own ESLint, Oxlint or Stylelint (docs/lint-audits.md, "Silencing"), with the
-// tool's own mechanism so the command line agrees with Stacki: a disable comment above the line, one at the start of
+// tool's own mechanism so the command line agrees with Webstudio: a disable comment above the line, one at the start of
 // the file, or the rule turned off in the config. Each choice is a dry run made as the dialog opens (main places the
 // comment, or says there is no safe place), shown as the diff it would write, and applied only as that very plan; a
 // toast then offers Undo. Lighthouse CI has no comments: only "everywhere" (its assertion off) is offered.

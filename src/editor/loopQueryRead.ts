@@ -1,5 +1,5 @@
 // What a loop is looping over, read from whatever code says it — by hand, by an
-// AI assistant, or by Stacki. The data expression is followed through the
+// AI assistant, or by Webstudio. The data expression is followed through the
 // frontmatter's declarations to where the list comes from, and the steps taken
 // on the way (`getCollection`'s filter, `.filter`, `.sort`, `.toSorted`,
 // `.slice`, `.reverse`, a GROQ query's own filter, order and slice) are read as
@@ -73,7 +73,7 @@ export type LoopReading =
       readonly query: LoopQuery;
       readonly chain: readonly string[];
       readonly client: string | undefined;
-      /** Where its settings live when they are not a query Stacki writes itself. */
+      /** Where its settings live when they are not a query Webstudio writes itself. */
       readonly home?: QueryHome | undefined;
     }
   | { readonly kind: 'partial'; readonly source: LoopSource; readonly chain: readonly string[]; readonly reason: string; readonly reasonIssue: Issue }

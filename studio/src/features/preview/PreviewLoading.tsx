@@ -1,4 +1,4 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { handshakeWait, HANDSHAKE_LIMITS, pagePath, parsePreviewError, retryOffered, samePage, type HandshakeWait } from './previewHandshake';
 import { STARTUP_LIMITS, type StartupView } from '../startup/startupStages';

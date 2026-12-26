@@ -1,6 +1,6 @@
-import type { OverlayInfo } from '../../../vendor/stacki/src/features/preview/PreviewOverlays';
-import { elementLabel } from '../../../vendor/stacki/src/editor/classNames';
-import { isDataBound } from '../../../vendor/stacki/src/editor/bindings';
+import type { OverlayInfo } from '../../../vendor/webstudio/src/features/preview/PreviewOverlays';
+import { elementLabel } from '../../../vendor/webstudio/src/editor/classNames';
+import { isDataBound } from '../../../vendor/webstudio/src/editor/bindings';
 import { flatten, type ParserNode } from '../source/source';
 import { pathFor } from '../project/previewSelection';
 export function outlineInfo(nodes: readonly ParserNode[], path: string): OverlayInfo | undefined {

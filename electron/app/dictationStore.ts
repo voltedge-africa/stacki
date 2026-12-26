@@ -93,7 +93,7 @@ export async function removeModel(root: string, id: WhisperModelId): Promise<voi
   await rm(target, { recursive: true, force: true });
 }
 
-/** Revisions on disk other than the pinned one: left by an older Stacki, removed when a newer model installs. */
+/** Revisions on disk other than the pinned one: left by an older Webstudio, removed when a newer model installs. */
 export async function staleRevisions(root: string, model: WhisperModel): Promise<readonly string[]> {
   let names: string[];
   try {

@@ -69,8 +69,8 @@ test('an excerpt keeps the first four characters of a match and masks the rest',
 test('clean files pass, and only text types are scanned', () => {
   const scan = scanAppSecrets(
     [
-      { path: 'index.html', text: '<script src="stacki-sdk.js"></script>' },
-      { path: 'app.js', text: 'const settings = await stacki.settings.get();\nconst sk = "sk-short";' },
+      { path: 'index.html', text: '<script src="webstudio-sdk.js"></script>' },
+      { path: 'app.js', text: 'const settings = await webstudio.settings.get();\nconst sk = "sk-short";' },
     ],
     options,
   );
@@ -92,8 +92,8 @@ test('an allowlisted line is skipped only in the file it names', () => {
 test('a declared setting placeholder is not a finding', () => {
   const placeholder = `${'sk-'}${letters(24)}`;
   const manifest = `{ "placeholder": "${placeholder}" }`;
-  assert.equal(scanAppSecrets([{ path: 'stacki-app.json', text: manifest }], { ...options, placeholders: [placeholder] }).kind, 'clean');
-  assert.equal(scanAppSecrets([{ path: 'stacki-app.json', text: manifest }], options).kind, 'found');
+  assert.equal(scanAppSecrets([{ path: 'webstudio-app.json', text: manifest }], { ...options, placeholders: [placeholder] }).kind, 'clean');
+  assert.equal(scanAppSecrets([{ path: 'webstudio-app.json', text: manifest }], options).kind, 'found');
 });
 
 test('a scan past a bound refuses rather than passing', () => {

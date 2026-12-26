@@ -115,7 +115,7 @@ interface PreviewPaneProps {
   /** A drag on the canvas, or one crossing into it (src/app/state/appCanvasDrag.ts decides the drop). */
   readonly onCanvasDrag?: PreviewRuntimeProps['onCanvasDrag'];
   readonly onPickProp?: PreviewRuntimeProps['onPickProp'];
-  /** Draws over the canvas, above the outlines, from the same measurements (Stacki Apps' overlays). */
+  /** Draws over the canvas, above the outlines, from the same measurements (Webstudio Apps' overlays). */
   readonly overlayLayer?: ((frame: { readonly rects: RectMap; readonly scale: number }) => React.ReactNode) | undefined;
 }
 
@@ -178,7 +178,7 @@ export default function PreviewPane(hostProps: PreviewPaneProps) {
           interaction={interaction}
         />
       )}
-      {/* `dir="ltr"`: the person's own site and the overlays drawn over it never mirror when Stacki is in Arabic or Hebrew. */}
+      {/* `dir="ltr"`: the person's own site and the overlays drawn over it never mirror when Webstudio is in Arabic or Hebrew. */}
       <div className="preview-frame-wrap" dir="ltr" data-canvas-interactive={interaction.active} ref={sizing.wrapRef}>
         <PreviewContent
           props={props}

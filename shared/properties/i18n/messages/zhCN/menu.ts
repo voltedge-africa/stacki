@@ -3,10 +3,10 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/menu';
 
 export const messages = {
-  'menu.app.about': '关于 Stacki',
-  'menu.app.hide': '隐藏 Stacki',
+  'menu.app.about': '关于 Voltedge Webstudio',
+  'menu.app.hide': '隐藏 Webstudio',
   'menu.app.hideOthers': '隐藏其他',
-  'menu.app.quit': '退出 Stacki',
+  'menu.app.quit': '退出 Webstudio',
   'menu.app.services': '服务',
   'menu.app.showAll': '全部显示',
   'menu.edit.copy': '复制',
@@ -29,7 +29,7 @@ export const messages = {
   'menu.view.forceReload': '强制刷新网站',
   'menu.view.fullScreen': '切换全屏',
   'menu.view.reload': '刷新网站',
-  'menu.view.reloadAllCode': '重新加载 Stacki',
+  'menu.view.reloadAllCode': '重新加载 Webstudio',
   'menu.view.restartPreview': '重新启动预览',
   'menu.view.title': '显示',
   'menu.view.toggleDevTools': '切换开发者工具',

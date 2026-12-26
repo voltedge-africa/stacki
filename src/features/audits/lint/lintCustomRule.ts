@@ -164,7 +164,7 @@ export function parseOptionsText(source: string): Result<readonly Data[], Custom
 }
 
 /**
- * The operation the form makes: a new rule, or, when the project already sets that rule where Stacki may edit it, the
+ * The operation the form makes: a new rule, or, when the project already sets that rule where Webstudio may edit it, the
  * rule's options with the new entry added. `existing` is the rule as the project sets it now, if it does.
  */
 export function customRuleOperation(

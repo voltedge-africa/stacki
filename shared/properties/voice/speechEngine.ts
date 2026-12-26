@@ -24,7 +24,7 @@ export type SpeechEngine =
   | { readonly kind: 'online' }
   /** An on-device model the platform says is installed for the language. */
   | { readonly kind: 'onDevice' }
-  /** Stacki's own Whisper engine: runs in a worker on this computer once its model is downloaded. */
+  /** Webstudio's own Whisper engine: runs in a worker on this computer once its model is downloaded. */
   | { readonly kind: 'whisper' }
   | { readonly kind: 'none'; readonly reason: SpeechEngineMissing };
 
@@ -36,11 +36,11 @@ export interface EngineFacts {
   readonly recognizer: 'present' | 'absent';
   readonly onDevice: 'available' | 'unavailable';
   readonly userAgent: string;
-  /** Whether Stacki's Whisper engine can run here (Desktop: a worker, WebAssembly and the model channels). Absent means no. */
+  /** Whether Webstudio's Whisper engine can run here (Desktop: a worker, WebAssembly and the model channels). Absent means no. */
   readonly whisper?: 'available' | 'unavailable';
 }
 
-/** Picks the engine: Stacki's Whisper where it runs, the platform's on-device model, none in an Electron build without either, online otherwise. */
+/** Picks the engine: Webstudio's Whisper where it runs, the platform's on-device model, none in an Electron build without either, online otherwise. */
 export function chooseSpeechEngine(facts: EngineFacts): SpeechEngine {
   // Whisper does not need the platform's recognizer at all, and it never sends audio anywhere.
   if (facts.whisper === 'available') {
@@ -58,7 +58,7 @@ export function chooseSpeechEngine(facts: EngineFacts): SpeechEngine {
   return { kind: 'online' };
 }
 
-/** Whether a user agent is Electron's: Electron adds `Electron/<version>` to Chromium's and Stacki keeps that default. */
+/** Whether a user agent is Electron's: Electron adds `Electron/<version>` to Chromium's and Webstudio keeps that default. */
 export function isElectronUserAgent(userAgent: string): boolean {
   return /\bElectron\/\d/u.test(userAgent);
 }

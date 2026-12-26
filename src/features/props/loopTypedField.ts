@@ -1,4 +1,4 @@
-// Fields typed by name, for a list whose items Stacki cannot see: an array an
+// Fields typed by name, for a list whose items Webstudio cannot see: an array an
 // import or a prop holds without a type, the result of a call, a path into
 // data of unknown shape. Nothing says what its items hold, so the person
 // names a field (`title`, `author.name`, or `card.title` with the loop's item

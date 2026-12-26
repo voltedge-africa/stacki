@@ -9,7 +9,7 @@ import { startStyleFixture } from './stylePanelFixture';
 import { createGitWorkspaceFixture } from './gitWorkspaceFixture';
 import { startGitWorkspaceHTTP } from './gitWorkspaceHTTP';
 import { HistoryRepository } from '../src/features/history/historyRepository';
-import { parseCommitDiffRequest } from '../vendor/stacki/shared/ipc/gitCommitDiff';
+import { parseCommitDiffRequest } from '../vendor/webstudio/shared/ipc/gitCommitDiff';
 
 const fixture = await startStyleFixture();
 const setup = await createGitWorkspaceFixture({ root: fixture.root });
@@ -93,7 +93,7 @@ try {
   await page.getByText('Pulled changes from GitHub', { exact: true }).waitFor();
   assert.equal(await readFile(path.join(fixture.root, 'src/pages/contact.astro'), 'utf8'), '<h1>Pulled remotely</h1>');
   await page.getByText('Remote contact', { exact: true }).waitFor();
-  await page.screenshot({ path: '/tmp/stacki-git-workflows-browser.png', fullPage: true });
+  await page.screenshot({ path: '/tmp/webstudio-git-workflows-browser.png', fullPage: true });
 } finally {
   await browser.close();
   await server.stop();

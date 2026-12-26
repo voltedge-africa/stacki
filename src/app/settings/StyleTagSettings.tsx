@@ -13,7 +13,7 @@
 // nothing is ever written to a path that was not found (newStyleLocations.ts effectiveLocation).
 //
 // A choice applies at once: the panel's store (model/newStyleTagSettings.ts) is updated as it is made, and the
-// `newStyleLocations` section of `.stacki/styles.json` is written behind it, in order, through
+// `newStyleLocations` section of `.webstudio/styles.json` is written behind it, in order, through
 // src/ipc/newStyleTagBridge.ts, which leaves the rest of the file alone. Reading never writes.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { assert } from '../../../shared/core/assert';

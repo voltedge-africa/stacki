@@ -1,5 +1,5 @@
 // The list helper a visual-builder export ships: applies filter, sort, limit,
-// offset and curated picks to a collection's entries. Stacki reads the options
+// offset and curated picks to a collection's entries. Webstudio reads the options
 // object a component passes it (src/editor/optionsQuery.ts).
 export function queryItems(items, options = {}) {
   let out = [...items];

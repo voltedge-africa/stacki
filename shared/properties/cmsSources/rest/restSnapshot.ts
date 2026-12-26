@@ -2,15 +2,15 @@
 //   - the snapshot, `src/data/<collection>.snapshot.json`, committed when the person keeps "Save a copy in the
 //     project" on: the generated loader falls back to it when the API cannot be reached and Astro's store is empty
 //     (a clean CI build), and Studio shows it;
-//   - Stacki's own cache, `.stacki/preview/sources/<collection>.json` (ignored by Git), which the table opens from.
-// Neither ever holds the key: rows are the fields the schema keeps, and Stacki refuses to write a copy in which any
+//   - Webstudio's own cache, `.webstudio/preview/sources/<collection>.json` (ignored by Git), which the table opens from.
+// Neither ever holds the key: rows are the fields the schema keeps, and Webstudio refuses to write a copy in which any
 // value contains the key's text (restSourceService.ts). The generated loader parses the same shape on its own.
 import { assert } from '../../../core/assert';
 import { isUnsafeKey } from './restLimits';
 import type { PlainValue, RestRow, RestValue } from './restPick';
 
-/** The folder Stacki's cache lives in; `.stacki/preview/` is the only ignored `.stacki/` path. */
-export const REST_CACHE_FOLDER = '.stacki/preview/sources';
+/** The folder Webstudio's cache lives in; `.webstudio/preview/` is the only ignored `.webstudio/` path. */
+export const REST_CACHE_FOLDER = '.webstudio/preview/sources';
 
 export interface RestSnapshot {
   readonly fetchedAtMs: number;
@@ -19,7 +19,7 @@ export interface RestSnapshot {
   readonly skipped: number;
 }
 
-/** What Stacki's cache adds: when the last Refresh failed after the rows were fetched (the table's stale state). */
+/** What Webstudio's cache adds: when the last Refresh failed after the rows were fetched (the table's stale state). */
 export interface RestCache extends RestSnapshot {
   readonly failedAtMs: number | undefined;
 }
@@ -39,7 +39,7 @@ export function cachePathOf(collection: string): string {
 export function snapshotText(snapshot: RestSnapshot): string {
   assert(Number.isSafeInteger(snapshot.fetchedAtMs), 'snapshotText: a fetch time is a whole number');
   const body = {
-    stacki: 1,
+    webstudio: 1,
     kind: 'rest-api',
     fetchedAt: new Date(snapshot.fetchedAtMs).toISOString(),
     skipped: snapshot.skipped,
@@ -60,7 +60,7 @@ export function cacheText(cache: RestCache): string {
   return `${JSON.stringify({ ...parsed, failedAt: new Date(cache.failedAtMs).toISOString() }, undefined, 2)}\n`;
 }
 
-/** A snapshot or cache file's text, or undefined when it is not one Stacki can trust (any rule below broken). */
+/** A snapshot or cache file's text, or undefined when it is not one Webstudio can trust (any rule below broken). */
 export function parseRestSnapshot(text: string): RestCache | undefined {
   let value: unknown;
   try {
@@ -69,7 +69,7 @@ export function parseRestSnapshot(text: string): RestCache | undefined {
     return undefined;
   }
   const top = plain(value);
-  if (top === undefined || top['stacki'] !== 1 || top['kind'] !== 'rest-api') {
+  if (top === undefined || top['webstudio'] !== 1 || top['kind'] !== 'rest-api') {
     return undefined;
   }
   const fetchedAtMs = timeOf(top['fetchedAt']);

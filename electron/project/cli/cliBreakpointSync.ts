@@ -1,19 +1,19 @@
-// `stacki breakpoints sync <id> --value <number> [--unit rem|px] [--from <length>] [--places checked|all]`: move a breakpoint's boundary and every
+// `webstudio breakpoints sync <id> --value <number> [--unit rem|px] [--from <length>] [--places checked|all]`: move a breakpoint's boundary and every
 // media query that still holds the old one, the way Settings > Breakpoints does after a number is saved.
 //
 // Nothing is re-implemented. The places come from the app's scan (`scanBreakpointSync`), which ones change from the dialog's own first choice
 // (`initialChecked`: exact matches the person has not unchecked before; `--places all` checks every place, as ticking every box would), the request
 // from the dialog's `applyRequest`, the new texts from `planBreakpointSyncTexts` (checked against the scan's digests, read back and CSS-parsed), and the
 // remembered "Not synced" places from `syncRecordAfter`. This file turns them into one CLI plan: the stylesheet and markup texts as an effect (data
-// the undo journal holds), `.stacki/breakpoints.json` and `.stacki/breakpoint-sync.json` as settings edits. A dry run prints the plan; `--apply` writes
-// all of it or none, and `stacki undo <id>` puts it back.
+// the undo journal holds), `.webstudio/breakpoints.json` and `.webstudio/breakpoint-sync.json` as settings edits. A dry run prints the plan; `--apply` writes
+// all of it or none, and `webstudio undo <id>` puts it back.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { assert } from '../../../shared/core/assert';
 import { toArray, toRecord } from '../../../shared/core/record';
 import { err, ok, type Result } from '../../../shared/core/result';
-import { fileSchemaById } from '../../../shared/properties/cli/stackiFiles';
-import type { CliError, PlannedFile } from '../../../shared/properties/cli/stackiOutput';
+import { fileSchemaById } from '../../../shared/properties/cli/webstudioFiles';
+import type { CliError, PlannedFile } from '../../../shared/properties/cli/webstudioOutput';
 import { allPlaces, applyRequest, initialChecked, placeKey } from '../../../shared/properties/breakpointSyncSelection';
 import {
   BREAKPOINT_DEFAULT_CONFIG,
@@ -51,7 +51,7 @@ function safeRelative(file: string): boolean {
   return file.length > 0 && !file.startsWith('/') && !file.includes('\\') && file.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
 }
 
-/** A sync record read back at the journal boundary: project-relative paths only, outside `.stacki/` (settings go through their own writer). */
+/** A sync record read back at the journal boundary: project-relative paths only, outside `.webstudio/` (settings go through their own writer). */
 export function readSyncTexts(data: unknown): Result<SyncTextsRecord, CliError> {
   const list = toArray(toRecord(data)?.['files']);
   if (list === undefined || list.length > SYNC_EFFECT_LIMITS.filesMax) {
@@ -66,7 +66,7 @@ export function readSyncTexts(data: unknown): Result<SyncTextsRecord, CliError> 
     if (typeof file !== 'string' || typeof before !== 'string' || typeof after !== 'string') {
       return refused('That breakpoint sync record names a text it cannot read.');
     }
-    if (!safeRelative(file) || file.startsWith('.stacki/')) {
+    if (!safeRelative(file) || file.startsWith('.webstudio/')) {
       return refused(`That breakpoint sync record names a file it may not write: ${file}.`);
     }
     files.push({ file, before, after });
@@ -129,7 +129,7 @@ registerEffectKind('breakpoint-sync-texts', {
 
 // ----- the command -----
 
-/** `--from 64rem`: the boundary the media queries still hold, when `.stacki/breakpoints.json` already has the new one. */
+/** `--from 64rem`: the boundary the media queries still hold, when `.webstudio/breakpoints.json` already has the new one. */
 export function parseBoundaryLength(input: string): Result<BreakpointSetting, CliError> {
   const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(input.trim());
   if (match === null) {
@@ -165,7 +165,7 @@ export async function breakpointsSync(context: CommandContext): Promise<Result<O
   const id = typeof context.args['id'] === 'string' ? context.args['id'] : '';
   assert(id.length > 0, 'breakpoints sync: the parser requires an id');
   if (id === 'desktop') {
-    return refused('Desktop is the widest canvas, not a media query boundary: set it with "stacki breakpoints set desktop --value <n>".', 'invalid-value');
+    return refused('Desktop is the widest canvas, not a media query boundary: set it with "webstudio breakpoints set desktop --value <n>".', 'invalid-value');
   }
   const stored = storedConfig(context.root);
   if (!stored.ok) {
@@ -238,7 +238,7 @@ export async function breakpointsSync(context: CommandContext): Promise<Result<O
   });
 }
 
-// `.stacki/breakpoints.json` takes the new boundary (unless it already has it); `.stacki/breakpoint-sync.json` remembers the places left alone.
+// `.webstudio/breakpoints.json` takes the new boundary (unless it already has it); `.webstudio/breakpoint-sync.json` remembers the places left alone.
 function syncEdits(
   before: BreakpointConfig,
   after: BreakpointConfig,
@@ -268,14 +268,14 @@ function notesOf(
   const notes: string[] = [];
   if (leftAlone > 0) {
     notes.push(
-      `${leftAlone} places are left as they are (inclusive or exclusive forms, or remembered as "Not synced"); they are remembered in .stacki/breakpoint-sync.json. Add --places all to change them too.`,
+      `${leftAlone} places are left as they are (inclusive or exclusive forms, or remembered as "Not synced"); they are remembered in .webstudio/breakpoint-sync.json. Add --places all to change them too.`,
     );
   }
   for (const file of skipped) {
     notes.push(`Not changed (${file.reason}): ${file.rel}`);
   }
   if (scan.recordProblem !== undefined) {
-    notes.push(`.stacki/breakpoint-sync.json could not be read, so it is left as it is: ${scan.recordProblem}`);
+    notes.push(`.webstudio/breakpoint-sync.json could not be read, so it is left as it is: ${scan.recordProblem}`);
   }
   if (scan.lumos) {
     notes.push('This project writes rem (Lumos), so the media queries are written in rem.');

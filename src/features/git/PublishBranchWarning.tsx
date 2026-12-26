@@ -169,7 +169,7 @@ function PublishBranchWarning({ status, dirty, publish, switchFirst, cancel }: D
     }
   };
   return (
-    <Popup className="modal confirm-dialog stacki-branch-warning" role="alertdialog" onClose={cancel} dismissible={!working}>
+    <Popup className="modal confirm-dialog webstudio-branch-warning" role="alertdialog" onClose={cancel} dismissible={!working}>
       {({ close }) => (
         <>
           <div className="modal-header">

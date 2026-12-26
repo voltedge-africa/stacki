@@ -1,8 +1,8 @@
 // Apps added as a folder, from the renderer (shared/properties/appFolders.ts):
-// the folders under `.stacki/apps/` that do not read as an app, showing one in
-// the file manager, and hearing `.stacki/apps/` change. Desktop asks the main
+// the folders under `.webstudio/apps/` that do not read as an app, showing one in
+// the file manager, and hearing `.webstudio/apps/` change. Desktop asks the main
 // process, whose project watcher hears the folder (electron/project/appsWatcher.ts);
-// Stacki Studio replaces this module with its HTTP client, which polls
+// Webstudio Studio replaces this module with its HTTP client, which polls
 // (studio/src/features/apps/appFoldersClient.ts).
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseAppsResult, type AppsResult } from '../../shared/properties/apps';
@@ -21,13 +21,13 @@ export async function listBrokenAppFolders(projectPath: string): Promise<AppsRes
   return parseAppsResult(await window.avb.appFolders(input), parseAppFoldersBroken);
 }
 
-/** Shows `.stacki/apps/<folder>` in Finder or the system's file manager. */
+/** Shows `.webstudio/apps/<folder>` in Finder or the system's file manager. */
 export async function revealAppFolder(projectPath: string, folder: string): Promise<void> {
   const input = parseIpcPayload('apps:revealFolder', { projectPath, folder });
   await window.avb.revealAppFolder(input);
 }
 
-/** Hears `.stacki/apps/` change while the project is open; returns the stop. */
+/** Hears `.webstudio/apps/` change while the project is open; returns the stop. */
 export function onAppFoldersChanged(_projectPath: string, listener: (change: AppFoldersChange) => void): () => void {
   if (typeof window.avb.onAppFoldersChanged !== 'function') {
     return () => undefined; // An older preload: the list refreshes when the panel opens.

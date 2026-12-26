@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'Er bestaat al een collectie met de naam “{name}”.',
   'cmsBackend.config.collectionsNotClosed': 'De collections-export van de contentconfiguratie is niet afgesloten.',
   'cmsBackend.config.nameUsed': '“{name}” wordt al gebruikt in de contentconfiguratie.',
-  'cmsBackend.config.noCollections': 'Stacki kon `export const collections = {{ … }}` niet vinden in de contentconfiguratie.',
+  'cmsBackend.config.noCollections': 'Webstudio kon `export const collections = {{ … }}` niet vinden in de contentconfiguratie.',
   'cmsBackend.config.notListed': '{collection} staat niet in de collecties van de contentconfiguratie.',
   'cmsBackend.config.tooLarge': 'De contentconfiguratie is te groot om hier te bewerken.',
   'cmsBackend.connection.cannotTest': 'Deze verbinding kan niet worden getest.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'De contentcollectie kon niet worden gelezen.',
   'cmsBackend.data.parseFailed': '{file} kon niet worden verwerkt — {detail}',
   'cmsBackend.data.readFailed': '{file} kon niet worden gelezen — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki kan {extension}-gegevensbestanden nog niet lezen.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio kan {extension}-gegevensbestanden nog niet lezen.',
   'cmsBackend.entries.customLoader':
     '{collection} wordt opgebouwd door een loader in dit project en staat niet in een bestand. De items worden bij elke synchronisatie opnieuw opgebouwd, dus alles wat je hier schrijft wordt overschreven.',
   'cmsBackend.entries.idsGenerated':

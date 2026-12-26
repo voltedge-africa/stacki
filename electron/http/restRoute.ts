@@ -75,7 +75,7 @@ function restingDocument(id: string, still: RestStill): string {
     canvas?.picture !== undefined && canvas.picture.startsWith('data:image/')
       ? `<img alt="" src="${attribute(canvas.picture)}" style="${placed(canvas)}">`
       : '';
-  return `<!doctype html><html><meta charset="utf-8"><title>Stacki</title><style>html,body{margin:0;overflow:hidden;background:${colour(
+  return `<!doctype html><html><meta charset="utf-8"><title>Voltedge Webstudio</title><style>html,body{margin:0;overflow:hidden;background:${colour(
     still.background,
   )}}i,img{position:fixed;display:block}</style><body>${blocks}${picture}<script>${restingScript(id)}</script>`;
 }
@@ -100,7 +100,7 @@ function restingScript(id: string): string {
   const back = `/?${REST_QUERY}=${id}`;
   return `(()=>{let gone=false,at;const back=()=>{if(!gone){gone=true;location.replace(${JSON.stringify(back)})}};
 addEventListener('pointermove',e=>{const here=e.screenX+','+e.screenY;if(at!==undefined&&at!==here)back();at=here});
-addEventListener('pointerdown',e=>{try{sessionStorage.setItem('stacki.rest.press',JSON.stringify({x:e.clientX,y:e.clientY}))}catch{}back()});
+addEventListener('pointerdown',e=>{try{sessionStorage.setItem('webstudio.rest.press',JSON.stringify({x:e.clientX,y:e.clientY}))}catch{}back()});
 for(const name of ['keydown','wheel','touchstart','dragenter'])addEventListener(name,back,{passive:true});
 let left=false;addEventListener('blur',()=>{left=true});addEventListener('focus',()=>{if(left)back()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')back()});

@@ -1,4 +1,4 @@
-// Where a canvas click goes while a Stacki app captures the canvas
+// Where a canvas click goes while a Webstudio app captures the canvas
 // (docs/apps.md, "Canvas clicks"). The canvas's click handlers live in the
 // preview layer, below the Apps feature, so they cannot import it; the Apps host
 // installs its capture here while the editor is open, and Desktop's canvas

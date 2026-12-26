@@ -2,7 +2,7 @@
 // its own pages in a modal over the editor or a popup beside it, for UI a docked
 // window has no room for, such as an image picker an override opens. Each is the
 // shared Popup (the asset pop-up's surface), with the app's name and a close
-// button Stacki draws, so a frame cannot pass itself off as Stacki's own dialog;
+// button Webstudio draws, so a frame cannot pass itself off as Webstudio's own dialog;
 // inside is an AppFrame with the app's sandbox and nothing more. Closing it here
 // tells the opener `frame.close` with no result.
 import { useMemo } from 'react';
@@ -18,7 +18,7 @@ import './appFrames.css';
 
 /** Room kept around a frame, so its header and edges stay on screen. */
 const FRAME_MARGIN_PX = 24;
-/** The header Stacki draws above the app's page. */
+/** The header Webstudio draws above the app's page. */
 const HEADER_HEIGHT_PX = 40;
 
 export function AppCustomFrames() {
@@ -85,7 +85,7 @@ function CustomFrameWindow({ frame, app }: { readonly frame: CustomFrame; readon
   );
 }
 
-// The asked size, shrunk to the window with its margin; the header is Stacki's and comes on top.
+// The asked size, shrunk to the window with its margin; the header is Webstudio's and comes on top.
 function fittedSize(frame: CustomFrame): { readonly width: number; readonly height: number } {
   const viewportWidth = typeof window === 'undefined' ? frame.width : window.innerWidth;
   const viewportHeight = typeof window === 'undefined' ? frame.height : window.innerHeight;

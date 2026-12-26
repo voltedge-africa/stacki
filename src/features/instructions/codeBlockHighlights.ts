@@ -12,7 +12,7 @@ import { CODE_TOKEN_RULES, codeTokenLines } from '../../ui/codeHighlight';
 const BLOCKS_MAX = 200;
 /** Characters colored per block, the same order as a preview's limit. */
 const BLOCK_CHARS_MAX = 50_000;
-const NAME_PREFIX = 'stacki-md-code-';
+const NAME_PREFIX = 'webstudio-md-code-';
 
 interface HighlightRegistry {
   set(name: string, highlight: unknown): void;

@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': 'То, что вы меняете сейчас, не сохраняется. Работа продолжится сама, когда Stacki ответит.',
-  'recovery.connection.title': 'Stacki не отвечает',
+  'recovery.connection.body': 'То, что вы меняете сейчас, не сохраняется. Работа продолжится сама, когда Webstudio ответит.',
+  'recovery.connection.title': 'Webstudio не отвечает',
   'recovery.pane.canvas': 'Холст',
   'recovery.pane.codeView': 'Представление кода',
   'recovery.pane.leftPanel': 'Эта панель',
   'recovery.pane.rightPanel': 'Эта панель',
   'recovery.reason.loadFailed': 'Не удалось загрузить окно приложения ({description}, код {code}).',
-  'recovery.reason.loopGuard': 'Окно перезагружалось {count} раз подряд и каждый раз давало сбой, поэтому Stacki прекратил попытки.',
+  'recovery.reason.loopGuard': 'Окно перезагружалось {count} раз подряд и каждый раз давало сбой, поэтому Webstudio прекратил попытки.',
   'recovery.reason.renderError': 'Интерфейс аварийно завершился при отрисовке: {message}',
   'recovery.reason.rendererGone': 'Окно приложения неожиданно остановилось ({reason}).',
   'recovery.screen.copied': 'Скопировано',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'Файлы вашего проекта на диске не изменились.',
   'recovery.screen.openProject': 'Открыть другой проект',
   'recovery.screen.reload': 'Перезагрузить',
-  'recovery.screen.title': 'Stacki нужно восстановиться',
+  'recovery.screen.title': 'Webstudio нужно восстановиться',
 } as const satisfies CatalogOf<MessageKey>;

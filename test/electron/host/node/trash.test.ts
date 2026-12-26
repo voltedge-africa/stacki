@@ -17,7 +17,7 @@ const onLinux = process.platform === 'linux';
 const hasSecondVolume = onLinux && fs.existsSync(SECOND_VOLUME) && fs.statSync(SECOND_VOLUME).dev !== fs.statSync(longTemporaryFolderRoot()).dev;
 
 function longTemporaryFolderRoot(): string {
-  const folder = longTemporaryFolder('stacki-trash-probe-');
+  const folder = longTemporaryFolder('webstudio-trash-probe-');
   fs.rmdirSync(folder);
   return path.dirname(folder);
 }
@@ -38,8 +38,8 @@ function world(context: TestContext, options: { readonly workIn?: string; readon
     context.onTestFinished(() => fs.rmSync(made, { recursive: true, force: true }));
     return made;
   };
-  const home = folder(options.homeIn, 'stacki-trash-home-');
-  const work = folder(options.workIn, 'stacki-trash-work-');
+  const home = folder(options.homeIn, 'webstudio-trash-home-');
+  const work = folder(options.workIn, 'webstudio-trash-work-');
   const bin = path.join(home, '.local/share/Trash');
   const host: TrashHost = { platform: 'linux', environment: {}, homeDirectory: home, userId: process.getuid?.(), now: () => NOW, run: noCommand };
   return { home, work, files: path.join(bin, 'files'), info: path.join(bin, 'info'), trash: createTrash(host) };
@@ -196,7 +196,7 @@ test.runIf(hasSecondVolume && process.getuid?.() !== 0)('a copy that cannot fini
 
 /** A system that answers each command as told; `takes` commands move the item away. */
 function commandHost(context: TestContext, platform: NodeJS.Platform, answers: readonly ('takes' | 'refuses' | 'no-bin')[]) {
-  const home = longTemporaryFolder('stacki-trash-commands-');
+  const home = longTemporaryFolder('webstudio-trash-commands-');
   context.onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
   const item = path.join(home, `it's "here" $(rm).txt`);
   fs.writeFileSync(item, 'x');
@@ -244,7 +244,7 @@ test('on Windows the path travels in the environment, and a drive without a bin 
   const taking = commandHost(context, 'win32', ['takes']);
   assert.equal((await taking.trash.move(taking.item)).ok, true);
   const [request] = taking.asked;
-  assert.equal(request?.environment?.['STACKI_TRASH_ITEM'], taking.item);
+  assert.equal(request?.environment?.['WEBSTUDIO_TRASH_ITEM'], taking.item);
   assert.match(request?.command ?? '', /\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe$/);
   assert.equal(request?.args.join(' ').includes('rm'), false);
   assert.equal(request?.args.join(' ').includes('SendToRecycleBin'), true);

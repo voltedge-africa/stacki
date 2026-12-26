@@ -16,8 +16,8 @@ import { createRooms } from '../src/features/collaboration/rooms';
 import { scanProjectVariables, variableRoutes } from '../src/features/variables/variableServer';
 import { applyVariableOperation } from '../src/features/variables/variableOperations';
 import { VARIABLE_ROOT, withVariableWorkspace } from '../src/features/variables/variableWorkspace';
-import { readVariables } from '../vendor/stacki/electron/project/cssVarModel';
-import { parseCSSVariables } from '../vendor/stacki/src/ipc/variablesBridge';
+import { readVariables } from '../vendor/webstudio/electron/project/cssVarModel';
+import { parseCSSVariables } from '../vendor/webstudio/src/ipc/variablesBridge';
 import { record } from '../src/shared/validation';
 
 const page = 'src/pages/index.astro';

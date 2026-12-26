@@ -186,7 +186,7 @@ async function sampleDataJSON(url: string, headers: readonly SecretHeaderInput[]
   }
 }
 
-const NOT_DATA = 'That address didn’t return data Stacki can read. Check it’s the link to your data, not a web page.';
+const NOT_DATA = 'That address didn’t return data Webstudio can read. Check it’s the link to your data, not a web page.';
 
 // The sampler's sentences where it had its own before safeFetch, safeFetch's for the rest.
 function sampleDataProblem(problem: FetchProblem): Error {

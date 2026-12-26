@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': 'أضف إلى {option}',
   'siteIntegrations.addItemPlaceholder': 'أضف…',
-  'siteIntegrations.codeHelp': 'تُحسب هذه القيمة بالشيفرة، لذلك يعرضها Stacki ولا يغيّرها. افتحها كشيفرة لتعديلها.',
+  'siteIntegrations.codeHelp': 'تُحسب هذه القيمة بالشيفرة، لذلك يعرضها Webstudio ولا يغيّرها. افتحها كشيفرة لتعديلها.',
   'siteIntegrations.done.option': 'تم حفظ خيار الإضافة.',
   'siteIntegrations.done.remove': 'تمت إزالة الإضافة من astro.config.',
-  'siteIntegrations.error.code': 'هذه الإضافة مكتوبة بطريقة لا يستطيع Stacki تغييرها بأمان. غيّرها كشيفرة.',
+  'siteIntegrations.error.code': 'هذه الإضافة مكتوبة بطريقة لا يستطيع Webstudio تغييرها بأمان. غيّرها كشيفرة.',
   'siteIntegrations.error.undo': 'تعذّر التراجع عن تغيير الإضافة. ربما تغيّر astro.config منذ ذلك الحين.',
   'siteIntegrations.invalidNumber': '{option} يقبل رقمًا.',
   'siteIntegrations.notDirect': 'تُضاف هذه الإضافة بالشيفرة (خلف شرط، أو في قائمة تُبنى بالشيفرة)، لذلك تُعرض هنا ولا تُغيَّر.',

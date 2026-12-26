@@ -15,7 +15,7 @@ import { test } from 'vite-plus/test';
 import { commitTreeHash, gateVersion, MARKER_LIMITS, markerVerdict, parseMarker, workingTreeHash, writeMarker } from '#dist/scripts/gate/gateMarker.js';
 
 function scratchRepository(): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'stacki-gate-marker-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'webstudio-gate-marker-'));
   // The hook's git variables would point these commands at another repository.
   const environment = { ...process.env };
   for (const key of ['GIT_DIR', 'GIT_INDEX_FILE', 'GIT_WORK_TREE']) {
@@ -59,7 +59,7 @@ test('the working tree hash equals the commit tree for a clean tree and changes 
 });
 
 test('a marker is valid only for its tree and this gate version; anything else misses', () => {
-  const folder = mkdtempSync(path.join(tmpdir(), 'stacki-gate-markers-'));
+  const folder = mkdtempSync(path.join(tmpdir(), 'webstudio-gate-markers-'));
   try {
     const tree = 'd'.repeat(40);
     assert.equal(markerVerdict(folder, tree, gateVersion()).kind, 'miss');
@@ -73,14 +73,14 @@ test('a marker is valid only for its tree and this gate version; anything else m
     assert.equal(markerVerdict(folder, tree, gateVersion()).kind, 'miss', 'names another tree');
     assert.equal(parseMarker('x'.repeat(MARKER_LIMITS.markerBytesMax + 1)), undefined);
     assert.equal(parseMarker(JSON.stringify({ treeHash: 'short', gateVersion: 'v', finishedAt: 'x' })), undefined);
-    assert.match(gateVersion(), /^stacki-gate-marker\/1 node-v\d+\.\d+\.\d+ \w+-\w+$/);
+    assert.match(gateVersion(), /^webstudio-gate-marker\/1 node-v\d+\.\d+\.\d+ \w+-\w+$/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
 });
 
 test('the marker folder keeps only the newest markers', () => {
-  const folder = mkdtempSync(path.join(tmpdir(), 'stacki-gate-markers-'));
+  const folder = mkdtempSync(path.join(tmpdir(), 'webstudio-gate-markers-'));
   try {
     for (let index = 0; index < MARKER_LIMITS.markersMax + 5; index += 1) {
       writeMarker(folder, { treeHash: index.toString(16).padStart(40, '0'), gateVersion: gateVersion(), finishedAt: 'x' });

@@ -46,7 +46,7 @@ export const SCAN_WARNING_CODES = [
   'link-cycle',
   /** The astro.config exists but could not be read (`detail`: the error code). Astro's defaults are assumed. */
   'config-unreadable',
-  /** The astro.config computes a setting (`detail`: its name) that Stacki reads as text. Astro's default is assumed. */
+  /** The astro.config computes a setting (`detail`: its name) that Webstudio reads as text. Astro's default is assumed. */
   'config-computed',
   /** The astro.config moves a source folder away from its default (`detail`: `srcDir=website`). */
   'config-folder-custom',

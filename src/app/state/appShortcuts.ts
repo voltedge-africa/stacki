@@ -369,7 +369,7 @@ export function useMenuShortcuts(
       // Focus in an app's frame (docs/apps.md, "Undo, redo and shortcuts"): the
       // menu takes ⌘Z before the frame sees it, so it is routed here. A text
       // field in the app undoes its own typing, an app that keeps the shortcut
-      // hears `shortcut.press`, and otherwise this is Stacki's undo, once: the
+      // hears `shortcut.press`, and otherwise this is Webstudio's undo, once: the
       // frame never saw the key, so its SDK forwarded nothing.
       // Commands that change the project do nothing while a cover holds the window (src/ui/busyLock.ts); copying does.
       window.avb.onMenu('undo', () => {
@@ -388,7 +388,7 @@ export function useMenuShortcuts(
         if (route === 'app') {
           return;
         }
-        // A text field in the app's frame: the field's own undo, as for a field of Stacki's.
+        // A text field in the app's frame: the field's own undo, as for a field of Webstudio's.
         if (route === 'native') {
           runNativeEdit('undo');
           return;
@@ -416,7 +416,7 @@ export function useMenuShortcuts(
         if (route === 'app') {
           return;
         }
-        // A text field in the app's frame: the field's own redo, as for a field of Stacki's.
+        // A text field in the app's frame: the field's own redo, as for a field of Webstudio's.
         if (route === 'native') {
           runNativeEdit('redo');
           return;
@@ -884,7 +884,7 @@ export function useQueryCleanup(routes: ReturnType<typeof useRoutes>, history: R
   // last chip reading a collection and its `const … = await getCollection(…)`
   // goes too, rather than leaving a query fetching content for nobody.
   //
-  // Three things keep this safe. Only queries carrying Stacki's own marker are
+  // Three things keep this safe. Only queries carrying Webstudio's own marker are
   // considered, so a hand-written one is never touched. "Used" is tested
   // against the whole node tree as text, which over-detects rather than
   // under-detects — the wrong answer here is deleting something live. And it

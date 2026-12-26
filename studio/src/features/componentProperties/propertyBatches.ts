@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { FileChange } from '../../../vendor/stacki/electron/properties/propertyPlan';
+import type { FileChange } from '../../../vendor/webstudio/electron/properties/propertyPlan';
 import type { createRooms } from '../collaboration/rooms';
 import { sourcePath, string } from '../../shared/validation';
 import { ReferencedError } from '../../shared/referencedError';

@@ -26,7 +26,7 @@ export type RichHistoryStep = 'undo' | 'redo';
 
 // Sent to a field before the app takes an undo or redo step from it (appShortcuts.ts), so the field can let go of its
 // draft first. It never hears the key itself: the app's route stops it, and the Edit menu sends no key.
-export const APP_HISTORY_EVENT = 'stacki:app-history';
+export const APP_HISTORY_EVENT = 'webstudio:app-history';
 
 export function announceAppHistoryStep(target: unknown): void {
   if (target instanceof EventTarget) {
@@ -35,7 +35,7 @@ export function announceAppHistoryStep(target: unknown): void {
 }
 
 /** The event the rich text dialog's field answers a menu undo or redo with: cancelled when it took the step itself. */
-export const RICH_HISTORY_EVENT = 'stacki:rich-history';
+export const RICH_HISTORY_EVENT = 'webstudio:rich-history';
 
 // How the open canvas rich text editor is told to step its history.
 let canvasStep: ((step: RichHistoryStep) => void) | undefined;

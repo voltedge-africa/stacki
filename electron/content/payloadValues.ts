@@ -1,11 +1,11 @@
-// Payload's fields and values as Stacki's CMS panel edits them.
+// Payload's fields and values as Webstudio's CMS panel edits them.
 //
 // The panel speaks one vocabulary for every CMS (shared/properties/cmsRemoteSchema.ts:
 // field types, and JSON values shaped like Sanity's: a reference is
 // `{ _type: "reference", _ref }`, an array row carries `_key` and `_type`). This
 // module is the translation, both ways, so the same editors work for Payload:
 //
-//   Payload                               Stacki
+//   Payload                               Webstudio
 //   text / textarea / email / code        string / text / email / text
 //   number, checkbox, date                number, boolean, datetime
 //   select / radio (hasMany: a list)      string with options (a list of them)
@@ -28,7 +28,7 @@ import { remoteList, remoteObject, type RemoteSchemaField, type RemoteType, type
 import { absoluteUrl, PayloadError } from './payloadClient';
 import type { PayloadField } from './payloadSchema';
 
-// eslint-disable-next-line stacki/no-null -- Payload clears a field with JSON null: data it stores, not absence.
+// eslint-disable-next-line webstudio/no-null -- Payload clears a field with JSON null: data it stores, not absence.
 const CLEARED: null = null;
 
 export interface ValueContext {
@@ -200,7 +200,7 @@ export function assetKind(slug: string | undefined): 'image' | 'file' {
   return slug !== undefined && /media|image|photo|picture|img|gallery/i.test(slug) ? 'image' : 'file';
 }
 
-// Values, Payload to Stacki.
+// Values, Payload to Webstudio.
 
 /**
  * A stored value as the panel shows it, or none. `locale` is how it was read: `all` gives every
@@ -397,7 +397,7 @@ function rowsValue(raw: unknown, context: ValueContext, depth: number, shape: (r
   return out;
 }
 
-// Values, Stacki to Payload.
+// Values, Webstudio to Payload.
 
 export interface WriteContext {
   /** The ids a document's rows already have; a row keeps its `id` only when Payload issued it. */
@@ -672,7 +672,7 @@ function lexicalFrom(name: string, value: RemoteValue, previous: unknown): unkno
   }
   const old = lexicalText(previous);
   if (old !== undefined && !old.simple) {
-    throw invalid(`${titleOf(name)} has formatting Stacki cannot edit. Edit it in Payload.`);
+    throw invalid(`${titleOf(name)} has formatting Webstudio cannot edit. Edit it in Payload.`);
   }
   const root = rootOf(previous);
   const rootAttributes =

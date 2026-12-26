@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { isStudioLocalPath } from '../../../vendor/stacki/shared/properties/studioLocal';
+import { isStudioLocalPath } from '../../../vendor/webstudio/shared/properties/studioLocal';
 import { opendir, lstat, statfs } from 'node:fs/promises';
 import path from 'node:path';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 import { STUDIO_PUBLISH_LIMITS as limits } from './publishLimits';
 import { Effect } from 'effect';
 import { attempt, studioRefused, toResult, type StudioFailure } from './publishFailure';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 export interface PublishInventory {
   readonly files: readonly string[];
@@ -83,7 +83,7 @@ function excluded(file: string): boolean {
   return (
     file.split('/').some((part) => ['.git', 'node_modules', '.astro', 'dist', '.studio'].includes(part)) ||
     isStudioLocalPath(file) ||
-    ['.stacki/preview', '.stacki/canvas'].includes(file) ||
+    ['.webstudio/preview', '.webstudio/canvas'].includes(file) ||
     /^astro\.studio\.config\.[cm]?[jt]s$/.test(file)
   );
 }

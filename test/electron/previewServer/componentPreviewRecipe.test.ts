@@ -1,5 +1,5 @@
 // Goal: a component preview (the Components panel's hover card and the insert palette's cards, which
-// load the same route) shows what inserting the component produces. Where `.stacki/components.json`
+// load the same route) shows what inserting the component produces. Where `.webstudio/components.json`
 // gives the component a recipe, its props, text and nested children are what the route renders; where
 // it gives none, or the file is missing, broken or names something that does not resolve, the preview
 // keeps its own inputs (prop defaults and the first instance's sample).
@@ -64,7 +64,7 @@ import Section from '../components/Section.astro';
 <Section>From the page</Section>`;
 
 function project(context: { readonly onTestFinished: (callback: () => void) => void }, recipes?: string): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-recipe-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preview-recipe-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const files: Record<string, string> = {
     'src/components/Card.astro': card,
@@ -73,7 +73,7 @@ function project(context: { readonly onTestFinished: (callback: () => void) => v
     'src/pages/index.astro': page,
   };
   if (recipes !== undefined) {
-    files['.stacki/components.json'] = recipes;
+    files['.webstudio/components.json'] = recipes;
   }
   for (const [relative, source] of Object.entries(files)) {
     fs.mkdirSync(path.join(root, path.dirname(relative)), { recursive: true });
@@ -98,7 +98,7 @@ function inputs(
   context = watcher(),
 ): { readonly props: unknown; readonly missing: readonly string[]; readonly slot: unknown } {
   const plugin = componentPreviewPlugin([root]);
-  const loaded = plugin.load.call(context, path.join(root, component) + '?raw&stacki-preview-props');
+  const loaded = plugin.load.call(context, path.join(root, component) + '?raw&webstudio-preview-props');
   assert.ok(loaded !== undefined, 'the props module loads');
   const prefix = 'export default ';
   assert.ok(loaded.startsWith(prefix));
@@ -160,7 +160,7 @@ test('a recipe supplies the props and the nested children, grouped by the slot e
   });
   assert.deepEqual(
     recorded.watched,
-    [path.join(root, '.stacki/components.json'), path.join(root, 'src/components/Button.astro')],
+    [path.join(root, '.webstudio/components.json'), path.join(root, 'src/components/Button.astro')],
     'saving the recipe, or editing a component it nests, reloads the preview',
   );
 });
@@ -227,7 +227,7 @@ test('children that fill more slots than the route has positions leave the recip
     }),
   );
   fs.writeFileSync(path.join(root, 'src/components/Wide.astro'), wide);
-  const config = parseComponentDefaults(JSON.parse(fs.readFileSync(path.join(root, '.stacki/components.json'), 'utf8')));
+  const config = parseComponentDefaults(JSON.parse(fs.readFileSync(path.join(root, '.webstudio/components.json'), 'utf8')));
   assert.equal(componentPreviewRecipe(root, 'src/components/Wide.astro', config), undefined);
   const fits = parseComponentDefaults({
     version: 1,
@@ -266,11 +266,11 @@ test('recipe files: the walk visits no more nodes than it was given, and the bou
 
 test('the route renders a recipe through the node component, which has one position per slot', () => {
   const page = renderComponentPreviewAttempt();
-  assert.match(page, /import RecipeNode from '\.\/stacki-preview-recipe\.astro';/);
+  assert.match(page, /import RecipeNode from '\.\/webstudio-preview-recipe\.astro';/);
   assert.match(page, /slot\.kind === 'recipe' \? <RecipeNode node=\{\{ \.\.\.slot\.node, props \}\} modules=\{modules\} \/>/);
-  assert.match(renderComponentPreviewPage(), /import Attempt from '\.\/stacki-preview-attempt\.astro';/);
+  assert.match(renderComponentPreviewPage(), /import Attempt from '\.\/webstudio-preview-attempt\.astro';/);
   const node = renderComponentPreviewRecipe();
-  assert.equal(node.includes('__STACKI_SLOT_POSITIONS__'), false);
+  assert.equal(node.includes('__WEBSTUDIO_SLOT_POSITIONS__'), false);
   for (let index = 0; index < RECIPE_LIMITS.slotsMax; index++) {
     assert.ok(node.includes(`<Fragment slot={slotName(${index})}>`), `slot position ${index}`);
   }
@@ -453,7 +453,7 @@ interface Props { id?: string; label?: string; preview?: boolean; open?: boolean
 const { id, label, preview = false } = Astro.props;
 ---
 <dialog id={id}><slot /></dialog>`;
-  assert.deepEqual(componentPreviewInputs(modal, 'Modal').props, { id: 'stacki-preview-Modal', label: 'Modal', preview: true });
+  assert.deepEqual(componentPreviewInputs(modal, 'Modal').props, { id: 'webstudio-preview-Modal', label: 'Modal', preview: true });
   const other = `---
 interface Props { preview?: string; id?: string; }
 const { preview = 'x', id = 'given' } = Astro.props;
@@ -468,29 +468,29 @@ test('an imported file and a list among the defaults reach the preview as code, 
     components: {
       'src/components/Card.astro': {
         assets: { art: { file: 'src/assets/art.svg' }, link: { file: 'src/assets/art.svg', url: true }, gone: { file: 'src/assets/gone.png' } },
-        literals: { options: '[{ label: "stackiDefaultAsset0 )" }]', shots: { source: '[shot]', imports: { shot: 'src/assets/art.svg' } } },
-        props: { title: 'stacki-default:0' },
+        literals: { options: '[{ label: "webstudioDefaultAsset0 )" }]', shots: { source: '[shot]', imports: { shot: 'src/assets/art.svg' } } },
+        props: { title: 'webstudio-default:0' },
       },
     },
   });
   const root = project(context, recipes);
   fs.mkdirSync(path.join(root, 'src/assets'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src/assets/art.svg'), '<svg />');
-  const loaded = componentPreviewPlugin([root]).load.call(watcher(), path.join(root, 'src/components/Card.astro') + '?raw&stacki-preview-props');
+  const loaded = componentPreviewPlugin([root]).load.call(watcher(), path.join(root, 'src/components/Card.astro') + '?raw&webstudio-preview-props');
   assert.ok(loaded !== undefined);
-  assert.ok(loaded.startsWith(`import stackiDefaultAsset0 from "/${'src'}/assets/art.svg";\nexport default {`), loaded.slice(0, 120));
+  assert.ok(loaded.startsWith(`import webstudioDefaultAsset0 from "/${'src'}/assets/art.svg";\nexport default {`), loaded.slice(0, 120));
   assert.doesNotMatch(loaded, /gone/);
   // The module runs as written, with the import standing for a value.
   const body = loaded.slice(loaded.indexOf('export default ') + 'export default '.length, -1);
-  const written: unknown = vm.runInNewContext(`JSON.stringify((${body}).attempts[0].props)`, { stackiDefaultAsset0: { src: '/art.svg' } });
+  const written: unknown = vm.runInNewContext(`JSON.stringify((${body}).attempts[0].props)`, { webstudioDefaultAsset0: { src: '/art.svg' } });
   assert.ok(typeof written === 'string');
   const props: unknown = JSON.parse(written);
   assert.deepEqual(props, {
     art: { src: '/art.svg' },
     link: '/art.svg',
-    options: [{ label: 'stackiDefaultAsset0 )' }],
+    options: [{ label: 'webstudioDefaultAsset0 )' }],
     shots: [{ src: '/art.svg' }],
-    title: 'stacki-default:0',
+    title: 'webstudio-default:0',
   });
 });
 
@@ -562,8 +562,8 @@ test('the card renders the insert recipe: the starters without a saved file, the
     version: 1,
     components: { 'src/components/ButtonWrapper.astro': { children: [{ component: 'src/components/Button.astro', props: { label: 'Book now' } }] } },
   };
-  fs.mkdirSync(path.join(root, '.stacki'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.stacki/components.json'), JSON.stringify(saved));
+  fs.mkdirSync(path.join(root, '.webstudio'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.webstudio/components.json'), JSON.stringify(saved));
   assert.deepEqual(
     Reflect.get(Object(inputs(root, 'src/components/ButtonWrapper.astro').slot), 'node'),
     insertNode('src/components/ButtonWrapper.astro', saved),

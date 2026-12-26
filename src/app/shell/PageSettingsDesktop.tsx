@@ -130,7 +130,7 @@ function followOf(applied: PageSettingsApplied): PageFollow {
 async function afterStep(app: ShellView, request: PageSettingsRequest, applied: PageSettingsApplied, direction: 'forward' | 'back'): Promise<void> {
   const projectPath = app.project.path;
   const current = app.currentScanPage?.name;
-  window.dispatchEvent(new Event('stacki:pages-renamed'));
+  window.dispatchEvent(new Event('webstudio:pages-renamed'));
   const result = await app.rescan(projectPath);
   const moves = applied.summary.moves.map((move) => ({ from: move.from.slice('src/pages/'.length), to: move.to.slice('src/pages/'.length) }));
   const mapped = moves.map((move) => (direction === 'forward' ? move : { from: move.to, to: move.from }));

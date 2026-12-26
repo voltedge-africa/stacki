@@ -29,7 +29,7 @@ export interface PublishingRepositories {
   /** Whether `organizations` is the whole answer: a missing token scope or a failed read is told apart from "no organizations". */
   readonly organizationAccess: OrganizationAccess;
   readonly notice: string;
-  /** The translatable form of `notice` when Stacki wrote the sentence; absent from older producers, which show the English `notice`. */
+  /** The translatable form of `notice` when Webstudio wrote the sentence; absent from older producers, which show the English `notice`. */
   readonly noticeRef?: MessageRef | undefined;
 }
 export type OrganizationAccess = 'available' | 'needsScope' | 'failed';

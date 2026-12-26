@@ -6,8 +6,8 @@
 // Why a table here and not the protocol: ACP carries the choices an agent offers
 // (ids, names, descriptions) but not the product decisions around them. Claude's
 // "recommended effort" is computed inside the adapter and only sent to clients
-// that declare JetBrains AIR capabilities, which Stacki does not (docs/contracts.md,
-// "Protocol capabilities Stacki declares"); "Auto is recommended" and the order of
+// that declare JetBrains AIR capabilities, which Webstudio does not (docs/contracts.md,
+// "Protocol capabilities Webstudio declares"); "Auto is recommended" and the order of
 // the mode menu are not in the protocol at all. This file is the only place
 // "Recommended" lives. Everything here is data keyed by the agent's own option
 // and choice ids, so a choice the table does not know is shown in the adapter's
@@ -227,7 +227,7 @@ export function isRecommendedMode(agent: AgentId, mode: string): boolean {
   return AGENT_PRESENTATION[agent].modes.recommended === mode;
 }
 
-/** One effort row: `labelKey` is set when Stacki defines the name (translate it), absent when `label` is the adapter's own. */
+/** One effort row: `labelKey` is set when Webstudio defines the name (translate it), absent when `label` is the adapter's own. */
 export interface EffortRow {
   readonly value: string;
   readonly label: string;
@@ -241,7 +241,7 @@ export function effortRows(agent: AgentId, choices: readonly Choice[]): readonly
   const rows = orderedChoices(effort.order, choices)
     .filter((choice) => !effort.hidden.includes(choice.value))
     .map((choice) => {
-      // A name the table defines is Stacki's and has a catalog key; the adapter's own name is data and shows as sent.
+      // A name the table defines is Webstudio's and has a catalog key; the adapter's own name is data and shows as sent.
       const labelKey = effort.labels[choice.value];
       return { value: choice.value, label: labelKey === undefined ? choice.name : englishText(messageRef(labelKey)), labelKey, choice };
     });

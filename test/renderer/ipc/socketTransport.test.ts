@@ -35,7 +35,7 @@ assert.ok(has<typeof NativeEditsModule>('createNativeEdits')(editsModule));
 assert.ok(has<typeof MenuKeysModule>('handleMenuKey')(keysModule));
 const { createSocketTransport } = transportModule;
 // The sentence a call fails with once its socket is gone: what a toast shows.
-const CONNECTION_LOST = /^Error: Stacki lost its connection to this page\./;
+const CONNECTION_LOST = /^Error: Webstudio lost its connection to this page\./;
 const { createNativeEdits } = editsModule;
 const { handleMenuKey } = keysModule;
 

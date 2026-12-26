@@ -33,7 +33,7 @@ import { inspectorPort, writeShellBundle } from './shellBundle.mts';
 import { chooseShell, readShellFacts } from './shellChoice.mts';
 
 const LOCK_POLL_MS = 50;
-/** A server that does not answer may be on its way out: the person closed the window and started Stacki again at once. */
+/** A server that does not answer may be on its way out: the person closed the window and started Webstudio again at once. */
 const LEAVING_MS_MAX = 3_000;
 /** What is left to wait for the list of screens once the server is ready. */
 const SCREENS_EXTRA_MS_MAX = 300;
@@ -41,7 +41,7 @@ const SCREENS_EXTRA_MS_MAX = 300;
 export type LaunchOutcome =
   /** The window is on its way, and the server and the window look after each other. */
   | { readonly kind: 'started'; readonly server: ProcessReference }
-  /** Stacki was already running and has the request. */
+  /** Webstudio was already running and has the request. */
   | { readonly kind: 'handedOff' }
   /** The app folder now holds a new version, whose own launcher has to do the launch. */
   | { readonly kind: 'updated' }
@@ -51,14 +51,14 @@ export type LaunchOutcome =
 
 const pause = (durationMs: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, durationMs));
 
-/** Starts Stacki, or gives the request to the one that runs. */
+/** Starts Webstudio, or gives the request to the one that runs. */
 export async function launch(app: AppFolder, dataFolder: string, request: LaunchRequest): Promise<LaunchOutcome> {
   fs.mkdirSync(dataFolder, { recursive: true, mode: 0o700 });
   const lock = await takeLock(dataFolder, request);
   if (lock !== 'taken') {
     return lock;
   }
-  // Only with the lock held: replacing the folder under a Stacki that runs would pull its files away.
+  // Only with the lock held: replacing the folder under a Webstudio that runs would pull its files away.
   if (applyStagedUpdate(app.folder) === 'applied') {
     fs.rmSync(lockFileIn(dataFolder), { force: true });
     return { kind: 'updated' };
@@ -96,7 +96,7 @@ async function takeLock(dataFolder: string, request: LaunchRequest): Promise<'ta
       }
     }
   }
-  return { kind: 'failed', reason: 'another launch of Stacki has not finished' };
+  return { kind: 'failed', reason: 'another launch of Webstudio has not finished' };
 }
 
 async function endsWithin(server: ProcessReference, durationMs: number): Promise<boolean> {

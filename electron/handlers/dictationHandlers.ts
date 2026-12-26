@@ -84,7 +84,7 @@ export function registerDictationHandlers({ ipcMain, send, shell }: Pick<MainHos
         },
       });
       if (outcome.kind === 'installed') {
-        // An older revision left by an earlier Stacki is dead weight once the pinned one is in.
+        // An older revision left by an earlier Webstudio is dead weight once the pinned one is in.
         for (const stale of await staleRevisions(root, model)) {
           await removeStale(stale);
         }

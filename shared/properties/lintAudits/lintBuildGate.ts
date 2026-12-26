@@ -11,7 +11,7 @@
 // a built site, a server and a Chrome, which a host's build usually lacks; it only gets a script of its own for a CI.
 //
 // Turning a tool off takes out only what runs it: its segment of `build` (the rest stays byte for byte) and the scripts
-// Stacki added (`.stacki/build-gate.json` records each with the command it wrote) while they still hold that command and
+// Webstudio added (`.webstudio/build-gate.json` records each with the command it wrote) while they still hold that command and
 // nothing else runs them. A script changed since, or still used, is kept and reported.
 import { assert } from '../../core/assert';
 import { record as parseRecordValue, text } from '../../core/boundary';
@@ -22,13 +22,13 @@ import type { LintBuildGate, LintError, LintGateTool, LintKeptScript, LintPackag
 export const LINT_BUILD_TOOLS = ['eslint', 'stylelint'] as const satisfies readonly LintGateTool[];
 export type LintBuildTool = (typeof LINT_BUILD_TOOLS)[number];
 
-/** Where Stacki records the scripts it added, so turning a tool off removes only those. */
-export const LINT_BUILD_RECORD_FILE = '.stacki/build-gate.json';
+/** Where Webstudio records the scripts it added, so turning a tool off removes only those. */
+export const LINT_BUILD_RECORD_FILE = '.webstudio/build-gate.json';
 
 /**
- * The command each tool's script runs, as Stacki writes it. ESLint: the project's own config and ignores, and no
+ * The command each tool's script runs, as Webstudio writes it. ESLint: the project's own config and ignores, and no
  * `--max-warnings`, so only Errors fail. Stylelint: stylesheets and the `<style>` blocks of `.astro` files (the config
- * Stacki writes parses them with postcss-html), never the build output, and a project without CSS passes.
+ * Webstudio writes parses them with postcss-html), never the build output, and a project without CSS passes.
  * Lighthouse CI: its whole run as the project configured it.
  */
 export const LINT_SCRIPT_COMMANDS: Readonly<Record<LintGateTool, string>> = {
@@ -64,7 +64,7 @@ export function scriptRunner(manager: LintPackageManager): string {
   }
 }
 
-/** What the gate reads: package.json's scripts in file order (undefined: no package.json), and Stacki's record. */
+/** What the gate reads: package.json's scripts in file order (undefined: no package.json), and Webstudio's record. */
 export interface BuildGateInput {
   readonly scripts: ReadonlyMap<string, string> | undefined;
   readonly manager: LintPackageManager;
@@ -81,7 +81,7 @@ export interface BuildGateEdits {
 
 // ----- the record -----
 
-/** `.stacki/build-gate.json`: `{ "scripts": { "<name>": "<the command Stacki wrote>" } }`. */
+/** `.webstudio/build-gate.json`: `{ "scripts": { "<name>": "<the command Webstudio wrote>" } }`. */
 export function parseBuildGateRecord(input: unknown): ReadonlyMap<string, string> {
   const scripts = parseRecordValue(parseRecordValue(input)['scripts']);
   const entries = new Map<string, string>();
@@ -245,7 +245,7 @@ function isScriptCall(segment: string, name: string): boolean {
   return words[at] === name && (words.length === at + 1 || words[at + 1] === '--');
 }
 
-/** A script Stacki can put in a chain for the tool: one plain run of lint tools that includes this one, and no `--fix`. */
+/** A script Webstudio can put in a chain for the tool: one plain run of lint tools that includes this one, and no `--fix`. */
 function reusable(line: string, tool: LintGateTool): boolean {
   const chain = chainOf(line);
   if (chain.kind !== 'simple') {
@@ -272,9 +272,9 @@ function scriptFor(tool: LintGateTool, scripts: ReadonlyMap<string, string>): { 
   if (free !== undefined) {
     return { name: free, exists: false };
   }
-  // Every conventional name is taken by something else: a name of Stacki's own, numbered past the ones taken.
+  // Every conventional name is taken by something else: a name of Webstudio's own, numbered past the ones taken.
   for (let suffix = 1; suffix <= scripts.size + 1; suffix += 1) {
-    const name = suffix === 1 ? `stacki:${tool}` : `stacki:${tool}:${suffix}`;
+    const name = suffix === 1 ? `webstudio:${tool}` : `webstudio:${tool}:${suffix}`;
     if (!scripts.has(name)) {
       return { name, exists: false };
     }
@@ -525,7 +525,7 @@ function planOff(input: BuildGateInput, scripts: ReadonlyMap<string, string>, to
   for (const [name, command] of input.record) {
     if (!runsDirectly(command, tool) || !after.has(name)) {
       if (!scripts.has(name)) {
-        record.delete(name); // Gone already: nothing of Stacki's is left to remove.
+        record.delete(name); // Gone already: nothing of Webstudio's is left to remove.
       }
       continue;
     }

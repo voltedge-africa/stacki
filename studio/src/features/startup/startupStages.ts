@@ -3,7 +3,7 @@
 // (scripts/container.ts); the Durable Object keeps the last few (startupLog.ts); the editor
 // reads them from a route the Worker answers without waking the container
 // (/studio/api/startup), so a person sees "Restoring your drafts" instead of a spinner.
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 
 /** In the order a cold start reaches them; `ready` means the preview server answers and the home page is compiled. */
 export const STARTUP_STAGES = ['container', 'repository', 'drafts', 'dependencies', 'server', 'compile', 'ready'] as const;

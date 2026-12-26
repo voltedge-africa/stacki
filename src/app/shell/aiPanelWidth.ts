@@ -10,7 +10,7 @@ import { PANEL_WIDTH_PX_MAX, PANEL_WIDTH_PX_MIN } from './ResizablePanel';
 // user's resize while it shows is remembered here, not in the shared left width.
 export const AI_PANEL_WIDTH_PX_DEFAULT = 440;
 
-const STORAGE_KEY = 'stacki.panel.width.ai';
+const STORAGE_KEY = 'webstudio.panel.width.ai';
 const STORED_WIDTH_CHARS_MAX = 3;
 
 /** The width the docked chat opens at: the user's last resize when stored, else the default fitted to the window. */

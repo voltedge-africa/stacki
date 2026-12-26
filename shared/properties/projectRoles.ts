@@ -1,6 +1,6 @@
 // i18n-ignore-file: the English labels and the built-in role names are the source text beside each labelRef; the renderer translates by reference.
-// Project roles: who may use which parts of Stacki in one project, shared by
-// Desktop and Studio through `.stacki/roles.json`. This module is the contract:
+// Project roles: who may use which parts of Webstudio in one project, shared by
+// Desktop and Studio through `.webstudio/roles.json`. This module is the contract:
 // the access features, the bounded file parser, how a GitHub login resolves to
 // a role, and `can()`, the one question every caller asks. The Apps platform
 // imports `AccessFeature`, `RoleView` and `can` from here, so their shapes are
@@ -19,7 +19,7 @@
 // is added.
 //
 // Each role may also hold the switches installed apps declare (`appPermissions`,
-// shared/properties/appPermissions.ts). Stacki stores and resolves them
+// shared/properties/appPermissions.ts). Webstudio stores and resolves them
 // (`appPermissionsFor`); the app enforces them in its own features.
 //
 // Each role, admin included, may pin installed apps to the left rail
@@ -46,7 +46,7 @@ import { identityKey, parseQualifiedIdentity, GITHUB_PROVIDER_ID, identityProvid
 import { described, messageRef, type Described, type TypedMessageRef } from './i18n/messageRef';
 
 /** The tracked project file that holds the roles. */
-export const ROLES_FILE = '.stacki/roles.json';
+export const ROLES_FILE = '.webstudio/roles.json';
 
 // The bounds live beside the parser that enforces them (AGENTS.md §10), not in
 // shared/core/limits.ts: no other module answers to them.
@@ -66,7 +66,7 @@ export const ROLE_LIMITS = {
 } as const satisfies Record<string, number>;
 
 /**
- * Every part of Stacki a role can be allowed, as `area:part` ids. The groups
+ * Every part of Webstudio a role can be allowed, as `area:part` ids. The groups
  * below (`ACCESS_GROUPS`) order them for the Roles tab. `settings:roles` and
  * `cli:roles` are in the union so callers can ask about them, but they are never
  * grantable: only admin edits roles, by any route.
@@ -169,12 +169,12 @@ export const ACCESS_FEATURES = [
   'settings:audits',
   'settings:breakpoints',
   'settings:roles',
-  // The `stacki` command line and its MCP server (shared/properties/cli/stackiFeatures.ts).
+  // The `webstudio` command line and its MCP server (shared/properties/cli/webstudioFeatures.ts).
   /** Every read-only command: list, schema, doctor, config get. Granted to every role by default. */
   'cli:read',
   /** Generic config set, unset, add and remove on the settings files that are not roles. */
   'cli:config',
-  /** Column guide edits (`.stacki/guide.json`). */
+  /** Column guide edits (`.webstudio/guide.json`). */
   'cli:guides',
   /** Breakpoint edits. */
   'cli:breakpoints',
@@ -484,7 +484,7 @@ export const ACCESS_GROUPS: readonly {
       { feature: 'settings:editor', label: 'Editor settings', labelRef: messageRef('roles.feature.settingsEditor') },
       { feature: 'settings:folders', label: 'Folders', labelRef: messageRef('roles.feature.settingsFolders') },
       { feature: 'settings:cms', label: 'CMS and media connections', labelRef: messageRef('roles.feature.settingsCms') },
-      { feature: 'settings:studio', label: 'Stacki Studio', labelRef: messageRef('roles.feature.settingsStudio') },
+      { feature: 'settings:studio', label: 'Webstudio Studio', labelRef: messageRef('roles.feature.settingsStudio') },
       { feature: 'settings:instructions', label: 'Hidden instructions', labelRef: messageRef('roles.feature.settingsInstructions') },
       { feature: 'settings:audits', label: 'Audit checks', labelRef: messageRef('roles.feature.settingsAudits') },
       { feature: 'settings:breakpoints', label: 'Breakpoints', labelRef: messageRef('roles.feature.settingsBreakpoints') },
@@ -550,7 +550,7 @@ export function parseGitHubLoginQuery(input: unknown): string {
   return query;
 }
 
-/** Parses `.stacki/roles.json` text. Throws with the reason on any bad shape. */
+/** Parses `.webstudio/roles.json` text. Throws with the reason on any bad shape. */
 export function parseProjectRolesSource(source: string): ProjectRoles {
   const input: unknown = JSON.parse(source);
   const roles = parseProjectRoles(input);

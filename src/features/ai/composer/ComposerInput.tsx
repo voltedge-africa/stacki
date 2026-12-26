@@ -1,7 +1,7 @@
 // The text the person writes to the agent: a CodeMirror editor in which `@` opens a
-// picker of the project's files, its skills and Stacki's built-in instructions, and a
+// picker of the project's files, its skills and Webstudio's built-in instructions, and a
 // choice becomes a purple chip, one atomic character in the text (Backspace removes
-// it whole, undo brings it back). The `/` menu (SlashMenu.tsx) completes Stacki's
+// it whole, undo brings it back). The `/` menu (SlashMenu.tsx) completes Webstudio's
 // commands, the active agent's skills read from disk, and the agent's advertised
 // commands. Keys: Enter sends, Shift+Enter is a new line, and
 // Cmd/Ctrl+Enter asks to queue; what each means (a send while idle, a steer or a queue
@@ -133,7 +133,7 @@ export interface ComposerInputProps {
   /** Where `@` looks for files and skills; the store's `mentionCandidates` unless a test says otherwise. */
   readonly searchMentions?: MentionSearch;
   /**
-   * Runs a chosen command the caller answers itself (Stacki's `/clear`, builtinCommands.ts); true when it
+   * Runs a chosen command the caller answers itself (Webstudio's `/clear`, builtinCommands.ts); true when it
    * did, and the command's text is then not put in the box. Without it every command is completed as text.
    */
   readonly onCommand?: (command: ChatCommand) => boolean;

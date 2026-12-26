@@ -1,5 +1,5 @@
 // The bounds of the Config screen (Settings > Config), each checked where its values enter: the option catalog,
-// what the host reads from a project's astro.config, and what a request or a reply may carry. They bound Stacki's own
+// what the host reads from a project's astro.config, and what a request or a reply may carry. They bound Webstudio's own
 // catalog and history only: what a project's config holds (values, lists, code) has no limit (AGENTS.md rule 11).
 export const CONFIG_OPTIONS_LIMITS = {
   /** Options the catalog lists: Astro's schema leaves (93 in 7.4.13) and the curated Vite options, with room to grow. */

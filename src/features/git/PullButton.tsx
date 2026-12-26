@@ -25,7 +25,7 @@ export function PullButton({ commits, state, shortcut, onPull }: PullButtonProps
       <button
         type="button"
         {...props}
-        className="stacki-pull-button"
+        className="webstudio-pull-button"
         aria-label={label}
         aria-busy={state === 'pulling'}
         // Not `disabled`: the button keeps its look and its tooltip while a pull, or another git action, runs.
@@ -37,8 +37,8 @@ export function PullButton({ commits, state, shortcut, onPull }: PullButtonProps
           }
         }}
       >
-        <span className="stacki-pull-mark">{state === 'pulling' ? <span className="mini-spinner" /> : <PullIcon size={12} />}</span>
-        <span className="stacki-pull-count">{commits > PULL_BADGE_MAX ? `${PULL_BADGE_MAX}+` : commits}</span>
+        <span className="webstudio-pull-mark">{state === 'pulling' ? <span className="mini-spinner" /> : <PullIcon size={12} />}</span>
+        <span className="webstudio-pull-count">{commits > PULL_BADGE_MAX ? `${PULL_BADGE_MAX}+` : commits}</span>
       </button>
       {tip}
     </>

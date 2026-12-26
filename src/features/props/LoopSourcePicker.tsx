@@ -107,12 +107,12 @@ export function SourcePicker(props: {
         onPicked: (path) => {
           const pick = followed(pickOf(path), sanity.samples);
           if (pick === undefined) {
-            setOpen(true); // A path that is no list Stacki can loop over: the person picks one.
+            setOpen(true); // A path that is no list Webstudio can loop over: the person picks one.
           } else {
             choose(pick);
           }
         },
-        onStacki: () => setOpen(true),
+        onWebstudio: () => setOpen(true),
       },
     );
   return (

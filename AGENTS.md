@@ -15,7 +15,7 @@ styles and tests. Features meet only through lower layers (`shared/`, `src/ui`, 
 
 ## The rule that overrides the others
 
-**No limit on user content (rule 11).** Stacki works with any size page, project, file,
+**No limit on user content (rule 11).** Webstudio works with any size page, project, file,
 collection, tree or stylesheet. Code never rejects, truncates, refuses to render, or asserts on
 user content because it exceeds a fixed count or size. Bound loops by the input itself. Fixed
 limits belong only where the outside world imposes them (platform maximums, third-party data,
@@ -56,7 +56,7 @@ untrusted input from outside the project). Where a huge input would be slow, mak
 - **§13 Comments.** Sentences that say why. A test file opens with its goal and method.
 - **§14 Numbers.** Index, count and size are different things; show rounding intent.
 - **§15 Performance.** Think first: batch, and optimise the slowest resource first.
-- **§16 Files.** Public API first. One file, one job. `stacki/source-layers` holds the renderer
+- **§16 Files.** Public API first. One file, one job. `webstudio/source-layers` holds the renderer
   layers (`lib → ipc → editor → ui → features → app`).
 - **§17 Tooling.** Platform first; a new dependency carries a written reason in
   `docs/dependencies.md`. Bun, Vite+ (`vp`: Oxlint, Oxfmt, Vitest); Studio keeps npm, ESLint and
@@ -93,16 +93,16 @@ untrusted input from outside the project). Where a huge input would be slow, mak
 ## Interface rules lint holds
 
 - **Dropdowns.** A choice from a list is `Dropdown` (`src/ui/Dropdown.tsx`), never a native
-  `<select>` (`stacki/no-native-select`).
+  `<select>` (`webstudio/no-native-select`).
 - **Tooltips.** Hover text is `data-tooltip="…"`, never `title`; an icon-only control keeps an
-  `aria-label` (`stacki/no-native-title`).
+  `aria-label` (`webstudio/no-native-title`).
 - **Scroll containers.** An element with `overflow` `auto`, `scroll` or `overlay` declares
   `scrollbar-gutter: stable` in the same rule; exceptions go in
   `test/helpers/scrollGutterAllowlist.json` (`docs/scroll-gutter.md`).
 
 ## Project editor metadata
 
-Insertion defaults live in `.stacki/components.json`, column guide preferences in
-`.stacki/guide.json`; both are tracked. When moving or renaming an Astro component, update its
-recipe key and every nested `component` reference. Do not put Stacki markup in Astro files.
-Ignore generated `.stacki/preview/` only, never the whole `.stacki/` directory.
+Insertion defaults live in `.webstudio/components.json`, column guide preferences in
+`.webstudio/guide.json`; both are tracked. When moving or renaming an Astro component, update its
+recipe key and every nested `component` reference. Do not put Webstudio markup in Astro files.
+Ignore generated `.webstudio/preview/` only, never the whole `.webstudio/` directory.

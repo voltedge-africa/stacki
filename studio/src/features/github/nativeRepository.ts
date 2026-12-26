@@ -8,10 +8,10 @@ import type { PublishSource } from '../publishing/publishSource';
 import { Effect } from 'effect';
 import { pushPublish } from './nativePublish';
 import { pushReview } from './nativeReview';
-import { ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 import { attempt, studioResult, toResult, type StudioFailure } from '../publishing/publishFailure';
 import type { PublishReceipt } from '../../shared/publishSource';
-import type { ReviewReceipt } from '../../../vendor/stacki/shared/properties/publishReview';
+import type { ReviewReceipt } from '../../../vendor/webstudio/shared/properties/publishReview';
 
 /** Keep Node's Git transport out of the Worker bundle that owns the GitHub App private key. */
 export class NativeRepository implements RepositoryAccess {

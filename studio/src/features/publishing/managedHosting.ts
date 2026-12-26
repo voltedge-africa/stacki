@@ -4,9 +4,9 @@ import {
   type Hosting,
   type PublishConfig,
   type PublishTarget,
-} from '../../../vendor/stacki/shared/properties/publishConfig';
+} from '../../../vendor/webstudio/shared/properties/publishConfig';
 import { PublishFailure } from './publishFailure';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 export function managedHostingFromEnvironment(): Hosting | undefined {
   const project = process.env['STUDIO_GITHUB_DEPLOY_WORKER'];

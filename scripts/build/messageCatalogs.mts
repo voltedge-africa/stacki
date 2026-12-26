@@ -5,8 +5,8 @@
 // are for whoever wants it whole (the main process, Studio, the suites, and `MessageKey`); 36 more by hand, two for each
 // language, would only be lists to forget. So the bundler gets them written from the directory:
 //
-//   virtual:stacki-messages                    English's start part, and the importers of every part
-//   virtual:stacki-messages/<directory>/<part> one part, merged
+//   virtual:webstudio-messages                    English's start part, and the importers of every part
+//   virtual:webstudio-messages/<directory>/<part> one part, merged
 //
 // and `messages/en/index`, which much of the shared code reads English from, resolves to the store that knows which
 // parts are loaded (src/lib/i18n/desktopCatalogs.ts). Types still come from the real file.
@@ -20,7 +20,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const MESSAGES = path.join(ROOT, 'shared/properties/i18n/messages');
 const ENGLISH_INDEX = path.join(MESSAGES, 'en/index.ts');
 const ENGLISH_IN_PARTS = path.join(ROOT, 'src/lib/i18n/desktopCatalogs.ts');
-const VIRTUAL = 'virtual:stacki-messages';
+const VIRTUAL = 'virtual:webstudio-messages';
 
 /**
  * The namespaces the start screen's own code uses, its dialogs included, and `error`, which main words its failures from.
@@ -73,7 +73,7 @@ function indexSource(): string {
 }
 
 export const messageCatalogs: Plugin = {
-  name: 'stacki-message-catalogs',
+  name: 'webstudio-message-catalogs',
   enforce: 'pre',
   resolveId(source, importer) {
     if (source === VIRTUAL || source.startsWith(`${VIRTUAL}/`)) {

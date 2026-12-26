@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { readVariables } from '../../../vendor/stacki/electron/project/cssVarModel';
+import { readVariables } from '../../../vendor/webstudio/electron/project/cssVarModel';
 import { checksum, type createRooms } from '../collaboration/rooms';
 import { editableSource, readListedSource, readSource, supportedPath, walk } from '../project/projectServer';
 import { MAX_SOURCE, record, string } from '../../shared/validation';
@@ -7,12 +7,12 @@ import { applyVariableOperation } from './variableOperations';
 import { VARIABLE_ROOT, withVariableWorkspace } from './variableWorkspace';
 import { batchedRead } from '../../shared/batchedRead';
 import { readMetadataSource } from '../settings/projectMetadata';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { requestRole } from '../roles/serverAccess';
 import { assertRoleWrite } from '../roles/writeRules';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { METADATA_FILES } from '../../../vendor/stacki/shared/properties/projectMetadata';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { METADATA_FILES } from '../../../vendor/webstudio/shared/properties/projectMetadata';
 
 type Rooms = ReturnType<typeof createRooms>;
 export function variableRoutes(root: string, rooms: Rooms) {

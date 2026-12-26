@@ -25,7 +25,7 @@ type Overrides = {
 const posix = { skip: process.platform === 'win32' };
 
 function fakeBin(context: { onTestFinished: (run: () => void) => void }) {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sign-in-status-'));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-sign-in-status-'));
   context.onTestFinished(() => fs.rmSync(bin, { recursive: true, force: true }));
   const calls = path.join(bin, 'calls');
   /** `body` is the script's own; every run first notes its arguments, so tries can be counted. */
@@ -49,7 +49,7 @@ function fakeBin(context: { onTestFinished: (run: () => void) => void }) {
   return { bin, cli, runs, states, lines, make };
 }
 
-/** What `claude auth status` prints for a subscription sign-in, in the fields Stacki reads. */
+/** What `claude auth status` prints for a subscription sign-in, in the fields Webstudio reads. */
 const SUBSCRIBED = '{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"max"}';
 
 const answer = (json: string, exit = 0) => `printf '%s\\n' '${json}'\nexit ${exit}`;

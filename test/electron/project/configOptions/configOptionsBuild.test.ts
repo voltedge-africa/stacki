@@ -43,7 +43,7 @@ function build(project: string): void {
 }
 
 function site(context: { readonly onTestFinished: (fn: () => void) => void }): string {
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-config-build-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-config-build-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {

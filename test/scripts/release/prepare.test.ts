@@ -146,7 +146,7 @@ test('the manifest edit changes only version lines and refuses unknown layouts',
 test('the manifest names the five version files and the notes, and nothing else', () => {
   assert.deepEqual(RELEASE_BUMP_PATHS, [
     'package.json',
-    'packages/create-stacki/package.json',
+    'packages/create-webstudio/package.json',
     'studio/package.json',
     'studio/package-lock.json',
     'studio/src/shared/release.json',

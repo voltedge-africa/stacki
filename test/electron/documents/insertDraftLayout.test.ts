@@ -1,4 +1,4 @@
-// Goal: a node the renderer sends as a tree reaches the file laid out as Stacki's
+// Goal: a node the renderer sends as a tree reaches the file laid out as Webstudio's
 // own code is: one element per line, indented where the planner lands it, in the
 // file's indent unit. This is the half of an insertion the planner cannot do, since
 // it receives the printed text whole.

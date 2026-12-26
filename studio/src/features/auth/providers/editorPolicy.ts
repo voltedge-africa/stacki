@@ -1,5 +1,5 @@
 // Goal: who may edit and who may manage, for the Google, SSO and passkey providers, in one place with one precedence.
-//   1. `.stacki/roles.json` is the authority: a member of any role may edit; a member of the admin role may manage.
+//   1. `.webstudio/roles.json` is the authority: a member of any role may edit; a member of the admin role may manage.
 //   2. Allow-lists (`AUTH_ALLOWED_EMAILS`, `AUTH_ALLOWED_DOMAINS`) only add people who are in no role: they may edit, and
 //      the container gives them the file's default role. They never manage. `EDITOR_ACCESS=roles` switches them off.
 //   3. `EDITOR_ACCESS=authenticated` admits every person the provider verified (not recommended for Google or SSO).
@@ -7,7 +7,7 @@
 //      and a roles file takes over completely the moment it lists someone. An unclaimed file (one that names no member in
 //      any role, as a framework ships it) counts as no file: it is how the bootstrap admin adds the first admin.
 // A roles file that does not parse grants nobody anything; the bootstrap admin can still fix it.
-import { memberRole, rolesClaimed, ADMIN_ROLE_ID, type ProjectRoles } from '../../../../vendor/stacki/shared/properties/projectRoles';
+import { memberRole, rolesClaimed, ADMIN_ROLE_ID, type ProjectRoles } from '../../../../vendor/webstudio/shared/properties/projectRoles';
 import type { Principal } from '../authProvider';
 import type { PolicyConfig } from './authConfig';
 import type { RolesSource, RolesState } from './rolesSource';

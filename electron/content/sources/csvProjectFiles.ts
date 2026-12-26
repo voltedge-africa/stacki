@@ -45,7 +45,7 @@ export function sourceStart(projectPath: string, collections: readonly ContentCo
   return { support: kindSupport('csv-file', astro), rowOrder: rowOrderIsPageOrder(astro), config: configState(projectPath), files };
 }
 
-/** How the content config stands for a new source: none yet, one Stacki can extend, or one written as code. */
+/** How the content config stands for a new source: none yet, one Webstudio can extend, or one written as code. */
 export function configState(projectPath: string): ContentConfigState {
   const found = configPathOf(projectPath);
   if (found === undefined) {
@@ -55,7 +55,7 @@ export function configState(projectPath: string): ContentConfigState {
   return { kind: configExtendable(text) ? 'ready' : 'code', path: found.rel };
 }
 
-/** Whether the config engine can add a collection: it parses, and `collections` is a plain object Stacki can list in. */
+/** Whether the config engine can add a collection: it parses, and `collections` is a plain object Webstudio can list in. */
 export function configExtendable(text: string): boolean {
   if (syntaxErrorsIn(text, 'content.config.ts')) {
     return false;

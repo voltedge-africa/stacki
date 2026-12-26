@@ -9,7 +9,7 @@ import fs = require('node:fs');
 import path = require('node:path');
 
 /** The environment variable that names the folder. Unset when a person runs `vp test` by hand. */
-export const TEST_RUN_FOLDER = 'STACKI_TEST_RUN';
+export const TEST_RUN_FOLDER = 'WEBSTUDIO_TEST_RUN';
 
 export interface SuiteOutcome {
   /** The suite's name, as testDiscovery.ts gives it: `renderer/style/focus`. */

@@ -1,5 +1,5 @@
 // The unused-selector IPC: check the project, remove proven-unused selectors,
-// and undo or redo a removal. The keep list is read from `.stacki/styles.json`
+// and undo or redo a removal. The keep list is read from `.webstudio/styles.json`
 // on every call, so a selector locked a moment ago is never removed.
 import * as fs from 'node:fs';
 import * as path from 'node:path';

@@ -11,7 +11,7 @@ export type RowMark =
   | { readonly kind: 'warning'; readonly count: number }
   | { readonly kind: 'update'; readonly update: 'small' | 'major'; readonly version: string }
   | { readonly kind: 'not-installed' }
-  /** No use found in the project's files: never "unused", which Stacki cannot know. */
+  /** No use found in the project's files: never "unused", which Webstudio cannot know. */
   | { readonly kind: 'no-use' };
 
 export function rowMarks(row: PackageRow, advisories: readonly Advisory[]): readonly RowMark[] {

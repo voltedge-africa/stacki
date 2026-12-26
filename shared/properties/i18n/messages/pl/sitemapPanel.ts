@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Twoje strony pojawią się tutaj po zakończeniu builda.',
   'sitemapPanel.empty.buildingTitle': 'Budowanie mapy witryny',
   'sitemapPanel.empty.desktop': 'Mapa witryny powstaje podczas budowania witryny.',
-  'sitemapPanel.empty.desktopNote': 'Zbuduj w Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Zbuduj w Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'Mapa witryny pojawi się po zbudowaniu witryny lub gdy działa jej podgląd.',
   'sitemapPanel.empty.preview': 'Ta mapa witryny powstaje z Twojego kodu. Uruchom podgląd, aby ją zobaczyć.',
   'sitemapPanel.empty.title': 'Brak mapy witryny',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': 'Pokaż {name}',
   'sitemapPanel.help.current': 'Aktualne: ten build odpowiada Twoim stronom i ustawieniom z teraz.',
   'sitemapPanel.help.desktop':
-    'Budowanie odbywa się na Twoim komputerze, więc jest dostępne w Stacki Desktop. Otwórz tam ten projekt, aby go zbudować i zobaczyć jego mapę witryny.',
+    'Budowanie odbywa się na Twoim komputerze, więc jest dostępne w Webstudio Desktop. Otwórz tam ten projekt, aby go zbudować i zobaczyć jego mapę witryny.',
   'sitemapPanel.help.earlier':
     'Wcześniejszy build: mapa witryny pozostawiona przez ostatni build. Może już nie odpowiadać Twoim stronom; zbuduj ponownie, aby mieć pewność.',
   'sitemapPanel.help.extra': 'Adresy dodane ręcznie: wymienione w mapie witryny, choć żadna strona tego projektu ich nie tworzy.',

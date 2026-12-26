@@ -4,7 +4,7 @@ import { parsePublishConnection } from '../../shared/publishConnection';
 import type { IncomingChanges } from './github';
 import { record, string, sourcePath } from '../../shared/validation';
 import { Data, Effect } from 'effect';
-import { runOrThrow } from '../../../vendor/stacki/electron/lib/processRunner';
+import { runOrThrow } from '../../../vendor/webstudio/electron/lib/processRunner';
 
 /** Studio's server refused, did not answer, or answered with something unusable. `cause` is what a caller is thrown. */
 export class StudioServerFailure extends Data.TaggedError('StudioServerFailure')<{ readonly cause: unknown }> {}

@@ -9,10 +9,10 @@
 // 1. A real executable (`.exe`, `.com`) is started as it is.
 // 2. A shim is replaced by what it runs: the package's JavaScript entry (found by reading the shim, or
 //    npm's known place beside it) under a real `node.exe` found beside the shim or on PATH, else under
-//    Stacki's own binary with ELECTRON_RUN_AS_NODE=1. No shell is involved, so a path with spaces or
+//    Webstudio's own binary with ELECTRON_RUN_AS_NODE=1. No shell is involved, so a path with spaces or
 //    non-ASCII characters needs no quoting: Node passes each argument through as one.
 // 3. Only when no entry can be found, `cmd.exe /d /s /c "<shim>" <args>` with a verbatim command line.
-//    Every piece is checked first: the arguments are Stacki's constants (flags and a package name) and
+//    Every piece is checked first: the arguments are Webstudio's constants (flags and a package name) and
 //    must match a short safe alphabet, and the shim path must not hold a character cmd.exe would read
 //    as syntax inside quotes (`"`, `%`, `!`, line breaks). Anything else is refused, never escaped.
 //
@@ -50,7 +50,7 @@ export interface ResolveOptions {
   readonly platform: NodeJS.Platform;
   readonly environment: Readonly<Record<string, string | undefined>>;
   readonly home: string;
-  /** Stacki's own binary: the Node of last resort (with ELECTRON_RUN_AS_NODE). */
+  /** Webstudio's own binary: the Node of last resort (with ELECTRON_RUN_AS_NODE). */
   readonly execPath: string;
   readonly fileSystem: CommandFileSystem;
 }
@@ -105,7 +105,7 @@ export const realFileSystem = (fs: typeof import('node:fs')): CommandFileSystem 
 });
 
 export function nodeMissingMessage(name: string): string {
-  return `${name} was not found. Install Node.js from ${NODE_DOWNLOAD_URL} (it includes npm), restart Stacki, then try again.`; // i18n-ignore: a technical detail interpolated into a translated sentence; it carries a URL and a command name.
+  return `${name} was not found. Install Node.js from ${NODE_DOWNLOAD_URL} (it includes npm), restart Webstudio, then try again.`; // i18n-ignore: a technical detail interpolated into a translated sentence; it carries a URL and a command name.
 }
 
 /** The command Windows can start for `command`; unchanged off Windows. */
@@ -186,7 +186,7 @@ function nodeCommand(entry: string, shim: string, args: readonly string[], optio
     const line = { command: node, args: [entry, ...args] };
     return { command: line, environment: {}, description: describe(line.command, line.args) };
   }
-  // No node.exe anywhere: Stacki's own binary runs the entry as Node.
+  // No node.exe anywhere: Webstudio's own binary runs the entry as Node.
   const line = { command: options.execPath, args: [entry, ...args] };
   assert(line.args[0] === entry, 'nodeCommand: the entry leads the arguments');
   return { command: line, environment: { ELECTRON_RUN_AS_NODE: '1' }, description: `ELECTRON_RUN_AS_NODE=1 ${describe(line.command, line.args)}` };

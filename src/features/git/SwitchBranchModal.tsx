@@ -60,7 +60,7 @@ function SwitchBranchBody({
               <Input
                 autoFocus
                 maxLength={BOUNDARY_LIMITS.textLengthMax}
-                // i18n-ignore: the default commit message Stacki writes into the user's git history stays English.
+                // i18n-ignore: the default commit message Webstudio writes into the user's git history stays English.
                 placeholder={`Update ${from}`}
                 value={message}
                 disabled={working}

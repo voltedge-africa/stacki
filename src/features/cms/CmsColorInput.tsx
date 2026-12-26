@@ -1,4 +1,4 @@
-// A color held as text (`#c63f2a`), chosen with Stacki's own color picker:
+// A color held as text (`#c63f2a`), chosen with Webstudio's own color picker:
 // the swatch opens the style panel's picker, and the text beside it can be
 // typed. A drag in the picker previews in the swatch and is saved on release.
 import ColorSwatch from '../style/components/ColorSwatch';

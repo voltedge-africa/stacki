@@ -1,5 +1,5 @@
 // The project's `.mcp.json` as text with positions, and the edits the MCP tab makes to it. A person's
-// file has its own indentation, key order, extra top-level keys and per-server fields that Stacki does
+// file has its own indentation, key order, extra top-level keys and per-server fields that Webstudio does
 // not know (`timeout`, `oauth`, `disabled`, ...); a change to one server must not disturb any of that.
 // So the file is never re-printed from a value: it is scanned into nodes that remember where in the
 // text they begin and end, and an edit replaces, inserts or deletes exactly one region of the text.
@@ -181,7 +181,7 @@ export function mcpJsonIssues(text: string): readonly McpJsonIssue[] {
 
 /**
  * Applies one change and answers with the whole new text. Only the touched region differs from `text`:
- * an upsert of an existing server rewrites just the fields Stacki manages (`type`, `command`, `args`,
+ * an upsert of an existing server rewrites just the fields Webstudio manages (`type`, `command`, `args`,
  * `env`, `url`, `headers`) and leaves every other field of that entry byte for byte; a change that
  * would not alter the entry returns `text` itself.
  */
@@ -386,7 +386,7 @@ function detectIndent(text: string): string {
 function toData(node: JsonNode, depth = 0): unknown {
   assert(depth <= MCP_LIMITS.depthMax, 'A scanned node is no deeper than the scanner allows');
   if (node.kind === 'scalar') {
-    // eslint-disable-next-line stacki/no-null -- JSON null is data in a project file, not absence
+    // eslint-disable-next-line webstudio/no-null -- JSON null is data in a project file, not absence
     return node.isNull ? null : node.value;
   }
   if (node.kind === 'array') {

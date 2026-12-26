@@ -4,8 +4,8 @@
 import path from 'node:path';
 import type { AstroIntegration } from 'astro';
 import type { Plugin } from 'vite';
-import { markSourceFile } from '../../../vendor/stacki/electron/previewServer/previewMarkers';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { markSourceFile } from '../../../vendor/webstudio/electron/previewServer/previewMarkers';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { BAKE_RUNTIME_DIRECTORY, sectionFences } from './bakeProtocol';
 import { entryPropsMarkup, TemplateOutputs, type TemplateOutput } from './bakeTemplates';
 import { sampleEntryProps } from '../pages/entryPropsSample';
@@ -29,7 +29,7 @@ export function bakeIntegration(options: BakeIntegrationOptions): AstroIntegrati
   assert(path.isAbsolute(options.root), 'The bake root is absolute');
   const templates = new TemplateOutputs(options.root);
   return {
-    name: 'stacki-bake',
+    name: 'webstudio-bake',
     hooks: {
       'astro:routes:resolved': ({ routes }) => {
         templates.resolved(routes);
@@ -68,7 +68,7 @@ function projectFile(id: string, root: string): string | undefined {
 function bakeMarkers(options: BakeIntegrationOptions): Plugin {
   const runtime = `${options.base}${BAKE_RUNTIME_DIRECTORY}`;
   return {
-    name: 'stacki-bake-markers',
+    name: 'webstudio-bake-markers',
     apply: 'build',
     enforce: 'pre',
     load(id: string) {
@@ -98,7 +98,7 @@ function bakeMarkers(options: BakeIntegrationOptions): Plugin {
 // block ends, and a static page could never swap just that block.
 function bakeStyleSections(options: BakeIntegrationOptions): Plugin {
   return {
-    name: 'stacki-bake-style-sections',
+    name: 'webstudio-bake-style-sections',
     apply: 'build',
     // Normal order on purpose: after `vite:css` has inlined `@import`, and before
     // `vite:css-post` wraps the text in a module.

@@ -4,8 +4,8 @@
 // names the problem in its log) and in `astro-studio check-project`, so the three can never disagree about what is valid.
 // A problem is a developer-facing sentence for the person who owns the instance, never shown on the sign-in page.
 // i18n-ignore-file: configuration diagnostics for the instance owner.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
-import { parseQualifiedIdentity, identityProvider, type QualifiedIdentity } from '../../../../vendor/stacki/shared/properties/memberIdentity';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
+import { parseQualifiedIdentity, identityProvider, type QualifiedIdentity } from '../../../../vendor/webstudio/shared/properties/memberIdentity';
 
 export const BUILT_IN_PROVIDER_IDS = ['github', 'access', 'google', 'oidc', 'passkey'] as const;
 export type BuiltInProviderId = (typeof BUILT_IN_PROVIDER_IDS)[number];
@@ -127,7 +127,7 @@ function policy(environment: AuthEnvironment, provider: BuiltInProviderId, probl
 function bootstrap(environment: AuthEnvironment, provider: BuiltInProviderId, problems: string[]): QualifiedIdentity | undefined {
   const raw = text(environment, 'AUTH_BOOTSTRAP_ADMIN');
   if (raw === '') {
-    problems.push(`AUTH_BOOTSTRAP_ADMIN is required: the identity that is admin until .stacki/roles.json names one, such as ${provider}:<identity>.`);
+    problems.push(`AUTH_BOOTSTRAP_ADMIN is required: the identity that is admin until .webstudio/roles.json names one, such as ${provider}:<identity>.`);
     return undefined;
   }
   const parsed = parseQualifiedIdentity(provider === 'google' || provider === 'oidc' || provider === 'access' ? lowerEmailIdentity(raw) : raw);

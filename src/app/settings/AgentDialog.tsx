@@ -1,4 +1,4 @@
-// The New agent and Edit agent dialog of Settings > Agents (AgentsSettings.tsx): one set of fields that Stacki writes as
+// The New agent and Edit agent dialog of Settings > Agents (AgentsSettings.tsx): one set of fields that Webstudio writes as
 // a Claude file and a Codex file, in the app's own modal (Popup), wide enough that no field or placeholder is cut. The
 // modal keeps focus inside it and gives it back to the button that opened it. Escape and Cancel close it, after the
 // custom confirm dialog when something was edited; a press outside never closes it, so a stray click loses no typing.

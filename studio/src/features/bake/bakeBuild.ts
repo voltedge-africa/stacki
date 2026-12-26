@@ -10,14 +10,14 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { record } from '../../shared/validation';
 import { bakeIntegration } from './bakeIntegration';
 import { parseBakedContent, readContent, type BakedContent } from './bakeContent';
 import { parseTemplateOutputs, type TemplateOutput } from './bakeTemplates';
 
-export const BAKE_CHILD_COMMAND = '__stacki-bake-build';
+export const BAKE_CHILD_COMMAND = '__webstudio-bake-build';
 /** A site's build is minutes at most; past this the child is ended and the bake fails. */
 const BUILD_TIMEOUT_MS = 30 * 60_000;
 const PROBE_PAGES_MAX = 2_000;

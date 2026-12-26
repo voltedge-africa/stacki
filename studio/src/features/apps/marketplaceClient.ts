@@ -4,10 +4,10 @@
 // Studio server (appsServer.ts), which fetches the index and the approved
 // downloads. The browser never reaches the index itself; it loads only the
 // reviewed icons the index names.
-import { parseAppSummary, parseAppsResult, type AppSummary, type AppsResult } from '../../../vendor/stacki/shared/properties/apps';
-import { parseReadableAppSummaries } from '../../../vendor/stacki/shared/properties/appFolders';
-import { parseMarketplaceIndex, type MarketplaceIndex } from '../../../vendor/stacki/shared/properties/appMarketplace';
-import { parseAppRepositoryPlaceReply, type AppRepositoryPlaceReply } from '../../../vendor/stacki/shared/properties/appPlace';
+import { parseAppSummary, parseAppsResult, type AppSummary, type AppsResult } from '../../../vendor/webstudio/shared/properties/apps';
+import { parseReadableAppSummaries } from '../../../vendor/webstudio/shared/properties/appFolders';
+import { parseMarketplaceIndex, type MarketplaceIndex } from '../../../vendor/webstudio/shared/properties/appMarketplace';
+import { parseAppRepositoryPlaceReply, type AppRepositoryPlaceReply } from '../../../vendor/webstudio/shared/properties/appPlace';
 import { request } from '../project/projectClient';
 import { readStudioHostVersion } from './appDataClient';
 
@@ -33,6 +33,6 @@ export async function loadAppRepositoryPlace(_projectPath: string, id: string): 
 }
 
 /** This Studio's version, so a marketplace row can say an app needs a newer one; `unknown` when the server cannot say. */
-export async function readStackiVersion(): Promise<string> {
+export async function readWebstudioVersion(): Promise<string> {
   return readStudioHostVersion();
 }

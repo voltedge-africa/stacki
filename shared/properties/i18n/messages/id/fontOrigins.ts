@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts tidak punya proyek web yang diterbitkan dengan ID ini. Periksa ID-nya, lalu terbitkan proyek di fonts.adobe.com.',
   'fontOrigins.adobe.project': 'ID proyek web',
   'fontOrigins.adobe.projectHelp':
-    'Di fonts.adobe.com, buka My Adobe Fonts, lalu Web Projects. ID-nya adalah kode pendek yang tampil di proyekmu. Ini bukan kata sandi: setiap halaman yang memakai proyek itu menampilkannya. Stacki tidak pernah meminta kata sandi Adobe-mu.',
+    'Di fonts.adobe.com, buka My Adobe Fonts, lalu Web Projects. ID-nya adalah kode pendek yang tampil di proyekmu. Ini bukan kata sandi: setiap halaman yang memakai proyek itu menampilkannya. Webstudio tidak pernah meminta kata sandi Adobe-mu.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki tidak bisa membaca penyedia ini, jadi membiarkannya seperti yang tertulis. Ubah di kode.',
+  'fontOrigins.custom': 'Webstudio tidak bisa membaca penyedia ini, jadi membiarkannya seperti yang tertulis. Ubah di kode.',
   'fontOrigins.draft.package': 'Pilih paket asal font ini.',
   'fontOrigins.draft.project': 'Ketik ID proyek web Adobe Fonts-mu.',
   'fontOrigins.freeCommercial': 'Gratis untuk penggunaan komersial',

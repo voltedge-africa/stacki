@@ -174,7 +174,7 @@ test('nested schema collections of any size parse; text is the platform ceiling'
   for (const metadata of metadataCases) {
     assert.doesNotThrow(() => parseField({ ...base, ...metadata }, 'item'));
   }
-  // Text is bounded only by the string: a longer one cannot be built, and Stacki has no product size limit.
+  // Text is bounded only by the string: a longer one cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.attrCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   const longText = 'x'.repeat(1024 * 1024);
   const long = parseField({ ...base, type: longText, doc: longText, hint: longText, default: longText, defaultAsset: longText, options: [longText] }, 'item');

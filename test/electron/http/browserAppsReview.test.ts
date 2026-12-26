@@ -1,6 +1,6 @@
 // Goal: an app is installed from a file with the panel's own controls, in a browser's tab and in the desktop shell's
 // page: the review names what the app may do, Cancel installs nothing, and Install installs it.
-// Method: launchStacki with a zip of one app. In a tab the file is on the person's computer: it is sent with the
+// Method: launchWebstudio with a zip of one app. In a tab the file is on the person's computer: it is sent with the
 // picker's Upload button, its file input filled over DevTools. The shell's page has the system's picker, which the
 // suite answers. What was installed is looked for on disk.
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { test } from 'vite-plus/test';
 import { writeStoredZip } from '#dist/shared/properties/appBundle.js';
 import { editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 
 const MANIFEST = {
   manifestVersion: 1,
@@ -24,7 +24,7 @@ const MANIFEST = {
   permissions: [{ id: 'export', label: 'Export the numbers', default: false }],
 };
 
-const files = { 'stacki-app.json': JSON.stringify(MANIFEST), 'index.html': '<!doctype html><p>heat</p>' };
+const files = { 'webstudio-app.json': JSON.stringify(MANIFEST), 'index.html': '<!doctype html><p>heat</p>' };
 
 /** DevTools' name of an element, in an answer that holds one. */
 function nodeIdOf(answer: unknown): number {
@@ -34,18 +34,18 @@ function nodeIdOf(answer: unknown): number {
 }
 
 test.for(['tab', 'shell'] as const)('in a %s an app’s file is reviewed, then refused or installed', async (client, context) => {
-  const root = longTemporaryFolder('stacki-apps-review-');
+  const root = longTemporaryFolder('webstudio-apps-review-');
   const site = makeSite(root);
   const zip = path.join(root, 'heat-map.zip');
   fs.writeFileSync(zip, writeStoredZip(Object.entries(files).map(([filePath, text]) => ({ path: filePath, bytes: new TextEncoder().encode(text) }))));
-  const stacki = await launchStacki(context, {
+  const webstudio = await launchWebstudio(context, {
     project: site,
     userData: path.join(root, 'data'),
     viewport: EDITOR_VIEWPORT,
     ...(client === 'shell' ? { client, host: { pickerAnswers: [[zip], [zip]] } } : { questions: 'page' }),
   });
-  const { page, send, until } = editorPage(stacki.page);
-  const installed = path.join(site, '.stacki', 'apps', 'heat-map');
+  const { page, send, until } = editorPage(webstudio.page);
+  const installed = path.join(site, '.webstudio', 'apps', 'heat-map');
   const press = async (what: string, button: string): Promise<void> => {
     const found = `[...document.querySelectorAll('button, [role="menuitem"]')].find((element) => ${button})`;
     await until(what, `${found} !== undefined && ${found}.disabled !== true`);
@@ -80,5 +80,5 @@ test.for(['tab', 'shell'] as const)('in a %s an app’s file is reviewed, then r
   await press('it can be accepted', `element.closest('.apps-card') !== null && element.textContent === 'Install'`);
   await until('the app is listed', `document.querySelector('.apps-row-select') !== null`);
   assert.equal(fs.readFileSync(path.join(installed, 'index.html'), 'utf8'), files['index.html']);
-  await stacki.close();
+  await webstudio.close();
 });

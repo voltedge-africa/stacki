@@ -1,4 +1,4 @@
-// The devices of the preview bar, from the project's breakpoints (`.stacki/breakpoints.json`, shared/properties/projectBreakpoints.ts).
+// The devices of the preview bar, from the project's breakpoints (`.webstudio/breakpoints.json`, shared/properties/projectBreakpoints.ts).
 //
 // The bar reads left to right: the `up` breakpoints widest first, Desktop (the base: the full pane width), the `down` breakpoints widest
 // first, then the all-breakpoints canvas. A device is named by its breakpoint's id (`laptop`, `bp-1`), or `desktop`, `canvas` or

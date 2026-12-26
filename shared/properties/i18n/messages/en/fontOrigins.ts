@@ -1,5 +1,5 @@
 // English `fontOrigins` strings: the font providers beyond Google Fonts and Fontsource in Settings > Fonts (an Adobe
-// Fonts web project, a font package, Google Icons, a provider Stacki cannot name). Desktop only: the Fonts screen is
+// Fonts web project, a font package, Google Icons, a provider Webstudio cannot name). Desktop only: the Fonts screen is
 // not in Studio, so Studio's catalogs leave this namespace out (studio/scripts/catalogBundle.ts). Alphabetical. The
 // other locales hold exactly these keys, checked by the compiler and the parity test.
 import type { CatalogOf } from '../../../../core/i18n/catalog';
@@ -9,9 +9,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts has no published web project with this ID. Check the ID, and publish the project on fonts.adobe.com.',
   'fontOrigins.adobe.project': 'Web project ID',
   'fontOrigins.adobe.projectHelp':
-    'On fonts.adobe.com, open My Adobe Fonts, then Web Projects. The ID is the short code shown with your project. It isn’t a password: every page that uses the project shows it. Stacki never asks for your Adobe password.',
+    'On fonts.adobe.com, open My Adobe Fonts, then Web Projects. The ID is the short code shown with your project. It isn’t a password: every page that uses the project shows it. Webstudio never asks for your Adobe password.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234',
-  'fontOrigins.custom': 'Stacki can’t read this provider, so it leaves it as written. Change it in the code.',
+  'fontOrigins.custom': 'Webstudio can’t read this provider, so it leaves it as written. Change it in the code.',
   'fontOrigins.draft.package': 'Choose the package the font comes from.',
   'fontOrigins.draft.project': 'Type the ID of your Adobe Fonts web project.',
   'fontOrigins.freeCommercial': 'Free for commercial use',

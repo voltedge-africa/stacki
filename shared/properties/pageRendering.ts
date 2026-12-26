@@ -75,7 +75,7 @@ export function projectDefaultMode(project: ProjectRendering): RenderingMode | u
   }
 }
 
-// Adapters: the package that lets Astro answer a visit on a host's server. One per host Stacki publishes to, and
+// Adapters: the package that lets Astro answer a visit on a host's server. One per host Webstudio publishes to, and
 // Node for anything else. The call is written into astro.config exactly as Astro's own docs write it.
 
 export const RENDERING_ADAPTERS = ['netlify', 'vercel', 'cloudflare', 'node'] as const;
@@ -108,7 +108,7 @@ export function parseRenderingAdapter(input: unknown): RenderingAdapter {
   return found;
 }
 
-// The hosts Stacki publishes to (publishConfig.ts's providers) and the adapter each one runs.
+// The hosts Webstudio publishes to (publishConfig.ts's providers) and the adapter each one runs.
 const HOST_ADAPTERS: ReadonlyMap<string, RenderingAdapter> = new Map([
   ['netlify', 'netlify'],
   ['vercel', 'vercel'],

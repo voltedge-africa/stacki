@@ -48,7 +48,7 @@ test('query parameter names never need encoding', () => {
 });
 
 test('.env names are private variable names', () => {
-  assert.deepEqual(parseKeyEnvName('STACKI_API_PRODUCTS'), { ok: true, value: 'STACKI_API_PRODUCTS' });
+  assert.deepEqual(parseKeyEnvName('WEBSTUDIO_API_PRODUCTS'), { ok: true, value: 'WEBSTUDIO_API_PRODUCTS' });
   assert.deepEqual(parseKeyEnvName('PUBLIC_SHOP_KEY'), { ok: false, error: 'env-public' });
   for (const bad of ['', 'shop_key', 'SHOP-KEY', '1KEY', 'KEY\n', 'K'.repeat(129)]) {
     assert.deepEqual(parseKeyEnvName(bad), { ok: false, error: 'env-name' }, JSON.stringify(bad));
@@ -67,12 +67,12 @@ test('key values are one line of visible ASCII, within the bound', () => {
   assert.equal(JSON.stringify(refused).includes('secret'), false);
 });
 
-test('a new key gets a free, private STACKI_API_ name', () => {
-  assert.equal(keyEnvNameFor('products', new Set()), 'STACKI_API_PRODUCTS');
-  assert.equal(keyEnvNameFor('blogPosts', new Set()), 'STACKI_API_BLOG_POSTS');
-  assert.equal(keyEnvNameFor('products', new Set(['STACKI_API_PRODUCTS'])), 'STACKI_API_PRODUCTS_2');
-  assert.equal(keyEnvNameFor('products', new Set(['STACKI_API_PRODUCTS', 'STACKI_API_PRODUCTS_2'])), 'STACKI_API_PRODUCTS_3');
-  assert.equal(keyEnvNameFor('', new Set()), 'STACKI_API_KEY');
+test('a new key gets a free, private WEBSTUDIO_API_ name', () => {
+  assert.equal(keyEnvNameFor('products', new Set()), 'WEBSTUDIO_API_PRODUCTS');
+  assert.equal(keyEnvNameFor('blogPosts', new Set()), 'WEBSTUDIO_API_BLOG_POSTS');
+  assert.equal(keyEnvNameFor('products', new Set(['WEBSTUDIO_API_PRODUCTS'])), 'WEBSTUDIO_API_PRODUCTS_2');
+  assert.equal(keyEnvNameFor('products', new Set(['WEBSTUDIO_API_PRODUCTS', 'WEBSTUDIO_API_PRODUCTS_2'])), 'WEBSTUDIO_API_PRODUCTS_3');
+  assert.equal(keyEnvNameFor('', new Set()), 'WEBSTUDIO_API_KEY');
 });
 
 test('each placement round-trips through the descriptor, and sends the key one way only', () => {

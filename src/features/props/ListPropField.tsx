@@ -77,7 +77,7 @@ export function ListPropField(props: {
       )}
       {listProp.setting === 'sort' && <SortSection query={query} fields={fields} randomOrder="unavailable" label={label} onChange={write} />}
       {listProp.setting === 'curated' && (
-        // A builder's export and Stacki's listItems helper both match picks by `data._id`, else the entry id.
+        // A builder's export and Webstudio's listItems helper both match picks by `data._id`, else the entry id.
         <ItemsSection query={query} catalog={catalog} projectPath={props.projectPath} ids="export" label={label} onChange={write} />
       )}
     </div>

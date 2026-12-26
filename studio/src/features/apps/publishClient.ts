@@ -3,10 +3,10 @@
 // Studio through scripts/shared-source.json), over HTTP to the Studio server
 // (appsServer.ts). Studio holds no GitHub sign-in, so the server reads public
 // repositories and the marketplace, and answers that creating or changing a
-// repository needs Stacki Desktop. Every reply is parsed before a component sees it.
-import { parseAppSummary, parseAppsResult, type AppGitHubSource, type AppSummary, type AppsResult } from '../../../vendor/stacki/shared/properties/apps';
-import { parseAppSecretScan, type AppSecretScan } from '../../../vendor/stacki/shared/properties/appSecrets';
-import { parseAppSettingValuesReply, type AppSettingValues } from '../../../vendor/stacki/shared/properties/appSettings';
+// repository needs Webstudio Desktop. Every reply is parsed before a component sees it.
+import { parseAppSummary, parseAppsResult, type AppGitHubSource, type AppSummary, type AppsResult } from '../../../vendor/webstudio/shared/properties/apps';
+import { parseAppSecretScan, type AppSecretScan } from '../../../vendor/webstudio/shared/properties/appSecrets';
+import { parseAppSettingValuesReply, type AppSettingValues } from '../../../vendor/webstudio/shared/properties/appSettings';
 import {
   parseAppRepositoryStatus,
   parseAppShareOutcome,
@@ -23,7 +23,7 @@ import {
   type MarketplacePrecheck,
   type MarketplaceSubmission,
   type MarketplaceSubmissionOutcome,
-} from '../../../vendor/stacki/shared/properties/appPublish';
+} from '../../../vendor/webstudio/shared/properties/appPublish';
 import { request } from '../project/projectClient';
 
 async function post(url: string, body: unknown): Promise<unknown> {

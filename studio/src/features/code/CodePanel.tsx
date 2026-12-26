@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import StackiCodePanel from '../../../vendor/stacki/src/features/code/CodePanel';
-import CodeEditor from '../../../vendor/stacki/src/ui/CodeEditor';
-import { languageFor } from '../../../vendor/stacki/src/ui/codeLines';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
+import WebstudioCodePanel from '../../../vendor/webstudio/src/features/code/CodePanel';
+import CodeEditor from '../../../vendor/webstudio/src/ui/CodeEditor';
+import { languageFor } from '../../../vendor/webstudio/src/ui/codeLines';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
 import { parsePage } from '../source/source';
 import type { SharedDocument } from '../collaboration/useDocument';
 
@@ -30,7 +30,7 @@ export function CodePanel({ document, selected, select, openComponent }: Props) 
   return (
     <div className="studio-code-panel code-panel">
       {astro ? (
-        <StackiCodePanel
+        <WebstudioCodePanel
           source={source}
           relativePath={document.file}
           model={model}

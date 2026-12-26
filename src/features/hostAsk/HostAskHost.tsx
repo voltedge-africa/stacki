@@ -26,7 +26,7 @@ function openBeside(url: string): HostAnswer {
     // i18n-ignore: read by the server only, which then opens the page another way.
     return { kind: 'failed', message: 'The browser did not open a new tab.' };
   }
-  // oxlint-disable-next-line stacki/no-null -- the browser disowns an opener for null and nothing else.
+  // oxlint-disable-next-line webstudio/no-null -- the browser disowns an opener for null and nothing else.
   opened.opener = null;
   opened.location.href = url;
   return { kind: 'opened' };

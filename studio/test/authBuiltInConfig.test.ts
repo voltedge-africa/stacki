@@ -15,7 +15,7 @@ import {
 import { createEditorPolicy } from '../src/features/auth/providers/editorPolicy';
 import { createRolesSource, parseRolesState, ROLES_SOURCE_LIMITS, type RolesSource, type RolesState } from '../src/features/auth/providers/rolesSource';
 import { createRateLimiter, RATE_LIMITS, clientKey } from '../src/features/auth/providers/rateLimit';
-import { parseQualifiedIdentity } from '../vendor/stacki/shared/properties/memberIdentity';
+import { parseQualifiedIdentity } from '../vendor/webstudio/shared/properties/memberIdentity';
 import type { Principal } from '../src/features/auth/authProvider';
 
 const google = { GOOGLE_CLIENT_ID: 'id.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'secret', AUTH_BOOTSTRAP_ADMIN: 'google:Me@Example.com' };

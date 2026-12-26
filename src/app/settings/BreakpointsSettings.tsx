@@ -1,4 +1,4 @@
-// Settings → Breakpoints: the breakpoints the preview bar jumps to, kept in the project's tracked `.stacki/breakpoints.json`
+// Settings → Breakpoints: the breakpoints the preview bar jumps to, kept in the project's tracked `.webstudio/breakpoints.json`
 // (shared/properties/projectBreakpoints.ts) so Desktop and Studio read the same ones. One card per breakpoint in the bar's order: the
 // wider ones (`width >= X`), Desktop (full width, fixed), then the narrower ones (`width < X`), each led by the icon the bar draws
 // for it, with its name, the query it stands for (live as it is typed), the value field (rem, or px; a bare number is px) over the

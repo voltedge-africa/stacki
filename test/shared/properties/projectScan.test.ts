@@ -143,7 +143,7 @@ test('negative space: wrong entry shapes fail with pinned messages', () => {
 });
 
 test('bounds: entry counts are the platform ceiling, so a large scan is accepted', () => {
-  // An array longer than these bounds cannot be built, and Stacki has no product size limit.
+  // An array longer than these bounds cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.scanEntriesMax, PLATFORM_LIMITS.arrayLengthMax);
   assert.equal(LIMITS.scanFoldersMax, PLATFORM_LIMITS.arrayLengthMax);
   const page = goodScan.pages[0];

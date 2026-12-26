@@ -54,7 +54,7 @@ export const designModePl: DesignCatalog = {
   'unlink.busy': 'Strona wciąż się aktualizuje. Spróbuj odłączyć ponownie za chwilę.',
   'unlink.notInstance': 'Odłączyć można tylko komponent umieszczony na tej stronie.',
   'unlink.inList': 'Ten komponent jest powtarzany przez listę, więc nie można go odłączyć osobno.',
-  'unlink.unreadable': 'Stacki nie udało się odczytać pliku tego komponentu, więc nie został odłączony.',
+  'unlink.unreadable': 'Webstudio nie udało się odczytać pliku tego komponentu, więc nie został odłączony.',
   'unlink.notSame': 'Odłączenie zmieniłoby wygląd tego komponentu, więc pozostał bez zmian.',
   'unlink.notRendered': 'Ten komponent nic nie wyświetla na tej stronie, więc nie ma czego odłączać.',
   'unlink.script': 'Ten komponent uruchamia własny skrypt, który przepadłby w zwykłych elementach, więc nie można go odłączyć.',

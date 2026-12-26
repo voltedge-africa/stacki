@@ -4,8 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { instanceCounts, instancesIn } from '../vendor/stacki/electron/properties/componentUsage';
-import { LIMITS, PLATFORM_LIMITS } from '../vendor/stacki/shared/core/limits';
+import { instanceCounts, instancesIn } from '../vendor/webstudio/electron/properties/componentUsage';
+import { LIMITS, PLATFORM_LIMITS } from '../vendor/webstudio/shared/core/limits';
 
 const file = path.resolve('/project/src/pages/index.astro');
 const card = path.resolve('/project/src/components/Card.astro');

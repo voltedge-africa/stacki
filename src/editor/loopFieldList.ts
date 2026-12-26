@@ -3,8 +3,8 @@
 // opened and a list field inside its items chosen (LoopSourcePicker.tsx);
 // the loop then goes over that field of every item, in the collection's order:
 //
-//   const campusPastors = (await getCollection("campus")).flatMap((entry) => entry.data?.pastors ?? []); // stacki:query
-//   const campusPastors = await sanityClient.fetch("*[_type == \"campus\"].pastors[]->"); // stacki:query
+//   const campusPastors = (await getCollection("campus")).flatMap((entry) => entry.data?.pastors ?? []); // webstudio:query
+//   const campusPastors = await sanityClient.fetch("*[_type == \"campus\"].pastors[]->"); // webstudio:query
 //
 // A Sanity list of references is followed (`->`), so the loop gets the
 // documents themselves rather than pointers to them. This module writes those

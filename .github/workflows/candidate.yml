@@ -40,7 +40,7 @@ permissions:
   contents: read
 
 # onnxruntime-node (through @huggingface/transformers) downloads its CUDA 12 providers from NuGet on every Linux x64
-# install. Stacki runs the speech model on onnxruntime-web and loads none of them; the download made every install
+# install. Webstudio runs the speech model on onnxruntime-web and loads none of them; the download made every install
 # depend on a host outside the npm registry, and one timeout failed a whole Check job (run 47051254279).
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -114,7 +114,7 @@ jobs:
         run: node dist/scripts/release/macUpdateMetadata.js
       # The signed, notarized app for this runner's architecture starts and works (packagedSmoke.ts).
       - name: Start the packaged app
-        run: node dist/scripts/release/packagedSmoke.js "release/mac-arm64/Stacki.app/Contents/MacOS/Stacki"
+        run: node dist/scripts/release/packagedSmoke.js "release/mac-arm64/Webstudio.app/Contents/MacOS/Webstudio"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: candidate-mac
@@ -158,19 +158,19 @@ jobs:
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-      # "Stacki Setup X.Y.Z.exe" becomes "Stacki-Setup-X.Y.Z.exe", the name latest.yml gives it.
+      # "Webstudio Setup X.Y.Z.exe" becomes "Webstudio-Setup-X.Y.Z.exe", the name latest.yml gives it.
       - run: node --experimental-strip-types scripts/release/candidate.mts --stage=normalize --directory=release
       # The installer installs silently into a known folder, and the installed app starts and works
       # (packagedSmoke.ts). /D must be the last argument and unquoted (NSIS).
       - name: Install and start the packaged app
         shell: pwsh
         run: |
-          $installer = Get-ChildItem release -Filter 'Stacki-Setup-*.exe' | Select-Object -First 1
+          $installer = Get-ChildItem release -Filter 'Webstudio-Setup-*.exe' | Select-Object -First 1
           if ($null -eq $installer) { throw 'no installer in release/' }
-          $target = Join-Path $env:RUNNER_TEMP 'StackiSmoke'
+          $target = Join-Path $env:RUNNER_TEMP 'WebstudioSmoke'
           $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S', "/D=$target" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "the installer exited $($process.ExitCode)" }
-          node dist/scripts/release/packagedSmoke.js (Join-Path $target 'Stacki.exe')
+          node dist/scripts/release/packagedSmoke.js (Join-Path $target 'Webstudio.exe')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
@@ -217,9 +217,9 @@ jobs:
         run: |
           sudo apt-get update || { sleep 15; sudo apt-get update; }
           sudo apt-get install --yes ./release/*.deb || { sleep 15; sudo apt-get update && sudo apt-get install --yes ./release/*.deb; }
-          test "$(stat -c '%u:%g:%a' /opt/Stacki/chrome-sandbox)" = '0:0:4755'
-          test "$(cat /opt/Stacki/resources/package-type)" = deb
-          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Stacki/stacki
+          test "$(stat -c '%u:%g:%a' /opt/Webstudio/chrome-sandbox)" = '0:0:4755'
+          test "$(cat /opt/Webstudio/resources/package-type)" = deb
+          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Webstudio/webstudio
       - name: Test portable AppImage payload and launcher
         run: |
           cd release
@@ -269,8 +269,8 @@ jobs:
         run: |
           sudo apt-get update || { sleep 15; sudo apt-get update; }
           sudo apt-get install --yes ./release/*.deb
-          test "$(stat -c '%u:%g:%a' /opt/Stacki/chrome-sandbox)" = '0:0:4755'
-          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Stacki/stacki
+          test "$(stat -c '%u:%g:%a' /opt/Webstudio/chrome-sandbox)" = '0:0:4755'
+          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Webstudio/webstudio
 
   build-studio:
     needs: plan
@@ -300,7 +300,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: candidate-studio
-          path: studio/release/stacki-studio-*.json
+          path: studio/release/webstudio-studio-*.json
           if-no-files-found: error
           retention-days: 14
       # The stacki.build demo is optional: a failure here must never hold back a

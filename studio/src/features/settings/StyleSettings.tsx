@@ -1,9 +1,9 @@
 import { spacingHover } from '../preview/spacingHover';
 import { LockedSettings } from './LockedSettings';
 import { useEffect, useMemo } from 'react';
-import StylePanel from '../../../vendor/stacki/src/features/style/StylePanel';
-import PanelBoundary from '../../../vendor/stacki/src/ui/PanelBoundary';
-import { parsePageTree } from '../../../vendor/stacki/shared/page/pageNode';
+import StylePanel from '../../../vendor/webstudio/src/features/style/StylePanel';
+import PanelBoundary from '../../../vendor/webstudio/src/ui/PanelBoundary';
+import { parsePageTree } from '../../../vendor/webstudio/shared/page/pageNode';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { nodeTextEdit } from './settingsEdits';
 import { attributeEdit } from '../source/source';
@@ -12,7 +12,7 @@ import { addStyleBlockSource } from './styleBlockEdit';
 import type { ParserNode } from '../source/source';
 import type { OutlineState } from '../preview/outlineState';
 import { pathFor } from '../project/previewSelection';
-import type { LengthUnit } from '../../../vendor/stacki/shared/properties/lengthUnit';
+import type { LengthUnit } from '../../../vendor/webstudio/shared/properties/lengthUnit';
 
 export function StyleSettings({
   document,

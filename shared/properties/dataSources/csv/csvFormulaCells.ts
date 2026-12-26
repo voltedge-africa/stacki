@@ -1,6 +1,6 @@
 // Cells a spreadsheet app might run as a formula ("CSV injection").
 //
-// Stacki never changes these values: the file is the site's data, and `=SUM(A1)` may be exactly
+// Webstudio never changes these values: the file is the site's data, and `=SUM(A1)` may be exactly
 // what a person typed. Rewriting it on save (the usual `'` prefix) would corrupt the data and
 // still not protect anyone who opens the file elsewhere. Instead the interface marks such cells
 // with a tip ("Spreadsheet apps may treat this as a formula."), and a later export can warn.

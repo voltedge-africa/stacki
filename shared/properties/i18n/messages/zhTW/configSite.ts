@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': '這裡的檔案會原樣複製到網站，例如 favicon.ico 或 robots.txt。',
   'configSite.redirectsHelp': '把訪客轉到其他頁面的位址。',
   'configSite.root': '專案資料夾',
-  'configSite.rootHelp': 'Astro 視為專案的資料夾。Stacki 從專案自己的資料夾開啟專案。',
+  'configSite.rootHelp': 'Astro 視為專案的資料夾。Webstudio 從專案自己的資料夾開啟專案。',
   'configSite.scopedStyleStrategy': '元件樣式方式',
   'configSite.scopedStyleStrategy.attribute': '資料屬性',
   'configSite.scopedStyleStrategy.class': '類別名稱',

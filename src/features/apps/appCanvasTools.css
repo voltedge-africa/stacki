@@ -1,6 +1,6 @@
-/* Canvas tools for Stacki Apps (AppOverlayLayer.tsx): the count bubble crowded
+/* Canvas tools for Webstudio Apps (AppOverlayLayer.tsx): the count bubble crowded
    labels collapse into, the list it opens, and the chip that says an app is
-   capturing canvas clicks. Fills, never borders, like the rest of Stacki. */
+   capturing canvas clicks. Fills, never borders, like the rest of Webstudio. */
 .app-overlay-cluster {
   width: 0;
   height: 0;

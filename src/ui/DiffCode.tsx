@@ -1,6 +1,6 @@
 // The code of one diff row: colored as its file's language, with the words the comparison marked (ui/diffWords.ts)
 // on a stronger wash. The row around it (numbers, sign, the added or deleted color) is the caller's, drawn with the
-// `history-diff-*` classes every diff in Stacki shares.
+// `history-diff-*` classes every diff in Webstudio shares.
 import { CodeTokens } from './CodeBlock';
 import type { CodeLine } from './codeLines';
 import { markTokens, type CharRange } from './diffWords';

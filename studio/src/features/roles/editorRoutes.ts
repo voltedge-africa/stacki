@@ -3,8 +3,8 @@
 // the options take away, and the gate asks `can()`. Two things a feature cannot
 // say are checked here: a read only role writes nothing at all, and a limited role
 // may not write page markup through a route that takes a whole file from the browser.
-import { CLIENT_ROLE_ID, DEFAULT_PROJECT_ROLES, roleViewOf, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { EDITOR_PARTS, effectiveEditorOff, limitsEditing, readOnlyEditor } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { CLIENT_ROLE_ID, DEFAULT_PROJECT_ROLES, roleViewOf, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { EDITOR_PARTS, effectiveEditorOff, limitsEditing, readOnlyEditor } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { record, sourcePath, string } from '../../shared/validation';
 import { roleRefusal } from './documentAccess';
 
@@ -25,7 +25,7 @@ const READ_ONLY_POSTS: ReadonlySet<string> = new Set([
 const STYLESHEET = /\.(?:css|scss|sass|less)$/i;
 
 /**
- * The role a hosted person gets when `.stacki/roles.json` cannot be read but was
+ * The role a hosted person gets when `.webstudio/roles.json` cannot be read but was
  * using editing options: the built-in Client with everything on the page off. For
  * any other unreadable file the plain Client role stands, as before: undefined.
  */

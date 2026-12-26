@@ -28,7 +28,7 @@ test('every other URL is left alone', () => {
   assert.equal(assetSiteURL('/demo/site/og-image.png', ORIGIN, resolve), undefined);
   assert.equal(assetSiteURL('/studio/api/assets', ORIGIN, resolve), undefined);
   assert.equal(assetSiteURL('https://elsewhere.test/studio/api/asset?file=public%2Fa.png', ORIGIN, resolve), undefined);
-  assert.equal(assetSiteURL('stacki-asset://local/a.png', ORIGIN, resolve), undefined);
+  assert.equal(assetSiteURL('webstudio-asset://local/a.png', ORIGIN, resolve), undefined);
 });
 
 test('font sources are rewritten inside url()', () => {

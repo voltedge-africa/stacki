@@ -11,7 +11,7 @@ import {
   canvasContextSelection,
   type CanvasPageContext,
 } from '../../shared/properties/canvasPageContext';
-import { instanceVariables, pageDefinitions, pageScripts, pageSheets, stackiOwned, type CanvasInstanceQuery } from './frameCanvasPage';
+import { instanceVariables, pageDefinitions, pageScripts, pageSheets, webstudioOwned, type CanvasInstanceQuery } from './frameCanvasPage';
 
 export function answerCanvasContext(): void {
   window.addEventListener('message', (event: MessageEvent<unknown>) => {
@@ -66,13 +66,13 @@ function elementAttributes(element: Element): Readonly<Record<string, string>> {
 }
 
 // The page's inline styles as it rendered them, in its <head> and its <body> (a component's `<style is:inline>`). Left
-// out: the dev server's stylesheets (the canvas loads them by address, pageSheets), Stacki's (an id or attribute of its
+// out: the dev server's stylesheets (the canvas loads them by address, pageSheets), Webstudio's (an id or attribute of its
 // own) and a canvas page's chrome, so a canvas opened from a canvas does not copy its frames' styles; and a style
 // inside an SVG definition, which comes with it.
 function inlineStyles(document: Document): readonly string[] {
   const styles: string[] = [];
   for (const style of Array.from(document.querySelectorAll('style'))) {
-    if (style.hasAttribute('data-vite-dev-id') || stackiOwned(style) || style.closest('svg') !== null) {
+    if (style.hasAttribute('data-vite-dev-id') || webstudioOwned(style) || style.closest('svg') !== null) {
       continue;
     }
     const css = style.textContent ?? '';

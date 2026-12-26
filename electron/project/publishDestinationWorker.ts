@@ -194,7 +194,7 @@ function productionSection(authored: Table): Table | undefined {
 
 /**
  * Whether the Wrangler file's top level may be production's. It is when production is a Worker, and when production is
- * GitHub or a custom host, where Cloudflare may be building it from this file. It is not when Stacki deploys production
+ * GitHub or a custom host, where Cloudflare may be building it from this file. It is not when Webstudio deploys production
  * to another provider.
  */
 function topLevelIsProduction(production: PublishConfig): boolean {

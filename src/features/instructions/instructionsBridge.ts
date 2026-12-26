@@ -1,7 +1,7 @@
 // The Instructions panel's calls to main (shared/properties/instructions.ts): each
 // payload is checked before it leaves and each answer is parsed before use. The
 // hidden paths travel through the project metadata bridge, like every tracked
-// `.stacki/` setting, so Desktop and Studio read and write them the same way.
+// `.webstudio/` setting, so Desktop and Studio read and write them the same way.
 import { parseIpcPayload } from '../../../shared/ipc/ipcPayloads';
 import { list, pathText, record } from '../../../shared/core/boundary';
 import {

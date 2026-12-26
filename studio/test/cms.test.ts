@@ -1,4 +1,4 @@
-// Exercise the actual Stacki handlers through HTTP and shared rooms. Round trips
+// Exercise the actual Webstudio handlers through HTTP and shared rooms. Round trips
 // must preserve untouched source, reject stale revisions, and retain schema data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,8 +6,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cmsFixture } from './cmsFixture';
 import { record } from '../src/shared/validation';
-import { parseCmsFiles } from '../vendor/stacki/src/features/cms/cmsPanelBridge';
-import { parseContentEntries } from '../vendor/stacki/src/features/content/contentViewBridge';
+import { parseCmsFiles } from '../vendor/webstudio/src/features/cms/cmsPanelBridge';
+import { parseContentEntries } from '../vendor/webstudio/src/features/content/contentViewBridge';
 
 const page = 'src/pages/index.astro';
 const original = '---\r\n// Keep this comment.\r\nconst title = "Welcome";\r\nconst items = [{ name: "First", count: 2 }];\r\n---\r\n<h1>{title}</h1>\r\n';

@@ -1,10 +1,10 @@
 // An error whose English text travels with a reference to the same sentence, so the editor that receives it over the wire can show it in
 // the person's language (docs/i18n-playbook.md section 7). The server has no language of its own; `message` stays for older readers and logs.
-import { messageRef, englishText, type TypedMessageRef, type MessageKey } from '../../vendor/stacki/shared/properties/i18n/messageRef';
-import { problemOf } from '../../vendor/stacki/shared/properties/describedError';
-import { referenceOfError } from '../../vendor/stacki/shared/core/i18n/referencedMessage';
-import type { MessageRef } from '../../vendor/stacki/shared/core/i18n/messageReference';
-import type { MessageParams } from '../../vendor/stacki/shared/core/i18n/catalog';
+import { messageRef, englishText, type TypedMessageRef, type MessageKey } from '../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { problemOf } from '../../vendor/webstudio/shared/properties/describedError';
+import { referenceOfError } from '../../vendor/webstudio/shared/core/i18n/referencedMessage';
+import type { MessageRef } from '../../vendor/webstudio/shared/core/i18n/messageReference';
+import type { MessageParams } from '../../vendor/webstudio/shared/core/i18n/catalog';
 
 export class ReferencedError extends Error {
   readonly messageRef: TypedMessageRef;

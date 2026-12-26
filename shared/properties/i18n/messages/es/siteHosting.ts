@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Dónde publicas',
-  'siteHosting.adapterOther': 'Este adaptador no es de los que instala Stacki, así que se conserva tal como está escrito. Cámbialo en el código.',
+  'siteHosting.adapterOther': 'Este adaptador no es de los que instala Webstudio, así que se conserva tal como está escrito. Cámbialo en el código.',
   'siteHosting.done.adapter': 'Adaptador de alojamiento cambiado a {adapter}.',
   'siteHosting.done.adapterServer': 'Se añadió {adapter}. Ahora las páginas se crean en cada visita, salvo que indiquen otra cosa.',
   'siteHosting.done.mode': 'Modo de alojamiento cambiado a {mode}.',
   'siteHosting.done.noAdapter': 'Se quitó el adaptador de alojamiento.',
-  'siteHosting.error.adapterOther': 'El adaptador de este sitio no es de los que instala Stacki. Cámbialo en el código.',
+  'siteHosting.error.adapterOther': 'El adaptador de este sitio no es de los que instala Webstudio. Cámbialo en el código.',
   'siteHosting.error.changed': 'astro.config ha cambiado desde esta revisión. Elige de nuevo para ver lo más reciente.',
-  'siteHosting.error.configCode': '{file} está escrito de una forma que Stacki no puede cambiar con seguridad. Cambia el alojamiento en el código.',
+  'siteHosting.error.configCode': '{file} está escrito de una forma que Webstudio no puede cambiar con seguridad. Cambia el alojamiento en el código.',
   'siteHosting.error.install': 'No se pudo instalar el paquete {package}, así que no se cambió nada.',
   'siteHosting.error.noConfig': 'Este sitio no tiene ningún archivo astro.config que cambiar.',
   'siteHosting.error.remove': 'No se pudo quitar el paquete {package}, así que sigue instalado. Quítalo en Paquetes.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'Deshacer devuelve astro.config a como estaba.',
   'siteHosting.review.undoInstalled': 'Deshacer devuelve astro.config a como estaba. El paquete sigue instalado.',
   'siteHosting.review.undoRemoved': 'Deshacer devuelve astro.config a como estaba, pero no el paquete quitado: añádelo de nuevo en Paquetes.',
-  'siteHosting.unavailable': 'El alojamiento se cambia en Stacki Desktop.',
+  'siteHosting.unavailable': 'El alojamiento se cambia en Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Cambiar adaptador de alojamiento',
   'siteHosting.undo.mode': 'Cambiar modo de alojamiento',
 } as const satisfies CatalogOf<MessageKey>;

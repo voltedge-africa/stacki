@@ -1,4 +1,4 @@
-// Guessing the delimiter from the first rows, for files nobody told Stacki about.
+// Guessing the delimiter from the first rows, for files nobody told Webstudio about.
 //
 // Each candidate tokenizes the same prefix (quote-aware, so a comma inside a quoted cell is not
 // counted). The winner is the candidate whose rows most often agree on one field count above one;

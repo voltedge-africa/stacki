@@ -16,7 +16,7 @@
 //
 // The folder is removed on every path out, the links first so removal can
 // never reach through one into the checkout. A process killed outright leaves
-// it in the system's temporary folder, named stacki-staged-*.
+// it in the system's temporary folder, named webstudio-staged-*.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,7 +33,7 @@ const AGENT_WORKTREES = /^\.claude\//;
 /** Runs `check` with the root of a temporary folder that holds the staged tree, and removes the folder afterwards. */
 export function withStagedTree<Result>(root: string, check: (stagedRoot: string) => Result): Result {
   assert(path.isAbsolute(root), 'withStagedTree: the root is absolute');
-  const stagedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-staged-'));
+  const stagedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-staged-'));
   const links: string[] = [];
   try {
     // The trailing separator makes the prefix a folder: git joins prefix and path as text.

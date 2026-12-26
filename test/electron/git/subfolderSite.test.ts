@@ -23,7 +23,7 @@ function commit(directory: string, message: string): string {
 }
 
 function monorepo(context: TestContext) {
-  const { root } = buildProject({ 'README.md': 'one\n', 'apps/api/server.js': 'api\n' }, 'stacki-subfolder-');
+  const { root } = buildProject({ 'README.md': 'one\n', 'apps/api/server.js': 'api\n' }, 'webstudio-subfolder-');
   context.onTestFinished(() => removeProject(root));
   run(root, ['init', '-q', '-b', 'main', '.']);
   run(root, ['config', 'core.autocrlf', 'false']);

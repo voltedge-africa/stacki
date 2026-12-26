@@ -16,12 +16,12 @@ function release() {
     format: 1,
     version: '1.2.3',
     files: [
-      { path: 'package.json', content: '{"name":"@stacki/studio","version":"1.2.3"}' },
+      { path: 'package.json', content: '{"name":"@webstudio/studio","version":"1.2.3"}' },
       { path: 'package-lock.json', content: '{}' },
       { path: 'Dockerfile', content: 'FROM node:22' },
       { path: 'scripts/build.ts', content: 'export {};' },
       { path: 'src/shared/release.json', content: '{"version":"1.2.3"}' },
-      { path: 'vendor/stacki/LICENSE', content: 'MIT' },
+      { path: 'vendor/webstudio/LICENSE', content: 'MIT' },
       { path: 'templates/cloudflare/wrangler.jsonc', content: '{"name":"your-studio"}' },
     ],
   });
@@ -31,15 +31,15 @@ test('development setup uses its matching bundle without network', async () => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
     assert.fail('Development setup must not depend on a published release');
   });
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-development-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-development-'));
   const environment = { kind: 'development', appPath: root } as const;
   try {
     await assert.rejects(automaticStudio('1.2.3', environment), /npm run studio:release/);
     const directory = path.join(root, 'studio/release');
     await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, 'stacki-studio-1.2.3.json'), JSON.stringify(release()));
+    await writeFile(path.join(directory, 'webstudio-studio-1.2.3.json'), JSON.stringify(release()));
     assert.deepEqual(await automaticStudio('1.2.3', environment), release());
-    await writeFile(path.join(directory, 'stacki-studio-1.2.4.json'), JSON.stringify(release()));
+    await writeFile(path.join(directory, 'webstudio-studio-1.2.4.json'), JSON.stringify(release()));
     await assert.rejects(automaticStudio('1.2.4', environment), /version does not match/);
     await assert.rejects(automaticStudio('../1.2.3', environment));
   } finally {
@@ -50,7 +50,7 @@ test('development setup uses its matching bundle without network', async () => {
 test('packaged setup downloads the exact release and reports missing bundles', async () => {
   const download = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = String(input);
-    assert.equal(url, 'https://github.com/flowtricks/stacki-releases/releases/download/v1.2.3/' + 'stacki-studio-1.2.3.json');
+    assert.equal(url, 'https://github.com/flowtricks/stacki-releases/releases/download/v1.2.3/' + 'webstudio-studio-1.2.3.json');
     return new Response(JSON.stringify(release()), { status: 200 });
   });
   assert.deepEqual(await automaticStudio('1.2.3', { kind: 'packaged' }), release());
@@ -59,7 +59,7 @@ test('packaged setup downloads the exact release and reports missing bundles', a
 });
 
 test('fresh setup activates validated files and refuses a second install', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-setup-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-setup-'));
   try {
     await writeFile(path.join(root, 'website.txt'), 'Website stays intact');
     assert.equal((await studioStatus(root, '1.2.3')).kind, 'missing');
@@ -86,7 +86,7 @@ test('fresh setup activates validated files and refuses a second install', async
 });
 
 test('failed setup leaves the project without an installed Studio', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-failure-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-failure-'));
   try {
     await assert.rejects(
       installNewRelease(path.join(root, 'studio'), release(), async () => {
@@ -95,7 +95,7 @@ test('failed setup leaves the project without an installed Studio', async () => 
       /Build failed/,
     );
     await assert.rejects(access(path.join(root, 'studio')));
-    await assert.rejects(access(path.join(root, '.stacki-studio/update.lock')));
+    await assert.rejects(access(path.join(root, '.webstudio-studio/update.lock')));
     await mkdir(path.join(root, 'studio'));
     assert.equal((await studioStatus(root, '1.2.3')).kind, 'blocked');
   } finally {
@@ -104,7 +104,7 @@ test('failed setup leaves the project without an installed Studio', async () => 
 });
 
 test('setup rejects symlink targets and invalid local bundles', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-boundary-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-boundary-'));
   try {
     await mkdir(path.join(root, 'elsewhere'));
     await symlink(path.join(root, 'elsewhere'), path.join(root, 'studio'), 'junction');

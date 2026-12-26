@@ -1,6 +1,6 @@
 import { readWorkspaceId } from '../project/projectIdentity';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parseIpcPayload } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
+import { parseIpcPayload } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
 import type { NativeRepository } from '../github/nativeRepository';
 import type { createRooms } from '../collaboration/rooms';
 import { GitWorkspace, type GitWorkspaceState } from './gitWorkspace';
@@ -15,14 +15,14 @@ import {
   pullGitWorkspace,
   unparkGitWorkspace,
 } from './gitWorkspaceActions';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { requestRole } from '../roles/serverAccess';
 import { assertMergeResolutions } from '../roles/writeRules';
 import { gitWorkspaceRun } from './gitWorkspaceObjects';
 import { restoreGitWorkspaceFile } from './gitWorkspaceRestoreFile';
 import { record } from '../../shared/validation';
 import { ReferencedError, errorWire } from '../../shared/referencedError';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 /** The one Git workspace of a project: the Git panel's routes and following GitHub share its queue and review state. */
 export function studioGitWorkspace(root: string, repository: Pick<NativeRepository, 'historyConnection'> | undefined): GitWorkspace {
@@ -89,7 +89,7 @@ async function runGitWorkspaceCommand(
       return workspace.incoming(state);
     case 'commit': {
       const input = parseIpcPayload('git:commit', data);
-      return workspace.commit(state, input.message ?? 'Update from Stacki', input.paths);
+      return workspace.commit(state, input.message ?? 'Update from Webstudio', input.paths);
     }
     case 'checkout':
       return applyGitWorkspaceChange(state, rooms, await switchGitWorkspace(state, parseIpcPayload('git:checkout', data)));

@@ -6,7 +6,7 @@
 // over a newer one) is checked without trusting the actor's own bookkeeping.
 //
 // Locks are advisory, as on the real disk: the fake's outside writers ignore
-// them (an editor, git), and a cooperating writer (another Stacki) is modelled
+// them (an editor, git), and a cooperating writer (another Webstudio) is modelled
 // by holding the next lock attempt. A crashed actor's lock is broken by the
 // world, as the real disk breaks a lock whose owner process is gone.
 import { assert } from '#dist/shared/core/assert.js';

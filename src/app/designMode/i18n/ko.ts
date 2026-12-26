@@ -53,7 +53,7 @@ export const designModeKo: DesignCatalog = {
   'unlink.busy': '페이지가 아직 업데이트 중입니다. 잠시 후 다시 연결을 해제해 보세요.',
   'unlink.notInstance': '이 페이지에 배치한 컴포넌트만 연결을 해제할 수 있습니다.',
   'unlink.inList': '이 컴포넌트는 목록에서 반복되므로 따로 연결을 해제할 수 없습니다.',
-  'unlink.unreadable': 'Stacki가 이 컴포넌트의 파일을 읽지 못해 연결을 해제하지 않았습니다.',
+  'unlink.unreadable': 'Webstudio가 이 컴포넌트의 파일을 읽지 못해 연결을 해제하지 않았습니다.',
   'unlink.notSame': '연결을 해제하면 이 컴포넌트의 모양이 달라지므로 그대로 두었습니다.',
   'unlink.notRendered': '이 컴포넌트는 이 페이지에 아무것도 표시하지 않으므로 해제할 것이 없습니다.',
   'unlink.script': '이 컴포넌트는 자체 스크립트를 실행하며, 일반 요소로 바꾸면 스크립트가 사라지므로 연결을 해제할 수 없습니다.',

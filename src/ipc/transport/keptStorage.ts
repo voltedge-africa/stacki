@@ -16,7 +16,7 @@
 import type { PreferenceChange } from '../../../shared/ipc/keptPreferences';
 import { isKeptPreference } from '../../../shared/ipc/keptPreferences';
 
-const MET_KEY = 'stacki-server-storage';
+const MET_KEY = 'webstudio-server-storage';
 /** A panel being dragged writes its width many times a second. */
 const SEND_DELAY_MS = 200;
 

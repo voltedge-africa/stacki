@@ -1,7 +1,7 @@
 /*
  * The Assets panel's view and sort, remembered per project. They are a person's way of looking at the
  * files, not part of the site, so they live in this app's local storage (as the insert palette's folder
- * pill does, src/features/palette/insertPreferences.ts), never in a tracked `.stacki/` file.
+ * pill does, src/features/palette/insertPreferences.ts), never in a tracked `.webstudio/` file.
  *
  * Stored as one short list of [project, { view, sort }] pairs, newest first. Opening many projects
  * forgets the least recently changed first; that bounds the list, never a project's assets. Storage is
@@ -18,7 +18,7 @@ import {
 } from '../../lib/projectPreference';
 import { ASSET_SORT_DEFAULT, ASSET_VIEW_DEFAULT, isAssetSort, isAssetView, type AssetSort, type AssetView } from './assetOrder';
 
-export const ASSET_VIEWS_KEY = 'stacki.assetsPanel.views';
+export const ASSET_VIEWS_KEY = 'webstudio.assetsPanel.views';
 
 /** Projects whose choice is remembered; the least recently changed is forgotten first. */
 export const ASSET_VIEW_PROJECTS_MAX = 50;

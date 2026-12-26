@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Chat kursor (/)',
   'studio.account.cursorChatUnavailable': 'Tersedia di pratinjau pengeditan halaman',
   'studio.account.github': 'Akun GitHub',
-  'studio.account.label': 'Akun Stacki',
+  'studio.account.label': 'Akun Webstudio',
   'studio.account.loading': 'Memuat akun…',
   'studio.account.local': 'Pengembangan lokal · tidak perlu masuk',
-  'studio.account.menu': 'Menu akun Stacki',
+  'studio.account.menu': 'Menu akun Webstudio',
   'studio.account.signOut': 'Keluar',
   'studio.account.signOutTitle': 'Keluar dari studio ini',
   'studio.account.signOutWait': 'Tunggu hingga suntingan Anda selesai disimpan',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Coba simpan lagi',
   'studio.attention.draftFailed.text': 'Server tidak dapat menyimpan draf Anda. Suntingan Anda tetap ada di browser ini.',
   'studio.attention.draftFailed.title': 'Draf tidak tersimpan',
@@ -95,7 +95,7 @@ export const messages = {
   'studio.login.neutral.rateLimit': 'Proses masuk dibatasi sementara. Harap tunggu sebelum mencoba lagi.',
   'studio.login.neutral.unavailable': 'Proses masuk sementara tidak tersedia. Silakan coba lagi di bawah. Jika berlanjut, hubungi pemilik situs.',
   'studio.login.problem.access': 'Akun GitHub Anda memerlukan akses Write ke repositori ini. Terima undangannya, lalu masuk lagi.',
-  'studio.login.problem.cancelled': 'Otorisasi GitHub dibatalkan. Coba lagi dan otorisasi Stacki Studio.',
+  'studio.login.problem.cancelled': 'Otorisasi GitHub dibatalkan. Coba lagi dan otorisasi Webstudio Studio.',
   'studio.login.problem.configuration':
     'Proses masuk GitHub memerlukan perhatian pemilik situs. Silakan minta mereka memeriksa kredensial GitHub App dan URL callback.',
   'studio.login.problem.email':
@@ -106,7 +106,7 @@ export const messages = {
   'studio.login.prompt': 'Masuk untuk mengedit dan memublikasikan situs web Anda.',
   'studio.login.ready': 'Anda dapat mencoba masuk lagi di bawah.',
   'studio.login.reference': 'Referensi: {reference}',
-  'studio.login.title': 'Masuk · Stacki Studio',
+  'studio.login.title': 'Masuk · Webstudio Studio',
   'studio.login.tryAgainIn': 'Coba lagi dalam {time}',
   'studio.login.welcomeHeading': 'Selamat datang di studio Anda',
   'studio.panel.close': 'Tutup panel',

@@ -1,5 +1,5 @@
 // The project's saved table views as the renderer sees them: one store per project, backed by
-// `.stacki/cms-views.json` (shared/properties/cmsViews.ts says what the file holds), read and written through the
+// `.webstudio/cms-views.json` (shared/properties/cmsViews.ts says what the file holds), read and written through the
 // metadata transport Desktop and Studio share.
 //
 // Why a store: every open table of the project reads the same file, and a view saved in one must show in the others

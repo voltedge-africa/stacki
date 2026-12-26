@@ -159,7 +159,7 @@ export const messages = {
   'componentProps.variants.badValue': 'Используйте короткое имя без кавычек и обратных косых черт.',
   'componentProps.variants.booleanOptions': '{name} — true или false: два его варианта нельзя добавлять, переименовывать или удалять.',
   'componentProps.variants.cannotAttach': '{name} не объявлено в свойствах, общих для всех вариантов, поэтому здесь ему нельзя задать правила вариантов.',
-  'componentProps.variants.cannotGroup': 'Props записан не в виде типа, к которому Stacki может добавить правила вариантов.',
+  'componentProps.variants.cannotGroup': 'Props записан не в виде типа, к которому Webstudio может добавить правила вариантов.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Условное',
   'componentProps.variants.duplicateOption': 'Вариант {value} уже существует.',
@@ -172,7 +172,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Тип компонента во время выполнения не может принять здесь новое свойство.',
   'componentProps.variants.noType': 'У {name} нет типа, который можно разрешить. Сначала задайте тип.',
   'componentProps.variants.notAllowedThere': '{name} не разрешено для {value}.',
-  'componentProps.variants.optionInCode': 'Код компонента использует {value} так, что Stacki не может это обновить. Измените это в исходнике.',
+  'componentProps.variants.optionInCode': 'Код компонента использует {value} так, что Webstudio не может это обновить. Измените это в исходнике.',
   'componentProps.variants.optionPassed': '{file} передаёт {value} как {name}. Сначала измените этот экземпляр.',
   'componentProps.variants.optionsLimit': 'У свойства может быть не больше {max} вариантов.',
   'componentProps.variants.readOnly': 'Правила вариантов, которыми управляет {name}, можно изменить только в исходнике.',

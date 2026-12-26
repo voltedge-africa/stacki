@@ -1,12 +1,12 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/audits.json`: how the project audits itself: ignored findings and pages, and which checks run and how loud.
+// `.webstudio/audits.json`: how the project audits itself: ignored findings and pages, and which checks run and how loud.
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { AUDIT_SETTING_PRIORITIES, parseAuditIgnores, serializeAuditIgnores } from '../../auditIgnores';
-import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema } from '../webstudioSchema';
 
 export const AUDITS_FILE: FileSchema = {
   id: 'audits',
-  file: '.stacki/audits.json',
+  file: '.webstudio/audits.json',
   description:
     'Audit configuration shared by the team: ignored findings and pages (each with a reason) and per-check overrides. Older files with the retired tokens, placeholders or customAudits fields still read; the next write drops them.',
   requires: 'panel:audits',

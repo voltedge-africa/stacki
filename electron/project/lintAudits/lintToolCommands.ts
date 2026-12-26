@@ -1,4 +1,4 @@
-// The command lines Stacki gives the project's own tools, made here and nowhere else (docs/lint-audits.md, "Running
+// The command lines Webstudio gives the project's own tools, made here and nowhere else (docs/lint-audits.md, "Running
 // the tools"). Every flag that matters is written out rather than left to the tool's default: the output format, where
 // it goes, which files. Paths are passed as arguments, never through a shell.
 import type { LintRunScope, LintTool } from '../../../shared/properties/lintAudits/lintAuditsTypes';
@@ -50,7 +50,7 @@ export function eslintPrintConfigArguments(file: string): readonly string[] {
   return ['--print-config', file];
 }
 
-/** Stylelint 16 and later print a report to stderr, so the JSON goes to a file of Stacki's (`--output-file`). */
+/** Stylelint 16 and later print a report to stderr, so the JSON goes to a file of Webstudio's (`--output-file`). */
 export function stylelintRunArguments(scope: LintRunScope, outputFile: string): readonly string[] {
   const files = scope.kind === 'file' ? [scope.file] : [STYLELINT_PROJECT_GLOB, ...STYLELINT_IGNORED.flatMap((pattern) => ['--ignore-pattern', pattern])];
   return [...files, '--formatter', 'json', '--output-file', outputFile, '--allow-empty-input'];
@@ -97,7 +97,7 @@ export const ESLINT_DESCRIBE_SCRIPT = [
 
 /**
  * Prints a Lighthouse CI config written as code as JSON, the way Lighthouse CI itself loads it (require, or import
- * for an ES module). Stacki never parses the file; the project's Node evaluates it, as `lhci` would.
+ * for an ES module). Webstudio never parses the file; the project's Node evaluates it, as `lhci` would.
  */
 export const LIGHTHOUSE_CONFIG_SCRIPT = [
   "import { createRequire } from 'node:module';",

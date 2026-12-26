@@ -3,9 +3,9 @@
 // in the source. Which comment that is comes from the one shared rule
 // (shared/page/leadingNote.ts), the one Desktop's field and the move planner use, so
 // the field edits exactly the label the Navigator shows and a move carries.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { labelsNode } from '../../../vendor/stacki/shared/page/leadingNote';
-import { noteText, noteValue } from '../../../vendor/stacki/src/editor/treeSelection';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { labelsNode } from '../../../vendor/webstudio/shared/page/leadingNote';
+import { noteText, noteValue } from '../../../vendor/webstudio/src/editor/treeSelection';
 import { bounds, parsePage, type Edit, type ParserNode } from '../source/source';
 
 /** Nodes a page may hold, the walk's bound (as the parser bounds its tree). */

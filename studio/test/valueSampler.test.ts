@@ -39,11 +39,11 @@ test('a page call to a project query comes back as a bounded sample', async () =
   const { value } = await ask('@/sanity/queries.ts', 'getPastors');
   assert.ok(Array.isArray(value));
   assert.equal(value.length, 9, 'eight entries and a marker saying how many more');
-  assert.deepEqual(value[8], { __stacki: 'more', count: 3 });
+  assert.deepEqual(value[8], { __webstudio: 'more', count: 3 });
   assert.deepEqual(value[0], {
     name: 'Joey & Sarai Kahl',
     photo: 'https://cdn.sanity.io/images/a.avif',
-    at: { __stacki: 'date', value: '1970-01-01T00:00:00.000Z' },
+    at: { __webstudio: 'date', value: '1970-01-01T00:00:00.000Z' },
   });
 });
 

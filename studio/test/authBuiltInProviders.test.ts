@@ -10,7 +10,7 @@ import { createOidcProvider, parseDiscovery } from '../src/features/auth/provide
 import { createAccessProvider } from '../src/features/auth/providers/access';
 import { flowValue } from '../src/features/auth/providers/oidcFlow';
 import type { AuthProvider, Principal, SignInFlow } from '../src/features/auth/authProvider';
-import { parseQualifiedIdentity } from '../vendor/stacki/shared/properties/memberIdentity';
+import { parseQualifiedIdentity } from '../vendor/webstudio/shared/properties/memberIdentity';
 import { runAuthProviderConformance, CONFORMANCE } from './authProviderConformance';
 import {
   contextFor,

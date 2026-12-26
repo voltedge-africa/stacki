@@ -1,5 +1,5 @@
 import { gitWorkspaceTree } from './gitWorkspaceTree';
-import { isStudioLocalPath } from '../../../vendor/stacki/shared/properties/studioLocal';
+import { isStudioLocalPath } from '../../../vendor/webstudio/shared/properties/studioLocal';
 import { mkdir, mkdtemp, rm, rename, copyFile, lstat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { published } from '../publishing/publishFailure';
@@ -23,7 +23,7 @@ export async function prepareGitWorkspaceCheckout(git: PublishGit, before: strin
     await checkoutPath(git.root, file);
     await checkoutPath(git.root, file + '.studio-tmp');
   }
-  const temporary = await mkdtemp(path.join(git.root, '.stacki/studio/state/checkout-'));
+  const temporary = await mkdtemp(path.join(git.root, '.webstudio/studio/state/checkout-'));
   const run = gitWorkspaceRun({ ...git, root: temporary });
   try {
     await run(['read-tree', target]);
@@ -78,8 +78,8 @@ function checkoutFile(file: string): boolean {
     !isStudioLocalPath(file) &&
     file !== 'studio' &&
     !file.startsWith('studio/') &&
-    !file.startsWith('.stacki/preview/') &&
-    !file.startsWith('.stacki/canvas/') &&
+    !file.startsWith('.webstudio/preview/') &&
+    !file.startsWith('.webstudio/canvas/') &&
     !/^astro\.studio\.config\./.test(file) &&
     !/^wrangler\./.test(file)
   );

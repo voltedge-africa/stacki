@@ -2,9 +2,9 @@
 // and validated actions, keeping filesystem checksum dependencies out of its bundle.
 import type { InsertionDefaults } from './instanceDefaults';
 import { sourcePlanner } from './sourcePlanner';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { indentedFragment } from '../../../vendor/stacki/shared/engine/planSupport';
-import { wrappedTextHunk } from '../../../vendor/stacki/shared/engine/planText';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { indentedFragment } from '../../../vendor/webstudio/shared/engine/planSupport';
+import { wrappedTextHunk } from '../../../vendor/webstudio/shared/engine/planText';
 import { componentInsertionEdits } from './componentInsertion';
 import { contentInsertionEdits } from './insertContent';
 import { nodeAt, bounds, type ParserNode, type TreeAction, type Edit } from './source';

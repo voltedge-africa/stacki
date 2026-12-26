@@ -1,10 +1,10 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // The statements of a module (a page's frontmatter, a data file, an MDX file's imports) as a role without a code
 // permission may change them: statements the project already holds move, repeat and go; new ones only import project
 // files or declare data; and a changed one differs only in its data (codeGuard.ts).
 import ts from 'typescript';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { LIST_ITEMS_HELPER, LIST_ITEMS_NAME } from '../../../vendor/stacki/src/editor/listItemsHelper';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { LIST_ITEMS_HELPER, LIST_ITEMS_NAME } from '../../../vendor/webstudio/src/editor/listItemsHelper';
 import { bindingNames, parseTypeScript, safeExpression, syntaxErrors, type CodeScope } from './codeExpression';
 
 export interface ModuleCode {

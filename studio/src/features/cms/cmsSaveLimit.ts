@@ -7,7 +7,7 @@
 //
 // Every other size (a CSV, YAML or TOML entry, which the server serializes) is left to the server, whose refusal carries the same
 // sentence. The editor never refuses a save the server would take.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { DATA_FILE_REQUEST_BYTES_MAX, DATA_FILE_SAVE_BYTES_MAX, DATA_FILE_SAVE_MEGABYTES, utf8ByteLength } from '../../shared/dataFileLimit';
 import { studioTranslate } from '../../shared/studioTranslate';
 

@@ -1,7 +1,7 @@
 import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { parseComponentUsage } from '../vendor/stacki/src/features/palette/paletteModel';
+import { parseComponentUsage } from '../vendor/webstudio/src/features/palette/paletteModel';
 
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -44,7 +44,7 @@ try {
   await page.locator('.structure-node.selected').filter({ hasText: 'Choice' }).waitFor();
   await liveCounts(page);
   assert.deepEqual(errors, []);
-  console.log('Stacki instance counts, usage files, navigation, and current-page selection passed.');
+  console.log('Webstudio instance counts, usage files, navigation, and current-page selection passed.');
 } catch (error) {
   await page.screenshot({ path: 'test-results/component-instances-failure.png' });
   throw error;

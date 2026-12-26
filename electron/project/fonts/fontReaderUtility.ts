@@ -17,7 +17,7 @@ export interface Utility {
 
 export function utilityReaderChild(utility: Utility): ReaderChild {
   const child = utility.fork(READER_SCRIPT, [], {
-    serviceName: 'Stacki font reader',
+    serviceName: 'Webstudio font reader',
     // A utility process ignores the flag given bare; through `--js-flags` V8 takes it.
     execArgv: [`--js-flags=--max-old-space-size=${FONT_LIMITS.parseHeapMegabytesMax}`],
     stdio: 'ignore',

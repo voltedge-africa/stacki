@@ -35,7 +35,7 @@ test('every command of the menu has a parity row', () => {
 });
 
 test('the server answers every call a tab is said to get from it', (context) => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-parity-table-'));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-parity-table-'));
   const harness = serverHarness(userData);
   context.onTestFinished(async () => {
     harness.dispose();

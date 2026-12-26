@@ -1,6 +1,6 @@
 // Goal: the content config text a feed source writes: a new config, a collection added beside others (imports reused,
 // quote and indent style kept, a taken const name avoided), the link replaced in place, and the collection removed
-// with its import only when nothing else uses it; configs Stacki will not change are refused, never guessed at.
+// with its import only when nothing else uses it; configs Webstudio will not change are refused, never guessed at.
 // Method: golden texts and refusal tables through the shipped patcher from dist; every result is parsed back.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -29,7 +29,7 @@ test('a new config holds one feed collection with the fixed schema', () => {
     [
       "import { defineCollection } from 'astro:content';",
       "import { z } from 'astro/zod';",
-      "import { feedLoader } from './loaders/stacki-feed';",
+      "import { feedLoader } from './loaders/webstudio-feed';",
       '',
       'const news = defineCollection({',
       "\tloader: feedLoader({ url: 'https://n.example/feed.xml', itemsMax: 50, idFrom: 'link', snapshot: 'src/data/news.snapshot.json' }),",
@@ -66,7 +66,7 @@ test('added beside others: imports reused, double quotes and two-space indent ke
   }
   assert.match(
     added.value,
-    /^import \{ defineCollection, z \} from "astro:content";\nimport \{ glob \} from "astro\/loaders";\nimport \{ feedLoader \} from "\.\/loaders\/stacki-feed";/,
+    /^import \{ defineCollection, z \} from "astro:content";\nimport \{ glob \} from "astro\/loaders";\nimport \{ feedLoader \} from "\.\/loaders\/webstudio-feed";/,
   );
   assert.match(
     added.value,

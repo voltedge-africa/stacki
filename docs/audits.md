@@ -7,10 +7,10 @@ attribute, one token), never a selector or its scoping.
 The audits a project keeps in its own ESLint, Stylelint and Lighthouse CI list in the same panel, beside these, each tagged
 with its tool; Settings → Audits has a tab per tool. docs/lint-audits.md ("In the panel", "In Settings") describes them.
 
-Most of Stacki's own checks moved there (owner's decision, 2026-12-06): every check a lint rule or a Lighthouse audit covers
+Most of Webstudio's own checks moved there (owner's decision, 2026-12-06): every check a lint rule or a Lighthouse audit covers
 in substance is now a recommended audit of that tool, and the built-in is gone. docs/lint-audits.md, "Built-in checks that
 moved", lists each one, the rule that replaced it, the real run that proves it fires, and what differs. What stays below is
-what no lint tool can see: page-wide and site-wide state, the rendered page, Stacki's own conventions.
+what no lint tool can see: page-wide and site-wide state, the rendered page, Webstudio's own conventions.
 
 ## Where findings come from
 
@@ -39,12 +39,12 @@ reason no lint tool covers:
 | Broken link (`link-broken`) | Resolved against the project's routes and files, across pages and components |
 | No sitemap, no robots.txt (`sitemap`, `robots`), launch checks (`launch-favicon`, `launch-404`, `launch-social-image`, `launch-analytics`) | Site files and config, not one page's markup |
 | New tab without noopener (`link-noopener`) | Lighthouse 13 removed its audit; the installed ESLint plugins have no rule |
-| Style block not global, global styles outside `@layer` (`style-global`, `style-layer`) | Stacki's own conventions; Stylelint cannot see `is:global`, and no core rule requires `@layer` |
+| Style block not global, global styles outside `@layer` (`style-global`, `style-layer`) | Webstudio's own conventions; Stylelint cannot see `is:global`, and no core rule requires `@layer` |
 | Eager offscreen image (`perf-lazy`) | Lighthouse 13 removed `offscreen-images`; the measured pass still sees it |
 
-## Settings (`.stacki/audits.json`, per project, tracked)
+## Settings (`.webstudio/audits.json`, per project, tracked)
 
-Settings → Audits opens on its **Stacki** tab, which holds everything below; the ESLint, Stylelint and Lighthouse tabs
+Settings → Audits opens on its **Webstudio** tab, which holds everything below; the ESLint, Stylelint and Lighthouse tabs
 manage the project's own tools (docs/lint-audits.md, "In Settings").
 
 | Setting | On | Off |
@@ -62,19 +62,19 @@ an ignore whose finding is gone stays removable in the Silenced list.
 ## Silencing (the panel)
 
 Owner's decision (2026-12-09): **Silence replaces Ignore.** One word and one list for everything the panel keeps quiet,
-Stacki's own checks and the project's tools alike (lint audits: docs/lint-audits.md, "Silencing").
+Webstudio's own checks and the project's tools alike (lint audits: docs/lint-audits.md, "Silencing").
 
 - **From a finding.** An occurrence's ⋯ → Silence… opens the Silence dialog (`SilenceDialog.tsx`): Just this spot, this
-  whole file, or this rule everywhere, an optional reason (Why), and what it will write. For Stacki's checks: just this
+  whole file, or this rule everywhere, an optional reason (Why), and what it will write. For Webstudio's checks: just this
   spot is an `ignored` entry, "Everything in this file" an `ignoredPages` entry (every check in the file, as Ignore page
   was), both with the reason when one is given; everywhere turns the check off (`checks.<id>.enabled: false`, no reason).
   A file row's ⋯ → Silence this file is the same file entry in one click. A toast offers Undo.
-- **Storage did not change.** `.stacki/audits.json` keeps `ignored` and `ignoredPages` as before, so everything ignored
+- **Storage did not change.** `.webstudio/audits.json` keeps `ignored` and `ignoredPages` as before, so everything ignored
   before stays hidden, is listed under Silenced, and can be restored. Only the words changed.
-- **The Silenced view** (the chip beside Site · This page, with a count; `SilencedList.tsx`): Stacki's checks (findings
+- **The Silenced view** (the chip beside Site · This page, with a count; `SilencedList.tsx`): Webstudio's checks (findings
   and whole files by file, Restore, Restore all after a confirm), the disable comments in the code (whoever wrote them),
-  and what is off everywhere (rules a config turns off, Stacki's checks turned off). Each has Restore. "Show silenced"
-  in the ⋯ still shows Stacki's silenced findings dimmed in the list, each with Restore in its ⋯.
+  and what is off everywhere (rules a config turns off, Webstudio's checks turned off). Each has Restore. "Show silenced"
+  in the ⋯ still shows Webstudio's silenced findings dimmed in the list, each with Restore in its ⋯.
 
 ## Adding and turning off audits (the panel)
 
@@ -93,8 +93,8 @@ Stacki's own checks and the project's tools alike (lint audits: docs/lint-audits
 
 ## Custom audits (retired)
 
-An older Stacki let a project write its own regular-expression audits under `customAudits` in `.stacki/audits.json`, with an
-editor in the panel and `stacki audits` commands. They are gone: the project's own ESLint, Stylelint and Lighthouse CI audits
+An older Webstudio let a project write its own regular-expression audits under `customAudits` in `.webstudio/audits.json`, with an
+editor in the panel and `webstudio audits` commands. They are gone: the project's own ESLint, Stylelint and Lighthouse CI audits
 replace them (docs/lint-audits.md). A file that still holds some reads as before, nothing runs them, and the next save of
 the file drops them. Until then the Audits panel and Settings → Audits say once per project per session, as an info toast,
 that they no longer run and go with the next save (`src/features/audits/retiredCustomAudits.ts`); that toast is the only
@@ -108,7 +108,7 @@ place in the app a person learns it, so it stays while the field does.
 - when the open page saves, and on undo or redo (its checksum moves), using the editor's unsaved text for the open file;
 - when files change on disk (only the named files are read again);
 - when a setting changes in Settings, on Re-audit, and after a fix (all reads are dropped);
-- every run reads `.stacki/audits.json` again, so a change made outside Stacki (`stacki config set`, a pull) applies.
+- every run reads `.webstudio/audits.json` again, so a change made outside Webstudio (`webstudio config set`, a pull) applies.
 
 Measured speed findings are kept until the next measurement; the check switches and priorities apply to them when they are
 read, so turning a speed check off hides its findings at once.

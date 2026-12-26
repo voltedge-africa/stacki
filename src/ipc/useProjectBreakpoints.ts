@@ -1,4 +1,4 @@
-// The preview bar's and Settings' view of `.stacki/breakpoints.json`: `useProjectBreakpoints(projectPath)`.
+// The preview bar's and Settings' view of `.webstudio/breakpoints.json`: `useProjectBreakpoints(projectPath)`.
 //
 //   const { list, resolved, state, save } = useProjectBreakpoints(projectPath);
 //

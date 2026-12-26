@@ -1,6 +1,6 @@
 // The one rule for turning a CSS comment into a label.
 //
-// Stacki reads a comment between declarations as the heading of the lines
+// Webstudio reads a comment between declarations as the heading of the lines
 // under it (the Variables panel's groups). Authors do not write headings for an
 // editor, though; they write comments for people, and a long one is written as
 // a docblock: an opening line, then lines that start with a star gutter, then

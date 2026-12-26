@@ -3,10 +3,10 @@ import ts from 'typescript';
 // Why this exists: every Studio release is one JSON file, and every Desktop and Studio already
 // installed up to 1.4.23 refuses one larger than 32,000,000 bytes (LEGACY_CLIENTS in
 // shared/ipc/studioRelease.ts). 1.4.18 measured 32,255,496 bytes and could not be installed. The
-// vendored Desktop sources (vendor/stacki) are about four fifths of the file, and their comments
+// vendored Desktop sources (vendor/webstudio) are about four fifths of the file, and their comments
 // are about 3.9 MB of it once JSON escapes them. An install only type checks and bundles that
 // tree; it is generated and never edited there (PROVENANCE.md), so the release carries it without
-// comments. The repository's vendor/stacki and the canonical sources keep every comment.
+// comments. The repository's vendor/webstudio and the canonical sources keep every comment.
 //
 // Safety: comments are found by the TypeScript parser (never a regular expression, which a
 // regular expression literal or a template string would fool), comments that tools read are
@@ -20,7 +20,7 @@ const DIRECTIVE_COMMENT =
 // has well under 500,000; the bound stops a pathological file instead of growing without limit.
 const SYNTAX_NODES_MAX = 2_000_000;
 
-export const RELEASE_COMMENT_FILE = /^vendor\/stacki\/.+(?<!\.d)\.(ts|tsx|mts)$/;
+export const RELEASE_COMMENT_FILE = /^vendor\/webstudio\/.+(?<!\.d)\.(ts|tsx|mts)$/;
 
 /** The release text of one vendored source file: the same code without prose comments. */
 export function stripReleaseComments(file: string, text: string): string {

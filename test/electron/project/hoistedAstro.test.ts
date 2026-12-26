@@ -21,13 +21,13 @@ const MANIFEST = 'node_modules/astro/package.json';
 const WORKSPACE = '{"private":true,"workspaces":["apps/*"]}';
 
 function project(context: TestContext, files: FixtureFiles): { readonly root: string; readonly at: (relative: string) => string } {
-  const built = buildProject(files, 'stacki-hoisted-');
+  const built = buildProject(files, 'webstudio-hoisted-');
   context.onTestFinished(() => removeProject(built.root));
   return { root: built.root, at: (relative) => path.join(built.root, ...relative.split('/').filter((part) => part !== '')) };
 }
 
 // A home folder that is nowhere near the fixtures, so only the layouts decide.
-const AWAY = path.join(path.parse(process.cwd()).root, 'stacki-no-such-home', 'person');
+const AWAY = path.join(path.parse(process.cwd()).root, 'webstudio-no-such-home', 'person');
 
 test('npm, Yarn and Bun workspaces: astro hoisted to the root is found from the site', (context) => {
   const { at } = project(context, {

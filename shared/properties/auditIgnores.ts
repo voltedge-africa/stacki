@@ -1,4 +1,4 @@
-// `.stacki/audits.json`: how a project audits itself. It is tracked, so the
+// `.webstudio/audits.json`: how a project audits itself. It is tracked, so the
 // whole team shares one list of ignored findings (each with the note someone
 // left, when they left one) and one configuration of the checks: which run and how loud.
 //
@@ -10,7 +10,7 @@
 //   }
 //
 // Retired fields (owner's decision, 2026-12-09): `tokens` (design-token rules), `placeholders` (placeholder phrases) and
-// `customAudits` (an older Stacki's regular-expression audits). The checks that read them moved to the project's own
+// `customAudits` (an older Webstudio's regular-expression audits). The checks that read them moved to the project's own
 // ESLint, Stylelint and Lighthouse CI (docs/lint-audits.md), and nothing reads or runs them. A file that still holds any of
 // them reads as before, in any shape and under either version, because a field that does nothing must never break the
 // live ones; the next save drops them, since keeping dead data forever only misleads. Custom audits are the one retired
@@ -18,7 +18,7 @@
 // they no longer run and go with the next save (src/features/audits/retiredCustomAudits.ts). Entries under `checks` and
 // `ignored` for checks that moved (a `token-value` switch, an ignored `img-alt` finding) are live fields and stay.
 //
-// One file, not a second `.stacki/lint.json`: ignores and settings are both "how
+// One file, not a second `.webstudio/lint.json`: ignores and settings are both "how
 // this project's audit behaves", are edited from the same panel and Settings tab,
 // and one file means one write witnessed against one set of bytes. Version 1
 // (ignores only) still reads; it is written back as version 2. `ignoredPages` is
@@ -37,7 +37,7 @@
 import { assert } from '../core/assert';
 import { toArray, toRecord } from '../core/record';
 
-export const AUDIT_IGNORES_FILE = '.stacki/audits.json';
+export const AUDIT_IGNORES_FILE = '.webstudio/audits.json';
 
 export interface AuditIgnore {
   readonly id: string;
@@ -92,7 +92,7 @@ export function hasRetiredCustomAudits(file: Pick<AuditFile, 'retiredCustomAudit
 }
 
 const LIVE_FIELDS = ['version', 'ignored', 'ignoredPages', 'checks'] as const;
-/** Fields an older Stacki wrote that nothing reads now: tolerated in any shape, never judged, dropped on the next save. */
+/** Fields an older Webstudio wrote that nothing reads now: tolerated in any shape, never judged, dropped on the next save. */
 const RETIRED_FIELDS = ['tokens', 'placeholders', 'customAudits'] as const;
 
 /** Whether the raw `customAudits` value says anything: absent and an empty list say nothing; any other value does. */

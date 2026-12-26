@@ -15,7 +15,7 @@ import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
 const posix = process.platform !== 'win32';
 
 function folder(context: TestContext, files: readonly string[] = [], folders: readonly string[] = []): string {
-  const made = longTemporaryFolder('stacki-picker-');
+  const made = longTemporaryFolder('webstudio-picker-');
   context.onTestFinished(() => fs.rmSync(made, { recursive: true, force: true }));
   folders.forEach((name) => fs.mkdirSync(path.join(made, name)));
   files.forEach((name) => fs.writeFileSync(path.join(made, name), name));

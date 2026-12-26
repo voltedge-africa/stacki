@@ -1,4 +1,4 @@
-// Goal: `.stacki/formatting.json` reads into the formatter choice and Format on save, defaults when absent, refuses
+// Goal: `.webstudio/formatting.json` reads into the formatter choice and Format on save, defaults when absent, refuses
 // every other shape with a stable code (never guessing), writes only what differs from the default, and the metadata
 // transport refuses a file the parser refuses.
 // Method: the known-good forms, each known-bad shape, a round trip of every choice, and validateMetadata both ways.
@@ -50,7 +50,7 @@ test('every choice round-trips, and the default writes only the version', () => 
 });
 
 test('the metadata transport knows the file and refuses what the parser refuses', () => {
-  assert.equal(METADATA_FILES.formatting, '.stacki/formatting.json');
+  assert.equal(METADATA_FILES.formatting, '.webstudio/formatting.json');
   assert.doesNotThrow(() => validateMetadata('formatting', '{ "version": 1, "formatter": "biome" }'));
   assert.throws(() => validateMetadata('formatting', '{ "version": 1, "formatter": "gofmt" }'), /unknown formatter/);
 });

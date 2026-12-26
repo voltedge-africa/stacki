@@ -1,7 +1,7 @@
 // Dragging an app's overlay item (docs/apps.md, "Dragging"): a `draggable` box
 // or label, pressed and moved, sends its app `overlay.drag` with the geometry
 // of a canvas click for the point under the pointer, so a comment pin moves the
-// way pins move in every design tool. Stacki never moves the item: the app
+// way pins move in every design tool. Webstudio never moves the item: the app
 // redraws it with `overlay.set` on each `move` and writes once on `end`, so a
 // drag is one undo step and the app decides where an item may go.
 //

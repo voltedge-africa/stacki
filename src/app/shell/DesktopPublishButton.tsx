@@ -88,7 +88,7 @@ function DesktopPublishSession(props: Props) {
     }
   }
   return (
-    <div className="stacki-publish-control stacki-publish-cluster">
+    <div className="webstudio-publish-control webstudio-publish-cluster">
       {props.beforeBranch}
       <BranchIndicator projectPath={projectPath} info={repository} onOpen={onOpenBranches} reminder={props.commitReminder} />
       <RefreshGitWhenAiTurnEnds refresh={refresh} />

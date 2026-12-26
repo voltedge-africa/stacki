@@ -6,7 +6,7 @@
 // behind, so each change is one undo step and never leaves broken code.
 //
 // What it shows comes from reading the code (loopQueryRead.ts), not from
-// anything Stacki stored, so a loop written by hand or by an AI assistant
+// anything Webstudio stored, so a loop written by hand or by an AI assistant
 // opens here the same way: settings it can show are shown, and code it cannot
 // is kept and said to be custom rather than rewritten.
 
@@ -688,7 +688,7 @@ function TracedSettings(props: {
   );
 }
 
-// Filters, Sort and Limit items for a query, wherever it is stored: code Stacki
+// Filters, Sort and Limit items for a query, wherever it is stored: code Webstudio
 // writes, data a builder's helper applies, or a GROQ string in another file.
 function QuerySections(props: {
   readonly query: LoopQuery;

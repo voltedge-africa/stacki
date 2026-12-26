@@ -95,20 +95,20 @@ export function requestSnapshot(walking: DesignWalking): Promise<SnapshotResult>
         return;
       }
       const message = parseDesignCanvasMessage(event.data);
-      if (message?.type === 'stacki:design-snapshot-started' && message.nonce === asked) {
+      if (message?.type === 'webstudio:design-snapshot-started' && message.nonce === asked) {
         window.clearTimeout(timer);
         timer = window.setTimeout(() => finish({ ok: false, failure: 'timed-out' }), SNAPSHOT_WAIT_MS_MAX);
         return;
       }
-      if (message?.type !== 'stacki:design-snapshot-reply' || message.nonce !== asked) {
+      if (message?.type !== 'webstudio:design-snapshot-reply' || message.nonce !== asked) {
         return;
       }
       finish(message.ok ? { ok: true, snapshot: message.snapshot } : { ok: false, failure: message.failure });
     };
     let timer = window.setTimeout(() => finish({ ok: false, failure: 'timed-out' }), SNAPSHOT_HEARD_MS_MAX);
     window.addEventListener('message', receive);
-    target.postMessage({ type: 'stacki:design-watch' }, '*');
-    target.postMessage({ type: 'stacki:design-snapshot', nonce: asked, walking }, '*');
+    target.postMessage({ type: 'webstudio:design-watch' }, '*');
+    target.postMessage({ type: 'webstudio:design-snapshot', nonce: asked, walking }, '*');
   });
 }
 
@@ -138,28 +138,28 @@ export function requestPageHtml(): Promise<PageHtmlResult> {
         return;
       }
       const message = parseDesignCanvasMessage(event.data);
-      if (message?.type !== 'stacki:design-page-html-reply' || message.nonce !== asked) {
+      if (message?.type !== 'webstudio:design-page-html-reply' || message.nonce !== asked) {
         return;
       }
       finish(message.ok ? { ok: true, html: message.html } : { ok: false, failure: message.failure });
     };
     const timer = window.setTimeout(() => finish({ ok: false, failure: 'timed-out' }), PAGE_HTML_WAIT_MS_MAX);
     window.addEventListener('message', receive);
-    target.postMessage({ type: 'stacki:design-page-html', nonce: asked }, '*');
+    target.postMessage({ type: 'webstudio:design-page-html', nonce: asked }, '*');
   });
 }
 
 /** The canvas's own messages that say it shows something new: a rendering, or its styles replaced. */
-const CHANGE_TYPES: ReadonlySet<string> = new Set(['avb:render', 'avb:canvas-ready', 'stacki:design-changed']);
+const CHANGE_TYPES: ReadonlySet<string> = new Set(['avb:render', 'avb:canvas-ready', 'webstudio:design-changed']);
 
 /** Calls `report` with what each live preview changes on the preview's page. */
-export function watchLivePreviews(report: (message: Extract<DesignCanvasMessage, { readonly type: 'stacki:design-live' }>) => void): () => void {
+export function watchLivePreviews(report: (message: Extract<DesignCanvasMessage, { readonly type: 'webstudio:design-live' }>) => void): () => void {
   const receive = (event: MessageEvent<unknown>): void => {
     if (event.source === null || event.source !== liveCanvasWindow()) {
       return;
     }
     const message = parseDesignCanvasMessage(event.data);
-    if (message?.type === 'stacki:design-live') {
+    if (message?.type === 'webstudio:design-live') {
       report(message);
     }
   };
@@ -177,7 +177,7 @@ export function watchLiveCanvas(changed: () => void): () => void {
     if (typeof data !== 'object' || !data || !('type' in data) || typeof data.type !== 'string' || !CHANGE_TYPES.has(data.type)) {
       return;
     }
-    liveCanvasWindow()?.postMessage({ type: 'stacki:design-watch' }, '*');
+    liveCanvasWindow()?.postMessage({ type: 'webstudio:design-watch' }, '*');
     changed();
   };
   window.addEventListener('message', receive);

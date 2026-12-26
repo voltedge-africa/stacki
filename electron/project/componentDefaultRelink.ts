@@ -1,6 +1,6 @@
-// A renamed or moved file keeps being the one a component default imports: `.stacki/components.json` is rewritten after the
+// A renamed or moved file keeps being the one a component default imports: `.webstudio/components.json` is rewritten after the
 // move. Without this the next insert would name a file that is not there. The component canvas's preview values name
-// files the same way (`.stacki/component-canvas.json`), so they follow too.
+// files the same way (`.webstudio/component-canvas.json`), so they follow too.
 //
 // The move has already happened when this runs, so nothing here fails it. A settings file that does not read, or one that
 // changed while this wrote, is left as it is: inserting then goes without the missing file and says so, and

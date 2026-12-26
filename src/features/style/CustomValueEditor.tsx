@@ -18,7 +18,7 @@ import { usePopupScrollLock } from '../../ui/popupScrollLock';
 // fit, and `=` in any field at all.
 
 /** Asks an open variable picker to put back what it is previewing (VariablePicker.tsx listens). */
-export const PICKER_RESTORE_EVENT = 'stacki:picker-restore';
+export const PICKER_RESTORE_EVENT = 'webstudio:picker-restore';
 
 const LONG_VALUE = 34;
 const isLong = (value: string) => String(value).length > LONG_VALUE || String(value).includes('\n');

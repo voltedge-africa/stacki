@@ -35,8 +35,8 @@ const OVERSCAN_ROWS = 10;
 /** A pause this long between two letters starts a new name to look for. */
 const TYPE_AHEAD_MS = 800;
 /** Where the browser was left, so the next one starts there: kept with the other preferences. */
-const LAST_FOLDER_KEY = 'stacki.folderBrowser.folder';
-const HIDDEN_KEY = 'stacki.folderBrowser.hidden';
+const LAST_FOLDER_KEY = 'webstudio.folderBrowser.folder';
+const HIDDEN_KEY = 'webstudio.folderBrowser.hidden';
 
 const PLACE_NAMES = {
   home: 'host.folder.place.home',

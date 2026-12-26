@@ -14,7 +14,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Deine Seiten erscheinen hier, sobald der Build fertig ist.',
   'sitemapPanel.empty.buildingTitle': 'Deine Sitemap wird gebaut',
   'sitemapPanel.empty.desktop': 'Deine Sitemap entsteht, wenn deine Website gebaut wird.',
-  'sitemapPanel.empty.desktopNote': 'In Stacki Desktop bauen',
+  'sitemapPanel.empty.desktopNote': 'In Webstudio Desktop bauen',
   'sitemapPanel.empty.nothing': 'Deine Sitemap erscheint, sobald deine Website gebaut wurde oder ihre Vorschau läuft.',
   'sitemapPanel.empty.preview': 'Dein eigener Code erzeugt diese Sitemap. Starte die Vorschau, um sie zu sehen.',
   'sitemapPanel.empty.title': 'Noch keine Sitemap',
@@ -22,7 +22,7 @@ export const messages = {
   'sitemapPanel.file.title': '{name} ansehen',
   'sitemapPanel.help.current': 'Aktuell: Dieser Build entspricht deinen Seiten und Einstellungen von jetzt.',
   'sitemapPanel.help.desktop':
-    'Das Bauen läuft auf deinem Computer und ist daher in Stacki Desktop verfügbar. Öffne dieses Projekt dort, um es zu bauen und seine Sitemap zu sehen.',
+    'Das Bauen läuft auf deinem Computer und ist daher in Webstudio Desktop verfügbar. Öffne dieses Projekt dort, um es zu bauen und seine Sitemap zu sehen.',
   'sitemapPanel.help.earlier':
     'Früherer Build: die Sitemap, die dein letzter Build hinterlassen hat. Sie passt vielleicht nicht mehr zu deinen Seiten; baue erneut, um sicherzugehen.',
   'sitemapPanel.help.extra': 'Von Hand hinzugefügte Adressen: in deiner Sitemap aufgelistet, obwohl keine Seite dieses Projekts sie erzeugt.',

@@ -13,7 +13,7 @@ const SHARD = 'test shard (windows-latest, 4/4)';
 
 const NODE_TEST = [
   '[19/482] FAIL electron/content/sources/sheetSourceBuild (2.2s)',
-  "(node:7732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/a/stacki/stacki/test/x.test.ts is not specified",
+  "(node:7732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/a/webstudio/webstudio/test/x.test.ts is not specified",
   'not ok 1 - the sheet source builds on Astro 7',
   '  ---',
   '  error: |-',

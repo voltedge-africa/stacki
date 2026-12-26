@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts n’a aucun projet web publié avec cet ID. Vérifiez l’ID et publiez le projet sur fonts.adobe.com.',
   'fontOrigins.adobe.project': 'ID du projet web',
   'fontOrigins.adobe.projectHelp':
-    'Sur fonts.adobe.com, ouvrez Mes Adobe Fonts, puis Projets web. L’ID est le code court affiché avec votre projet. Ce n’est pas un mot de passe : chaque page qui utilise le projet l’affiche. Stacki ne vous demande jamais votre mot de passe Adobe.',
+    'Sur fonts.adobe.com, ouvrez Mes Adobe Fonts, puis Projets web. L’ID est le code court affiché avec votre projet. Ce n’est pas un mot de passe : chaque page qui utilise le projet l’affiche. Webstudio ne vous demande jamais votre mot de passe Adobe.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki ne sait pas lire ce fournisseur, il le laisse donc tel quel. Modifiez-le dans le code.',
+  'fontOrigins.custom': 'Webstudio ne sait pas lire ce fournisseur, il le laisse donc tel quel. Modifiez-le dans le code.',
   'fontOrigins.draft.package': 'Choisissez le paquet d’où vient la police.',
   'fontOrigins.draft.project': 'Saisissez l’ID de votre projet web Adobe Fonts.',
   'fontOrigins.freeCommercial': 'Gratuite pour un usage commercial',

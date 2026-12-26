@@ -1,11 +1,11 @@
-// Hosted Studio's Roles view: who may do what, and the way to invite people. It lists `.stacki/roles.json`'s roles and
+// Hosted Studio's Roles view: who may do what, and the way to invite people. It lists `.webstudio/roles.json`'s roles and
 // members, and for an admin offers Invite member, a role change and Remove. The invite form is the one for the site's own
 // sign-in method (GitHub username, email for Access, Google and SSO, a handle for passkeys, or a custom provider's own
 // identifier) and offers no other. Every write goes through Studio's metadata route, which refuses a non-admin, and the
 // passkey commands go through the manager-only auth route; hiding a button here is never the protection.
-// Stacki sends no email: an invite ends with the link to copy and what the person must do.
+// Webstudio sends no email: an invite ends with the link to copy and what the person must do.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import {
   ADMIN_ROLE_ID,
   DEFAULT_PROJECT_ROLES,
@@ -15,14 +15,14 @@ import {
   serializeProjectRoles,
   type ProjectRole,
   type ProjectRoles,
-} from '../../../vendor/stacki/shared/properties/projectRoles';
-import { identityKey } from '../../../vendor/stacki/shared/properties/memberIdentity';
-import { Input } from '../../../vendor/stacki/src/ui/Input';
-import { Button } from '../../../vendor/stacki/src/ui/Button';
-import Dropdown, { type DropdownOption } from '../../../vendor/stacki/src/ui/Dropdown';
-import { SkeletonRows } from '../../../vendor/stacki/src/ui/Skeleton';
-import { CheckIcon, CloseIcon, CopyIcon, GitHubIcon, LockIcon, MailIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+} from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { identityKey } from '../../../vendor/webstudio/shared/properties/memberIdentity';
+import { Input } from '../../../vendor/webstudio/src/ui/Input';
+import { Button } from '../../../vendor/webstudio/src/ui/Button';
+import Dropdown, { type DropdownOption } from '../../../vendor/webstudio/src/ui/Dropdown';
+import { SkeletonRows } from '../../../vendor/webstudio/src/ui/Skeleton';
+import { CheckIcon, CloseIcon, CopyIcon, GitHubIcon, LockIcon, MailIcon, PlusIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { readMetadata, writeMetadata } from '../settings/metadataClient';
 import { addInvitedMember, inviteFormFor, parseInviteIdentifier, removeInvitedMember, signInLink, type InviteForm } from './memberInvite';
 import { loadAuthInfo, loadPasskeys, parseInviteLink, sendPasskeyCommand, type AuthInfo, type PasskeyCommand, type PasskeyView } from './rolesApi';

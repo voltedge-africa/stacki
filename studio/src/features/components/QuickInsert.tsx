@@ -1,7 +1,7 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { useCallback, useEffect, useState } from 'react';
-import InsertSearch, { type InsertItem } from '../../../vendor/stacki/src/features/palette/InsertSearch';
-import { useInsertAppsSource, type InsertAppsNotify } from '../../../vendor/stacki/src/app/shell/insertApps';
+import InsertSearch, { type InsertItem } from '../../../vendor/webstudio/src/features/palette/InsertSearch';
+import { useInsertAppsSource, type InsertAppsNotify } from '../../../vendor/webstudio/src/app/shell/insertApps';
 import { useStudioRole } from '../roles/useEditorRole';
 import type { useEditor } from '../project/useEditor';
 import type { Project } from '../project/projectClient';

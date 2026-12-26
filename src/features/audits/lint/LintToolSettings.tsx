@@ -1,13 +1,13 @@
 // Settings → Audits, one of the project's tools (ESLint, Stylelint or Lighthouse CI): its setup row (the next step, as in
 // the panel), then every audit the tool runs, by category, in collapsible groups. A row is the audit's icon, its plain
-// title (the tool's words, or Stacki's for a recommended rule) over its rule id, the tool's description behind (i), a
+// title (the tool's words, or Webstudio's for a recommended rule) over its rule id, the tool's description behind (i), a
 // link to the tool's docs, and how loud it is: Error (fails a build), Warning (does not) or Off, as the red, orange or
 // neutral tag with its icon, switched in the app's dropdown (SeverityTag.tsx); read-only rules show the same tag.
 // Its ⋯ renames it, edits the options (friendly fields where the shape is plain, else JSON) or removes it.
 //
 // Every change is a dry run first (the plan dialog: the file and the lines that change), then a toast with Undo. A rule
-// written in a config as code is shown read-only, with where to change it: Stacki never rewrites that file. It can still
-// be renamed: a name is kept in Stacki's own file (lintRename.ts), written without a dry run. Rules that
+// written in a config as code is shown read-only, with where to change it: Webstudio never rewrites that file. It can still
+// be renamed: a name is kept in Webstudio's own file (lintRename.ts), written without a dry run. Rules that
 // are off are tucked behind "Show off", so a tool with hundreds of registered rules is not a wall of controls. Long
 // groups draw in batches; nothing is left out.
 import { useState } from 'react';
@@ -320,7 +320,7 @@ function AuditRow(props: { readonly audit: LintAudit; readonly recommended: Para
           width={190}
           items={[
             { label: translate('auditsUi.lint.rename.menu'), onSelect: () => actions.rename(audit) },
-            // A rule set in code keeps its config as it is: only its name, which is Stacki's own, changes from here.
+            // A rule set in code keeps its config as it is: only its name, which is Webstudio's own, changes from here.
             !inCode && { label: translate('auditsUi.lint.options.menu'), onSelect: () => actions.editOptions(audit) },
             !inCode && { label: translate('auditsUi.lint.remove.menu'), danger: true, onSelect: () => actions.remove(audit) },
           ]}

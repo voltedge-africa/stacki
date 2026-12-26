@@ -13,9 +13,9 @@ import { componentAt } from '../src/features/project/componentEntry';
 import { parseProject } from '../src/features/project/projectClient';
 import { parsePage } from '../src/features/source/source';
 import { scanComponentUsage } from '../src/features/components/componentUsageServer';
-import { componentSpecifier } from '../vendor/stacki/electron/properties/componentImports';
-import { componentPreviewURL } from '../vendor/stacki/src/features/palette/paletteModel';
-import { packageComponentFiles, readPackageSource } from '../vendor/stacki/electron/lib/componentSources';
+import { componentSpecifier } from '../vendor/webstudio/electron/properties/componentImports';
+import { componentPreviewURL } from '../vendor/webstudio/src/features/palette/paletteModel';
+import { packageComponentFiles, readPackageSource } from '../vendor/webstudio/electron/lib/componentSources';
 
 const file = 'node_modules/@ffnext/site-kit/src/lumos/components/Button.astro';
 const component =
@@ -45,12 +45,12 @@ test('package preview links retain identity across Desktop and Studio path forma
 });
 
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-package-'));
-  await mkdir(path.join(root, '.stacki'), { recursive: true });
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-package-'));
+  await mkdir(path.join(root, '.webstudio'), { recursive: true });
   await mkdir(path.join(root, 'src/pages'), { recursive: true });
   await mkdir(path.dirname(path.join(root, file)), { recursive: true });
   await writeFile(
-    path.join(root, '.stacki/component-sources.json'),
+    path.join(root, '.webstudio/component-sources.json'),
     JSON.stringify({
       version: 1,
       sources: [
@@ -97,7 +97,7 @@ test('nested insertion recipes retain package imports and unrelated page bytes',
     const icon = file.replace('Button', 'Icon');
     await writeFile(path.join(root, icon), '<svg><slot /></svg>');
     await writeFile(
-      path.join(root, '.stacki/components.json'),
+      path.join(root, '.webstudio/components.json'),
       JSON.stringify({
         version: 1,
         components: {
@@ -146,7 +146,7 @@ test('an alias for installed components cannot silently select a local copy', as
     await writeFile(path.join(root, 'src/components/Local.astro'), '<div />');
     // The explicit package prefix still owns this namespace even when its file is missing.
     assert.equal(componentSpecifier(root, 'src/components/Local.astro'), undefined);
-    await writeFile(path.join(root, '.stacki/component-sources.json'), '{"version":1,"sources":[]}');
+    await writeFile(path.join(root, '.webstudio/component-sources.json'), '{"version":1,"sources":[]}');
     assert.equal(componentSpecifier(root, 'src/components/Local.astro'), '@/components/Local.astro');
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -155,7 +155,7 @@ test('an alias for installed components cannot silently select a local copy', as
 
 test('configured package links are readable but internal escaping links fail closed', async () => {
   const root = await fixture();
-  const linked = await mkdtemp(path.join(os.tmpdir(), 'stacki-linked-'));
+  const linked = await mkdtemp(path.join(os.tmpdir(), 'webstudio-linked-'));
   try {
     await mkdir(path.join(linked, 'src/lumos/components'), { recursive: true });
     await writeFile(path.join(linked, 'src/lumos/components/Link.astro'), '<a><slot /></a>');

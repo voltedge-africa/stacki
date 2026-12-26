@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': 'Adicionar a {option}',
   'siteIntegrations.addItemPlaceholder': 'Adicionar…',
-  'siteIntegrations.codeHelp': 'Calculado pelo código, então o Stacki mostra, mas não altera. Abra como código para editar.',
+  'siteIntegrations.codeHelp': 'Calculado pelo código, então o Webstudio mostra, mas não altera. Abra como código para editar.',
   'siteIntegrations.done.option': 'Opção do complemento salva.',
   'siteIntegrations.done.remove': 'Complemento removido do astro.config.',
-  'siteIntegrations.error.code': 'Este complemento está escrito de um jeito que o Stacki não consegue alterar com segurança. Altere como código.',
+  'siteIntegrations.error.code': 'Este complemento está escrito de um jeito que o Webstudio não consegue alterar com segurança. Altere como código.',
   'siteIntegrations.error.undo': 'Não foi possível desfazer essa alteração do complemento. O astro.config pode ter mudado desde então.',
   'siteIntegrations.invalidNumber': '{option} aceita um número.',
   'siteIntegrations.notDirect':

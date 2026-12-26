@@ -1,5 +1,5 @@
 /* The Apps panel, floating app windows and app overlays. Background fills, no
-   borders or dividers, like every Stacki panel. */
+   borders or dividers, like every Webstudio panel. */
 .apps-panel {
   display: flex;
   flex-direction: column;
@@ -863,7 +863,7 @@
   text-align: center;
 }
 
-/* A folder in .stacki/apps that does not read as an app (AppFolderRows.tsx): a warning tile in place of the app's own. */
+/* A folder in .webstudio/apps that does not read as an app (AppFolderRows.tsx): a warning tile in place of the app's own. */
 .apps-tile-broken {
   width: 32px;
   height: 32px;
@@ -875,7 +875,7 @@
   white-space: normal;
 }
 
-/* What an app reaches outside Stacki (AppConnections.tsx): an amber fill when it calls external services, muted when it works offline. */
+/* What an app reaches outside Webstudio (AppConnections.tsx): an amber fill when it calls external services, muted when it works offline. */
 .apps-network-note {
   display: flex;
   gap: 6px;

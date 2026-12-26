@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': 'تُنسخ الملفات هنا إلى الموقع كما هي، مثل favicon.ico أو robots.txt.',
   'configSite.redirectsHelp': 'عناوين ترسل الزوار إلى صفحات أخرى.',
   'configSite.root': 'مجلد المشروع',
-  'configSite.rootHelp': 'المجلد الذي يعامله Astro كمشروع. يفتح Stacki المشروع من مجلده الخاص.',
+  'configSite.rootHelp': 'المجلد الذي يعامله Astro كمشروع. يفتح Webstudio المشروع من مجلده الخاص.',
   'configSite.scopedStyleStrategy': 'أسلوب أنماط المكوّنات',
   'configSite.scopedStyleStrategy.attribute': 'سمات البيانات',
   'configSite.scopedStyleStrategy.class': 'أسماء الأصناف',

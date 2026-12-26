@@ -1,7 +1,7 @@
 // Goal: an editor at rest wakes for everything that is not rest, with nobody's pointer or key (openspec resource-budget
 // 4.6): a page opened by script, and a project handed over by a second launch, both show in a canvas that answers a
 // selection; and a click made while one page gives way to the next is answered by the page on its way.
-// Method: launchStacki (test/helpers/stacki.ts) on two small sites with a real Astro, in this computer's Chromium. The
+// Method: launchWebstudio (test/helpers/webstudio.ts) on two small sites with a real Astro, in this computer's Chromium. The
 // idle time is turned, not waited for (test/helpers/idleClock.ts). The second launch is the services' own door for it
 // (`receiveFolder`). One page takes a while to render, so that the change to it can be clicked into; every wait polls
 // the state it is about.
@@ -21,7 +21,7 @@ import {
 } from '../../helpers/editorInBrowser.ts';
 import { CLOCK, LIVE_AGAIN, PAST_IDLE_MS, RELEASED } from '../../helpers/idleClock.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 
 /** A page whose button-sized second heading is where a click is aimed, at the same place on every page made here. */
 function pageOf(name: string, renderMs: number): string {
@@ -46,18 +46,18 @@ const CANVAS_AT = (route: string): string => `(${CANVAS}?.src ?? '').includes('$
 const selected = (label: string): string => `${SELECTED_ROWS}.includes('${label}')`;
 
 test('a resting editor wakes for a page or a project asked of it, and keeps a click made during the change', async (context) => {
-  const root = longTemporaryFolder('stacki-wake-');
+  const root = longTemporaryFolder('webstudio-wake-');
   const site = makeSite(root, { page: pageOf('first', 0) });
   fs.writeFileSync(path.join(site, 'src', 'pages', 'second.astro'), pageOf('second', 0));
   fs.writeFileSync(path.join(site, 'src', 'pages', 'slow.astro'), pageOf('slow', 2_000));
   const other = makeSite(root, { folder: 'other', page: pageOf('other', 0) });
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: CLOCK });
-  const editor = editorPage(stacki.page);
-  const { page } = stacki;
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: CLOCK });
+  const editor = editorPage(webstudio.page);
+  const { page } = webstudio;
   await editor.until('the project is open', PROJECT_OPEN);
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
   // Where the second heading of a page is drawn, in the editor's viewport: what a person would aim at.
-  const canvas = await stacki.frame();
+  const canvas = await webstudio.frame();
   const inFrame = await canvas.evaluate(
     `(() => { const box = document.querySelector('h2').getBoundingClientRect(); return [box.left + 20, box.top + 20]; })()`,
   );
@@ -72,7 +72,7 @@ test('a resting editor wakes for a page or a project asked of it, and keeps a cl
   await editor.until('the canvas is let go', RELEASED);
   await editor.until('the second page is asked for', CLICK_ROW('/second'));
   await editor.until('the canvas shows the second page', `${LIVE_AGAIN} && ${CANVAS_AT('/second')}`);
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
 
   // A click while the page before still stands for the one on its way is that page's to answer.
   await editor.until('the slow page is asked for', CLICK_ROW('/slow'));
@@ -84,12 +84,12 @@ test('a resting editor wakes for a page or a project asked of it, and keeps a cl
   // A second launch names another project while the editor rests.
   await page.evaluate(`window.suiteAdvance(${String(PAST_IDLE_MS)})`);
   await editor.until('the canvas is let go again', RELEASED);
-  stacki.services.receiveFolder(other);
+  webstudio.services.receiveFolder(other);
   await editor.until('the other project is open', `${PROJECT_OPEN} && ${LIVE_AGAIN} && ${CANVAS_AT('/')}`);
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
   await editor.until('its own page is in the canvas', `${SELECTED_ROWS}.includes('.headline')`);
-  const last = await stacki.frame();
+  const last = await webstudio.frame();
   await last.waitUntil('the canvas is the other project’s', `document.querySelector('h1').textContent === 'other'`);
 
-  await stacki.close();
+  await webstudio.close();
 });

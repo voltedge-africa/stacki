@@ -1,4 +1,4 @@
-// Goal: the sign-in page Stacki opens for an agent's CLI is always the whole address the CLI printed, never a piece
+// Goal: the sign-in page Webstudio opens for an agent's CLI is always the whole address the CLI printed, never a piece
 // of it (issue 123: a page cut before `redirect_uri` loaded, took the person's email, and then failed with "missing
 // redirect_uri parameter"), and never an address off the agent's own hosts.
 // Methodology: the pure reader on recorded-style outputs: Claude Code's OSC 8 link plus visible text (2.1.322's long

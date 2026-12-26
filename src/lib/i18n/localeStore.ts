@@ -7,7 +7,7 @@ import { assert } from '../../../shared/core/assert';
 import { LOCALE_PREFERENCE_DEFAULT, LOCALE_PREFERENCES, type LocalePreference } from '../../../shared/core/i18n/locales';
 import { parseLocalePreference } from '../../../shared/core/i18n/parseLocale';
 
-const STORAGE_KEY = 'stacki.locale';
+const STORAGE_KEY = 'webstudio.locale';
 
 const listeners = new Set<() => void>();
 let started = false;

@@ -28,7 +28,7 @@ import { untilState } from '../../../helpers/untilState.ts';
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-prewarm-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-prewarm-${name}-`));
 }
 
 const plainFiles = {

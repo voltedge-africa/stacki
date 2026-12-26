@@ -1,13 +1,13 @@
-// `stacki apps enable|disable|commands`: how an admin turns an installed app's CLI commands on, off, and reads what they are.
+// `webstudio apps enable|disable|commands`: how an admin turns an installed app's CLI commands on, off, and reads what they are.
 //
-// Enabling is the one trust decision: it records, in `.stacki/cli.json`, that this admin reviewed what the app adds and trusts it, against the lock
+// Enabling is the one trust decision: it records, in `.webstudio/cli.json`, that this admin reviewed what the app adds and trusts it, against the lock
 // digest of the app as installed. The plan shows what that grants (the commands, the files they may touch, whether any runs app code, the network
 // declaration), because a person approving a plan should see what they approve. An update changes the digest, so trust ends until enabled again.
 import { err, ok, type Result } from '../../../shared/core/result';
-import type { AppCliCommand } from '../../../shared/properties/cli/stackiAppCli';
-import { fileSchemaById } from '../../../shared/properties/cli/stackiFiles';
-import { toolNameOf } from '../../../shared/properties/cli/stackiCommands';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
+import type { AppCliCommand } from '../../../shared/properties/cli/webstudioAppCli';
+import { fileSchemaById } from '../../../shared/properties/cli/webstudioFiles';
+import { toolNameOf } from '../../../shared/properties/cli/webstudioCommands';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
 import type { CliAppRecord } from '../../../shared/properties/cli/files/cliFile';
 import type { CommandContext, Handler, Outcome } from './cliCommands';
 import { configEdit } from './cliPlan';
@@ -37,18 +37,18 @@ function grantNotes(app: LoadedApp, network: 'approved' | 'declined'): readonly 
   for (const command of section.commands) {
     const touches = command.owns.map((own) => `${own.file} ${own.keys.map((key) => key.text).join(', ')}`).join('; ') || 'no files';
     notes.push(
-      `Adds "stacki ${app.id} ${command.name}" (${command.writes ? (command.destructive ? 'writes, deletes' : 'writes') : 'read only'}; ${handlerKindOf(command)}; may touch: ${touches}${command.permission === undefined ? '' : `; needs the app permission "${command.permission}"`}).`,
+      `Adds "webstudio ${app.id} ${command.name}" (${command.writes ? (command.destructive ? 'writes, deletes' : 'writes') : 'read only'}; ${handlerKindOf(command)}; may touch: ${touches}${command.permission === undefined ? '' : `; needs the app permission "${command.permission}"`}).`,
     );
   }
   for (const file of section.files) {
-    notes.push(`Adds the settings file ${file.id} (${file.path}), settable with "stacki config".`);
+    notes.push(`Adds the settings file ${file.id} (${file.path}), settable with "webstudio config".`);
   }
   const usesModule = section.commands.some((command) => command.handler.kind === 'module');
   if (section.network) {
     notes.push(
       network === 'approved'
         ? 'Network: the app declares network use and you approved it. The permission model cannot block the network, so this is a declaration, not a limit.'
-        : 'Network: the app declares network use and it is NOT approved: its module commands refuse until you run "stacki apps enable <app> --network". The permission model cannot block the network either way.',
+        : 'Network: the app declares network use and it is NOT approved: its module commands refuse until you run "webstudio apps enable <app> --network". The permission model cannot block the network either way.',
     );
   } else if (usesModule) {
     notes.push('Network: the app declares no network use. The permission model cannot block the network, so a module could still reach it.');
@@ -69,7 +69,7 @@ const enable: Handler = (context) => {
     return refused('The cli registry is missing.', 'internal');
   }
   if (app === undefined) {
-    return refused(`"${id}" is not an installed app (no entry in .stacki/apps/apps.json).`, 'missing');
+    return refused(`"${id}" is not an installed app (no entry in .webstudio/apps/apps.json).`, 'missing');
   }
   if (app.state.kind === 'refused') {
     return refused(`The ${id} app's commands cannot be enabled: ${app.state.reason}`);
@@ -99,7 +99,7 @@ const disable: Handler = (context) => {
   }
   const known = app?.record;
   if (app === undefined && known === undefined) {
-    return refused(`"${id}" is not an installed app and has no record in .stacki/cli.json.`, 'missing');
+    return refused(`"${id}" is not an installed app and has no record in .webstudio/cli.json.`, 'missing');
   }
   if (known === undefined) {
     return ok({ kind: 'write', summary: `The ${id} app's commands were never enabled: nothing to do.`, edits: [] } satisfies Outcome);

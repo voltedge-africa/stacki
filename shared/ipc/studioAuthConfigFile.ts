@@ -35,7 +35,7 @@ interface Vars {
   readonly members: readonly Member[];
 }
 
-/** The sign-in a file says today: no AUTH_PROVIDER means GitHub; a value Stacki did not write is `custom`. */
+/** The sign-in a file says today: no AUTH_PROVIDER means GitHub; a value Webstudio did not write is `custom`. */
 export function readStudioSignIn(text: string): Result<StudioSignIn, StudioAuthEditProblem> {
   const vars = findVars(text);
   if (!vars.ok) {

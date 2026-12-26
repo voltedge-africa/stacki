@@ -33,11 +33,11 @@ export function DestinationOption({ destination, status: known, busy, publish }:
   const title =
     branch === undefined ? translate('publish.destination.menu.deploysFromComputer') : translate('publish.destination.menu.pushesBranch', { branch });
   return (
-    <span className="stacki-publish-option stacki-publish-hosting stacki-publish-destination" data-tooltip={title}>
+    <span className="webstudio-publish-option webstudio-publish-hosting webstudio-publish-destination" data-tooltip={title}>
       <button disabled={busy || current} onClick={publish}>
         <PublishProviderIcon provider={destinationProvider(destination.target)} />
         <span>
-          <span className="stacki-publish-destination-name">{translate('publish.destination.menu.publish', { label })}</span>
+          <span className="webstudio-publish-destination-name">{translate('publish.destination.menu.publish', { label })}</span>
           <small>
             {known?.publishedAtMs === undefined
               ? status

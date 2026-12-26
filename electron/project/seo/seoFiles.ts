@@ -142,7 +142,7 @@ export function writeProjectFile(root: string, file: string, text: string | unde
     return;
   }
   fs.mkdirSync(path.dirname(absolute), { recursive: true });
-  const temporary = `${absolute}.stacki-${randomUUID()}.tmp`;
+  const temporary = `${absolute}.webstudio-${randomUUID()}.tmp`;
   try {
     // The file's permissions are kept: a rename would otherwise give it the temporary file's.
     const mode = fs.existsSync(absolute) ? fs.statSync(absolute).mode : undefined;

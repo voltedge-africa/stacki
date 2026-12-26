@@ -1,7 +1,7 @@
 // What a dry run shows, shared by the plan dialog and the recommended picker's review: the packages an install adds (at
 // their exact versions; the command folded behind "Show command", since it repeats the list), the files and lines that
 // change (the shared "Review changes" view), the rules left alone because the project already sets them, and the lines
-// a config written as code needs to read Stacki's file. The note on how an install is kept safe is said once, under
+// a config written as code needs to read Webstudio's file. The note on how an install is kept safe is said once, under
 // every tool (InstallNote), never per tool. Nothing here writes; the caller decides what is applied.
 import InfoHint from '../../../ui/InfoHint';
 import { useState } from 'react';
@@ -44,7 +44,7 @@ export function PlanContents(props: { readonly plan: LintPlan; readonly wiring: 
   );
 }
 
-/** The lines a config written as code needs, as a diff when Stacki can add them, or as a snippet the person adds. */
+/** The lines a config written as code needs, as a diff when Webstudio can add them, or as a snippet the person adds. */
 export function WiringContents(props: { readonly tool: LintTool; readonly plan: LintPlan }) {
   const translate = useTranslate();
   const wiring = props.plan.wiring;

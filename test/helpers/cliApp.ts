@@ -1,4 +1,4 @@
-// Generated fixture apps for the Stacki CLI suites: an app folder under a fixture project's `.stacki/apps/<id>/` and its entry in the lock, written
+// Generated fixture apps for the Webstudio CLI suites: an app folder under a fixture project's `.webstudio/apps/<id>/` and its entry in the lock, written
 // through the app's own serializer, never a real project. A fixture app carries the manifest the test gives it and the handler files it names.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ export const DIGEST_TWO = 'b'.repeat(64);
 
 /** Installs the app into the project: its folder, its manifest and its lock entry. Returns the folder. */
 export function installApp(root: string, app: FixtureApp): string {
-  const folder = path.join(root, '.stacki', 'apps', app.id);
+  const folder = path.join(root, '.webstudio', 'apps', app.id);
   fs.mkdirSync(folder, { recursive: true });
   const manifest = {
     manifestVersion: 1,
@@ -32,13 +32,13 @@ export function installApp(root: string, app: FixtureApp): string {
     entry: 'index.html',
     ...app.manifest,
   };
-  fs.writeFileSync(path.join(folder, 'stacki-app.json'), `${JSON.stringify(manifest, undefined, 2)}\n`);
+  fs.writeFileSync(path.join(folder, 'webstudio-app.json'), `${JSON.stringify(manifest, undefined, 2)}\n`);
   fs.writeFileSync(path.join(folder, 'index.html'), '<!doctype html><title>fixture</title>\n');
   for (const [relative, text] of Object.entries(app.files ?? {})) {
     fs.mkdirSync(path.dirname(path.join(folder, relative)), { recursive: true });
     fs.writeFileSync(path.join(folder, relative), text);
   }
-  const lockFile = path.join(root, '.stacki', 'apps', 'apps.json');
+  const lockFile = path.join(root, '.webstudio', 'apps', 'apps.json');
   const existing = fs.existsSync(lockFile) ? parseAppsLockSource(fs.readFileSync(lockFile, 'utf8')).apps.filter((entry) => entry.id !== app.id) : [];
   const entry = {
     id: app.id,
@@ -55,7 +55,7 @@ export function installApp(root: string, app: FixtureApp): string {
 
 /** The lock digest of an installed app changes, as an update does. */
 export function updateLockDigest(root: string, id: string, sha256: string): void {
-  const lockFile = path.join(root, '.stacki', 'apps', 'apps.json');
+  const lockFile = path.join(root, '.webstudio', 'apps', 'apps.json');
   const lock = parseAppsLockSource(fs.readFileSync(lockFile, 'utf8'));
   fs.writeFileSync(lockFile, serializeAppsLock({ version: 1, apps: lock.apps.map((entry) => (entry.id === id ? { ...entry, sha256 } : entry)) }));
 }
@@ -67,7 +67,7 @@ export function notesCli(overrides: Readonly<Record<string, unknown>> = {}): Rec
     files: [
       {
         id: 'notes.settings',
-        path: '.stacki/apps/notes/settings.json',
+        path: '.webstudio/apps/notes/settings.json',
         description: 'Settings of the notes app.',
         keys: {
           title: { type: { kind: 'string', charsMax: 40 }, description: 'The board title.', default: 'Notes' },
@@ -142,8 +142,8 @@ if (mode === 'shout') {
 } else if (mode === 'probe') {
   console.log(JSON.stringify({ ok: true, summary: 'Probed.', result: {
     envKeys: Object.keys(process.env),
-    secret: process.env.STACKI_TEST_SECRET ?? 'absent',
-    protocol: process.env.STACKI_CLI_PROTOCOL ?? null,
+    secret: process.env.WEBSTUDIO_TEST_SECRET ?? 'absent',
+    protocol: process.env.WEBSTUDIO_CLI_PROTOCOL ?? null,
     dotenv: attempt(() => fs.readFileSync(request.input.envPath, 'utf8')),
     write: attempt(() => fs.writeFileSync('probe-write.txt', 'x')),
     spawn: attempt(() => cp.spawnSync('ls')),
@@ -201,8 +201,8 @@ export function notesProject(
   options: { readonly trust?: 'trusted' | 'none'; readonly cli?: Record<string, unknown>; readonly extra?: Readonly<Record<string, string>> } = {},
 ): string {
   const root = makeProject({
-    '.env': 'STACKI_TEST_SECRET=fixture-not-a-secret\n',
-    ...(options.trust === 'none' ? {} : { '.stacki/cli.json': trustFile('notes') }),
+    '.env': 'WEBSTUDIO_TEST_SECRET=fixture-not-a-secret\n',
+    ...(options.trust === 'none' ? {} : { '.webstudio/cli.json': trustFile('notes') }),
     ...options.extra,
   });
   installApp(root, { id: 'notes', manifest: { cli: options.cli ?? notesCli(), permissions: NOTES_PERMISSIONS }, files: { 'handler.mjs': NOTES_MODULE } });

@@ -60,7 +60,7 @@ test('a turn is decided at its end, so events may arrive split across calls', ()
   assert.equal(sieve.finish().turns, 1);
 });
 
-test('by answer: turns said in Stacki and replayed under new ids are held, however the answer was cut', () => {
+test('by answer: turns said in Webstudio and replayed under new ids are held, however the answer was cut', () => {
   // Live, Codex streamed the answer in chunks under its own ids; replayed, it numbers each message anew.
   const live = [...turnOf('t1', 'live-1', ['Looking at', ' the hero.']), ...turnOf('t2', 'live-2', ['Done:\n', 'three edits.'])];
   const sieve = sieveOf(live);

@@ -1,5 +1,5 @@
 // Desktop's side of comment pins (src/features/ai/pins/): what only the shell knows. While comment mode is on, a
-// canvas click is a pin's (canvasClickSlot.ts's interceptor, ahead of any Stacki app) and the frame shows a
+// canvas click is a pin's (canvasClickSlot.ts's interceptor, ahead of any Webstudio app) and the frame shows a
 // crosshair; the click's element is read from the open file's tree for the pin's names and fingerprint, and the
 // pinned area is photographed for the pin's crop. Each render resolves where every pin's element is now
 // (pinModel.ts resolveAnchor) so pins follow their element through edits and hot reloads, and the canvas measures
@@ -237,10 +237,10 @@ function useCanvasNow(app: ShellView): CanvasNow {
   }, [page, scope, renderedPaths, model]);
 }
 
-// A page Stacki generates and removes again (the component canvas's, the defaults editor's), with whatever is opened
+// A page Webstudio generates and removes again (the component canvas's, the defaults editor's), with whatever is opened
 // from it: a pin there would send the agent to a file that is gone once the canvas closes.
 function isScratchPage(page: string): boolean {
-  return page.startsWith('.stacki/');
+  return page.startsWith('.webstudio/');
 }
 
 function canvasPage(app: ShellView): string | undefined {

@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} ليس مصدر موجز.',
   'cmsFeed.pageWithoutFeed': 'هذه الصفحة لا تحدد موجزًا. الصق عنوان الموجز نفسه بدلًا من ذلك.',
   'cmsFeed.problem.badCharacter': 'يحتوي هذا الموجز على حرف غير مسموح به في الموجزات (السطر {line}، العمود {column}).',
-  'cmsFeed.problem.declarations': 'يعلن هذا الموجز كيانات خاصة به، ولا يقرأها Stacki حفاظًا على الأمان.',
+  'cmsFeed.problem.declarations': 'يعلن هذا الموجز كيانات خاصة به، ولا يقرأها Webstudio حفاظًا على الأمان.',
   'cmsFeed.problem.malformed': 'في هذا الموجز خطأ في الترميز (السطر {line}، العمود {column}).',
   'cmsFeed.problem.notFeed': 'يفتح هذا الرابط ملفًا، لكنه ليس موجز RSS أو Atom.',
   'cmsFeed.problem.notUtf8': 'هذا الموجز ليس نصًا صالحًا بترميز UTF-8.',

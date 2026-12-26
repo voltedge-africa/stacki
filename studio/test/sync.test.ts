@@ -11,8 +11,8 @@ const before = 'heading\nfirst\nsecond\nthird\nfooter\n';
 async function fixture(changes: IncomingChanges, draft: string) {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-sync-'));
   await mkdir(path.join(root, 'src/pages'), { recursive: true });
-  await mkdir(path.join(root, '.stacki/studio/state'), { recursive: true });
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await mkdir(path.join(root, '.webstudio/studio/state'), { recursive: true });
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   await writeFile(path.join(root, 'src/pages/index.astro'), draft);
   const repository: RepositoryAccess = {
     async incoming() {
@@ -43,7 +43,7 @@ test('deployment-only sync advances the baseline without changing the saved draf
     assert.deepEqual(await state.service.sync(), { kind: 'synced', sha: 'b'.repeat(40) });
     assert.equal(state.room.text.toString(), draft);
     assert.equal(await readFile(path.join(state.root, 'src/pages/index.astro'), 'utf8'), draft);
-    assert.deepEqual(JSON.parse(await readFile(path.join(state.root, '.stacki/studio/state/github-base.json'), 'utf8')), { sha: 'b'.repeat(40) });
+    assert.deepEqual(JSON.parse(await readFile(path.join(state.root, '.webstudio/studio/state/github-base.json'), 'utf8')), { sha: 'b'.repeat(40) });
     assert.equal((await state.service.sync()).kind, 'synced');
     assert.equal(state.room.text.toString(), draft);
   } finally {
@@ -73,7 +73,7 @@ test('conflicts preserve the draft and baseline until a revision-specific resolu
   try {
     assert.equal((await state.service.sync()).kind, 'conflict');
     assert.equal(state.room.text.toString(), local);
-    assert.match(await readFile(path.join(state.root, '.stacki/studio/state/github-base.json'), 'utf8'), /aaaa/);
+    assert.match(await readFile(path.join(state.root, '.webstudio/studio/state/github-base.json'), 'utf8'), /aaaa/);
     assert.equal((await state.service.sync({ sha: 'c'.repeat(40), side: 'github' })).kind, 'failed');
     assert.equal(state.room.text.toString(), local);
     assert.equal((await state.service.sync({ sha: 'b'.repeat(40), side: 'github' })).kind, 'synced');
@@ -90,7 +90,7 @@ test('automatic sync gives conflicting draft lines priority and retains unrelate
   try {
     assert.equal((await state.service.latest()).kind, 'synced');
     assert.equal(state.room.text.toString(), local.replace('footer', 'remote footer'));
-    assert.match(await readFile(path.join(state.root, '.stacki/studio/state/github-base.json'), 'utf8'), /bbbb/);
+    assert.match(await readFile(path.join(state.root, '.webstudio/studio/state/github-base.json'), 'utf8'), /bbbb/);
   } finally {
     await state.dispose();
   }

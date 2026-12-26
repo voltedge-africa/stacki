@@ -547,7 +547,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Используемое значение (источник не указан)',
   'style.provenanceList.usedValueIn': 'Используемое значение из {condition} (источник не указан)',
   'style.provenanceList.usedValueTip':
-    'Страница использует это значение, но ни одно из перечисленных правил его не задаёт. Оно может приходить из браузера, скрипта, другого запроса или правила, которое Stacki не смог прочитать.',
+    'Страница использует это значение, но ни одно из перечисленных правил его не задаёт. Оно может приходить из браузера, скрипта, другого запроса или правила, которое Webstudio не смог прочитать.',
   'style.radiusControl.borderRadius': 'Скругление углов',
   'style.radiusControl.bottomLeft': 'Снизу слева',
   'style.radiusControl.bottomRight': 'Снизу справа',

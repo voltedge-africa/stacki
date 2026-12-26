@@ -137,7 +137,7 @@ export function writeLocalStudioConfig(project: string, assets: string, port: nu
   const directory = path.join(project, 'node_modules/.avb');
   const state = path.join(project, STUDIO_STATE_DIRECTORY);
   mkdirSync(directory, { recursive: true });
-  // `.stacki/studio/` ignores its own contents; an older `.studio-state` moves in.
+  // `.webstudio/studio/` ignores its own contents; an older `.studio-state` moves in.
   prepareStudioLocal(project);
   mkdirSync(state, { recursive: true });
   if (lstatSync(state).isSymbolicLink()) {

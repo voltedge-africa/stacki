@@ -1,4 +1,4 @@
-/* Stacki's own date and time picker (DateTimePicker.tsx). Surfaces are told
+/* Webstudio's own date and time picker (DateTimePicker.tsx). Surfaces are told
    apart by their fill, never by borders or divider lines. */
 .date-time-picker {
   position: relative;

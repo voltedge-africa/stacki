@@ -620,12 +620,12 @@ function astroReferenceEdit(access: ts.Node, key: ts.Node, start: number, change
   };
 }
 
-// The first `_stackiDefault<n>` the source does not hold. A name is held only where its text occurs, and an
+// The first `_webstudioDefault<n>` the source does not hold. A name is held only where its text occurs, and an
 // occurrence holds at most one name per digit after it, so a source of n characters holds fewer than n + 1 of
 // them: the search ends within the source's own length.
 function defaultBindingName(source: string): string {
   for (let index = 0; index <= source.length; index += 1) {
-    const name = `_stackiDefault${index}`;
+    const name = `_webstudioDefault${index}`;
     if (!source.includes(name)) {
       return name;
     }

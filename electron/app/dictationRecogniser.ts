@@ -237,7 +237,7 @@ export function createSpeechRecogniser(options: SpeechRecogniserOptions): Speech
 
 /** The real process: the built child, forked as the server's other helpers are (host/node/utilityFork.ts). */
 export function forkRecogniser(module: string): RecogniserProcess {
-  const child = nodeUtility.fork(module, [], { serviceName: 'Stacki Dictation', stdio: 'inherit' });
+  const child = nodeUtility.fork(module, [], { serviceName: 'Webstudio Dictation', stdio: 'inherit' });
   return {
     pid: child.pid,
     send: (message) => child.postMessage(message),

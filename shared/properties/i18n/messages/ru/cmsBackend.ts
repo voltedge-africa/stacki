@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'Коллекция «{name}» уже существует.',
   'cmsBackend.config.collectionsNotClosed': 'Экспорт collections в конфигурации контента не закрыт.',
   'cmsBackend.config.nameUsed': '«{name}» уже используется в конфигурации контента.',
-  'cmsBackend.config.noCollections': 'Stacki не нашёл `export const collections = {{ … }}` в конфигурации контента.',
+  'cmsBackend.config.noCollections': 'Webstudio не нашёл `export const collections = {{ … }}` в конфигурации контента.',
   'cmsBackend.config.notListed': '{collection} отсутствует в collections конфигурации контента.',
   'cmsBackend.config.tooLarge': 'Конфигурация контента слишком велика, чтобы редактировать её здесь.',
   'cmsBackend.connection.cannotTest': 'Это подключение нельзя проверить.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'Не удалось прочитать коллекцию контента.',
   'cmsBackend.data.parseFailed': 'Не удалось разобрать {file} — {detail}',
   'cmsBackend.data.readFailed': 'Не удалось прочитать {file} — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki пока не умеет читать файлы данных {extension}.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio пока не умеет читать файлы данных {extension}.',
   'cmsBackend.entries.customLoader':
     '{collection} формируется загрузчиком в этом проекте и не хранится в файле. Её записи при каждой синхронизации создаются заново, поэтому всё, что записано здесь, будет перезаписано.',
   'cmsBackend.entries.idsGenerated':

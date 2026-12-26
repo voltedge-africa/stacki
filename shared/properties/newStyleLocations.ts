@@ -1,5 +1,5 @@
 // Where a style goes when the Style panel creates one: the `newStyleLocations` section of
-// `.stacki/styles.json`. Two scopes, because a page and a component are written differently:
+// `.webstudio/styles.json`. Two scopes, because a page and a component are written differently:
 //
 // - `page`: a style created while a page is open.
 // - `component`: a style created while a component is open, and the style tag a component made by
@@ -13,7 +13,7 @@
 // - `file`: an existing stylesheet of the project, named by its project-relative path. The new rule
 //   is appended to that file (placement below). The scope's tag default is kept beside it: it is
 //   what a new tag starts with if the person switches back, and what is used while the file is
-//   missing, so a missing file never makes a style unwritable and Stacki never writes to a path it
+//   missing, so a missing file never makes a style unwritable and Webstudio never writes to a path it
 //   did not find.
 //
 // File shape (versioned, hand-readable):
@@ -26,19 +26,19 @@
 //
 // Migration: a project that only holds the older single `newStyleTag` section reads as that tag for
 // BOTH scopes (`locationsOfLegacy`), so nothing changes until a person changes a setting. The first
-// save writes this section and mirrors the page's tag into `newStyleTag`, so an older Stacki that
+// save writes this section and mirrors the page's tag into `newStyleTag`, so an older Webstudio that
 // does not know this section still reads a sensible template.
 //
 // Placement in a file (`fileRuleWrappers`), one place so Desktop, Studio and the tests agree:
 //
-// 1. A `/* stacki:rules */` marker in the file names where rules go: the wrapper chain it sits in.
+// 1. A `/* webstudio:rules */` marker in the file names where rules go: the wrapper chain it sits in.
 // 2. Without a marker, a file whose LAST top-level construct is an `@layer` block takes new rules
 //    inside that block, after what it holds. Only `@layer`: a stylesheet that ends in an `@media`
 //    or `@supports` block holds responsive overrides, and a base rule written inside it would
 //    silently become conditional.
 // 3. Anything else (no layer, an empty file, a file that is not balanced CSS) appends at the top level.
 //
-// Stacki never wraps, moves or rewrites a rule a person wrote; it only adds one.
+// Webstudio never wraps, moves or rewrites a rule a person wrote; it only adds one.
 import { LIMITS } from '../core/limits';
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
@@ -121,7 +121,7 @@ export function parseNewStyleLocations(input: unknown): NewStyleLocations {
 }
 
 function parseLocation(input: unknown, scope: NewStyleScope): NewStyleLocation {
-  // A scope the file does not mention keeps Stacki's default.
+  // A scope the file does not mention keeps Webstudio's default.
   if (input === undefined) {
     return DEFAULT_NEW_STYLE_LOCATIONS[scope];
   }

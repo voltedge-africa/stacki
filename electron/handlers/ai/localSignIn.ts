@@ -11,7 +11,7 @@
 // whether it is signed in: its reading is `session`, and the agent's own answer to a message (ACP's "authentication
 // required") is what signs the panel out (agentHost.ts, `noteFailure`).
 //
-// Sign-in through ACP (Gemini): Stacki starts `gemini --acp`, asks `initialize` and then `authenticate` with the
+// Sign-in through ACP (Gemini): Webstudio starts `gemini --acp`, asks `initialize` and then `authenticate` with the
 // "Log in with Google" method. The CLI opens Google's sign-in page itself and waits on a loopback address for the
 // answer, so nothing is pasted back. `NO_BROWSER` is never set: its flow asks for a pasted code, which the CLI
 // refuses in a session that is not interactive.
@@ -126,7 +126,7 @@ export function acpSignInRequests(methodId: string, clientVersion: string): stri
       // A sign-in reads and writes nothing in the project, so it offers no file or terminal access.
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
       // i18n-ignore: the client name sent to the agent, a brand.
-      clientInfo: { name: 'stacki', title: 'Stacki', version: clientVersion },
+      clientInfo: { name: 'webstudio', title: 'Webstudio', version: clientVersion },
     },
   };
   const authenticate = { jsonrpc: '2.0', id: ACP_SIGN_IN_IDS.authenticate, method: 'authenticate', params: { methodId } };

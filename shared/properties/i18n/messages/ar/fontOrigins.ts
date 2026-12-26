@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'لا يوجد في Adobe Fonts مشروع ويب منشور بهذا المعرّف. تحقق من المعرّف، وانشر المشروع على fonts.adobe.com.',
   'fontOrigins.adobe.project': 'معرّف مشروع الويب',
   'fontOrigins.adobe.projectHelp':
-    'على fonts.adobe.com، افتح My Adobe Fonts ثم Web Projects. المعرّف هو الرمز القصير الظاهر بجانب مشروعك. وهو ليس كلمة مرور: كل صفحة تستخدم المشروع تعرضه. لا يطلب Stacki كلمة مرور Adobe أبدًا.',
+    'على fonts.adobe.com، افتح My Adobe Fonts ثم Web Projects. المعرّف هو الرمز القصير الظاهر بجانب مشروعك. وهو ليس كلمة مرور: كل صفحة تستخدم المشروع تعرضه. لا يطلب Webstudio كلمة مرور Adobe أبدًا.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'لا يستطيع Stacki قراءة هذا المزوّد، لذا يتركه كما هو مكتوب. غيّره في الشيفرة.',
+  'fontOrigins.custom': 'لا يستطيع Webstudio قراءة هذا المزوّد، لذا يتركه كما هو مكتوب. غيّره في الشيفرة.',
   'fontOrigins.draft.package': 'اختر الحزمة التي يأتي منها الخط.',
   'fontOrigins.draft.project': 'اكتب معرّف مشروع الويب الخاص بك في Adobe Fonts.',
   'fontOrigins.freeCommercial': 'مجاني للاستخدام التجاري',

@@ -53,7 +53,7 @@ export function classRemoval(props: ElementProps | undefined, name: string, tran
   assert(name.length > 0, 'classRemoval: a class name is given');
   assert(!/\s/.test(name), 'classRemoval: one class, no whitespace');
   const outcomes = [classAttributeRemoval(props?.['class'], name), listAttributeRemoval(props?.['class:list'], name)];
-  // An expression Stacki can't read may hold the class too: removing only the other
+  // An expression Webstudio can't read may hold the class too: removing only the other
   // occurrence would leave the chip in place and look like it did nothing.
   const unreadable = outcomes.find((outcome) => outcome.tag === 'unreadable');
   if (unreadable !== undefined && unreadable.tag === 'unreadable') {

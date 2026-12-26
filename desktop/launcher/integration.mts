@@ -1,4 +1,4 @@
-// Making Stacki known to the desktop: the menu entry, and which program opens a `stacki://` link. Each system then
+// Making Webstudio known to the desktop: the menu entry, and which program opens a `webstudio://` link. Each system then
 // starts the launcher with the link as an argument, and the launcher gives it to the server.
 //
 // Linux: a `.desktop` entry in the person's own applications folder. Windows: keys under `HKEY_CURRENT_USER`, which need
@@ -11,9 +11,9 @@ import * as path from 'node:path';
 import type { ProgramCall } from '../bridge/externalPrograms.ts';
 import { OPERATING_SYSTEM } from '../bridge/operatingSystem.ts';
 
-const DESKTOP_FILE = 'stacki.desktop';
-const LINK_TYPE = 'x-scheme-handler/stacki';
-const WINDOWS_CLASS = 'HKCU\\Software\\Classes\\stacki';
+const DESKTOP_FILE = 'webstudio.desktop';
+const LINK_TYPE = 'x-scheme-handler/webstudio';
+const WINDOWS_CLASS = 'HKCU\\Software\\Classes\\webstudio';
 
 export interface IntegratedApp {
   readonly launcherCommand: readonly string[];
@@ -25,7 +25,7 @@ export function desktopEntry(app: IntegratedApp): string {
   return `${[
     '[Desktop Entry]',
     'Type=Application',
-    'Name=Stacki',
+    'Name=Voltedge Webstudio',
     'GenericName=Website Builder',
     'Comment=Edit Astro sites visually',
     `Exec=${app.launcherCommand.map(quotedForExec).join(' ')} %u`,
@@ -34,7 +34,7 @@ export function desktopEntry(app: IntegratedApp): string {
     'Categories=Development;WebDevelopment;',
     `MimeType=${LINK_TYPE};inode/directory;`,
     // The name of the Neutralino program, which is what the window says it belongs to.
-    'StartupWMClass=stacki',
+    'StartupWMClass=webstudio',
   ].join('\n')}\n`;
 }
 
@@ -55,7 +55,7 @@ export function windowsRegistryCalls(app: IntegratedApp, change: 'add' | 'remove
   const command = `${app.launcherCommand.map((entry) => `"${entry}"`).join(' ')} "%1"`;
   const add = (key: string, ...value: readonly string[]): ProgramCall => ({ program: 'reg.exe', args: ['add', key, ...value, '/f'] });
   return [
-    add(WINDOWS_CLASS, '/ve', '/d', 'URL:Stacki project link'),
+    add(WINDOWS_CLASS, '/ve', '/d', 'URL:Webstudio project link'),
     // Its presence, empty, is what makes the class a link scheme.
     add(WINDOWS_CLASS, '/v', 'URL Protocol', '/d', ''),
     add(`${WINDOWS_CLASS}\\shell\\open\\command`, '/ve', '/d', command),
@@ -122,7 +122,7 @@ function forgetHandler(file: string): string | undefined {
   }
 }
 
-/** The person's list of default programs without ours for `stacki://` links. Every other line, and every other program, stays. */
+/** The person's list of default programs without ours for `webstudio://` links. Every other line, and every other program, stays. */
 export function withoutHandler(text: string): string {
   return text
     .split('\n')

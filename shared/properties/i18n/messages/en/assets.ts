@@ -41,7 +41,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Connect with Bunny',
   'assets.connect.bunny.choose': 'Storage zone',
   'assets.connect.bunny.explain':
-    'Paste your account API key: Stacki finds your storage zones with it, then keeps only the chosen zone’s storage password, encrypted. The account key is not kept.',
+    'Paste your account API key: Webstudio finds your storage zones with it, then keeps only the chosen zone’s storage password, encrypted. The account key is not kept.',
   'assets.connect.bunny.find': 'Find storage zones',
   'assets.connect.bunny.keyLabel': 'Bunny account API key',
   'assets.connect.bunny.noZones': 'This account has no storage zones yet.',
@@ -72,7 +72,7 @@ export const messages = {
   'assets.connect.r2.button': 'Connect with Cloudflare',
   'assets.connect.r2.choose': 'Bucket',
   'assets.connect.r2.explain':
-    'Cloudflare opens with an R2 read & write token filled in. Create it, then paste it here: Stacki finds your buckets with it and keeps only that bucket’s keys, encrypted.',
+    'Cloudflare opens with an R2 read & write token filled in. Create it, then paste it here: Webstudio finds your buckets with it and keeps only that bucket’s keys, encrypted.',
   'assets.connect.r2.find': 'Find buckets',
   'assets.connect.r2.keyLabel': 'Cloudflare API token',
   'assets.connect.r2.noBuckets': 'This token reaches no R2 buckets. Create a bucket first, or check the token’s accounts.',
@@ -245,7 +245,7 @@ export const messages = {
   'assets.sort.type': 'Type',
   'assets.source.addConnector': 'Add connector',
   'assets.source.project': 'Project',
-  'assets.source.removeBody': 'Stacki forgets this host and its keys. The files on the host are not touched, and links to them keep working.',
+  'assets.source.removeBody': 'Webstudio forgets this host and its keys. The files on the host are not touched, and links to them keep working.',
   'assets.source.removeTitle': 'Remove {label}?',
   'assets.source.switch': 'Switch source',
   'assets.tile.clickToEdit': '{path} — click to edit',

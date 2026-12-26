@@ -1,13 +1,13 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/instructions.json`: the paths the Instructions panel hides (skills, rules and docs), shared by Desktop and Studio.
+// `.webstudio/instructions.json`: the paths the Instructions panel hides (skills, rules and docs), shared by Desktop and Studio.
 import { INSTRUCTION_LIMITS } from '../../instructions';
-import { arrayOf, field, literal, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, text, type FileSchema } from '../webstudioSchema';
 
 const WIRE_KEY = 'Wire key of the Instructions panel listing or a skill frontmatter, read by the same module; not a setting of the file.';
 
 export const INSTRUCTIONS_FILE: FileSchema = {
   id: 'instructions',
-  file: '.stacki/instructions.json',
+  file: '.webstudio/instructions.json',
   description: 'The Instructions panel settings: which Markdown files (skills, rules, docs) the project hides from the panel.',
   requires: 'instructions:edit',
   metadataKind: 'instructions',

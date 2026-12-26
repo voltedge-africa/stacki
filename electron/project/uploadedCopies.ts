@@ -6,7 +6,7 @@ import path from 'node:path';
 import { directoryEntries } from '../lib/directoryEntries';
 
 /** Folders that hold no source of the project's: what a tool installed, built or keeps for itself. */
-const PASSED_OVER = new Set(['node_modules', '.git', '.astro', 'dist', '.stacki']);
+const PASSED_OVER = new Set(['node_modules', '.git', '.astro', 'dist', '.webstudio']);
 
 /** The project-relative path (with `/`) of the file `copy` was made from, or undefined when the project has none. */
 export async function fileCopiedFrom(projectPath: string, copy: string): Promise<string | undefined> {

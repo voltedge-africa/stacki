@@ -17,7 +17,7 @@ export interface DetectedProject {
   readonly environments: readonly WorkerEnvironment[];
 }
 
-/** Production's own host in its safe form, or Custom where production has no host Stacki deploys to. */
+/** Production's own host in its safe form, or Custom where production has no host Webstudio deploys to. */
 export type SuggestionHost = 'same' | 'custom';
 
 export interface Suggestion {

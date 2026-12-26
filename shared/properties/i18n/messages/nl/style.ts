@@ -542,7 +542,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Gebruikte waarde (bron niet vermeld)',
   'style.provenanceList.usedValueIn': 'Gebruikte waarde uit {condition} (bron niet vermeld)',
   'style.provenanceList.usedValueTip':
-    'De pagina gebruikt deze waarde, maar geen regel die hier staat levert hem op. Hij kan van de browser, een script, een andere query of een regel komen die Stacki niet kon lezen.',
+    'De pagina gebruikt deze waarde, maar geen regel die hier staat levert hem op. Hij kan van de browser, een script, een andere query of een regel komen die Webstudio niet kon lezen.',
   'style.radiusControl.borderRadius': 'Hoekradius',
   'style.radiusControl.bottomLeft': 'Linksonder',
   'style.radiusControl.bottomRight': 'Rechtsonder',

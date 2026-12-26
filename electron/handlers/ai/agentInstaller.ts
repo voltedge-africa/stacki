@@ -55,7 +55,7 @@ export async function installAdapter(
     const entry = path.join(staging, ...spec.entry.split('/'));
     const digest = sha256File(entry);
     if (digest !== spec.entrySha256) {
-      return err(`The downloaded ${label} adapter does not match the version Stacki pins; nothing was installed.`);
+      return err(`The downloaded ${label} adapter does not match the version Webstudio pins; nothing was installed.`);
     }
     fs.writeFileSync(path.join(staging, INSTALL_MARKER), `${JSON.stringify({ version: spec.version, entrySha256: digest })}\n`, { flag: 'wx' });
     fs.rmSync(target, { recursive: true, force: true });

@@ -9,9 +9,9 @@
 // under it (back and forward), and offers it the routes a canvas link reached that are
 // not pages. A global, rather than an import, because the demo and the client are two
 // bundles; the demo's half is `demo/pageAddress.ts`. With no host, nothing changes.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
-export const PAGE_ADDRESS_GLOBAL = '__stackiPageAddress';
+export const PAGE_ADDRESS_GLOBAL = '__webstudioPageAddress';
 
 /** How an opened page's address enters the tab's history. */
 export type AddressHistory = 'push' | 'replace';

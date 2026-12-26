@@ -5,7 +5,7 @@ import path from 'node:path';
 import { err, ok, type Result } from '../../shared/core/result';
 import { translateMain } from '../lib/mainLocale';
 
-export const ATOMIC_DIRECTORY = path.join('.stacki', 'io');
+export const ATOMIC_DIRECTORY = path.join('.webstudio', 'io');
 const ANCESTORS_MAX = 256;
 
 interface AtomicDirectoryError {
@@ -17,7 +17,7 @@ export function atomicDirectoryOf(file: string): string {
   return path.join(atomicDirectoryRoot(file), ATOMIC_DIRECTORY);
 }
 
-/** Validate both levels separately so a linked .stacki cannot redirect staging. */
+/** Validate both levels separately so a linked .webstudio cannot redirect staging. */
 export function prepareAtomicDirectory(file: string): Result<string, AtomicDirectoryError> {
   const directory = atomicDirectoryOf(file);
   try {
@@ -50,10 +50,10 @@ function atomicDirectoryRoot(file: string): string {
   // Resolve from disk, not the active window: cooperating processes must choose
   // the same staging directory. Standalone files use their own parent folder.
   for (let depth = 0; depth < ANCESTORS_MAX; depth += 1) {
-    if (path.basename(directory) === '.stacki') {
+    if (path.basename(directory) === '.webstudio') {
       return path.dirname(directory);
     }
-    if (fs.existsSync(path.join(directory, '.stacki'))) {
+    if (fs.existsSync(path.join(directory, '.webstudio'))) {
       return directory;
     }
     if (fs.existsSync(path.join(directory, 'package.json'))) {

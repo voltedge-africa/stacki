@@ -7,9 +7,9 @@ import { PUBLISH_NOTE } from './publish';
 const REFRESH_FRAME_MAX = 1;
 
 export const REASONS = {
-  ai: 'AI chat runs in the full Stacki app.',
-  defaults: 'Component defaults change every page, so they are in the full Stacki app.',
-  paste: 'Paste is in the full Stacki app.',
+  ai: 'AI chat runs in the full Webstudio app.',
+  defaults: 'Component defaults change every page, so they are in the full Webstudio app.',
+  paste: 'Paste is in the full Webstudio app.',
   wrap: 'Wrapping uses a component, which needs Astro to render it.',
 } as const;
 

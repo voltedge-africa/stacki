@@ -149,7 +149,7 @@ function SettingsDialog(props: DialogProps) {
   const translate = useTranslate();
   // Tabs the project's role hides are left out; a hidden tab opens on the first shown one.
   const role = useCurrentRole();
-  // Dictation is there only where Stacki's own speech engine runs (Desktop); elsewhere the tab would have nothing to show.
+  // Dictation is there only where Webstudio's own speech engine runs (Desktop); elsewhere the tab would have nothing to show.
   const dictationAvailable = useVoiceEnvironment().whisper !== undefined;
   const shown = SETTINGS_TABS.filter((item) => canSettingsTab(role, accessTabOf(item)) && (item !== 'dictation' || dictationAvailable));
   const [chosen, setChosen] = useState<SettingsTab>(props.tab);

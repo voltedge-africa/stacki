@@ -654,7 +654,7 @@ export function ColorControl({ state }: { readonly state: PropControlState }) {
   // component canvas) gives the panel its value only when the drag settles.
   const own = picking.live ?? text;
   const shown = own === '' ? fallback : own;
-  // Painting a variable here would paint Stacki's own token.
+  // Painting a variable here would paint Webstudio's own token.
   const paint = isColorText(shown) && !shown.trim().startsWith('var(') ? shown.trim() : undefined;
   const chooseColor = translate('props.field.chooseColor', { name });
   return (

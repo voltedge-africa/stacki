@@ -27,7 +27,7 @@ function makeProject(root: string): string {
 }
 
 async function startServer(context: TestContext): Promise<ServeProcess & { readonly project: string }> {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-serve-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-serve-'));
   const project = makeProject(root);
   return { ...(await startServeProcess(context, { root, project })), project };
 }
@@ -37,7 +37,7 @@ async function signIn(url: URL): Promise<string> {
   const answer = await fetch(url, { redirect: 'manual' });
   assert.equal(answer.status, 303);
   const cookie = (answer.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
-  assert.match(cookie, /^stacki-session-\d+=/);
+  assert.match(cookie, /^webstudio-session-\d+=/);
   return cookie;
 }
 
@@ -55,7 +55,7 @@ test('started on a project from a terminal, it prints a loopback address and ans
   assert.ok((await fetch(url, { redirect: 'manual' })).headers.get('set-cookie') === null);
 
   const page = await (await fetch(url.origin, { headers: { cookie } })).text();
-  const block = /<script type="application\/json" id="stacki-boot">(.*?)<\/script>/s.exec(page)?.[1];
+  const block = /<script type="application\/json" id="webstudio-boot">(.*?)<\/script>/s.exec(page)?.[1];
   assert.ok(block !== undefined, 'the interface carries the boot block');
   const boot: unknown = decodeWire(block);
   assert.ok(typeof boot === 'object' && boot !== null);
@@ -115,7 +115,7 @@ async function freePort(): Promise<number> {
 }
 
 test('started again on the same port and data folder, it still knows the signed-in page and answers its calls, without a new link', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-serve-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-serve-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const project = makeProject(root);
   const port = await freePort();

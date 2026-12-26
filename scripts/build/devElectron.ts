@@ -14,7 +14,7 @@ let child: ChildProcess | undefined;
 // Relaunching calls run() again from the child's exit event, not from inside
 // run(): the stack unwinds between launches, and each relaunch is a developer
 // pressing "Reload All Code".
-// eslint-disable-next-line stacki/bounded-recursion -- event re-entry, not stack recursion
+// eslint-disable-next-line webstudio/bounded-recursion -- event re-entry, not stack recursion
 function run(): void {
   const electronInput: unknown = require('electron');
   if (typeof electronInput !== 'string' || electronInput.length === 0) {

@@ -102,7 +102,7 @@ function appSection(): string {
   const methods = Object.entries<{ readonly note?: string }>(APP_METHOD_PARITY);
   const partial = methods.filter(([, row]) => row.note !== undefined).length;
   return [
-    '## Stacki apps',
+    '## Webstudio apps',
     '',
     'The suites run the shell’s page in the same headless Chromium as the tab, with no window behind it. The Apps API',
     'steps of `browserApps` were also run once in the real shell (`node scripts/reports/shellApps.mts`, the packaged app',

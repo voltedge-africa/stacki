@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStudioRole } from '../roles/useEditorRole';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { codeWindowEdit, codeWindowSource } from './codeWindowSource';
 

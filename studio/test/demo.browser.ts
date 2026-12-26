@@ -16,7 +16,7 @@ import { waitFor, waitForSteady } from '../../test/helpers/waitFor.mts';
 const FRAMES_DRAWN = 'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))';
 
 const project = await makeProject();
-const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-demo-out-'));
+const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-demo-out-'));
 await bakeFixture(project.root, out);
 const host = await serveDemo(out);
 const browser = await chromium.launch({
@@ -194,7 +194,7 @@ async function checkDelete(page: Page, frame: FrameLocator): Promise<void> {
 async function checkDisabled(page: Page, frame: FrameLocator): Promise<void> {
   assert.equal(await page.locator('.rail-btn[aria-label="Git"]').isVisible(), false, 'Git is hidden');
   assert.equal(await page.locator('.rail-btn.ai-icon').isVisible(), false, 'AI is hidden');
-  assert.equal(await page.getByRole('button', { name: 'Stacki account menu' }).isVisible(), true, 'The Stacki menu holds the sound switch');
+  assert.equal(await page.getByRole('button', { name: 'Webstudio account menu' }).isVisible(), true, 'The Webstudio menu holds the sound switch');
   for (const name of ['Assets', 'Variables']) {
     assert.equal(await page.locator(`.rail-btn[aria-label="${name}"]`).getAttribute('aria-disabled'), null, `${name} works in the demo`);
   }
@@ -210,7 +210,7 @@ async function checkComponentOpen(page: Page, frame: FrameLocator): Promise<void
   await frame.locator('article.card').evaluate(() => window.parent.postMessage({ type: 'studio:open', id: '0.1.0.4', occurrence: 0 }, '*'));
   await page.locator('.titlebar.component-open').waitFor();
   assert.match((await page.locator('.titlebar').textContent()) ?? '', /Card\.astro/, 'The Card component is open');
-  assert.equal(await page.locator('.toast').filter({ hasText: 'full Stacki app' }).count(), 0, 'Nothing says it needs the full app');
+  assert.equal(await page.locator('.toast').filter({ hasText: 'full Webstudio app' }).count(), 0, 'Nothing says it needs the full app');
   await page
     .locator('.titlebar')
     .getByRole('button', { name: /Card\.astro/ })
@@ -323,15 +323,15 @@ async function checkPublish(page: Page): Promise<void> {
 // The Publish menu looks connected: 3 commits for GitHub and changes for Cloudflare. A
 // push empties and disables the GitHub row until an edit adds a commit again.
 async function checkPublishMenu(page: Page, frame: FrameLocator): Promise<void> {
-  const menu = page.locator('.stacki-publish-menu');
-  const github = menu.locator('.stacki-publish-github button');
+  const menu = page.locator('.webstudio-publish-menu');
+  const github = menu.locator('.webstudio-publish-github button');
   const openMenu = async () => {
     await page.getByRole('button', { name: 'More publish options' }).click();
     await github.waitFor();
   };
   await openMenu();
   await github.filter({ hasText: '3 commits to push' }).waitFor();
-  await menu.locator('.stacki-publish-hosting button').filter({ hasText: 'Changes to deploy' }).waitFor();
+  await menu.locator('.webstudio-publish-hosting button').filter({ hasText: 'Changes to deploy' }).waitFor();
   await github.click();
   await page.getByRole('button', { name: 'Done', exact: true }).click({ timeout: 20_000 });
   await openMenu();
@@ -346,7 +346,7 @@ async function checkPublishMenu(page: Page, frame: FrameLocator): Promise<void> 
   await page.keyboard.press('Escape');
 }
 
-// The column guide is project settings in `.stacki/guide.json`: the toggle saves it in
+// The column guide is project settings in `.webstudio/guide.json`: the toggle saves it in
 // the browser with no error, and the caller checks it after a reload and a reset.
 async function toggleGuide(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Column guide' }).click();
@@ -462,7 +462,7 @@ async function checkPageSwitch(): Promise<void> {
 }
 
 // Sound effects are on from the first visit, Studio's own default, and can be switched
-// off in the Stacki menu, which a reload remembers. Nothing makes a sound, or even opens
+// off in the Webstudio menu, which a reload remembers. Nothing makes a sound, or even opens
 // an audio context, before the visitor's first click: browsers allow audio only then.
 async function audioOpened(page: Page): Promise<unknown> {
   return page.evaluate(() => {
@@ -498,7 +498,7 @@ async function checkSound(): Promise<void> {
   await page.getByRole('button', { name: 'Style context' }).click();
   assert.equal(await audioOpened(page), 1, 'A click in the Style panel plays a note');
   await page.keyboard.press('Escape');
-  const menu = page.getByRole('button', { name: 'Stacki account menu' });
+  const menu = page.getByRole('button', { name: 'Webstudio account menu' });
   const toggle = page.getByRole('switch', { name: 'Sound effects' });
   await menu.click();
   assert.equal(await toggle.getAttribute('aria-checked'), 'true', 'Sound effects start on');

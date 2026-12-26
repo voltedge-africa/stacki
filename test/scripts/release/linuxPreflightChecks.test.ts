@@ -125,7 +125,7 @@ test('shebangs and executable bits are portable to Linux', () => {
 });
 
 test('workflow steps that run ./paths name the tracked files they run', () => {
-  const workflow = 'run: |\n  ./.githooks/pre-push\n  "$appimage" --appimage-extract\n  ./release/Stacki.AppImage\n  node ./scripts/missing.js';
+  const workflow = 'run: |\n  ./.githooks/pre-push\n  "$appimage" --appimage-extract\n  ./release/Webstudio.AppImage\n  node ./scripts/missing.js';
   assert.deepEqual(directlyExecutedPaths(tree, workflow), ['.githooks/pre-push']);
 });
 
@@ -185,7 +185,7 @@ const PNG_1080 = Buffer.from('89504e470d0a1a0a0000000d49484452000004380000043808
 const LINUX = {
   category: 'Development',
   icon: 'resources/icon.png',
-  executableName: 'stacki',
+  executableName: 'webstudio',
   executableArgs: ['--enable-sandbox'],
   target: [{ target: 'AppImage' }, { target: 'deb' }],
 };
@@ -198,7 +198,7 @@ test('electron-builder Linux settings are checked field by field', () => {
       .join('\n');
   assert.match(messagesFor(undefined), /build\.linux is missing/);
   assert.match(messagesFor({ ...LINUX, category: 'IDE' }), /not a freedesktop main category/);
-  assert.match(messagesFor({ ...LINUX, executableName: 'Stacki App' }), /lower case without spaces/);
+  assert.match(messagesFor({ ...LINUX, executableName: 'Webstudio App' }), /lower case without spaces/);
   assert.match(messagesFor({ ...LINUX, executableArgs: ['--no-sandbox'] }), /disables the Chromium sandbox/);
   assert.match(messagesFor({ ...LINUX, target: [{ target: 'AppImage' }] }), /target lacks deb/);
   assert.match(messagesFor({ ...LINUX, icon: undefined }), /icon is not set/);

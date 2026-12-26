@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': 'File di sini disalin ke situs apa adanya, seperti favicon.ico atau robots.txt.',
   'configSite.redirectsHelp': 'Alamat yang mengarahkan pengunjung ke halaman lain.',
   'configSite.root': 'Folder proyek',
-  'configSite.rootHelp': 'Folder yang dianggap Astro sebagai proyek. Stacki membuka proyek dari folder aslinya.',
+  'configSite.rootHelp': 'Folder yang dianggap Astro sebagai proyek. Webstudio membuka proyek dari folder aslinya.',
   'configSite.scopedStyleStrategy': 'Metode gaya komponen',
   'configSite.scopedStyleStrategy.attribute': 'Atribut data',
   'configSite.scopedStyleStrategy.class': 'Nama kelas',

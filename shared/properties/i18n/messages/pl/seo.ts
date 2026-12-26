@@ -37,7 +37,7 @@ export const messages = {
     'Integracja ustawiona w tym pliku tworzy robots.txt na podstawie swoich opcji, więc jest on pokazany tylko do odczytu. Otwórz kod, aby je zmienić.',
   'seo.file.readOnly.other': 'Kod tworzy ten robots.txt, więc jest on pokazany tylko do odczytu. Otwórz kod, aby go zmienić.',
   'seo.file.readOnly.route':
-    'Ten kod tworzy robots.txt w sposób, którego Stacki nie może bezpiecznie zmienić, więc jest on pokazany tylko do odczytu. Otwórz kod, aby go zmienić.',
+    'Ten kod tworzy robots.txt w sposób, którego Webstudio nie może bezpiecznie zmienić, więc jest on pokazany tylko do odczytu. Otwórz kod, aby go zmienić.',
   'seo.file.writes': 'Zmiany są zapisywane w tym pliku.',
   'seo.generated.approximate': 'Przybliżone',
   'seo.generated.approximateHelp': 'Podgląd może się różnić: zmienia to własny kod.',
@@ -249,7 +249,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Zaawansowane',
   'seo.sitemap.block.code':
     'To, które strony są wypisane, ustala własny kod Twojej witryny, więc nie można tego zmienić tutaj. Otwórz go jako kod, aby to zmienić.',
-  'seo.sitemap.block.entryUnwritable': '{name} w {file} zapisuje tę stronę w sposób, którego Stacki nie rusza. Otwórz {file}, aby ją usunąć.',
+  'seo.sitemap.block.entryUnwritable': '{name} w {file} zapisuje tę stronę w sposób, którego Webstudio nie rusza. Otwórz {file}, aby ją usunąć.',
   'seo.sitemap.block.groupRoot': 'Te strony leżą na szczycie witryny, więc ukrycie ich razem ukryłoby każdą stronę. Ukryj je pojedynczo.',
   'seo.sitemap.block.groupShared':
     'Ten folder współdzielą inne strony, więc ukrycie grupy ukryłoby także je. Ukryj zamiast tego folder albo strony pojedynczo.',

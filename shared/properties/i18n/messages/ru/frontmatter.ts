@@ -73,7 +73,7 @@ export const messages = {
   'frontmatter.query.collection': 'Вся коллекция {collection}',
   'frontmatter.query.entry': '{collection} {entry}',
   'frontmatter.query.openInCms': 'Открыть в CMS',
-  'frontmatter.query.tip': 'Stacki читает это для свойства на странице и удаляет, когда это ничем не используется, поэтому здесь это не редактируется.',
+  'frontmatter.query.tip': 'Webstudio читает это для свойства на странице и удаляет, когда это ничем не используется, поэтому здесь это не редактируется.',
   'frontmatter.remove': 'Удалить',
   'frontmatter.rename': 'Переименовать переменную',
   'frontmatter.renameLabel': 'Новое имя для {name}',

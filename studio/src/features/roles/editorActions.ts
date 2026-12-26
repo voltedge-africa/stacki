@@ -1,9 +1,9 @@
 // Which named document actions a role's editing options allow (shared/properties/projectRoles.ts).
 // The room refuses an action by this before it plans it (documentAccess.ts), and the
 // browser asks the same before it sends one. Free of Node imports.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { limitsEditing, readOnlyEditor, type EditorPart } from '../../../vendor/stacki/shared/properties/projectRoles';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { limitsEditing, readOnlyEditor, type EditorPart } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { frontmatterRange } from '../source/frontmatter';
 import { bounds, flatten, parsePage, type TreeAction } from '../source/source';
 

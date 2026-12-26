@@ -5,7 +5,7 @@ import {
   type PasteImageUse,
   type PasteImportImage,
   type PasteImportResult,
-} from '../../../vendor/stacki/shared/properties/pasteImport';
+} from '../../../vendor/webstudio/shared/properties/pasteImport';
 import { request } from '../project/projectClient';
 
 export async function importPastedImages(_projectPath: string, use: PasteImageUse, images: readonly PasteImportImage[]): Promise<readonly PasteImportResult[]> {

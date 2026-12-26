@@ -40,7 +40,7 @@ test('the copy builds, and every old address is a file of the built site', (cont
     context.skip('Astro is not installed in studio/node_modules');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-copy-build-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-astro-copy-build-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const source = path.join(parent, 'shop');
   for (const [relative, content] of Object.entries(SITE)) {

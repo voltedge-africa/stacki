@@ -8,13 +8,13 @@ export const messages = {
   'dictation.details.title': 'Detail model',
   'dictation.download.busy': 'Unduhan model ucapan lain masih berjalan. Tunggu hingga selesai, lalu coba lagi.',
   'dictation.download.diskFull': 'Ruang disk kosong tidak cukup untuk model ucapan. Kosongkan sebagian ruang lalu coba lagi.',
-  'dictation.download.hashMismatch': 'File yang diunduh tidak cocok dengan versi yang dipatok, jadi Stacki membuangnya. Coba lagi nanti.',
-  'dictation.download.hostRefused': 'Unduhan dikirim ke tempat selain Hugging Face, jadi Stacki menghentikannya.',
+  'dictation.download.hashMismatch': 'File yang diunduh tidak cocok dengan versi yang dipatok, jadi Webstudio membuangnya. Coba lagi nanti.',
+  'dictation.download.hostRefused': 'Unduhan dikirim ke tempat selain Hugging Face, jadi Webstudio menghentikannya.',
   'dictation.download.httpStatus': 'Hugging Face tidak mengirim file. Coba lagi nanti; bagian yang sudah diunduh tetap disimpan.',
   'dictation.download.offline': 'Hugging Face tidak dapat dijangkau. Pastikan komputer ini online; unduhan dilanjutkan dari tempat terakhir berhenti.',
   'dictation.download.timeout': 'Unduhan macet. Coba lagi; unduhan dilanjutkan dari tempat terakhir berhenti.',
-  'dictation.download.tooLarge': 'Sebuah file lebih besar daripada versi yang dipatok, jadi Stacki menghentikan unduhan.',
-  'dictation.download.writeFailed': 'Stacki tidak dapat menulis model ucapan ke foldernya. Periksa izin folder lalu coba lagi.',
+  'dictation.download.tooLarge': 'Sebuah file lebih besar daripada versi yang dipatok, jadi Webstudio menghentikan unduhan.',
+  'dictation.download.writeFailed': 'Webstudio tidak dapat menulis model ucapan ke foldernya. Periksa izin folder lalu coba lagi.',
   'dictation.mic.downloading': 'Mengunduh model dikte, {percent}%. Klik untuk membatalkan.',
   'dictation.model.base': 'Cepat',
   'dictation.model.baseHint': 'Tercepat, dengan lebih banyak kesalahan. Berjalan di komputer apa pun.',
@@ -43,7 +43,8 @@ export const messages = {
   'dictation.settings.auto': 'Deteksi otomatis',
   'dictation.settings.cancel': 'Batalkan unduhan',
   'dictation.settings.download': 'Unduh {size}',
-  'dictation.settings.info': 'Whisper mengubah ucapan menjadi teks di komputer ini. Audio tidak pernah keluar dari komputer, dan Stacki tidak menyimpan audio.',
+  'dictation.settings.info':
+    'Whisper mengubah ucapan menjadi teks di komputer ini. Audio tidak pernah keluar dari komputer, dan Webstudio tidak menyimpan audio.',
   'dictation.settings.language': 'Bahasa dikte',
   'dictation.settings.languageInfo': 'Deteksi otomatis mendengarkan kata-kata pertama Anda dan menulis dalam bahasa itu.',
   'dictation.settings.license': 'Lisensi',
@@ -78,7 +79,7 @@ export const messages = {
   'dictation.words.dialog.triggerPlaceholder': 'my linkedin', // same
   'dictation.words.dialog.word': 'Kata',
   'dictation.words.dialog.wordEditTitle': 'Sunting kata',
-  'dictation.words.dialog.wordPlaceholder': 'Stacki', // same
+  'dictation.words.dialog.wordPlaceholder': 'Webstudio', // same
   'dictation.words.dialog.wordTitle': 'Tambahkan ke kosakata',
   'dictation.words.learn': 'Tambahkan “{word}” ke kosakata Anda?',
   'dictation.words.learnAction': 'Tambahkan ke kosakata',

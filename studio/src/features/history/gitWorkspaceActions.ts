@@ -16,7 +16,7 @@ import type { createRooms } from '../collaboration/rooms';
 import { emptyAssetState } from '../assets/assetStateTypes';
 import { saveAssetState } from '../assets/assetState';
 import { ReferencedError } from '../../shared/referencedError';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 export async function pullGitWorkspace(state: GitWorkspaceState) {
   const remote = await fetchGitWorkspaceHeads(gitWorkspaceRun(state.git));
@@ -178,10 +178,10 @@ export async function applyGitWorkspaceChange(
     const saved = await checkpointGitWorkspace(state.git, state.manifest, manifest);
     persisted = true;
     await staged.apply();
-    await rm(path.join(root, '.stacki/studio/state/asset-state.json'), { force: true });
+    await rm(path.join(root, '.webstudio/studio/state/asset-state.json'), { force: true });
     await saveAssetState(root, emptyAssetState);
     const remote = saved.remote.find((entry) => entry.name === saved.branch);
-    await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: remote?.head ?? gitWorkspaceBranch(saved).head }));
+    await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: remote?.head ?? gitWorkspaceBranch(saved).head }));
     await rooms.resetWorkspace();
     setGitWorkspaceBusy(root, 'idle');
     return change.result;

@@ -1,5 +1,5 @@
 // Goal: the small pieces every built-in provider shares: the rate-limited start page and the person it returns.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import type { ProviderPerson, SignInRefusal } from '../authProvider';
 import { loginPage } from '../loginPage';
 import { clientKey, createRateLimiter, RATE_LIMITS, type RateLimiter } from './rateLimit';

@@ -63,7 +63,7 @@ test('a family name is checked for shape, change and a clash with another font',
 test('the variable change request parses good and refuses each bad shape', () => {
   const good = { kind: 'variable', revision: DIGEST, cssVariable: '--font-inter', to: '--font-brand' };
   assert.deepEqual(parseFontChangeRequest(good), good);
-  // An old variable may be any variable Stacki reads; only the new one has the strict shape.
+  // An old variable may be any variable Webstudio reads; only the new one has the strict shape.
   assert.deepEqual(parseFontChangeRequest({ ...good, cssVariable: '--Font-Inter' }), { ...good, cssVariable: '--Font-Inter' });
   const bad: readonly unknown[] = [
     { ...good, to: '--font-inter' },

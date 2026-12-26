@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stacki's entry point on the desktop: what the menu entry, a clicked `stacki://` link and a folder opened with Stacki
+// Webstudio's entry point on the desktop: what the menu entry, a clicked `webstudio://` link and a folder opened with Webstudio
 // all start. It starts the server and the window, or finds the ones that run, and ends (launch.mts says why).
 
 import { spawn } from 'node:child_process';
@@ -43,7 +43,7 @@ async function main(): Promise<number> {
   }
   const app = readAppFolder(folder);
   if (!app.ok) {
-    await showMessage(`Stacki cannot start: ${app.error}`);
+    await showMessage(`Webstudio cannot start: ${app.error}`);
     return 1;
   }
   if (task.kind === 'integrate') {
@@ -51,7 +51,7 @@ async function main(): Promise<number> {
   }
   const settings = readSettings(data, os.homedir());
   if (!settings.ok) {
-    await showMessage(`Stacki cannot start: ${settings.error}`);
+    await showMessage(`Webstudio cannot start: ${settings.error}`);
     return 1;
   }
   return settings.value.server === undefined ? await open(app.value, data, task) : await openRemote(app.value, data, settings.value.server, settings.value.key);
@@ -80,17 +80,17 @@ function showSettings(dataFolder: string): number {
 // here, and the window opens the link: what it shows from then on is that server's page.
 async function openRemote(app: AppFolder, dataFolder: string, server: string, key: string | undefined): Promise<number> {
   if (key === undefined) {
-    await showMessage(`Stacki cannot open ${server}: the settings file has no key. Run 'stacki connect' on that computer and copy the key it prints.`);
+    await showMessage(`Webstudio cannot open ${server}: the settings file has no key. Run 'webstudio connect' on that computer and copy the key it prints.`);
     return 1;
   }
   const link = await askForLink({ origin: server, handOffToken: key });
   if (link === undefined || new URL(link).origin !== server) {
-    await showMessage(`Stacki cannot open ${server}: it did not answer, or it does not know this key. Is Stacki running there, by that name?`);
+    await showMessage(`Webstudio cannot open ${server}: it did not answer, or it does not know this key. Is Webstudio running there, by that name?`);
     return 1;
   }
   const outcome = await openRemoteWindow(app, dataFolder, link);
   if (outcome.kind === 'failed') {
-    await showMessage(`Stacki could not start: ${outcome.reason}`);
+    await showMessage(`Webstudio could not start: ${outcome.reason}`);
     return 1;
   }
   return 0;
@@ -124,7 +124,7 @@ async function open(app: AppFolder, dataFolder: string, task: Extract<LauncherTa
     case 'interrupted':
       return outcome.exitCode;
     case 'failed':
-      await showMessage(`Stacki could not start: ${outcome.reason}`);
+      await showMessage(`Webstudio could not start: ${outcome.reason}`);
       return 1;
     default: {
       const exhaustive: never = outcome;
@@ -134,7 +134,7 @@ async function open(app: AppFolder, dataFolder: string, task: Extract<LauncherTa
 }
 
 // The new version's own launcher does the launch, and this one, the last code known to work, waits to see that it
-// did: a launcher ends once Stacki has started. A new version that does not start is taken out again.
+// did: a launcher ends once Webstudio has started. A new version that does not start is taken out again.
 async function startNewVersion(old: AppFolder): Promise<number> {
   const next = readAppFolder(old.folder);
   const code = next.ok ? await runLauncher(next.value) : 1;

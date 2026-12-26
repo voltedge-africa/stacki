@@ -1,7 +1,7 @@
 // i18n-ignore-file: product names are not translated, and `signInHint` is unused by the interface (the sign-in card words its own steps).
 // The coding agents the AI chat panel drives, by the person's own sign-in.
-// Stacki never shows a login form and never reads a token: the agent's own
-// command-line tool owns the sign-in, run in Stacki's terminal (`signInCommand`).
+// Webstudio never shows a login form and never reads a token: the agent's own
+// command-line tool owns the sign-in, run in Webstudio's terminal (`signInCommand`).
 // The UI names each agent by its product ("Claude", not "Claude Code").
 import { assert } from '../../core/assert';
 
@@ -23,7 +23,7 @@ export interface AgentDescription {
   /**
    * What "Sign out" in the account menu can undo. `every-source`: the CLI signs out of any way it signed in (Codex).
    * `account-only`: only a sign-in to an account; a key or token set on the computer is not the CLI's to remove
-   * (Claude, Gemini). `none`: the CLI has no sign-out Stacki runs for the person (Antigravity's `/logout` is on its own
+   * (Claude, Gemini). `none`: the CLI has no sign-out Webstudio runs for the person (Antigravity's `/logout` is on its own
    * screen; OpenCode's `opencode auth logout` asks which provider in its own prompt, and a key set on the computer is
    * not the CLI's to remove).
    */
@@ -31,7 +31,7 @@ export interface AgentDescription {
   /**
    * Where the person signs in. `panel`: the sign-in card runs the CLI's sign-in for them and shows its page.
    * `terminal`: the CLI's sign-in asks questions only its own prompt may take (OpenCode asks which provider, and may
-   * ask for that provider's key, which Stacki must never take), so the card opens Stacki's terminal on
+   * ask for that provider's key, which Webstudio must never take), so the card opens Webstudio's terminal on
    * `signInCommand` and then checks again.
    */
   readonly signInPlace: 'panel' | 'terminal';
@@ -83,7 +83,7 @@ export const AGENTS: Readonly<Record<AgentId, AgentDescription>> = {
   },
   // OpenCode (https://opencode.ai/docs/) signs in per model provider with `opencode auth login`, in its own prompt:
   // it asks which provider, then opens that provider's page or reads a key the person types into OpenCode itself.
-  // The credentials stay in OpenCode's own data folder; Stacki never sees them.
+  // The credentials stay in OpenCode's own data folder; Webstudio never sees them.
   opencode: {
     id: 'opencode',
     label: 'OpenCode',
@@ -97,7 +97,7 @@ export const AGENTS: Readonly<Record<AgentId, AgentDescription>> = {
 };
 
 /**
- * The agents whose project agent definitions (subagents) Stacki reads and writes (projectAgents.ts): each keeps
+ * The agents whose project agent definitions (subagents) Webstudio reads and writes (projectAgents.ts): each keeps
  * them in its own folder and format. Gemini, Antigravity and OpenCode are not here: their definitions are not modelled yet,
  * so the Agents settings neither lists nor generates them, and a chat on them runs without a chosen agent.
  */
@@ -112,7 +112,7 @@ export function parseDefinitionProvider(input: unknown): DefinitionProvider {
   return found;
 }
 
-/** Whether an agent has definitions Stacki models, narrowing it to that provider. */
+/** Whether an agent has definitions Webstudio models, narrowing it to that provider. */
 export function isDefinitionProvider(agent: AgentId): agent is DefinitionProvider {
   return DEFINITION_PROVIDERS.some((id) => id === agent);
 }

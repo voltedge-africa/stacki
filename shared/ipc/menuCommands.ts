@@ -22,7 +22,7 @@ export type MenuCommand =
   | 'selectAll'
   | 'refreshSite'
   | 'hardRefreshSite'
-  | 'reloadStacki'
+  | 'reloadWebstudio'
   | 'toggleDevTools'
   | 'resetZoom'
   | 'zoomIn'
@@ -61,7 +61,7 @@ function item(command: MenuCommand, label: MenuMessageKey, key?: MenuKey): MenuE
 export interface MenuShape {
   /** macOS has an application menu of its own, which holds Quit, and different window items. */
   readonly isMac: boolean;
-  /** A development run gives "Reload Stacki" a key: there it relaunches, to pick up edits to the main side. */
+  /** A development run gives "Reload Webstudio" a key: there it relaunches, to pick up edits to the main side. */
   readonly isDev: boolean;
 }
 
@@ -106,13 +106,13 @@ export function applicationMenus({ isMac, isDev }: MenuShape): readonly MenuMode
       id: 'view',
       label: 'menu.view.title',
       entries: [
-        // Always the site's preview, wherever focus is: the person is looking at the site, and reloading Stacki under them
-        // lost their place. Stacki's own reload stays reachable, so a stuck window can be recovered.
+        // Always the site's preview, wherever focus is: the person is looking at the site, and reloading Webstudio under them
+        // lost their place. Webstudio's own reload stays reachable, so a stuck window can be recovered.
         item('refreshSite', 'menu.view.reload', { key: 'R' }),
         item('hardRefreshSite', 'menu.view.forceReload', { key: 'R', shift: true }),
         // Always here, whatever the preview's state: a restart of its dev server (src/features/preview/server/).
         item('restartPreview', 'menu.view.restartPreview'),
-        item('reloadStacki', 'menu.view.reloadAllCode', isDev ? { key: 'R', alt: true } : undefined),
+        item('reloadWebstudio', 'menu.view.reloadAllCode', isDev ? { key: 'R', alt: true } : undefined),
         SEPARATOR,
         item('toggleDevTools', 'menu.view.toggleDevTools'),
         SEPARATOR,

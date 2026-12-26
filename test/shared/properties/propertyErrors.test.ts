@@ -67,7 +67,7 @@ test('an editing permission and the variant conditions keep their references', (
     editing: { kind: 'restricted', reason: 'Declared locally on save.', reasonRef: { key: 'props.contract.override' } },
     conditions: ['Variant branch 1: required', 'kind = "a": optional'],
     // A JSON array writes an absent reference as null; the parser reads it back as undefined.
-    // eslint-disable-next-line stacki/no-null -- the wire shape under test
+    // eslint-disable-next-line webstudio/no-null -- the wire shape under test
     conditionRefs: [{ key: 'props.contract.condition.numberedRequired', params: { number: 1 } }, null],
   });
   assert.deepEqual(restricted.editing, { kind: 'restricted', reason: 'Declared locally on save.', reasonRef: { key: 'props.contract.override' } });

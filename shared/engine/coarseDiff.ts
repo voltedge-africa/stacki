@@ -1,6 +1,6 @@
 // The cheap alignment diff.ts falls back to when an exact minimum edit script
 // would cost too much: two files that differ by thousands of bytes, or content
-// so repetitive that Myers' snakes run the whole file once per diagonal. Stacki
+// so repetitive that Myers' snakes run the whole file once per diagonal. Webstudio
 // has no size limit, so a diff that is too expensive degrades to this instead
 // of refusing the file (owner requirement).
 //

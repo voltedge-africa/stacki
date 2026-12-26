@@ -25,14 +25,14 @@ const SUBSET_HINTS: ReadonlyMap<string, MessageKey> = new Map<string, MessageKey
   ['chinese-traditional', 'fonts.advanced.subsetHint.chineseTraditional'],
 ]);
 
-/** The hint a character set's chip shows as its tip; undefined for a set Stacki has no words for. */
+/** The hint a character set's chip shows as its tip; undefined for a set Webstudio has no words for. */
 export function subsetHint(subset: string): MessageKey | undefined {
   return SUBSET_HINTS.get(subset);
 }
 
 /**
  * The formats each provider is known to serve. Fontsource publishes WOFF2, WOFF and TTF files; for the others
- * Stacki does not know better than Astro, so every format Astro names is offered.
+ * Webstudio does not know better than Astro, so every format Astro names is offered.
  */
 const PROVIDER_FORMATS: Readonly<Partial<Record<FontProvider, readonly FontFileFormat[]>>> = {
   fontsource: ['woff2', 'woff', 'ttf'],

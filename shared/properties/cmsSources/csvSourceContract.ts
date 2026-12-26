@@ -44,7 +44,7 @@ export interface CsvSourceField {
   readonly type: CsvFieldType;
 }
 
-/** Where the rows come from: a file already in the project, or a new empty table Stacki writes. */
+/** Where the rows come from: a file already in the project, or a new empty table Webstudio writes. */
 export type CsvSourceOrigin = { readonly kind: 'existing' } | { readonly kind: 'new' };
 
 /** Everything the Add source dialog decided. The host reads the file again; nothing here is trusted as its content. */
@@ -61,7 +61,7 @@ export interface CsvSourceSpec {
   readonly fields: readonly CsvSourceField[];
 }
 
-/** How the project's content config can take a new source. `code`: it is written in a way Stacki will not change. */
+/** How the project's content config can take a new source. `code`: it is written in a way Webstudio will not change. */
 export type ContentConfigState =
   | { readonly kind: 'missing'; readonly path: string }
   | { readonly kind: 'ready'; readonly path: string }

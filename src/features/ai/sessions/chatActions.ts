@@ -1,6 +1,6 @@
 // What choosing an item in a chat's menu does, and the menu's rows. The row's menu, a letter typed on a
 // focused row and the open chat's header menu all go through here, so they cannot drift apart.
-// Deleting always asks first, with Stacki's own dialog (never a native one).
+// Deleting always asks first, with Webstudio's own dialog (never a native one).
 import { createElement, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import type { ChatSection, ChatSummary, SectionId } from '../../../../shared/properties/ai/chatModel';

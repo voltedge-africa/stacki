@@ -6,11 +6,11 @@ import type { createRooms } from '../collaboration/rooms';
 import { batchedRead } from '../../shared/batchedRead';
 import { string } from '../../shared/validation';
 import { savedSource } from '../../shared/dataFileRefusal';
-import { stopServiceAndWait } from '../../../vendor/stacki/electron/content/contentConfig';
+import { stopServiceAndWait } from '../../../vendor/webstudio/electron/content/contentConfig';
 import { createHash } from 'node:crypto';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 import { SerialQueue } from '../../shared/serialQueue';
-import { PROJECT_FOLDERS_FILE } from '../../../vendor/stacki/shared/properties/projectFolders';
+import { PROJECT_FOLDERS_FILE } from '../../../vendor/webstudio/shared/properties/projectFolders';
 
 export const CMS_SOURCE = /\.(astro|json|md|mdx|mdoc|markdown|css|[cm]?[jt]sx?|yaml|yml|toml|csv|tsv|ndjson)$/i;
 export async function cmsSources(root: string, rooms?: ReturnType<typeof createRooms>) {

@@ -3,7 +3,7 @@
 // the context the frame hands them (src/lib/settingsSections.ts). Picking a file opens it in the reading view
 // over the canvas (InstructionsView.tsx). "+" creates a skill scaffold, a rule or a doc; Rules also creates
 // folders. A row's menu reveals or copies a file, or hides it or its folder, which writes
-// `.stacki/instructions.json` (Settings → Instructions lists them). The list follows the disk: main's watcher
+// `.webstudio/instructions.json` (Settings → Instructions lists them). The list follows the disk: main's watcher
 // and the app's own saves list it again (instructionsBridge.ts), and so do the window regaining focus and the
 // panel's Refresh. The search, the folded sections and the fold-all requests are the frame's, not this file's.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';

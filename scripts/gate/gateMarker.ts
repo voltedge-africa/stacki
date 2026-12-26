@@ -1,7 +1,7 @@
 // The proof that a tree already passed the full gate, so the pre-push hook need not run the same
 // gate on the same tree again.
 //
-// After a full, unsharded `bun run test` passes, runTests writes `.git/stacki-gate/<tree>.json`, where
+// After a full, unsharded `bun run test` passes, runTests writes `.git/webstudio-gate/<tree>.json`, where
 // <tree> is the git tree hash of the working tree the gate built (tracked files plus untracked
 // files git does not ignore, exactly what the gate read). The hash is taken before the gate starts
 // and again after it ends, and the marker is written only when both agree: a file edited during
@@ -29,7 +29,7 @@ export const MARKER_LIMITS = {
 } as const satisfies Record<string, number>;
 
 // Raise the number when the marker's meaning changes; every older marker then misses.
-const MARKER_FORMAT = 'stacki-gate-marker/1';
+const MARKER_FORMAT = 'webstudio-gate-marker/1';
 
 /** What a marker must match: the format, the Node version and the platform the gate ran on. */
 export function gateVersion(): string {
@@ -62,7 +62,7 @@ function git(root: string, argumentsList: readonly string[], environment: NodeJS
 /** The folder markers live in, inside the repository's common git directory. */
 export function markerFolder(root: string): string | undefined {
   const common = git(root, ['rev-parse', '--git-common-dir'], process.env);
-  return common === undefined ? undefined : path.join(path.resolve(root, common), 'stacki-gate');
+  return common === undefined ? undefined : path.join(path.resolve(root, common), 'webstudio-gate');
 }
 
 /**
@@ -70,7 +70,7 @@ export function markerFolder(root: string): string | undefined {
  * every tracked and untracked, non-ignored file. The real index is never touched.
  */
 export function workingTreeHash(root: string): string | undefined {
-  const index = path.join(os.tmpdir(), `stacki-gate-index-${process.pid}-${Date.now()}`);
+  const index = path.join(os.tmpdir(), `webstudio-gate-index-${process.pid}-${Date.now()}`);
   const environment = { ...process.env, GIT_INDEX_FILE: index };
   try {
     if (git(root, ['read-tree', 'HEAD'], environment) === undefined) {

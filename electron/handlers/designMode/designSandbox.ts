@@ -1,7 +1,7 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): the sandbox, a copy of the project the window
 // opens while Design mode is on.
 //
-// Where: Stacki's own data folder, `design-sandboxes/<random id>/`, never inside the project. The folder and every
+// Where: Webstudio's own data folder, `design-sandboxes/<random id>/`, never inside the project. The folder and every
 // folder above the copy that this module creates are readable by the person only (0700), so the copy of the
 // project's `.env` it holds is no more exposed than the project itself.
 //
@@ -76,7 +76,7 @@ export const DESIGN_SKIPPED_NAMES: ReadonlySet<string> = new Set([
   'coverage',
 ]);
 /** Folders skipped by their path's ending, at any depth: generated checkouts and agents' worktrees. */
-export const DESIGN_SKIPPED_ENDINGS: readonly string[] = ['.stacki/preview', '.claude/worktrees'];
+export const DESIGN_SKIPPED_ENDINGS: readonly string[] = ['.webstudio/preview', '.claude/worktrees'];
 
 export interface DesignSandbox {
   readonly root: string;

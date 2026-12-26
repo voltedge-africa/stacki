@@ -3,9 +3,9 @@
 // endpoint) goes through its shared room. A public robots.txt or sitemap is kept as an upload is: in draft
 // storage until it is published, and listed as deleted when an undo removes it, so publishing removes it too.
 import { readFile, rm, stat, writeFile } from 'node:fs/promises';
-import type { SeoFilePort } from '../../../vendor/stacki/electron/project/seo/seoStore';
-import { UnreadableFileError } from '../../../vendor/stacki/electron/project/seo/seoStore';
-import { projectFilePort } from '../../../vendor/stacki/electron/project/seo/seoService';
+import type { SeoFilePort } from '../../../vendor/webstudio/electron/project/seo/seoStore';
+import { UnreadableFileError } from '../../../vendor/webstudio/electron/project/seo/seoStore';
+import { projectFilePort } from '../../../vendor/webstudio/electron/project/seo/seoService';
 import { filePath, supportedSource } from '../../shared/validation';
 import { readAssetState, saveAssetState } from '../assets/assetState';
 import { searchFile } from '../assets/assetStateTypes';

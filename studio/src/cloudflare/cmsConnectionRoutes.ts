@@ -11,7 +11,7 @@ import { activeAuthRuntime } from './activeAuthRuntime';
 import type { Principal } from '../features/auth/authProvider';
 import { publicList, withConnection, withoutConnection } from '../features/cms/cmsConnectionBook';
 import { keepConnections, sealCmsSecret, storedConnections, type Vault } from '../features/cms/cmsConnectionVault';
-import { parseCmsConnectionDraft, parseConnectionId } from '../../vendor/stacki/shared/properties/cmsConnections';
+import { parseCmsConnectionDraft, parseConnectionId } from '../../vendor/webstudio/shared/properties/cmsConnections';
 import { studioError } from './apiResponse';
 import type { Environment } from './environment';
 

@@ -23,7 +23,7 @@ const notIgnored = async (): Promise<unknown> => {
 };
 
 function project(): string {
-  return fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'stacki-env-'));
+  return fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'webstudio-env-'));
 }
 
 async function listed(root: string) {

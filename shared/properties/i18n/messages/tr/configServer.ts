@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': 'En büyük sunucu adası isteği',
   'configServer.islandBodySizeHelp': 'Bir sunucu adasının geri gönderebileceği en çok veri, bayt olarak. Varsayılan 1 MB.',
   'configServer.open': 'Tarayıcı sekmesi aç',
-  'configServer.openHelp': 'Astro’nun kendi sunucusu başladığında tarayıcınızı açar. Stacki’nin önizlemesi buna ihtiyaç duymaz.',
+  'configServer.openHelp': 'Astro’nun kendi sunucusu başladığında tarayıcınızı açar. Webstudio’nin önizlemesi buna ihtiyaç duymaz.',
   'configServer.toolbarPlacement': 'Araç çubuğu konumu',
   'configServer.toolbarPlacement.center': 'Alt orta',
   'configServer.toolbarPlacement.left': 'Alt sol',

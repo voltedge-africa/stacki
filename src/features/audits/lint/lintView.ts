@@ -1,5 +1,5 @@
 // What the Audits panel lists of the project's own lint audits, worked out from the tools' findings and their status:
-// findings grouped by rule (one tool's rule id), each rule under a priority like Stacki's own rules, counted for the
+// findings grouped by rule (one tool's rule id), each rule under a priority like Webstudio's own rules, counted for the
 // category dropdown, filtered by it and by the search. Pure, so the panel's behaviour is tested without drawing it.
 // Accessibility, SEO, performance and CSS findings join the panel's own categories (CSS is Design tokens); code and
 // best-practice findings have categories of their own, listed in the dropdown only while a tool reports them.

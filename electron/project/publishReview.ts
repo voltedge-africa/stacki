@@ -93,7 +93,7 @@ const reviewCommit = Effect.fnUntraced(function* (
     }
     return commit;
   }
-  // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
+  // i18n-ignore: the commit message is written to the repository history, not shown in Webstudio.
   const created = yield* publishGit(root, ['commit-tree', tree, '-p', parent, '-m', 'Submit website changes for review']);
   const commit = yield* stepResult(parsePublishObject(created.trim()));
   const push = publishGit(root, ['push', repository.remote, `${commit}:refs/heads/${branch}`], options);

@@ -47,7 +47,7 @@ export function readFormatterFacts(root: string): FormatterFacts {
   return { rootNames, packageJson: manifest === undefined ? undefined : parsedJson(manifest), configTexts, installed };
 }
 
-/** `.stacki/formatting.json`'s text, or undefined when it is absent or larger than any setting file. */
+/** `.webstudio/formatting.json`'s text, or undefined when it is absent or larger than any setting file. */
 export function readFormattingSource(root: string): string | undefined {
   return smallText(path.join(root, ...FORMATTING_FILE.split('/')));
 }

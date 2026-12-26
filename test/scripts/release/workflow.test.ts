@@ -31,7 +31,7 @@ function gateStep(steps: readonly Record<string, unknown>[]): number {
 
 /**
  * A job that runs suites gives them a browser: the pinned Chromium is installed after the dependencies, its path is
- * named in STACKI_BROWSER, and the gate runs with STACKI_REQUIRE_BROWSER=1 so a missing browser fails rather than skips.
+ * named in WEBSTUDIO_BROWSER, and the gate runs with WEBSTUDIO_REQUIRE_BROWSER=1 so a missing browser fails rather than skips.
  */
 function verifyBrowserSteps(steps: readonly Record<string, unknown>[]): void {
   const gate = gateStep(steps);
@@ -41,10 +41,10 @@ function verifyBrowserSteps(steps: readonly Record<string, unknown>[]): void {
   const before = steps.slice(install + 1, gate).map(command);
   assert.ok(before.some((line) => line === 'npx playwright install --with-deps chromium'), 'the pinned Chromium is installed before the gate');
   assert.ok(
-    before.some((line) => line.includes('STACKI_BROWSER=') && line.includes('$GITHUB_ENV')),
+    before.some((line) => line.includes('WEBSTUDIO_BROWSER=') && line.includes('$GITHUB_ENV')),
     'its path is named for the gate',
   );
-  assert.equal(record(steps[gate]?.['env'] ?? {})['STACKI_REQUIRE_BROWSER'], '1', 'a missing browser fails the gate');
+  assert.equal(record(steps[gate]?.['env'] ?? {})['WEBSTUDIO_REQUIRE_BROWSER'], '1', 'a missing browser fails the gate');
 }
 
 /** No suite opens a window any more: nothing gives the gate a virtual display or Electron's setuid sandbox. */
@@ -57,7 +57,7 @@ function verifyNoWindowSetup(steps: readonly Record<string, unknown>[]): void {
 test('the jobs that run suites give them the pinned Chromium and require it; no gate job sets up a display', () => {
   const check = workflowJobs('.github/workflows/check.yml');
   const suite = workflowJobs('.github/workflows/suite.yml');
-  const publish = workflowJobs('.github/workflows/publish-create-stacki.yml');
+  const publish = workflowJobs('.github/workflows/publish-create-webstudio.yml');
   for (const job of [suite['shard'], publish['build']]) {
     const steps = jobSteps(job);
     verifyBrowserSteps(steps);
@@ -118,10 +118,10 @@ test('only the promotion uploads, and it creates the draft before its single upl
   assert.ok(upload.indexOf('--draft') < upload.indexOf('gh release upload'), 'the draft exists before the upload');
 });
 
-test('create-stacki publishing checks npm trusted publishing before the long test run', () => {
-  const jobs = workflowJobs('.github/workflows/publish-create-stacki.yml');
+test('create-webstudio publishing checks npm trusted publishing before the long test run', () => {
+  const jobs = workflowJobs('.github/workflows/publish-create-webstudio.yml');
   const steps = jobSteps(jobs['preflight']);
-  const probe = steps.findIndex((step) => command(step).includes('/-/npm/v1/oidc/token/exchange/package/create-stacki'));
+  const probe = steps.findIndex((step) => command(step).includes('/-/npm/v1/oidc/token/exchange/package/create-webstudio'));
   assert.ok(probe >= 0, 'The OIDC exchange probe must exist');
   assert.equal(record(jobs['build'])['needs'], 'preflight', 'The probe must fail before ten minutes of tests');
   assert.ok(jobSteps(jobs['build']).some((step) => command(step).includes('bun run test')));

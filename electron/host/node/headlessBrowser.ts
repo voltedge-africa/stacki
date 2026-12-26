@@ -138,7 +138,7 @@ const running = (found: FoundBrowser): Effect.Effect<RunningBrowser, BrowserStop
     Effect.promise(() => end(browser)),
   );
 
-const PROFILE_PREFIX = 'stacki-browser-';
+const PROFILE_PREFIX = 'webstudio-browser-';
 
 function start(found: FoundBrowser): RunningBrowser {
   fs.mkdirSync(found.profileParent, { recursive: true });

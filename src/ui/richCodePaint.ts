@@ -95,7 +95,7 @@ function highlightFor(current: Painter, style: CodeTokenStyle): Highlight | unde
   if (current.looks.size >= CODE_PAINT_LIMITS.looksMax) {
     return undefined;
   }
-  const name = `stacki-code-${String(current.looks.size)}`;
+  const name = `webstudio-code-${String(current.looks.size)}`;
   const highlight = new Highlight();
   CSS.highlights.set(name, highlight);
   // Only color and decoration: a highlight cannot change a glyph's font, so weight and slant are left to the text.

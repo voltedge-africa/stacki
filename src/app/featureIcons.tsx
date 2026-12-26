@@ -9,7 +9,7 @@ import {
   toggle as centralToggle,
 } from '../ui/central/centralGeometry';
 // One icon per access feature (shared/properties/projectRoles.ts), so a panel
-// looks the same wherever Stacki names it: its left-rail button, the Settings
+// looks the same wherever Webstudio names it: its left-rail button, the Settings
 // tab list and the Roles permission grid. A panel's icon is the one its rail
 // button draws; a feature without a rail button gets the closest icon from
 // src/ui/Icons.tsx. The record is total over the features, so adding a feature
@@ -38,7 +38,7 @@ import {
   PlusIcon,
   SearchIcon,
   SparkleIcon,
-  StackiMarkIcon,
+  WebstudioMarkIcon,
   TrashIcon,
   UploadCloudIcon,
   VariableIcon,
@@ -113,7 +113,7 @@ export const FEATURE_ICONS: Readonly<Record<StaticAccessFeature, FeatureIconComp
   'settings:editor': GearIcon,
   'settings:folders': FolderIcon,
   'settings:cms': CmsIcon,
-  'settings:studio': StackiMarkIcon,
+  'settings:studio': WebstudioMarkIcon,
   'settings:instructions': InstructionsIcon,
   'settings:audits': AuditsIcon,
   'settings:breakpoints': AllBreakpointsIcon,

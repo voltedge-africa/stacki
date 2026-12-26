@@ -4,11 +4,11 @@ import path from 'node:path';
 
 const upstream = process.argv[2];
 if (!upstream) {
-  throw new Error('Pass the upstream Stacki directory');
+  throw new Error('Pass the upstream Webstudio directory');
 }
-const vendor = path.resolve('vendor/stacki');
+const vendor = path.resolve('vendor/webstudio');
 const result = await build({
-  entryPoints: ['vendor/stacki/src/features/style/StylePanel.tsx'],
+  entryPoints: ['vendor/webstudio/src/features/style/StylePanel.tsx'],
   bundle: true,
   write: false,
   metafile: true,

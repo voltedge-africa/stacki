@@ -54,7 +54,7 @@ export const designModeDe: DesignCatalog = {
   'unlink.busy': 'Die Seite wird noch aktualisiert. Versuche gleich noch einmal, die Verknüpfung aufzuheben.',
   'unlink.notInstance': 'Nur bei einer Komponente, die auf dieser Seite platziert ist, lässt sich die Verknüpfung aufheben.',
   'unlink.inList': 'Diese Komponente wird von einer Liste wiederholt, daher lässt sich ihre Verknüpfung nicht einzeln aufheben.',
-  'unlink.unreadable': 'Stacki konnte die Datei dieser Komponente nicht lesen, daher bleibt sie verknüpft.',
+  'unlink.unreadable': 'Webstudio konnte die Datei dieser Komponente nicht lesen, daher bleibt sie verknüpft.',
   'unlink.notSame': 'Ohne Verknüpfung würde diese Komponente anders aussehen, daher wurde sie so belassen.',
   'unlink.notRendered': 'Diese Komponente zeigt auf dieser Seite nichts an, daher gibt es keine Verknüpfung aufzuheben.',
   'unlink.script':

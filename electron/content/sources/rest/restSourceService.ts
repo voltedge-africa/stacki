@@ -3,7 +3,7 @@
 // the CSV source's service (csvSourceService.ts); every refusal is a DescribedError the panel shows as a toast.
 //
 // Secrets: a key's value is read from `.env` here (or arrives once, typed, for a sample or an add), goes into one
-// safeFetch request, and is checked against every copy Stacki writes (snapshot, cache): a reply that echoes the key is
+// safeFetch request, and is checked against every copy Webstudio writes (snapshot, cache): a reply that echoes the key is
 // never saved. No line here logs; no answer carries a header, a query or a value.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -380,7 +380,7 @@ function writeProjectCopy(projectPath: string, relative: string, text: string): 
   }
 }
 
-// The cache is Stacki's own file in an ignored folder: a plain write, its failure only loses a faster first frame.
+// The cache is Webstudio's own file in an ignored folder: a plain write, its failure only loses a faster first frame.
 function writeFileQuietly(file: string, text: string): void {
   try {
     fs.writeFileSync(file, text);

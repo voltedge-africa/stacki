@@ -488,7 +488,7 @@ function reportOnce(problem: LiveRuleProblem & { readonly sheet: CSSStyleSheet }
   if (problems.length < LIVE_RULE_LIMITS.entriesMax) {
     problems.push({ code: problem.code, message: problem.message });
   }
-  console.warn(`Stacki live rule preview: ${problem.message}`);
+  console.warn(`Webstudio live rule preview: ${problem.message}`);
 }
 
 /** The problems reported so far, oldest first. */

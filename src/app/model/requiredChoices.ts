@@ -1,5 +1,5 @@
 // A component placed on a page renders at once, even when it has required props: each required prop
-// with a known set of choices and no value from its recipe (.stacki/components.json) or its own
+// with a known set of choices and no value from its recipe (.webstudio/components.json) or its own
 // default starts on the first choice, as if the designer had picked it.
 //
 //   clinic: CollectionEntry<"clinics">   the collection's first entry, in the order its dropdown lists

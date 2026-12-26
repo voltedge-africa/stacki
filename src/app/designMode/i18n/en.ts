@@ -53,7 +53,7 @@ export const designModeEnglish = {
   'unlink.busy': 'The page is still updating. Try unlinking again in a moment.',
   'unlink.notInstance': 'Only a component placed on this page can be unlinked.',
   'unlink.inList': 'This component is repeated by a list, so it can’t be unlinked on its own.',
-  'unlink.unreadable': 'Stacki couldn’t read this component’s file, so it wasn’t unlinked.',
+  'unlink.unreadable': 'Webstudio couldn’t read this component’s file, so it wasn’t unlinked.',
   'unlink.notSame': 'Unlinking would change how this component looks, so it was left as it was.',
   'unlink.notRendered': 'This component shows nothing on this page, so there is nothing to unlink.',
   'unlink.script': 'This component runs its own script, which plain elements would lose, so it can’t be unlinked.',

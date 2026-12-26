@@ -288,7 +288,7 @@ test('an integration is added and switched on in astro.config, shown first in th
   assert.deepEqual(removal, { ok: false, error: { code: 'in-use' } }, 'astro.config still switches it on');
 });
 
-test('an integration whose config Stacki cannot extend is installed and shown as code to add', async (context) => {
+test('an integration whose config Webstudio cannot extend is installed and shown as code to add', async (context) => {
   const site = harness(context, {});
   fs.writeFileSync(path.join(site.root, 'astro.config.mjs'), "import shared from './shared.mjs';\nexport default { ...shared };\n");
   const before = await state(site);

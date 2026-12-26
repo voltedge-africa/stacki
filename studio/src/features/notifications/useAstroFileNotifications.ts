@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { astroChangeMessages, parseAstroFileChanges } from '../../../vendor/stacki/shared/properties/astroFileChanges';
+import { astroChangeMessages, parseAstroFileChanges } from '../../../vendor/webstudio/shared/properties/astroFileChanges';
 
 export function useAstroFileNotifications(report: (message: unknown) => void, refresh: () => void, reconcile: () => void, active = true) {
   useEffect(() => {

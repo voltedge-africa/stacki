@@ -3,10 +3,10 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/menu';
 
 export const messages = {
-  'menu.app.about': 'Sobre o Stacki',
-  'menu.app.hide': 'Ocultar o Stacki',
+  'menu.app.about': 'Sobre o Voltedge Webstudio',
+  'menu.app.hide': 'Ocultar o Webstudio',
   'menu.app.hideOthers': 'Ocultar outros',
-  'menu.app.quit': 'Encerrar o Stacki',
+  'menu.app.quit': 'Encerrar o Webstudio',
   'menu.app.services': 'Serviços',
   'menu.app.showAll': 'Mostrar tudo',
   'menu.edit.copy': 'Copiar',
@@ -29,7 +29,7 @@ export const messages = {
   'menu.view.forceReload': 'Atualizar site sem cache',
   'menu.view.fullScreen': 'Tela inteira',
   'menu.view.reload': 'Atualizar site',
-  'menu.view.reloadAllCode': 'Recarregar o Stacki',
+  'menu.view.reloadAllCode': 'Recarregar o Webstudio',
   'menu.view.restartPreview': 'Reiniciar pré-visualização',
   'menu.view.title': 'Exibir',
   'menu.view.toggleDevTools': 'Mostrar ou ocultar as ferramentas do desenvolvedor',

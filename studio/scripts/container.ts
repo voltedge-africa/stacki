@@ -13,7 +13,7 @@ import { writeStudioConfig } from './workspace';
 import { Room } from '../src/features/collaboration/rooms';
 import { preparePath } from '../src/features/project/projectServer';
 import { sourcePath, filePath } from '../src/shared/validation';
-import { withStudioTelemetryDisabled } from '../vendor/stacki/shared/properties/studioTelemetry';
+import { withStudioTelemetryDisabled } from '../vendor/webstudio/shared/properties/studioTelemetry';
 import { createStartupReporter } from '../src/features/startup/startupReporter';
 import { READINESS_LIMITS, waitUntilReady } from '../src/features/startup/readiness';
 import { performance } from 'node:perf_hooks';
@@ -47,7 +47,7 @@ if (!bootstrap.ok) {
 }
 const connection: unknown = JSON.parse(await boundedText(bootstrap, 16_384));
 const baseline = published(await restorePublishRepository(root, connection));
-await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: baseline }));
+await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: baseline }));
 await restoreGitWorkspace(root, connection, baseline);
 timings('repository restored');
 reporter.report('drafts');

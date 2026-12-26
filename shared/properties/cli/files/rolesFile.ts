@@ -1,10 +1,10 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/roles.json`: who may use which parts of Stacki in this project. The parser is shared/properties/projectRoles.ts;
+// `.webstudio/roles.json`: who may use which parts of Webstudio in this project. The parser is shared/properties/projectRoles.ts;
 // the hidden-component rules inside each role are parsed by shared/properties/componentAccess.ts.
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { APP_PERMISSION_LIMITS } from '../../appPermissions';
 import { ACCESS_FEATURES, ADMIN_ROLE_ID, EDITOR_PARTS, ROLE_LIMITS, parseProjectRoles, serializeProjectRoles } from '../../projectRoles';
-import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema, type ValueSchema } from '../webstudioSchema';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const PERMISSION_ID = '^[a-z][a-z0-9-]*$';
@@ -90,8 +90,8 @@ const role: ValueSchema = objectOf({
 
 export const ROLES_FILE: FileSchema = {
   id: 'roles',
-  file: '.stacki/roles.json',
-  description: 'The project roles: who may use which parts of Stacki, shared by Desktop and Studio. Only admin edits it.',
+  file: '.webstudio/roles.json',
+  description: 'The project roles: who may use which parts of Webstudio, shared by Desktop and Studio. Only admin edits it.',
   requires: 'settings:roles',
   metadataKind: 'roles',
   serialize: (document) => serializeProjectRoles(parseProjectRoles(document)),

@@ -6,14 +6,14 @@
 // keystrokes racing its startup.
 //
 // The dock declines — and the prompt goes to the clipboard instead — when it is
-// set to a plain shell or a custom command (Stacki cannot know how that takes a
+// set to a plain shell or a custom command (Webstudio cannot know how that takes a
 // prompt), on Windows (whose shells quote differently), or when the role has no
 // terminal.
 import { assert } from '../../../shared/core/assert';
 import type { AgentTaskHandler } from '../../lib/agentTasks';
 
 /** The key the dock's auto-launch choice is stored under (TerminalDock.tsx writes it). */
-export const TERMINAL_LAUNCH_MODE_KEY = 'stacki.terminal.autoLaunch';
+export const TERMINAL_LAUNCH_MODE_KEY = 'webstudio.terminal.autoLaunch';
 
 export type LaunchMode = 'none' | 'claude' | 'codex' | 'custom';
 

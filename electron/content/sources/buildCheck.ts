@@ -1,10 +1,10 @@
-// What the build makes of a file() collection whose loader has a parser, so Stacki shows the rows Astro builds
+// What the build makes of a file() collection whose loader has a parser, so Webstudio shows the rows Astro builds
 // rather than its own reading of the file (docs/cms-sources-astro-facts.md, gaps G4 and G5).
 //
-// Stacki never runs a loader's load(). A parser is different: it is a pure function of the file's text that the
+// Webstudio never runs a loader's load(). A parser is different: it is a pure function of the file's text that the
 // config module already defined, and the config reader's child process (contentConfig.ts) already runs that module.
 // So the child runs the parser once over the file and answers with the ids and rows it made, or the error it threw.
-// A parser that throws leaves the build with no rows (file() logs and carries on), which Stacki shows as an error
+// A parser that throws leaves the build with no rows (file() logs and carries on), which Webstudio shows as an error
 // instead of a table of rows that will never be published.
 import type { ProjectCache } from '../../lib/projectCache';
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ export type BuildCheck =
   | { readonly kind: 'rows'; readonly rows: readonly BuildRow[]; readonly skipped: number }
   /** The parser threw: the build has no rows for this collection. */
   | { readonly kind: 'threw'; readonly detail: string }
-  /** The check could not run (the reader is down, the answer too large for one string): Stacki reads the file itself. */
+  /** The check could not run (the reader is down, the answer too large for one string): Webstudio reads the file itself. */
   | { readonly kind: 'unchecked' };
 
 /** Runs a collection's parser over a text in the config reader's child; the raw answer is parsed here. */

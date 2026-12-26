@@ -212,7 +212,7 @@ test('the bounds hold: nesting depth, variants, options and counts; text is the 
   assert.doesNotThrow(() => parsePropModel(options));
   const many = { ...goodModel(), props: Array.from({ length: 5000 }, (_, index) => prop(`p${index}`, { kind: 'text' })) };
   assert.equal(parsePropModel(many).props.length, 5000);
-  // Text is bounded only by the string: a longer one cannot be built, and Stacki has no product size limit.
+  // Text is bounded only by the string: a longer one cannot be built, and Webstudio has no product size limit.
   assert.equal(PROP_MODEL_LIMITS.typeTextCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   assert.ok(PROP_MODEL_LIMITS.docCharsMax >= PLATFORM_LIMITS.stringUnitsMax);
   const long = 'x'.repeat(1024 * 1024);

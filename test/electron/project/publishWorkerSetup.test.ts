@@ -20,7 +20,7 @@ const request = { accountId: 'account', project: 'my-site' } as const;
 const today = () => new Date('2026-11-24T12:00:00Z');
 
 async function site(context: TestContext, files: Readonly<Record<string, string>>): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-worker-setup-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-worker-setup-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   for (const [name, source] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(root, name)), { recursive: true });

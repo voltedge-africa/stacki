@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'カーソルチャット（/）',
   'studio.account.cursorChatUnavailable': 'ページ編集プレビューで利用できます',
   'studio.account.github': 'GitHubアカウント',
-  'studio.account.label': 'Stackiアカウント',
+  'studio.account.label': 'Webstudioアカウント',
   'studio.account.loading': 'アカウントを読み込み中…',
   'studio.account.local': 'ローカル開発 · サインイン不要',
-  'studio.account.menu': 'Stackiアカウントメニュー',
+  'studio.account.menu': 'Webstudioアカウントメニュー',
   'studio.account.signOut': 'サインアウト',
   'studio.account.signOutTitle': 'このStudioからサインアウト',
   'studio.account.signOutWait': '編集内容の保存が完了するまでお待ちください',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': '保存を再試行',
   'studio.attention.draftFailed.text': 'サーバーに下書きを保存できませんでした。編集内容はこのブラウザに保持されています。',
   'studio.attention.draftFailed.title': '下書きが保存されていません',
@@ -97,7 +97,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'サインインは一時的に利用できません。下からもう一度お試しください。解決しない場合は、サイトのオーナーに連絡してください。',
   'studio.login.problem.access': 'GitHubアカウントにこのリポジトリへのWrite権限が必要です。招待を承認してから、もう一度サインインしてください。',
-  'studio.login.problem.cancelled': 'GitHubの認可がキャンセルされました。もう一度試して、Stacki Studioを認可してください。',
+  'studio.login.problem.cancelled': 'GitHubの認可がキャンセルされました。もう一度試して、Webstudio Studioを認可してください。',
   'studio.login.problem.configuration':
     'GitHubのサインインにはサイトのオーナーの対応が必要です。GitHub Appの認証情報とコールバックURLを確認するよう依頼してください。',
   'studio.login.problem.email':
@@ -109,7 +109,7 @@ export const messages = {
   'studio.login.prompt': 'Webサイトを編集・公開するにはサインインしてください。',
   'studio.login.ready': '下からもう一度サインインできます。',
   'studio.login.reference': '参照番号：{reference}',
-  'studio.login.title': 'サインイン · Stacki Studio',
+  'studio.login.title': 'サインイン · Webstudio Studio',
   'studio.login.tryAgainIn': '{time} 後に再試行',
   'studio.login.welcomeHeading': 'Studioへようこそ',
   'studio.panel.close': 'パネルを閉じる',

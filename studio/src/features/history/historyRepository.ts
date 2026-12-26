@@ -5,14 +5,14 @@ import { GIT_REFSPECS_PER_FETCH } from './gitWorkspaceObjects';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { log, describeFiles } from '../../../vendor/stacki/electron/git/gitHistory';
-import { readCommitDiff } from '../../../vendor/stacki/electron/git/gitCommitDiff';
-import type { CommitDiffRequest } from '../../../vendor/stacki/shared/ipc/gitCommitDiff';
-import type { Git } from '../../../vendor/stacki/electron/git/git';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { log, describeFiles } from '../../../vendor/webstudio/electron/git/gitHistory';
+import { readCommitDiff } from '../../../vendor/webstudio/electron/git/gitCommitDiff';
+import type { CommitDiffRequest } from '../../../vendor/webstudio/shared/ipc/gitCommitDiff';
+import type { Git } from '../../../vendor/webstudio/electron/git/git';
 import type { PublishConnection } from '../../shared/publishConnection';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
-import type { HistoryLog } from '../../../vendor/stacki/src/features/history/historyBridge';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
+import type { HistoryLog } from '../../../vendor/webstudio/src/features/history/historyBridge';
 import { publishGit, type PublishGit } from '../publishing/publishGit';
 import { published } from '../publishing/publishFailure';
 import { SerialQueue } from '../../shared/serialQueue';
@@ -208,7 +208,7 @@ export class HistoryRepository {
         return this.snapshot;
       }
     }
-    const parent = path.join(this.root, '.stacki/studio/state');
+    const parent = path.join(this.root, '.webstudio/studio/state');
     await mkdir(parent, { recursive: true });
     const directory = await mkdtemp(path.join(parent, 'history-'));
     const git = { root: this.root, directory, authorization: connection.token };

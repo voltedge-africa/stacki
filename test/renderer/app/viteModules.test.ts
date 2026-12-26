@@ -29,12 +29,12 @@ const ENTRY_MODULES: ReadonlyArray<{ readonly file: string; readonly exportName:
 ];
 
 test('Vite development modules link the renderer contract dependencies', async () => {
-  const cacheDirectory = await mkdtemp(join(tmpdir(), 'stacki-vite-modules-'));
+  const cacheDirectory = await mkdtemp(join(tmpdir(), 'webstudio-vite-modules-'));
   const server = await createServer({
     cacheDir: cacheDirectory,
     // Vite's own API: `watch: null` turns the file watcher off, where undefined would
     // start the default one.
-    // eslint-disable-next-line stacki/no-null -- Vite's documented value for "no watcher".
+    // eslint-disable-next-line webstudio/no-null -- Vite's documented value for "no watcher".
     server: { middlewareMode: true, hmr: false, watch: null },
     logLevel: 'silent',
   });
@@ -63,7 +63,7 @@ test('Vite development modules link the renderer contract dependencies', async (
 
 // How Vite's development server names the modules a build plugin writes: the message catalogs, split into what the start
 // screen says and the rest (scripts/build/messageCatalogs.mts). What they import is files under shared/ again.
-const CATALOGS_ID = '\0virtual:stacki-messages';
+const CATALOGS_ID = '\0virtual:webstudio-messages';
 const CATALOGS_URL = `/@id/${CATALOGS_ID.replace('\0', '__x00__')}`;
 
 // The graph is the renderer's own modules, the catalogs' modules above, and the packages they import (the template parsers

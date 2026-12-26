@@ -12,16 +12,16 @@ const RELEASE = JSON.stringify({
   format: 1,
   version: '1.2.3',
   files: [
-    { path: 'package.json', content: '{"name":"@stacki/studio","version":"1.2.3"}' },
+    { path: 'package.json', content: '{"name":"@webstudio/studio","version":"1.2.3"}' },
     { path: 'package-lock.json', content: '{}' },
     { path: 'Dockerfile', content: 'FROM node:22' },
     { path: 'scripts/build.ts', content: 'export const note = "Résumé ☂";' },
     { path: 'src/shared/release.json', content: '{"version":"1.2.3"}' },
-    { path: 'vendor/stacki/LICENSE', content: 'MIT' },
+    { path: 'vendor/webstudio/LICENSE', content: 'MIT' },
   ],
 });
 const DIGEST = `sha256:${createHash('sha256').update(RELEASE).digest('hex')}`;
-const ASSET = 'stacki-studio-1.2.3.json';
+const ASSET = 'webstudio-studio-1.2.3.json';
 
 function github(context: TestContext, record: () => Response, body = RELEASE) {
   const asked: string[] = [];

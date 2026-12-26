@@ -45,7 +45,7 @@ import {
 
 /**
  * One installation of a provider's tool, run by npm before sign-in. Wrangler installs, pinned and verified, into a
- * folder Stacki owns (publishToolInstall.ts); the Vercel CLI installs once for this user, without sudo. `finish`
+ * folder Webstudio owns (publishToolInstall.ts); the Vercel CLI installs once for this user, without sudo. `finish`
  * runs after npm exits cleanly and decides whether the result is used; `discard` cleans up after any other ending.
  */
 export interface ToolInstall {
@@ -634,7 +634,7 @@ function installFailure(provider: AccountProvider, failure: ToolInstallFailure |
 
 function launchFailure(provider: AccountProvider, step: LaunchStep): Described {
   if (step.kind === 'installing') {
-    // The installer, `npm`, comes with Node.js, which every site needs too; it is the one thing Stacki cannot install itself.
+    // The installer, `npm`, comes with Node.js, which every site needs too; it is the one thing Webstudio cannot install itself.
     return described('publish.account.setup.needsNode', { provider: providerLabel(provider) });
   }
   switch (provider) {
@@ -674,14 +674,14 @@ function providerLabel(provider: AccountProvider): string {
   }
 }
 
-// GitHub's gh is never installed by Stacki; sign-in reports a missing gh as a launch failure.
+// GitHub's gh is never installed by Webstudio; sign-in reports a missing gh as a launch failure.
 function accountToolInstalled(root: string, provider: AccountProvider): boolean {
   switch (provider) {
     case 'github':
       return true;
     case 'cloudflare':
-      // The site's own Wrangler, Stacki's pinned copy, or one shipped beside Desktop or Studio. A Wrangler found only on
-      // PATH does not count: its version is unknown, so Stacki installs the pinned one it has tested instead.
+      // The site's own Wrangler, Webstudio's pinned copy, or one shipped beside Desktop or Studio. A Wrangler found only on
+      // PATH does not count: its version is unknown, so Webstudio installs the pinned one it has tested instead.
       return wranglerAvailableWithoutPATH(root);
     case 'vercel':
       ensureToolPath();
@@ -696,7 +696,7 @@ function accountToolInstalled(root: string, provider: AccountProvider): boolean 
   }
 }
 
-// Plans the install a provider's sign-in needs. GitHub's gh is a native program Stacki never installs.
+// Plans the install a provider's sign-in needs. GitHub's gh is a native program Webstudio never installs.
 function prepareAccountTool(root: string, provider: AccountProvider): Result<ToolInstall, Described> {
   switch (provider) {
     case 'github':
@@ -723,7 +723,7 @@ function prepareAccountTool(root: string, provider: AccountProvider): Result<Too
   }
 }
 
-// A tool Stacki installs, pinned and verified, into its own folder (publishToolInstall.ts).
+// A tool Webstudio installs, pinned and verified, into its own folder (publishToolInstall.ts).
 function pinnedAccountTool(provider: AccountProvider, pin: ToolPin): Result<ToolInstall, Described> {
   const plan = prepareToolInstall(appToolsDirectory(), pin);
   if (!plan.ok) {
@@ -746,7 +746,7 @@ function netlifySignInProblem(why: 'offline' | 'incomplete'): Described {
 /**
  * The device-authorization page `vercel login` printed. Without a terminal the CLI prints the
  * full address (a terminal would get a shortened hyperlink), and CI=true stops it from opening a
- * browser itself, so Stacki opens only an address it has checked.
+ * browser itself, so Webstudio opens only an address it has checked.
  */
 export function vercelSignInURL(output: string): string | undefined {
   assert(output.length <= OUTPUT_CHARS_MAX, 'Vercel sign-in output stays bounded');
@@ -770,7 +770,7 @@ export function vercelInstallArguments(home: string, platform: NodeJS.Platform):
 }
 
 // Adds the latest Wrangler as a development dependency with the site's manager. Sign-in no longer uses this (it installs
-// Stacki's own pinned copy); Worker setup still adds Wrangler to a site that deploys with it.
+// Webstudio's own pinned copy); Worker setup still adds Wrangler to a site that deploys with it.
 export function wranglerInstallArguments(manager: PackageManager): readonly string[] {
   switch (manager) {
     case 'npm':
@@ -883,7 +883,7 @@ export function netlifySignInArguments(step: Exclude<LaunchStep, { readonly kind
       // Only GitHub reads a version; reaching this is a programmer error, not a failure to report.
       throw new Error('Netlify sign-in has no version step');
     case 'starting':
-      return ['login', '--request', 'Stacki', '--json'];
+      return ['login', '--request', 'Webstudio', '--json'];
     case 'checking':
       return ['login', '--check', step.ticket, '--json'];
     default: {

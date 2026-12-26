@@ -1,8 +1,8 @@
 // A feed source's rows on disk: the snapshot file (committed, `src/data/<collection>.snapshot.json`) that the
 // generated loader falls back to when the feed cannot be reached and nothing is cached, or, when the person turned the
-// snapshot off, Stacki's own preview cache (`.stacki/preview/sources/<collection>.json`, the one ignored `.stacki/`
+// snapshot off, Webstudio's own preview cache (`.webstudio/preview/sources/<collection>.json`, the one ignored `.webstudio/`
 // folder). Both hold the same shape, written here and read back by the table and by the loader (readSnapshot in
-// scripts/build/feedLoaderSource.mts): `{ stacki, kind, url, title, fetchedAt, items: [{ id, ...data }] }`.
+// scripts/build/feedLoaderSource.mts): `{ webstudio, kind, url, title, fetchedAt, items: [{ id, ...data }] }`.
 //
 // The file is data from the web: it is parsed field by field with bounds on the way back in, never trusted.
 import { assert } from '../../../../shared/core/assert';
@@ -11,7 +11,7 @@ import { feedItemData, type FeedItem } from '../../../../shared/properties/dataS
 import type { SourceConfig } from '../../../../shared/properties/cmsSources/sourceConfig';
 
 export const FEED_SNAPSHOT_LIMITS = {
-  /** The loader refuses a larger snapshot, so Stacki never writes one: trailing posts are left out until it fits. */
+  /** The loader refuses a larger snapshot, so Webstudio never writes one: trailing posts are left out until it fits. */
   bytesMax: FEED_LIMITS.bytesMax,
   /** As many posts as the feed reader reads from one feed. */
   itemsMax: FEED_LIMITS.itemsMax,
@@ -32,10 +32,10 @@ export function snapshotPathFor(collection: string): string {
   return `src/data/${collection}.snapshot.json`;
 }
 
-/** Stacki's own copy, when the person keeps no snapshot in the site. */
+/** Webstudio's own copy, when the person keeps no snapshot in the site. */
 export function previewCachePathFor(collection: string): string {
   assert(/^[A-Za-z_][\w-]{0,127}$/.test(collection), 'A preview cache is named by its collection');
-  return `.stacki/preview/sources/${collection}.json`;
+  return `.webstudio/preview/sources/${collection}.json`;
 }
 
 /** Where a feed source's rows live for the table: its snapshot, else the preview cache. */
@@ -63,7 +63,7 @@ export function snapshotText(rows: FeedRows): string {
 
 function textOf(rows: FeedRows, items: readonly FeedItem[]): string {
   const body = {
-    stacki: 1,
+    webstudio: 1,
     kind: 'rss-feed',
     url: rows.url,
     title: rows.title,
@@ -73,7 +73,7 @@ function textOf(rows: FeedRows, items: readonly FeedItem[]): string {
   return `${JSON.stringify(body, undefined, 2)}\n`;
 }
 
-/** A snapshot file's rows, or undefined when it is not one Stacki wrote (or someone broke it). */
+/** A snapshot file's rows, or undefined when it is not one Webstudio wrote (or someone broke it). */
 export function parseSnapshot(text: string): FeedRows | undefined {
   if (text.length > FEED_SNAPSHOT_LIMITS.bytesMax) {
     return undefined;
@@ -86,7 +86,7 @@ export function parseSnapshot(text: string): FeedRows | undefined {
     return undefined;
   }
   const value = plainRecord(parsed);
-  if (value === undefined || value['stacki'] !== 1 || value['kind'] !== 'rss-feed') {
+  if (value === undefined || value['webstudio'] !== 1 || value['kind'] !== 'rss-feed') {
     return undefined;
   }
   const fetchedAtMs = Date.parse(String(value['fetchedAt']));

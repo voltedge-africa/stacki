@@ -4,7 +4,7 @@
 // past each bound, for both edges. No suite covers the full pointer, keyboard and storage gesture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PANEL_WIDTH_PX_MAX, PANEL_WIDTH_PX_MIN, dragPanelWidth } from '../vendor/stacki/src/app/shell/ResizablePanel';
+import { PANEL_WIDTH_PX_MAX, PANEL_WIDTH_PX_MIN, dragPanelWidth } from '../vendor/webstudio/src/app/shell/ResizablePanel';
 
 test('Dragging a handle changes the width and stops at each bound', () => {
   assert.deepEqual(PANEL_WIDTH_PX_MIN, { left: 260, code: 360, right: 322 });

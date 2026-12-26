@@ -1,7 +1,7 @@
-import { propertyErrorTextFor } from '../../../vendor/stacki/src/lib/i18n/propertyErrorText';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { propertyErrorTextFor } from '../../../vendor/webstudio/src/lib/i18n/propertyErrorText';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { usePropertySaveGuard } from './usePropertySaveGuard';
-import ComponentPropertiesPanel from '../../../vendor/stacki/src/features/componentProperties/ComponentPropertiesPanel';
+import ComponentPropertiesPanel from '../../../vendor/webstudio/src/features/componentProperties/ComponentPropertiesPanel';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { revertComponentProperties } from './propertyTransport';
 

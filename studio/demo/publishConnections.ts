@@ -1,15 +1,15 @@
 // The accounts behind the demo's publish settings: one GitHub account with the
-// connected repository, and one Cloudflare account with the `stacki-build` Worker. The
+// connected repository, and one Cloudflare account with the `webstudio-build` Worker. The
 // settings dialog shows them as connected. Signing in, connecting another repository
 // or creating one answer with a plain reason; nothing opens a sign-in window.
-import { parseAccountRequest } from '../vendor/stacki/shared/ipc/publishAccount';
-import { parseNetlifySiteRequest } from '../vendor/stacki/shared/properties/publishNetlify';
-import { parseRepositoryRequest } from '../vendor/stacki/shared/ipc/publishRepository';
-import { parseDiscoveryRequest } from '../vendor/stacki/shared/properties/publishDiscovery';
+import { parseAccountRequest } from '../vendor/webstudio/shared/ipc/publishAccount';
+import { parseNetlifySiteRequest } from '../vendor/webstudio/shared/properties/publishNetlify';
+import { parseRepositoryRequest } from '../vendor/webstudio/shared/ipc/publishRepository';
+import { parseDiscoveryRequest } from '../vendor/webstudio/shared/properties/publishDiscovery';
 import { sha256Hex } from './nodeCrypto';
 import { DEMO_CLOUDFLARE_ACCOUNT, DEMO_CLOUDFLARE_PROJECT, DEMO_GITHUB_ACCOUNT, DEMO_REPOSITORY } from './publish';
 
-export const CONNECTIONS_REASON = 'This demo is already connected. Signing in and changing connections is in the full Stacki app.';
+export const CONNECTIONS_REASON = 'This demo is already connected. Signing in and changing connections is in the full Webstudio app.';
 
 /** `/studio/api/publish/discover`: the accounts and projects a provider has. */
 export function publishDiscovery(body: unknown): unknown {
@@ -22,7 +22,7 @@ export function publishDiscovery(body: unknown): unknown {
     case 'linked':
       return {
         kind: 'ready',
-        accounts: [{ id: DEMO_CLOUDFLARE_ACCOUNT, name: 'Stacki demo' }],
+        accounts: [{ id: DEMO_CLOUDFLARE_ACCOUNT, name: 'Webstudio demo' }],
         projects: [
           { name: DEMO_CLOUDFLARE_PROJECT, hosting: { provider: 'cloudflare-workers', accountId: DEMO_CLOUDFLARE_ACCOUNT, project: DEMO_CLOUDFLARE_PROJECT } },
         ],

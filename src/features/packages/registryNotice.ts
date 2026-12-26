@@ -1,12 +1,12 @@
-// Whether this person has seen the one-time notice before Stacki first asks the npm registry (updates and search) or
+// Whether this person has seen the one-time notice before Webstudio first asks the npm registry (updates and search) or
 // npm's security service, on any project: remembered per person in this app's local storage, as the Fonts screen
 // remembers its Fontsource notice (src/features/fonts/fontsMemory.ts). The host still keeps its own per-project
 // record, which the screen sets quietly once the person has seen the notice; a project file can never give either.
 import type { OnlineCheck } from '../../../shared/properties/packages/packagesContract';
 
 const KEYS: Readonly<Record<OnlineCheck, string>> = {
-  updates: 'stacki.packages.registryNotice',
-  security: 'stacki.packages.securityNotice',
+  updates: 'webstudio.packages.registryNotice',
+  security: 'webstudio.packages.securityNotice',
 };
 
 export function hasSeenRegistryNotice(check: OnlineCheck): boolean {

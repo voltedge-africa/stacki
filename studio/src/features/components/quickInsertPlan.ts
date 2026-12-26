@@ -3,10 +3,10 @@
 // as Desktop's palette shows one (src/editor/canvasInsertShow.ts). Measured before the stand-in (Studio,
 // a 700 ms render and 200 ms round trip): a picked <div> appeared after about 1.1 s; with it, in about 15 ms.
 // Pure: it reads the page as it is before the insert and changes nothing.
-import { insertTargetFor } from '../../../vendor/stacki/src/editor/insertTarget';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import { planCanvasInsert, type CanvasInsert, type CanvasInsertSource } from '../../../vendor/stacki/shared/page/canvasInsert';
-import type { InsertChoice } from '../../../vendor/stacki/src/features/palette/insertItem';
+import { insertTargetFor } from '../../../vendor/webstudio/src/editor/insertTarget';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import { planCanvasInsert, type CanvasInsert, type CanvasInsertSource } from '../../../vendor/webstudio/shared/page/canvasInsert';
+import type { InsertChoice } from '../../../vendor/webstudio/src/features/palette/insertItem';
 import type { Project } from '../project/projectClient';
 import { pathFor } from '../project/previewSelection';
 import { dropTarget } from '../navigator/dropTarget';

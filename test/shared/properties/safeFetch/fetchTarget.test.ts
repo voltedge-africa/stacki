@@ -332,7 +332,7 @@ test('every problem has a plain sentence that never needs the link', () => {
   }
   assert.equal(describeFetchProblem({ code: 'timeout', timeoutMs: 8_000 }).message, 'That website didn’t answer within 8 seconds.');
   assert.equal(describeFetchProblem({ code: 'http-status', status: 503 }).message, 'That website answered with an error (503).');
-  assert.equal(describeFetchProblem({ code: 'bad-content-type', received: 'other' }).message, 'That link didn’t return the kind of data Stacki expected.');
+  assert.equal(describeFetchProblem({ code: 'bad-content-type', received: 'other' }).message, 'That link didn’t return the kind of data Webstudio expected.');
   assert.equal(sizeLabel(8 * 1024 * 1024), '8 MB');
   assert.equal(sizeLabel(256 * 1024), '256 KB');
   assert.throws(() => sizeLabel(0), /Assertion failed: sizeLabel: bytes are positive/);

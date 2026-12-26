@@ -289,8 +289,8 @@ function settingSource(model: LintConfigModel, ruleId: string): LintSettingSourc
   switch (placement.kind) {
     case 'data':
       return { kind: 'data', file: placement.config.file, format: placement.config.format };
-    case 'stacki':
-      return { kind: 'stacki', file: placement.file };
+    case 'webstudio':
+      return { kind: 'webstudio', file: placement.file };
     case 'code':
     case 'none':
       return { kind: 'code', file: model.config?.file ?? 'package.json' };
@@ -305,7 +305,7 @@ function settingSource(model: LintConfigModel, ruleId: string): LintSettingSourc
 export function auditsOf(reading: ToolReading): readonly LintAudit[] {
   const { model } = reading;
   const settings = new Map(model.effective);
-  // Rules written in Stacki's include that the tool does not read yet (the config is not wired) are listed too.
+  // Rules written in Webstudio's include that the tool does not read yet (the config is not wired) are listed too.
   for (const ruleId of includeRuleIds(model)) {
     const written = includeRuleSetting(model, ruleId);
     if (!settings.has(ruleId) && written !== undefined) {
@@ -330,7 +330,7 @@ function auditOf(reading: ToolReading, ruleId: string, setting: ToolRuleSetting)
     ruleId,
     category,
     ...(plugin === undefined ? {} : { plugin }),
-    // A recommended entry's plain title is Stacki's own words for that rule, so it may pick the icon too.
+    // A recommended entry's plain title is Webstudio's own words for that rule, so it may pick the icon too.
     title: recommended?.title ?? title,
   }).icon;
   return {

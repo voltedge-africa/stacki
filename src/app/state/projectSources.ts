@@ -30,7 +30,7 @@ import {
 } from '../../features/props/projectDataSources';
 
 /** Fired after the Folders tab saves, so an open picker re-reads what it may list. */
-export const PROJECT_SOURCES_CHANGED = 'stacki:project-sources-changed';
+export const PROJECT_SOURCES_CHANGED = 'webstudio:project-sources-changed';
 
 export function notifyProjectSourcesChanged(): void {
   window.dispatchEvent(new Event(PROJECT_SOURCES_CHANGED));

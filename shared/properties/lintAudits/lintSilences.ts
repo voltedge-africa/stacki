@@ -1,5 +1,5 @@
 // What a project's own disable comments silence, read from a file's text (docs/lint-audits.md, "Silencing"): every
-// `eslint-disable…`, `oxlint-disable…` and `stylelint-disable…` comment, whoever wrote it (Stacki, a person or an AI),
+// `eslint-disable…`, `oxlint-disable…` and `stylelint-disable…` comment, whoever wrote it (Webstudio, a person or an AI),
 // one silence per rule it names. And the two text edits the panel makes with them: the comment that silences one rule
 // (directiveText), and taking one rule out of the comments that silence it (withoutSilence). Pure: main reads the files
 // and places new comments (electron/project/lintAudits/lintSilenceWrite.ts); the tests read fixtures.

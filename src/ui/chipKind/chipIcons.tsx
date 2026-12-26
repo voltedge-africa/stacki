@@ -110,7 +110,7 @@ export function chipIconStyleSheet(): string {
   return rules.join('\n');
 }
 
-const STYLE_ID = 'stacki-chip-kind-icons';
+const STYLE_ID = 'webstudio-chip-kind-icons';
 
 /** Puts the chip icon stylesheet into `document` once. */
 export function installChipIconStyles(document: Document): void {

@@ -35,13 +35,13 @@ configuration.
 
 Suites that call the services by channel use `helpers/serverHarness.ts` (the
 service core on a suite's own PlatformHost, every call through the wire
-codec). Suites that need the interface use `helpers/stacki.ts`:
-`launchStacki` (the server in the suite's process and a headless Chromium
+codec). Suites that need the interface use `helpers/webstudio.ts`:
+`launchWebstudio` (the server in the suite's process and a headless Chromium
 signed in to it) or `mountInBrowser` (one component in a page with a replayed
 `window.avb`); either fails `close()` on a page error. The gate runs them in a
 `browser` lane of their own (`--browser-jobs=<n>`). Where no Chromium-family
-browser is installed they are skipped with the reason (`STACKI_BROWSER` names
-one); under `STACKI_REQUIRE_BROWSER=1`, which the pre-push gate and CI set,
+browser is installed they are skipped with the reason (`WEBSTUDIO_BROWSER` names
+one); under `WEBSTUDIO_REQUIRE_BROWSER=1`, which the pre-push gate and CI set,
 they fail instead. No suite needs a display.
 
 `bun run test simulator/` runs the editor-core simulator (`simulator/`): seeded runs of
@@ -50,7 +50,7 @@ plan §10, plus the oracle scenarios over the hostile corpus in
 `fixtures/editor-core/`, and the step-2 suites (`diff`, `map-span`, `planner`)
 that hold `shared/engine/diff.ts`, `shared/engine/mapSpan.ts` and `shared/engine/planner.ts` to the
 brute-force references in `simulator/reference-diff.ts`.
-`STACKI_SIMULATOR_SEEDS=2000 bun run test simulator/` is
+`WEBSTUDIO_SIMULATOR_SEEDS=2000 bun run test simulator/` is
 the long run. From step 3 the simulator's actor plans `set-attribute` with the
 shipping planner, and every stale plan is judged against the byte origins the
 simulator recorded (`simulator/provenance.ts`, `simulator/remap-judge.ts`); a
@@ -62,8 +62,8 @@ import is lint-fenced: no timers, clocks, promises, `Math.random` or I/O.
 spike report: remap verdicts per fixture over 400 seeds, and intent→applied and
 last keystroke→disk latency on the six large fixtures, on a real disk, against
 the pre-registered thresholds. It measures and asserts no threshold, so it is
-not in the gate. `STACKI_SPIKE_SEEDS`, `STACKI_SPIKE_SAMPLES` and
-`STACKI_SPIKE_KEYSTROKES` change the sample counts.
+not in the gate. `WEBSTUDIO_SPIKE_SEEDS`, `WEBSTUDIO_SPIKE_SAMPLES` and
+`WEBSTUDIO_SPIKE_KEYSTROKES` change the sample counts.
 
 The gate stays offline. Several older content tests use an optional
 external project and report a skip if it is absent; the content worker
@@ -132,7 +132,7 @@ over), `desktop/launcher/launcherParts.test.ts` (what a command line opens, Wind
 
 ## The round-trip gate
 
-Stacki edits files it did not write. The contract that makes that safe is:
+Webstudio edits files it did not write. The contract that makes that safe is:
 
 > Parsing a page and serializing it straight back must return **the original bytes**.
 

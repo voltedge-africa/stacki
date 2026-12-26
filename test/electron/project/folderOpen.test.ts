@@ -1,4 +1,4 @@
-// Goal: a folder handed to Stacki from outside (the app's icon, the command line, a second launch, a window
+// Goal: a folder handed to Webstudio from outside (the app's icon, the command line, a second launch, a window
 // drop) is opened only when the disk says it is a folder, and none is lost or opened twice while the window
 // cannot listen.
 // Method: `inspectFolderPath` and `folderOpenChoice` run against real temporary folders: a folder, a file, a
@@ -18,7 +18,7 @@ import { FOLDER_OPEN_LIMITS } from '#dist/shared/ipc/folderOpen.js';
 import { BOUNDARY_LIMITS } from '#dist/shared/core/boundary.js';
 
 // The real path: macOS puts the temporary folder behind a link (/var → /private/var).
-const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folder-open-')));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-folder-open-')));
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 const folder = path.join(root, 'site');
@@ -142,20 +142,22 @@ test('an empty path is a programmer error', () => {
 
 // Paths are read the host's way: a Windows runner puts a drive in front of a rooted path, so each expectation is resolved here too.
 test('launch arguments: the program is skipped, switches are left out, paths are read from the working folder', () => {
-  assert.deepEqual(launchFolderArguments(['/Applications/Stacki', '/Users/me/site'], { skip: 1, workingDirectory: '/tmp' }), [path.resolve('/Users/me/site')]);
+  assert.deepEqual(launchFolderArguments(['/Applications/Webstudio', '/Users/me/site'], { skip: 1, workingDirectory: '/tmp' }), [
+    path.resolve('/Users/me/site'),
+  ]);
   assert.deepEqual(launchFolderArguments(['electron', '.', 'site', '--inspect'], { skip: 2, workingDirectory: '/Users/me' }), [
     path.resolve('/Users/me', 'site'),
   ]);
-  assert.deepEqual(launchFolderArguments(['Stacki', '-psn_0_12345', '--enable-sandbox', ''], { skip: 1, workingDirectory: '/tmp' }), []);
-  assert.deepEqual(launchFolderArguments(['stacki', pathToFileURL(path.resolve('/home/me/my site')).href], { skip: 1, workingDirectory: '/tmp' }), [
+  assert.deepEqual(launchFolderArguments(['Webstudio', '-psn_0_12345', '--enable-sandbox', ''], { skip: 1, workingDirectory: '/tmp' }), []);
+  assert.deepEqual(launchFolderArguments(['webstudio', pathToFileURL(path.resolve('/home/me/my site')).href], { skip: 1, workingDirectory: '/tmp' }), [
     path.resolve('/home/me/my site'),
   ]);
-  assert.deepEqual(launchFolderArguments(['stacki', 'https://example.com/site'], { skip: 1, workingDirectory: '/tmp' }), []);
+  assert.deepEqual(launchFolderArguments(['webstudio', 'https://example.com/site'], { skip: 1, workingDirectory: '/tmp' }), []);
   assert.deepEqual(launchFolderArguments(['electron', '.'], { skip: 2, workingDirectory: '/tmp' }), []);
 });
 
 test('launch arguments are read up to their bound, and skip is a whole, non-negative count', () => {
-  const many = ['stacki', ...Array.from({ length: FOLDER_OPEN_LIMITS.argumentsMax + 10 }, (_, index) => `/f${index}`)];
+  const many = ['webstudio', ...Array.from({ length: FOLDER_OPEN_LIMITS.argumentsMax + 10 }, (_, index) => `/f${index}`)];
   assert.equal(launchFolderArguments(many, { skip: 1, workingDirectory: '/' }).length, FOLDER_OPEN_LIMITS.argumentsMax);
   assert.throws(() => launchFolderArguments([], { skip: -1, workingDirectory: '/' }), /not negative/);
   assert.throws(() => launchFolderArguments([], { skip: 0.5, workingDirectory: '/' }), /integer/);

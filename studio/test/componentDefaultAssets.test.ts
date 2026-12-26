@@ -1,4 +1,4 @@
-// Goal: Studio shares `.stacki/components.json` with Desktop, so an insert made in
+// Goal: Studio shares `.webstudio/components.json` with Desktop, so an insert made in
 // Studio writes an image default the same way (an import and its name), goes
 // without a deleted file, follows a moved one, and check-project names a missing
 // one. Method: a real temporary project, Studio's own loader, insertion edits and
@@ -29,7 +29,7 @@ const FILES: Readonly<Record<string, string>> = {
   'src/components/Img.astro': '---\ninterface Props { src?: ImageMetadata; list?: unknown[] }\n---\n<img />\n',
   'src/assets/photo.png': 'png',
   'src/assets/shot.png': 'png',
-  '.stacki/components.json': `${JSON.stringify(RECIPE, undefined, 2)}\n`,
+  '.webstudio/components.json': `${JSON.stringify(RECIPE, undefined, 2)}\n`,
 };
 
 async function project(run: (root: string) => Promise<void>) {
@@ -85,11 +85,11 @@ test('a deleted file is left out, named, and failed by check-project', async () 
 
 test('moved assets carry the defaults', async () => {
   await project(async (root) => {
-    const file = path.join(root, '.stacki/components.json');
+    const file = path.join(root, '.webstudio/components.json');
     const room = {
       setSource: (text: string) => writeFile(file, text),
       persist: async () => undefined,
-      text: { toString: () => FILES['.stacki/components.json'] },
+      text: { toString: () => FILES['.webstudio/components.json'] },
     };
     const rooms = { changed: async () => undefined, coordinator: { run: <T>(work: () => Promise<T>) => work() }, get: async () => room };
     await relinkMovedDefaults(root, rooms as unknown as Parameters<typeof relinkMovedDefaults>[1], { from: 'src/assets', to: 'src/media' });

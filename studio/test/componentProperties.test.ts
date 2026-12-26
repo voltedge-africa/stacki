@@ -5,7 +5,7 @@ import path from 'node:path';
 import { propertyFixture, component, consumer, source, instance } from './propertyFixture';
 import { record, string } from '../src/shared/validation';
 import { scanProject } from '../src/features/project/projectServer';
-import { editPropertyDefinition, readComponentProperties } from '../vendor/stacki/electron/properties/propertyDefinitions';
+import { editPropertyDefinition, readComponentProperties } from '../vendor/webstudio/electron/properties/propertyDefinitions';
 
 const added = {
   name: 'count',
@@ -15,7 +15,7 @@ const added = {
   defaultValue: '2',
   description: 'Item count',
 };
-test('Stacki property definitions add, edit, reorder and remove while preserving template and styles', () => {
+test('Webstudio property definitions add, edit, reorder and remove while preserving template and styles', () => {
   const result = editPropertyDefinition(source, {
     kind: 'save',
     originalName: '',
@@ -167,7 +167,7 @@ test('a stale consumer refuses the whole undo batch without consuming its token'
   }
 });
 
-test('component scans retain Stacki slot detection for Lumos rendered slots', async () => {
+test('component scans retain Webstudio slot detection for Lumos rendered slots', async () => {
   const fixture = await propertyFixture();
   try {
     const room = await fixture.rooms.get(component);

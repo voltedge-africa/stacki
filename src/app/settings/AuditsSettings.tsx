@@ -1,6 +1,6 @@
-// Settings → Audits, in tabs: "Stacki" (Stacki's own checks) and one per tool the project keeps its own audits in
-// (ESLint, Stylelint, Lighthouse CI: features/audits/lint/LintToolSettings.tsx, docs/lint-audits.md). The Stacki tab:
-// which of Stacki's own checks run and how loud, kept in the project's tracked `.stacki/audits.json`
+// Settings → Audits, in tabs: "Webstudio" (Webstudio's own checks) and one per tool the project keeps its own audits in
+// (ESLint, Stylelint, Lighthouse CI: features/audits/lint/LintToolSettings.tsx, docs/lint-audits.md). The Webstudio tab:
+// which of Webstudio's own checks run and how loud, kept in the project's tracked `.webstudio/audits.json`
 // beside its ignored findings (shared/properties/auditIgnores.ts). The checks a lint tool covers live in that tool's
 // tab, and the tab says so in one line. It reads like
 // the Roles tab: collapsible sections with an "All" switch and a count, and rows
@@ -55,15 +55,15 @@ type State = { readonly kind: 'loading' } | { readonly kind: 'error'; readonly m
 
 const DEFAULT_SETTING: AuditCheckSetting = { enabled: true, priority: undefined };
 
-/** The tabs of Settings → Audits: Stacki's own checks, then each of the project's tools. */
-type AuditsTab = 'stacki' | LintTool;
+/** The tabs of Settings → Audits: Webstudio's own checks, then each of the project's tools. */
+type AuditsTab = 'webstudio' | LintTool;
 
 export function AuditsSettings({ projectPath }: { readonly projectPath: string }) {
   const translate = useTranslate();
   const role = useCurrentRole();
   const editable = can(role, 'settings:audits') || can(role, 'panel:audits');
-  const [tab, setTab] = useState<AuditsTab>('stacki');
-  // Before paint, so a tool asked for never shows Stacki's tab first.
+  const [tab, setTab] = useState<AuditsTab>('webstudio');
+  // Before paint, so a tool asked for never shows Webstudio's tab first.
   useLayoutEffect(() => watchAuditsTool(setTab), []);
   const lint = useLintAuditsState();
   const badge = (tool: LintTool): string | undefined => {
@@ -77,7 +77,7 @@ export function AuditsSettings({ projectPath }: { readonly projectPath: string }
         className={{ track: 'audits-settings-tabbar' }}
         value={tab}
         tabs={[
-          { value: 'stacki', label: translate('auditsUi.lint.settings.stacki') },
+          { value: 'webstudio', label: translate('auditsUi.lint.settings.webstudio') },
           // A tool main leaves out of the status (Oxlint outside a Vite project) gets no tab.
           ...LINT_TOOLS.filter((tool) => offeredLintTool(lint, tool)).map((tool) => {
             const count = badge(tool);
@@ -86,8 +86,8 @@ export function AuditsSettings({ projectPath }: { readonly projectPath: string }
         ]}
         onPick={setTab}
       />
-      {tab === 'stacki' ? (
-        <StackiChecks projectPath={projectPath} editable={editable} />
+      {tab === 'webstudio' ? (
+        <WebstudioChecks projectPath={projectPath} editable={editable} />
       ) : (
         <LintToolSettings key={tab} projectPath={projectPath} tool={tab} editable={editable} />
       )}
@@ -95,8 +95,8 @@ export function AuditsSettings({ projectPath }: { readonly projectPath: string }
   );
 }
 
-// Stacki's own checks: the sections by category, as they have always been.
-function StackiChecks({ projectPath, editable }: { readonly projectPath: string; readonly editable: boolean }) {
+// Webstudio's own checks: the sections by category, as they have always been.
+function WebstudioChecks({ projectPath, editable }: { readonly projectPath: string; readonly editable: boolean }) {
   const translate = useTranslate();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['accessibility']));

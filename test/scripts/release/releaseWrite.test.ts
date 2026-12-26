@@ -18,7 +18,7 @@ test('the writes a release makes are allowed', () => {
     git('tag', 'v1.4.4', SHA),
     git('push', '--atomic', 'origin', `${SHA}:refs/heads/main`, 'refs/tags/v1.4.4:refs/tags/v1.4.4'),
     git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '--atomic', 'origin', 'refs/tags/v1.4.4:refs/tags/v1.4.4'),
-    gh('workflow', 'run', 'publish-create-stacki.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4'),
+    gh('workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4'),
     gh('workflow', 'run', 'release-post.yml', '--repo', 'flowtricks/stacki', '--ref', 'main', '-f', 'release_run_id=12'),
     gh('workflow', 'run', 'deploy.yml', '--repo', 'flowtricks/stacki-marketing-site', '--ref', 'main'),
     gh('run', 'rerun', '123', '--failed', '--repo', 'flowtricks/stacki'),
@@ -54,7 +54,7 @@ test('hook skips, forces, deletions, history rewrites and stray paths are refuse
     git(),
     gh('workflow', 'run', 'release.yml', '--repo', 'flowtricks/stacki'),
     gh('workflow', 'run', 'deploy.yml', '--repo', 'flowtricks/stacki'),
-    gh('workflow', 'run', 'publish-create-stacki.yml'),
+    gh('workflow', 'run', 'publish-create-webstudio.yml'),
     gh('run', 'rerun', '123', '--repo', 'flowtricks/stacki'),
     gh('run', 'rerun', '123', '--failed', '--repo', 'someone/else'),
     gh('release', 'delete', 'v1.4.3'),
@@ -70,8 +70,8 @@ test('the system runner crashes on a refused write instead of running it', () =>
 });
 
 test('the remote bump writes: git-data creations from its own folder, main fast-forward only, a tag only created', () => {
-  const folder = ['', 'tmp', 'stacki-release-bump-Ab12Cd'].join('/');
-  const windowsFolder = 'C:\\Users\\runner\\AppData\\Local\\Temp\\stacki-release-bump-Zz9yX8';
+  const folder = ['', 'tmp', 'webstudio-release-bump-Ab12Cd'].join('/');
+  const windowsFolder = 'C:\\Users\\runner\\AppData\\Local\\Temp\\webstudio-release-bump-Zz9yX8';
   const allowed = [
     gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/blobs', '--input', `${folder}/blobs.json`),
     gh('api', '--method', 'POST', 'repos/flowtricks/stacki/git/trees', '--input', `${folder}/trees.json`),

@@ -1,6 +1,6 @@
 // The small "via <App>" beside a picker's button while a running app answers it
-// in Stacki's place (src/ui/appOverrideSlot.ts). It says who will answer and how
-// to get Stacki's own picker instead, so an app never takes a button over silently.
+// in Webstudio's place (src/ui/appOverrideSlot.ts). It says who will answer and how
+// to get Webstudio's own picker instead, so an app never takes a button over silently.
 import type { AppOverridePoint } from '../../shared/properties/appsRpc';
 import type { Translator } from '../lib/i18n/localeContext';
 import { useTranslate } from '../lib/i18n/useTranslate';

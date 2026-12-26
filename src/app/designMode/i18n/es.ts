@@ -54,7 +54,7 @@ export const designModeEs: DesignCatalog = {
   'unlink.busy': 'La página aún se está actualizando. Intenta desvincular de nuevo en un momento.',
   'unlink.notInstance': 'Solo se puede desvincular un componente colocado en esta página.',
   'unlink.inList': 'Una lista repite este componente, así que no se puede desvincular por separado.',
-  'unlink.unreadable': 'Stacki no pudo leer el archivo de este componente, así que no se desvinculó.',
+  'unlink.unreadable': 'Webstudio no pudo leer el archivo de este componente, así que no se desvinculó.',
   'unlink.notSame': 'Desvincular cambiaría el aspecto de este componente, así que se dejó como estaba.',
   'unlink.notRendered': 'Este componente no muestra nada en esta página, así que no hay nada que desvincular.',
   'unlink.script': 'Este componente ejecuta su propio script, que se perdería con elementos simples, así que no se puede desvincular.',

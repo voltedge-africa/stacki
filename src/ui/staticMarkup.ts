@@ -58,7 +58,7 @@ export function staticMarkup(node: ReactNode): string {
 }
 
 // Takes `unknown`, because what a component returned is not known until it is looked at.
-// eslint-disable-next-line stacki/bounded-recursion -- a drawing is our own components a few elements deep, as React draws them.
+// eslint-disable-next-line webstudio/bounded-recursion -- a drawing is our own components a few elements deep, as React draws them.
 function markupOf(node: unknown): string {
   if (node === undefined || node === null || typeof node === 'boolean') {
     return '';

@@ -13,7 +13,7 @@ import { powerShellCommand, type CommandEnd, type RunCommand } from './command';
 
 type KeyringRead =
   | { readonly kind: 'found'; readonly key: Buffer }
-  /** The keyring answered, and holds no key of Stacki's. */
+  /** The keyring answered, and holds no key of Webstudio's. */
   | { readonly kind: 'absent' }
   /** There is no keyring here, or it would not answer: locked, dismissed, or out of reach of this session. */
   | { readonly kind: 'unavailable'; readonly detail: string };
@@ -34,7 +34,7 @@ const LIMITS = {
 } as const satisfies Record<string, number>;
 
 /** How the key is found again. Not user-facing on Linux and Windows; macOS shows the service in Keychain Access. */
-const SERVICE = 'Stacki';
+const SERVICE = 'Webstudio';
 const ACCOUNT = 'secret-key';
 
 /** The keyring a system has; Windows has a cipher instead of a store (`windowsProtection`). */

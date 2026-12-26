@@ -82,7 +82,7 @@ const CSS = [
 ].join('\n');
 
 function project(files: Readonly<Record<string, string | Buffer>> = {}): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-changes-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-changes-')));
   const all: Record<string, string | Buffer> = {
     'package.json': '{ "dependencies": { "astro": "^7" } }\n',
     'node_modules/astro/package.json': '{ "name": "astro", "version": "7.4.13" }\n',
@@ -134,7 +134,7 @@ function read(service: FontService, root: string): FontsState {
 }
 
 function journalFolder(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-journal-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-journal-'));
 }
 
 /** Previews, then makes the change; the review must list exactly the files the change then writes. */

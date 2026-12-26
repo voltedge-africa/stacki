@@ -107,7 +107,7 @@ function define<State>(lexer: Lexer<State>): Language {
       assert(stream.pos > before, `${lexer.name}: every token moves forward`);
       // eslint-disable-next-line no-param-reassign -- StreamParser advances its state in place.
       state.lexerState = step.state;
-      // eslint-disable-next-line stacki/no-null -- StreamParser spells "no style" as null.
+      // eslint-disable-next-line webstudio/no-null -- StreamParser spells "no style" as null.
       return step.style ?? null;
     },
     tokenTable: TOKEN_TAGS,

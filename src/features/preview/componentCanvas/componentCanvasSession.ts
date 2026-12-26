@@ -11,7 +11,7 @@ import type { CanvasComponent, CanvasLayout } from './canvasModel';
 
 export interface CanvasOpen {
   readonly kind: 'open';
-  /** The canvas page's UUID: its file is `.stacki/canvas/<id>.astro`. */
+  /** The canvas page's UUID: its file is `.webstudio/canvas/<id>.astro`. */
   readonly id: string;
   readonly component: CanvasComponent;
   readonly settings: ComponentCanvasFile;
@@ -187,7 +187,7 @@ export function noteComponentCanvas(state: CanvasState): void {
   noted = state;
 }
 
-/** The canvas page's file, project-relative: `.stacki/canvas/<id>.astro`. */
+/** The canvas page's file, project-relative: `.webstudio/canvas/<id>.astro`. */
 export function canvasPageFile(id: string): string {
   assert(/^[a-f0-9-]{36}$/.test(id), 'A canvas page is named by a UUID');
   return CANVAS_DIRECTORY + id + '.astro';

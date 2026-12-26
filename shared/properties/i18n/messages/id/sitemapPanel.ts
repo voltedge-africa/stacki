@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Halamanmu muncul di sini setelah build selesai.',
   'sitemapPanel.empty.buildingTitle': 'Membangun sitemap',
   'sitemapPanel.empty.desktop': 'Sitemap dibuat saat situsmu di-build.',
-  'sitemapPanel.empty.desktopNote': 'Build di Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Build di Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'Sitemap muncul setelah situsmu di-build atau pratinjaunya berjalan.',
   'sitemapPanel.empty.preview': 'Kodemu sendiri membuat sitemap ini. Jalankan pratinjau untuk melihatnya.',
   'sitemapPanel.empty.title': 'Belum ada sitemap',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': 'Lihat {name}',
   'sitemapPanel.help.current': 'Terbaru: build ini sesuai dengan halaman dan pengaturanmu saat ini.',
   'sitemapPanel.help.desktop':
-    'Build berjalan di komputermu, jadi tersedia di Stacki Desktop. Buka proyek ini di sana untuk membangunnya dan melihat sitemap-nya.',
+    'Build berjalan di komputermu, jadi tersedia di Webstudio Desktop. Buka proyek ini di sana untuk membangunnya dan melihat sitemap-nya.',
   'sitemapPanel.help.earlier':
     'Build sebelumnya: sitemap yang ditinggalkan build terakhirmu. Mungkin tidak lagi sesuai dengan halamanmu; build ulang untuk memastikan.',
   'sitemapPanel.help.extra': 'Alamat yang ditambahkan manual: tercantum di sitemap meski tidak ada halaman proyek ini yang membuatnya.',

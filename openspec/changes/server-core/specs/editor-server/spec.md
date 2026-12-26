@@ -33,7 +33,7 @@ Every client connected to a server SHALL see the same open project and receive t
 - **WHEN** one tab saves an edit
 - **THEN** the other tab receives the change event
 
-### Requirement: Stacki apps are served in full
+### Requirement: Webstudio apps are served in full
 The server SHALL serve installed apps' files, SDK and UI kit, each isolated from the editor's
 origin, with every app API the desktop app offered.
 

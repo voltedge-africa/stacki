@@ -1,5 +1,5 @@
 // Goal: no install in CI reaches outside the npm registry for onnxruntime-node's optional CUDA providers. Linux CI's
-// `npm ci` failed when that NuGet download timed out (Check run 47051254279); Stacki runs its speech model on
+// `npm ci` failed when that NuGet download timed out (Check run 47051254279); Webstudio runs its speech model on
 // onnxruntime-web and loads none of them.
 // Method: parse every workflow that installs packages and require the skip in its workflow-wide environment, so a new
 // job or a new workflow inherits it; then run onnxruntime-node's own flag parser with that setting and without it,

@@ -4,7 +4,7 @@
 // cannot do with a sentence, and the upload ticket (videoUploadTicket) makes
 // the video and signs its TUS upload the way Bunny checks it, without ever
 // handing out the key. A site marks a video field in its schema with
-// `stackiVideo`, and the field's type carries which file its link names.
+// `webstudioVideo`, and the field's type carries which file its link names.
 // Method: a fake fetch plays Bunny's API, recording every request and answering
 // with canned JSON; the tests check addresses, methods, the AccessKey header,
 // the signature against an independent SHA-256, and the parsers at each boundary.
@@ -117,9 +117,9 @@ test('folders, copies, renames and an order are refused with a sentence, and sen
   const refused = (error: unknown) => error instanceof MediaHostError && /Bunny’s own dashboard/.test(error.message);
   await assert.rejects(() => store.createFolder('films'), refused);
   await assert.rejects(() => store.copy(`${FIRST_VIDEO}.mp4`, `${SECOND_VIDEO}.mp4`), refused);
-  await assert.rejects(() => store.write('.stacki-order.json', new Uint8Array(1), 'application/json'), refused);
+  await assert.rejects(() => store.write('.webstudio-order.json', new Uint8Array(1), 'application/json'), refused);
   assert.equal(bunny.sent.length, 0);
-  assert.equal(await store.read('.stacki-order.json', 1024), undefined, 'a library keeps no order file');
+  assert.equal(await store.read('.webstudio-order.json', 1024), undefined, 'a library keeps no order file');
 });
 
 test('the panel’s Replace is refused: Bunny would make a second video and leave the old one’s links as they were', async () => {
@@ -199,13 +199,13 @@ test('a library connection needs a numeric library id and its API key', () => {
   assert.throws(() => parseMediaConnectionDraft({ ...draft, secret: { kind: 'keyPair', accessKeyId: 'a', secretAccessKey: 'b' } }));
 });
 
-test('a string marked stackiVideo is a video field, linking to the file it names or the default', () => {
+test('a string marked webstudioVideo is a video field, linking to the file it names or the default', () => {
   const schema = {
     type: 'object',
     properties: {
-      video: { type: 'string', stackiVideo: 'play_1080p.mp4' },
-      preview: { type: 'string', stackiVideo: true },
-      odd: { type: 'string', stackiVideo: '../x' },
+      video: { type: 'string', webstudioVideo: 'play_1080p.mp4' },
+      preview: { type: 'string', webstudioVideo: true },
+      odd: { type: 'string', webstudioVideo: '../x' },
       title: { type: 'string' },
     },
     required: ['title'],

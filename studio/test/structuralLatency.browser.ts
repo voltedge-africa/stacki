@@ -68,7 +68,7 @@ try {
       .click();
   }
 } catch (error: unknown) {
-  await page.screenshot({ path: '/tmp/stacki-structural-latency-failure.png' });
+  await page.screenshot({ path: '/tmp/webstudio-structural-latency-failure.png' });
   console.log((await page.locator('body').innerText()).slice(0, 1500));
   throw error;
 } finally {

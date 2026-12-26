@@ -21,7 +21,7 @@ export const messages = {
   'configServer.islandBodySize': 'Plus grande requête d’îlot serveur',
   'configServer.islandBodySizeHelp': 'Le maximum de données, en octets, qu’un îlot serveur peut renvoyer. La valeur par défaut est 1 MB.',
   'configServer.open': 'Ouvrir un onglet du navigateur',
-  'configServer.openHelp': 'Ouvre votre navigateur au démarrage du serveur propre à Astro. L’aperçu de Stacki n’en a pas besoin.',
+  'configServer.openHelp': 'Ouvre votre navigateur au démarrage du serveur propre à Astro. L’aperçu de Webstudio n’en a pas besoin.',
   'configServer.toolbarPlacement': 'Position de la barre d’outils',
   'configServer.toolbarPlacement.center': 'En bas au centre',
   'configServer.toolbarPlacement.left': 'En bas à gauche',

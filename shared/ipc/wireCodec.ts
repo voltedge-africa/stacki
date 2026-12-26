@@ -37,7 +37,7 @@ const BINARY_PREFIX_BYTES = 5;
 // The JSON of a binary frame is addressed by a four-byte length. No engine holds a string whose UTF-8 is longer.
 const HEADER_BYTES_MAX = 0xffff_ffff;
 
-// eslint-disable-next-line stacki/no-null -- JSON null is a value on the wire: a content entry's `null` must arrive as `null`.
+// eslint-disable-next-line webstudio/no-null -- JSON null is a value on the wire: a content entry's `null` must arrive as `null`.
 type Json = null | boolean | number | string | Json[] | JsonRecord;
 interface JsonRecord {
   [key: string]: Json;

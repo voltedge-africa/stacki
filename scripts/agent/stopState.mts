@@ -23,7 +23,7 @@ export type StopDecision =
   // Let the stop through: the session was told already.
   | { readonly kind: 'release' };
 
-const STATE_DIRECTORY = 'stacki-agent';
+const STATE_DIRECTORY = 'webstudio-agent';
 const SESSION_ID = /^[A-Za-z0-9._-]{1,128}$/;
 
 // Pure: what to do with a stop whose check found something, given the stored state.

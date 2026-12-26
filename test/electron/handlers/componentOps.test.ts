@@ -2,7 +2,7 @@
 // with a typed error and the files unchanged. A copy gets a non-colliding name (case-insensitively) and the original's
 // bytes; a folder copy brings every component; a used component, a path outside the component folders, a traversal,
 // a link and a folder holding non-component files are refused; deleting an unused component goes to the Trash (injected
-// here), cleans its `.stacki/components.json` recipe key, nested references and its roles rules; Undo puts the file and
+// here), cleans its `.webstudio/components.json` recipe key, nested references and its roles rules; Undo puts the file and
 // the settings back byte for byte, and leaves settings alone when they changed since.
 // Method: build a generated project in a temp directory, call the operations directly with a recording trash that
 // moves the file aside, and compare disk before and after.
@@ -19,7 +19,7 @@ import { ComponentRemovalStore, duplicateComponentTarget, removeComponentTarget,
 const BUTTON = '---\nconst { label } = Astro.props;\n---\n<button>{label}</button>\n';
 
 function project(extra: Record<string, string> = {}): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-component-ops-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-component-ops-'));
   const files: Record<string, string> = {
     'package.json': '{"name":"fixture"}',
     'src/components/Button.astro': BUTTON,
@@ -181,8 +181,8 @@ test('an unused component goes to the Trash, its settings are cleaned, and Undo 
     ],
   };
   const root = project({
-    '.stacki/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
-    '.stacki/roles.json': `${JSON.stringify(roles, undefined, 2)}\n`,
+    '.webstudio/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
+    '.webstudio/roles.json': `${JSON.stringify(roles, undefined, 2)}\n`,
   });
   const before = snapshot(root);
   const store = new ComponentRemovalStore();
@@ -191,40 +191,40 @@ test('an unused component goes to the Trash, its settings are cleaned, and Undo 
   assert.ok(removed.ok, removed.ok ? '' : removed.error.message);
   assert.deepEqual(trash.moved, ['src/components/Button.astro']);
   assert.ok(!fs.existsSync(path.join(root, 'src/components/Button.astro')));
-  const cleaned = parseDefaultsSource(fs.readFileSync(path.join(root, '.stacki/components.json'), 'utf8'));
+  const cleaned = parseDefaultsSource(fs.readFileSync(path.join(root, '.webstudio/components.json'), 'utf8'));
   assert.ok(cleaned.ok);
   assert.deepEqual(Object.keys(cleaned.value.components), ['src/components/Card.astro']);
   assert.deepEqual(cleaned.value.components['src/components/Card.astro']?.children, []);
-  const rolesNow = parseProjectRolesSource(fs.readFileSync(path.join(root, '.stacki/roles.json'), 'utf8'));
+  const rolesNow = parseProjectRolesSource(fs.readFileSync(path.join(root, '.webstudio/roles.json'), 'utf8'));
   assert.deepEqual(rolesNow.roles.find((role) => role.id === 'client')?.componentRules, [{ kind: 'folder', path: 'src/components/ui', effect: 'hide' }]);
 
   const restored = restoreRemovedComponent(removed.value.undo, store, diskWriter());
   assert.ok(restored.ok);
   assert.equal(restored.value.metadata, 'restored');
   assert.equal(fs.readFileSync(path.join(root, 'src/components/Button.astro'), 'utf8'), BUTTON);
-  assert.ok(before['.stacki/components.json'] !== undefined, 'the snapshot names the settings file by its project path');
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/components.json'), 'utf8'), before['.stacki/components.json']);
+  assert.ok(before['.webstudio/components.json'] !== undefined, 'the snapshot names the settings file by its project path');
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/components.json'), 'utf8'), before['.webstudio/components.json']);
   const again = restoreRemovedComponent(removed.value.undo, store, diskWriter());
   assert.ok(!again.ok && again.error.code === 'unknown-undo', 'a token works once');
 });
 
 test('Undo leaves settings changed since the deletion as they are', async () => {
   const defaults = { version: 1, components: { 'src/components/Button.astro': { props: { label: 'Hi' } } } };
-  const root = project({ '.stacki/components.json': `${JSON.stringify(defaults)}\n` });
+  const root = project({ '.webstudio/components.json': `${JSON.stringify(defaults)}\n` });
   const store = new ComponentRemovalStore();
   const removed = await removeComponentTarget(root, component('src/components/Button.astro'), store, trashInto(root), 'remove');
   assert.ok(removed.ok);
   const edited = `${JSON.stringify({ version: 1, components: { 'src/components/Card.astro': { text: 'new' } } })}\n`;
-  fs.writeFileSync(path.join(root, '.stacki/components.json'), edited);
+  fs.writeFileSync(path.join(root, '.webstudio/components.json'), edited);
   const restored = restoreRemovedComponent(removed.value.undo, store, diskWriter());
   assert.ok(restored.ok);
   assert.equal(restored.value.metadata, 'kept');
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/components.json'), 'utf8'), edited);
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/components.json'), 'utf8'), edited);
   assert.ok(fs.existsSync(path.join(root, 'src/components/Button.astro')));
 });
 
 test('deleting refuses a path outside the component folders and broken settings, changing nothing', async () => {
-  const root = project({ '.stacki/components.json': '{ not json' });
+  const root = project({ '.webstudio/components.json': '{ not json' });
   const before = snapshot(root);
   const store = new ComponentRemovalStore();
   const trash = trashInto(root);
@@ -240,7 +240,7 @@ test('deleting refuses a path outside the component folders and broken settings,
 
 test('a failed Trash move puts the cleaned settings back', async () => {
   const defaults = { version: 1, components: { 'src/components/Button.astro': { props: { label: 'Hi' } } } };
-  const root = project({ '.stacki/components.json': `${JSON.stringify(defaults)}\n` });
+  const root = project({ '.webstudio/components.json': `${JSON.stringify(defaults)}\n` });
   const before = snapshot(root);
   const result = await removeComponentTarget(
     root,

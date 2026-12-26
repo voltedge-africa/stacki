@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { deploysFromStacki, parsePublishSource, type PublishConfig } from '../../../shared/properties/publishConfig';
+import { deploysFromWebstudio, parsePublishSource, type PublishConfig } from '../../../shared/properties/publishConfig';
 import type { PublishAvailability } from '../../../shared/properties/publishState';
 import { readMetadata } from '../../ipc/projectMetadataBridge';
 import { cachedPublishingDiscovery } from './publishDiscoveryCache';
@@ -40,8 +40,8 @@ export function usePublishConfiguration(
 
 export function configuredPublishAvailability(availability: PublishAvailability, configuration: Configuration): PublishAvailability {
   if (configuration.kind === 'saved') {
-    if (!deploysFromStacki(configuration.config)) {
-      // A host that deploys from GitHub leaves nothing for Stacki to deploy, whatever the last check saw.
+    if (!deploysFromWebstudio(configuration.config)) {
+      // A host that deploys from GitHub leaves nothing for Webstudio to deploy, whatever the last check saw.
       return configuration.config.customHosting === undefined ? availability : { ...availability, hosting: 'unconfigured' };
     }
     // Settings can finish saving before the background deployment check catches up.
@@ -49,7 +49,7 @@ export function configuredPublishAvailability(availability: PublishAvailability,
       return { ...availability, hosting: 'unknown' };
     }
   } else if (configuration.kind === 'detected') {
-    // A linked destination has no recorded Stacki deployment until its first publish.
+    // A linked destination has no recorded Webstudio deployment until its first publish.
     // An unanswered check stays unanswered: forcing pending here would draw the accent before any check confirmed it.
     return availability.hosting === 'current' || availability.hosting === 'unknown' ? availability : { ...availability, hosting: 'pending' };
   } else if (configuration.kind !== 'missing' && availability.hosting === 'unconfigured') {

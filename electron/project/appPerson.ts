@@ -46,7 +46,7 @@ export function appPerson(projectKey: string, details: AppPersonDetails, fallbac
 export function appPersonId(projectKey: string, personKey: string): string {
   assert(projectKey.length > 0, 'A person id names its project');
   assert(personKey.length > 0, 'A person id names its person');
-  const id = createHash('sha256').update(`stacki-app-person/v1\n${projectKey}\n${personKey}`).digest('hex').slice(0, APP_PERSON_LIMITS.idChars);
+  const id = createHash('sha256').update(`webstudio-app-person/v1\n${projectKey}\n${personKey}`).digest('hex').slice(0, APP_PERSON_LIMITS.idChars);
   assert(id.length === APP_PERSON_LIMITS.idChars, 'A person id has its full length');
   return id;
 }

@@ -17,7 +17,7 @@ const READY_MS_MAX = 60_000;
 export async function startDesktopFixture(source: string, component?: string) {
   const repository = path.resolve('..');
   // macOS aliases /var and /tmp. Use the same physical root as project confinement.
-  const directory = await realpath(await mkdtemp(path.join(tmpdir(), 'stacki-desktop-input-')));
+  const directory = await realpath(await mkdtemp(path.join(tmpdir(), 'webstudio-desktop-input-')));
   const project = path.join(directory, 'project');
   let server: ChildProcess | undefined;
   try {
@@ -66,7 +66,7 @@ function readyLink(server: ChildProcess): Promise<string> {
     });
     server.stdout?.on('data', (chunk: Buffer) => {
       printed += chunk.toString('utf8');
-      const line = printed.split('\n').find((candidate) => candidate.includes('"stacki-ready"'));
+      const line = printed.split('\n').find((candidate) => candidate.includes('"webstudio-ready"'));
       if (line === undefined) {
         return;
       }

@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Criar um app',
   'palette.apps.action.connect': 'Carregar app do GitHub',
   'palette.apps.by': 'por {login}',
-  'palette.apps.empty.note': 'Apps adicionam ferramentas ao Stacki: auditorias, mapas de calor, ajudas de conteúdo e mais.',
+  'palette.apps.empty.note': 'Apps adicionam ferramentas ao Webstudio: auditorias, mapas de calor, ajudas de conteúdo e mais.',
   'palette.apps.empty.title': 'Ainda não há apps',
   'palette.apps.loading': 'Carregando apps…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -65,7 +65,7 @@ export const messages = {
   'palette.manage.labelDuplicate': 'Duplicar {name}',
   'palette.manage.undoMetadataKept':
     'Os arquivos foram restaurados. As configurações do projeto mudaram desde então, então suas entradas foram deixadas como estão.',
-  'palette.remove.blocked': 'Estes lugares o usam de um jeito que o Stacki não consegue reescrever. Altere-os primeiro; nada foi excluído.',
+  'palette.remove.blocked': 'Estes lugares o usam de um jeito que o Webstudio não consegue reescrever. Altere-os primeiro; nada foi excluído.',
   'palette.remove.blockedTitle': '{name} ainda não pode ser excluído',
   'palette.remove.files': { one: '{name} vai para a lixeira.', other: '{name} e seus {count} componentes vão para a lixeira.' },
   'palette.remove.imports': { one: '{count} importação é removida:', other: '{count} importações são removidas:' },

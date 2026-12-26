@@ -105,7 +105,7 @@ try {
   await first.clock.resume();
   await mkdir('test-results', { recursive: true });
   await second.screenshot({ path: 'test-results/cursors.png' });
-  await first.getByLabel('Stacki account menu', { exact: true }).click();
+  await first.getByLabel('Webstudio account menu', { exact: true }).click();
   await first.getByRole('button', { name: 'Cursor chat', exact: true }).click();
   await input.waitFor({ state: 'visible' });
   assert.equal(await input.inputValue(), 'Can we try a larger heading?');
@@ -170,7 +170,7 @@ async function replacePreviewFrame(page: Page) {
   await page.locator('[data-tooltip="Desktop — 1"]').click();
   const preview = page.frameLocator('iframe[title="Site preview"]');
   await preview.locator('#studio-live-cursors').waitFor({ state: 'attached' });
-  await page.getByLabel('Stacki account menu', { exact: true }).click();
+  await page.getByLabel('Webstudio account menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Cursor chat', exact: true }).click();
   const input = preview.getByRole('textbox', { name: 'Cursor message' });
   await input.waitFor({ state: 'visible' });

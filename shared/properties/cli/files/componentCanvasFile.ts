@@ -1,8 +1,8 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/component-canvas.json`: the component canvas's layout and preview values, keyed by the component's file. The parser
+// `.webstudio/component-canvas.json`: the component canvas's layout and preview values, keyed by the component's file. The parser
 // is shared/properties/componentCanvas.ts; preview values are what the canvas renders with and never reach the component.
 import { CANVAS_LIMITS } from '../../componentCanvas';
-import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FileSchema, type ValueSchema } from '../webstudioSchema';
 
 const COMPONENT_PATH = '^(?:src/|node_modules/)[^\\u0000]*\\.astro$';
 const PROP_NAME = '^[A-Za-z_$][\\w$-]{0,99}$';
@@ -11,7 +11,7 @@ const FRAME_KEY = '^(?:[A-Za-z_$][\\w$-]*(?:=[^&]*)?(?:&[A-Za-z_$][\\w$-]*(?:=[^
 // A layout's level: the canvas, or a group's frame key (never empty, which is every frame).
 const LEVEL_KEY = `^(?:\\*canvas|(?=.)${FRAME_KEY.slice(1, -1)})$`;
 const COMMANDS = ['components rename', 'components move', 'components delete'] as const;
-// componentCanvas.ts CLASS_NAME, bounded; `stacki-` names are the canvas's own and refused by the parser.
+// componentCanvas.ts CLASS_NAME, bounded; `webstudio-` names are the canvas's own and refused by the parser.
 const CLASS_NAME = `^-?[A-Za-z_][\\w-]{0,${CANVAS_LIMITS.classNameCharsMax - 1}}$`;
 
 const rootClasses: ValueSchema = arrayOf(text(CANVAS_LIMITS.classNameCharsMax, { pattern: CLASS_NAME }), CANVAS_LIMITS.rootClassesMax, { unique: true });
@@ -42,7 +42,7 @@ const frameEntry: ValueSchema = objectOf({
       'a prop name',
       PROP_NAME,
     ),
-    'Imported files under src/ that props preview with, as .stacki/components.json holds asset defaults.',
+    'Imported files under src/ that props preview with, as .webstudio/components.json holds asset defaults.',
   ),
   literals: field(
     mapOf(
@@ -51,7 +51,7 @@ const frameEntry: ValueSchema = objectOf({
       'a prop name',
       PROP_NAME,
     ),
-    'Lists and objects that props preview with, as .stacki/components.json holds literal defaults. Read as data, never run.',
+    'Lists and objects that props preview with, as .webstudio/components.json holds literal defaults. Read as data, never run.',
   ),
   content: field(
     text(CANVAS_LIMITS.contentCharsMax),
@@ -64,7 +64,7 @@ const frameEntry: ValueSchema = objectOf({
 
 export const COMPONENT_CANVAS_FILE_SCHEMA: FileSchema = {
   id: 'componentCanvas',
-  file: '.stacki/component-canvas.json',
+  file: '.webstudio/component-canvas.json',
   description:
     'The component canvas, per component: which props get their own frames, and each frame\'s preview values, size and background. An entry keyed "" covers every frame, "variant=arrow" every arrow frame, and a full key one frame; a frame merges every entry whose pairs it has, the most specific last. Shared by Desktop and Studio.',
   requires: 'component:edit',

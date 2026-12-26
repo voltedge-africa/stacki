@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} is geen feedbron.',
   'cmsFeed.pageWithoutFeed': 'Die pagina noemt geen feed. Plak in plaats daarvan het eigen adres van de feed.',
   'cmsFeed.problem.badCharacter': 'Deze feed bevat een teken dat in een feed niet is toegestaan (regel {line}, kolom {column}).',
-  'cmsFeed.problem.declarations': 'Deze feed declareert eigen entiteiten, die Stacki voor de veiligheid niet leest.',
+  'cmsFeed.problem.declarations': 'Deze feed declareert eigen entiteiten, die Webstudio voor de veiligheid niet leest.',
   'cmsFeed.problem.malformed': 'Deze feed bevat een fout in de opmaak (regel {line}, kolom {column}).',
   'cmsFeed.problem.notFeed': 'Die link opent een bestand, maar geen RSS- of Atom-feed.',
   'cmsFeed.problem.notUtf8': 'Deze feed is geen geldige UTF-8-tekst.',

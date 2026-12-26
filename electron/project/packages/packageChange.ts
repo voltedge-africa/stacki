@@ -52,7 +52,7 @@ function sectionOf(read: ProjectRead, name: string): PackageSection | undefined 
   return read.manifest.value.devDependencies.has(name) ? 'devDependencies' : undefined;
 }
 
-// The lines a person adds by hand when Stacki will not change astro.config itself.
+// The lines a person adds by hand when Webstudio will not change astro.config itself.
 function integrationSnippet(importName: string, module: string, configText: string | undefined): string {
   const style = styleOf(configText ?? '');
   return [`import ${importName} from ${quoted(module, style)}${style.semicolon}`, '', `// in defineConfig({ … }):`, `integrations: [${importName}()],`].join(

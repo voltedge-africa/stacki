@@ -1,4 +1,4 @@
-// The line under a chat whose session is being brought up to date with what was said outside Stacki (aiStore.ts
+// The line under a chat whose session is being brought up to date with what was said outside Webstudio (aiStore.ts
 // `catchUpChat`): the four-dot loader and "Syncing with other apps", in the running line's place and look.
 // It shows only once a catch-up has run past a short wait, and never under a running turn, whose own line says what
 // is happening.

@@ -117,7 +117,7 @@ export function viewOfTarget(target: SettingsFocusTarget): {
 // Folded sections, per project
 // ---------------------------------------------------------------------------
 
-export const SETTINGS_FOLDED_KEY = 'stacki.settingsPanel.folded';
+export const SETTINGS_FOLDED_KEY = 'webstudio.settingsPanel.folded';
 
 /** Projects whose folded sections are remembered; the least recently changed is forgotten first. */
 export const SETTINGS_FOLDED_PROJECTS_MAX = 50;

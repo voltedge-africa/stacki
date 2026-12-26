@@ -45,7 +45,7 @@ assert.ok(client !== undefined, 'The preview client bundles to one file');
 const page = (body: string) => `<!doctype html><html><head><meta charset=utf-8>
 <style>a { display: inline-block; padding: 20px; font-size: 20px; }</style></head><body>
 ${body}
-<script type="module" src="/demo/site/stacki-runtime/preview.js"></script>
+<script type="module" src="/demo/site/webstudio-runtime/preview.js"></script>
 </body></html>`;
 
 const HOME = page(`<!--avb-s:0--><nav data-avb-p="0">
@@ -75,7 +75,7 @@ try {
   await tab.route(`${ORIGIN}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     requested.push(pathname);
-    if (pathname === '/demo/site/stacki-runtime/preview.js') {
+    if (pathname === '/demo/site/webstudio-runtime/preview.js') {
       return route.fulfill({ contentType: 'text/javascript', body: client });
     }
     if (pathname === '/demo/site/') {

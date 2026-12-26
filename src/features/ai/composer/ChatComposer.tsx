@@ -9,7 +9,7 @@
 // the turn. The queue and the steering are the store's (aiStore.ts); this file only picks which to call.
 // ⌘F / Ctrl+F asks the transcript for its find bar and ⌘⇧O / Ctrl+Shift+O starts a new chat (chatShortcuts.ts).
 //
-// Stacki's own commands (`/clear`, `/export`, `/find`, builtinCommands.ts) head the `/` menu and run here,
+// Webstudio's own commands (`/clear`, `/export`, `/find`, builtinCommands.ts) head the `/` menu and run here,
 // never reaching the agent; so does a draft that is exactly one of them when Enter sends it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { agentLabel, type AgentId } from '../../../../shared/properties/ai/agentIds';
@@ -176,7 +176,7 @@ export function ChatComposer({
     });
     void copyText(markdown).then((result) => showNote(result === 'copied' ? translate('ai.export.copied') : translate('ai.common.copyFailed')));
   };
-  // Stacki's own commands act here and leave the box empty, so the command's name is never sent as a message.
+  // Webstudio's own commands act here and leave the box empty, so the command's name is never sent as a message.
   const runBuiltin = (name: BuiltinCommandName): void => {
     setDraft(chat, () => EMPTY_DRAFT);
     switch (name) {

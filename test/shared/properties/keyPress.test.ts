@@ -1,4 +1,4 @@
-// Goal: one key press has one name everywhere Stacki matches shortcuts
+// Goal: one key press has one name everywhere Webstudio matches shortcuts
 // (shared/properties/keyPress.ts), whatever the keyboard layout: the editor's
 // undo and redo, an app's claims and forwarded keys, and the SDK an app frame
 // runs all read German Ctrl+Z as Mod+Z (flowtricks/stacki-releases#6).

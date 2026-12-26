@@ -23,7 +23,7 @@ import { SETTING_TRACE_LIMITS } from '#dist/shared/properties/settingTrace/setti
 const ALL = { code: true };
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-trace-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-trace-')));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);

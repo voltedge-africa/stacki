@@ -2,10 +2,10 @@
 //
 // What makes an app's commands load (all of it, every run, from the files on disk, so an install, an update or `apps disable` takes effect on the
 // next call and an MCP session never serves a stale tool list):
-//   1. the app is installed: a lock entry in `.stacki/apps/apps.json` and a real folder `.stacki/apps/<id>/` with a readable manifest;
-//   2. its manifest `cli` section parses (shared/properties/cli/stackiAppCli.ts) and its commands collide with no core command and no other app;
-//   3. `.stacki/cli.json` holds a record for it with `enabled` and `trusted` and the SAME lock digest the lock holds now (an update changes it).
-// An app that fails 1 or 2 still loads as an app; only its commands are off, with the reason `stacki apps commands` shows.
+//   1. the app is installed: a lock entry in `.webstudio/apps/apps.json` and a real folder `.webstudio/apps/<id>/` with a readable manifest;
+//   2. its manifest `cli` section parses (shared/properties/cli/webstudioAppCli.ts) and its commands collide with no core command and no other app;
+//   3. `.webstudio/cli.json` holds a record for it with `enabled` and `trusted` and the SAME lock digest the lock holds now (an update changes it).
+// An app that fails 1 or 2 still loads as an app; only its commands are off, with the reason `webstudio apps commands` shows.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { toRecord } from '../../../shared/core/record';
@@ -19,11 +19,11 @@ import {
   readAppsLockEntries,
   type AppLockEntry,
 } from '../../../shared/properties/apps';
-import { appCommandSpec, appFileSchema, parseAppCliSection, type AppCliCommand, type AppCliSection } from '../../../shared/properties/cli/stackiAppCli';
-import { COMMANDS, toolNameOf, type CommandSpec } from '../../../shared/properties/cli/stackiCommands';
-import { appFileProblem } from '../../../shared/properties/cli/stackiFiles';
+import { appCommandSpec, appFileSchema, parseAppCliSection, type AppCliCommand, type AppCliSection } from '../../../shared/properties/cli/webstudioAppCli';
+import { COMMANDS, toolNameOf, type CommandSpec } from '../../../shared/properties/cli/webstudioCommands';
+import { appFileProblem } from '../../../shared/properties/cli/webstudioFiles';
 import { CLI_SETTINGS_FILE, readCliSettings, type CliAppRecord } from '../../../shared/properties/cli/files/cliFile';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 
 /** Why an app's commands are on or off. `none` is an app that declares no `cli` section. */
 export type AppCliState =
@@ -47,7 +47,7 @@ export interface LoadedApp {
   readonly permissions: readonly AppPermissionDeclaration[];
   /** The registry entries of its declared files; registered only while the app is active. */
   readonly files: readonly FileSchema[];
-  /** What `.stacki/cli.json` records for it, when it does. */
+  /** What `.webstudio/cli.json` records for it, when it does. */
   readonly record: CliAppRecord | undefined;
 }
 
@@ -174,18 +174,18 @@ function loadApp(root: string, entry: AppLockEntry, settings: ReturnType<typeof 
 
 function stateOf(entry: AppLockEntry, record: CliAppRecord | undefined, settings: ReturnType<typeof readCliSettings>): AppCliState {
   if (settings.kind === 'invalid') {
-    return { kind: 'untrusted', reason: `${settings.reason}; fix it or run "stacki apps enable ${entry.id}"` };
+    return { kind: 'untrusted', reason: `${settings.reason}; fix it or run "webstudio apps enable ${entry.id}"` };
   }
   if (record === undefined || !record.enabled) {
-    return { kind: 'disabled', reason: `The app's commands are off in this project: run "stacki apps enable ${entry.id}" as an admin.` };
+    return { kind: 'disabled', reason: `The app's commands are off in this project: run "webstudio apps enable ${entry.id}" as an admin.` };
   }
   if (!record.trusted) {
-    return { kind: 'untrusted', reason: `${CLI_SETTINGS_FILE} has the app enabled but not trusted: run "stacki apps enable ${entry.id}".` };
+    return { kind: 'untrusted', reason: `${CLI_SETTINGS_FILE} has the app enabled but not trusted: run "webstudio apps enable ${entry.id}".` };
   }
   if (record.sha256 !== entry.sha256) {
     return {
       kind: 'untrusted',
-      reason: `The app changed since it was trusted (lock digest ${entry.sha256.slice(0, 12)}, trusted ${record.sha256.slice(0, 12)}): review it, then run "stacki apps enable ${entry.id}" again.`,
+      reason: `The app changed since it was trusted (lock digest ${entry.sha256.slice(0, 12)}, trusted ${record.sha256.slice(0, 12)}): review it, then run "webstudio apps enable ${entry.id}" again.`,
     };
   }
   return { kind: 'active' };
@@ -195,17 +195,17 @@ function stateOf(entry: AppLockEntry, record: CliAppRecord | undefined, settings
 function conflictOf(appId: string, specs: readonly CommandSpec[], files: readonly FileSchema[], accepted: ReadonlyMap<string, LoadedApp>): string | undefined {
   if (CORE_NAMESPACES.has(appId)) {
     const core = COMMANDS.find((spec) => spec.words[0] === appId);
-    return `The app id "${appId}" is the namespace of the core command "stacki ${core?.words.join(' ') ?? appId}": an app's commands live under its own id, so this app's commands are off.`;
+    return `The app id "${appId}" is the namespace of the core command "webstudio ${core?.words.join(' ') ?? appId}": an app's commands live under its own id, so this app's commands are off.`;
   }
   for (const spec of specs) {
     const core = COMMANDS.find((candidate) => candidate.words.join(' ') === spec.words.join(' ') || toolNameOf(candidate) === toolNameOf(spec));
     if (core !== undefined) {
-      return `"stacki ${spec.words.join(' ')}" collides with the core command "stacki ${core.words.join(' ')}".`;
+      return `"webstudio ${spec.words.join(' ')}" collides with the core command "webstudio ${core.words.join(' ')}".`;
     }
     for (const other of accepted.values()) {
       const clash = other.specs.find((candidate) => candidate.words.join(' ') === spec.words.join(' ') || toolNameOf(candidate) === toolNameOf(spec));
       if (clash !== undefined) {
-        return `"stacki ${spec.words.join(' ')}" collides with "stacki ${clash.words.join(' ')}" of the app "${other.id}".`;
+        return `"webstudio ${spec.words.join(' ')}" collides with "webstudio ${clash.words.join(' ')}" of the app "${other.id}".`;
       }
     }
   }

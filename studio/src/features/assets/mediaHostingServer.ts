@@ -9,14 +9,14 @@
 //             each call (src/cloudflare/mediaConnectionRoutes.ts); it is trusted
 //             only on a request carrying the container token.
 //   Local     there is no Worker: this server keeps the project's connections in
-//             the user's home folder (~/.stacki/studio-media/<project>.json),
+//             the user's home folder (~/.webstudio/studio-media/<project>.json),
 //             private to them (0600) and outside every repository, and answers
 //             the connection routes itself.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { errorMessage } from '../../../vendor/stacki/shared/core/errorText';
+import { errorMessage } from '../../../vendor/webstudio/shared/core/errorText';
 import { createHash, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
@@ -26,14 +26,14 @@ import {
   parseMediaName,
   parseMediaOrder,
   type MediaResult,
-} from '../../../vendor/stacki/shared/properties/mediaHosting';
-import { MEDIA_HTTP_LIMITS, type MediaFetch } from '../../../vendor/stacki/electron/content/media/mediaHttp';
-import { mediaService, type MediaService } from '../../../vendor/stacki/electron/content/media/mediaService';
-import { storeFor } from '../../../vendor/stacki/electron/content/media/mediaStore';
-import { accountConnectionDraft, discoverMediaAccounts } from '../../../vendor/stacki/electron/content/media/mediaAccounts';
-import { videoUploadTicketFor } from '../../../vendor/stacki/electron/content/media/bunnyStreamStore';
-import { parseVideoTitle } from '../../../vendor/stacki/shared/properties/mediaHosting';
-import { parseMediaAccountConnect, parseMediaAccountKey } from '../../../vendor/stacki/shared/properties/mediaAccounts';
+} from '../../../vendor/webstudio/shared/properties/mediaHosting';
+import { MEDIA_HTTP_LIMITS, type MediaFetch } from '../../../vendor/webstudio/electron/content/media/mediaHttp';
+import { mediaService, type MediaService } from '../../../vendor/webstudio/electron/content/media/mediaService';
+import { storeFor } from '../../../vendor/webstudio/electron/content/media/mediaStore';
+import { accountConnectionDraft, discoverMediaAccounts } from '../../../vendor/webstudio/electron/content/media/mediaAccounts';
+import { videoUploadTicketFor } from '../../../vendor/webstudio/electron/content/media/bunnyStreamStore';
+import { parseVideoTitle } from '../../../vendor/webstudio/shared/properties/mediaHosting';
+import { parseMediaAccountConnect, parseMediaAccountKey } from '../../../vendor/webstudio/shared/properties/mediaAccounts';
 import {
   MEDIA_CONNECTION_HEADER,
   MEDIA_TARGET_HEADER,
@@ -149,7 +149,7 @@ export class LocalMediaConnections {
 
   constructor(root: string, home: string) {
     const project = createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 24);
-    this.file = path.join(home, '.stacki', 'studio-media', `${project}.json`);
+    this.file = path.join(home, '.webstudio', 'studio-media', `${project}.json`);
   }
 
   async route(

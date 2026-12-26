@@ -25,7 +25,7 @@ export function writeFormatterScaffold(directory: string, formatter: CreateForma
     vscodeExtensions: textOf(path.join(directory, VSCODE_EXTENSIONS)),
   });
   if (!plan.ok) {
-    return { skipped: 'package.json is not a JSON object Stacki can edit, so the formatter was left as it is.' };
+    return { skipped: 'package.json is not a JSON object Webstudio can edit, so the formatter was left as it is.' };
   }
   const written: string[] = [];
   if (plan.value.manifest !== undefined) {

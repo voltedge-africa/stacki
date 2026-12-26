@@ -1,5 +1,5 @@
 // Goal: the folder-open contract (shared/ipc/folderOpen.ts) lets through only what main means to say about a
-// folder handed to Stacki: one of the dialog's own answers without `canceled`, or a known refusal.
+// folder handed to Webstudio: one of the dialog's own answers without `canceled`, or a known refusal.
 // Method: each known-good shape passes and comes back equal, through the IPC inventory too; each malformed one
 // (canceled, unknown kinds and reasons, relative paths, a list past the queue bound, no record) is refused.
 import assert from 'node:assert/strict';

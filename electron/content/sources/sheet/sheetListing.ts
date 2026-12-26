@@ -1,7 +1,7 @@
 // A sheet source's rows as the CMS table lists them: read from the last fetch this computer kept, or the copy saved
 // in the project (sheetState.ts), with the codec and the rules the generated loader uses (the same ids, field keys and
 // left-out empty cells as the build), always read-only. The build fetches the sheet itself; these rows are what
-// Stacki last saw, and the Refresh tooltip says when that was.
+// Webstudio last saw, and the Refresh tooltip says when that was.
 import path from 'node:path';
 
 import { assert } from '../../../../shared/core/assert';
@@ -15,7 +15,7 @@ import { sheetRowsFile } from './sheetState';
 
 export type SheetSourceOptions = Extract<SourceConfig, { readonly kind: 'sheet-link' }>;
 
-/** A sheet source's options, when the collection is one Stacki recognises as such (descriptor and marker). */
+/** A sheet source's options, when the collection is one Webstudio recognises as such (descriptor and marker). */
 export function sheetSourceOptions(projectPath: string, collection: ContentCollection): SheetSourceOptions | undefined {
   assert(path.isAbsolute(projectPath), 'A sheet source is read in a project by its full path');
   const recognized = recognizeCollection(projectPath, collection);

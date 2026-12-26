@@ -3,7 +3,7 @@
 import { record, text } from '../core/boundary';
 import { LIMITS, PLATFORM_LIMITS } from '../core/limits';
 
-export const COMPONENT_SOURCE_FILE = '.stacki/component-sources.json';
+export const COMPONENT_SOURCE_FILE = '.webstudio/component-sources.json';
 export const COMPONENT_SOURCE_LIMITS = {
   /** Packages one project configures: as many as it lists (AGENTS.md rule 11). */
   sourcesMax: PLATFORM_LIMITS.arrayLengthMax,

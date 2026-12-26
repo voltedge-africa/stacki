@@ -49,7 +49,7 @@ export function codeIntelExtension(words: CompletionWords, file: () => CodeIntel
 }
 
 function noTooltip(): Awaited<ReturnType<HoverTooltipSource>> {
-  // eslint-disable-next-line stacki/no-null -- CodeMirror's hover source answers null for nothing to show.
+  // eslint-disable-next-line webstudio/no-null -- CodeMirror's hover source answers null for nothing to show.
   return null;
 }
 

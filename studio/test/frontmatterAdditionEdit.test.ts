@@ -48,7 +48,7 @@ test('a collection is read through one marked query', () => {
   const added = collectionQueryEdit(PAGE, 'stats');
   assert.equal(added.name, 'statsEntries');
   assert.match(added.source, /import \{ getCollection \} from 'astro:content';/);
-  assert.match(added.source, /const statsEntries = await getCollection\('stats'\); \/\/ stacki:query\n---\n/);
+  assert.match(added.source, /const statsEntries = await getCollection\('stats'\); \/\/ webstudio:query\n---\n/);
   assert.ok(added.source.endsWith(BODY));
   assert.equal(collectionQueryEdit(added.source, 'stats').source, added.source, 'the same collection is the same query');
 });
@@ -57,7 +57,7 @@ test('a collection entry for a CollectionEntry prop is read through one marked g
   const added = entryQueryEdit(PAGE, { collection: 'clinics', id: 'east-austin' });
   assert.equal(added.name, 'clinicsEastAustin');
   assert.match(added.source, /import \{ getEntry \} from 'astro:content';/);
-  assert.match(added.source, /const clinicsEastAustin = await getEntry\('clinics', 'east-austin'\); \/\/ stacki:query\n---\n/);
+  assert.match(added.source, /const clinicsEastAustin = await getEntry\('clinics', 'east-austin'\); \/\/ webstudio:query\n---\n/);
   assert.ok(added.source.endsWith(BODY));
   assert.equal(entryQueryEdit(added.source, { collection: 'clinics', id: 'east-austin' }).source, added.source, 'the same entry is the same line');
   assert.throws(() => entryQueryEdit(PAGE, { collection: 'clinics', id: "o'brien" }), /entry id/);

@@ -23,7 +23,7 @@ import { failure, success, type ShellResult } from './shellResult.ts';
 import { parseAccessToken, parseShellMessage, type ShellEvent } from './shellMessages.ts';
 
 /** The name this server has among Neutralino's extensions; `neutralino.config.json` lists it, or the socket is refused. */
-const SHELL_EXTENSION_ID = 'stackiServer';
+const SHELL_EXTENSION_ID = 'webstudioServer';
 
 const CONNECTION_LIMITS = {
   /** Neutralino listens about 40 ms after it starts; a loaded machine takes longer. */

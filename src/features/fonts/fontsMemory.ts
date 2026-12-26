@@ -5,7 +5,7 @@ import { loadProjectPreference, saveProjectPreference, type ProjectPreferenceSpe
 import type { NetworkCatalog } from '../../../shared/properties/fonts/fontProviderRegistry';
 
 const OPEN_FONT: ProjectPreferenceSpec<string> = {
-  storageKey: 'stacki.fonts.openFont',
+  storageKey: 'webstudio.fonts.openFont',
   projectsMax: 32,
   // A CSS variable, or the empty string for "none open".
   parseValue: (stored) => (typeof stored === 'string' && stored.length <= 100 && (stored === '' || stored.startsWith('--')) ? stored : undefined),
@@ -26,10 +26,10 @@ export function saveOpenFont(project: string, cssVariable: string | undefined): 
  * providers, so an earlier yes still counts.
  */
 const CONSENT_KEYS: Readonly<Record<NetworkCatalog, string>> = {
-  fontsource: 'stacki.fonts.fontsourceConsent',
-  bunny: 'stacki.fonts.bunnyConsent',
-  fontshare: 'stacki.fonts.fontshareConsent',
-  'adobe-kit': 'stacki.fonts.adobeConsent',
+  fontsource: 'webstudio.fonts.fontsourceConsent',
+  bunny: 'webstudio.fonts.bunnyConsent',
+  fontshare: 'webstudio.fonts.fontshareConsent',
+  'adobe-kit': 'webstudio.fonts.adobeConsent',
 };
 
 export function hasOnlineConsent(service: NetworkCatalog = 'fontsource'): boolean {

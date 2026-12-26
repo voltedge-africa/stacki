@@ -15,7 +15,7 @@ const KHTML = 'AppleWebKit/537.36 (KHTML, like Gecko)';
 
 test('Chromium engines may move', () => {
   assert.ok(isChromiumEngine(`Mozilla/5.0 (X11; Linux x86_64) ${KHTML} Chrome/144.0.0.0 Safari/537.36`));
-  assert.ok(isChromiumEngine(`Mozilla/5.0 (X11; Linux x86_64) ${KHTML} stacki/1.4.34 Chrome/144.0.0.0 Electron/44.0.0 Safari/537.36`));
+  assert.ok(isChromiumEngine(`Mozilla/5.0 (X11; Linux x86_64) ${KHTML} webstudio/1.4.34 Chrome/144.0.0.0 Electron/44.0.0 Safari/537.36`));
   assert.ok(isChromiumEngine(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${KHTML} Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0`));
 });
 

@@ -1,13 +1,13 @@
-// Where Stacki keeps its files on this computer, and which version it is: `app.getPath('userData' | 'logs')` and
+// Where Webstudio keeps its files on this computer, and which version it is: `app.getPath('userData' | 'logs')` and
 // `app.getVersion()` without Electron.
 //
-// The user data folder is exactly the one Electron used for an app named "Stacki", so settings, the projects list,
+// The user data folder is exactly the one Electron used for an app named "Webstudio", so settings, the projects list,
 // thumbnails and connections are found without a migration. Electron's rules, from `app.getPath`:
 //
-//   userData   Linux    $XDG_CONFIG_HOME/Stacki, else ~/.config/Stacki
-//              macOS    ~/Library/Application Support/Stacki
-//              Windows  %APPDATA%\Stacki
-//   logs       macOS    ~/Library/Logs/Stacki; elsewhere a `logs` folder in userData
+//   userData   Linux    $XDG_CONFIG_HOME/Webstudio, else ~/.config/Webstudio
+//              macOS    ~/Library/Application Support/Webstudio
+//              Windows  %APPDATA%\Webstudio
+//   logs       macOS    ~/Library/Logs/Webstudio; elsewhere a `logs` folder in userData
 //
 // Cache is new: Electron gave the app no cache folder of its own (Chromium's caches sit in userData), so it follows
 // each platform's convention, and nothing has to be carried over.
@@ -18,7 +18,7 @@ import { assert } from '../../../shared/core/assert';
 import { record, text } from '../../../shared/core/boundary';
 
 /** `productName` in package.json, which is the name Electron gave its folders. Capitalised on every platform. */
-const APP_FOLDER = 'Stacki';
+const APP_FOLDER = 'Webstudio';
 
 export interface AppFolders {
   readonly userData: string;

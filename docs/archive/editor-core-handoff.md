@@ -8,10 +8,10 @@ Read `docs/editor-core-prompts.md` and
 
 ## What this workstream is
 
-Stacki's write path is being replaced: today the renderer mutates a cloned
+Webstudio's write path is being replaced: today the renderer mutates a cloned
 model and re-serializes the whole file (`page:write` → `serializePage` →
 `fs.writeFileSync`), which can overwrite external edits. The adopted plan
-(`docs/stacki-editor-core-plan.md`) replaces that with a source-editing
+(`docs/webstudio-editor-core-plan.md`) replaces that with a source-editing
 engine: intents with expected-byte witnesses, span mapping through a diff,
 a per-file document actor, atomic writes with checksum verification, and a
 deterministic simulator as the arbiter. No code for it exists yet; the
@@ -21,7 +21,7 @@ artifacts and the executor workflow are committed.
 
 | File | Role |
 |---|---|
-| `docs/stacki-editor-core-plan.md` | Normative design. §11 is the step sequence, §10 the simulator, §11.4 pre-registered thresholds. |
+| `docs/webstudio-editor-core-plan.md` | Normative design. §11 is the step sequence, §10 the simulator, §11.4 pre-registered thresholds. |
 | `docs/editor-core-tracker.md` | Status per step + limits work + adapter-surface ratchet + open questions + verification record. |
 | `docs/editor-core-prompts.md` | The executor workflow: PROMPT-0 (pre-flight) through PROMPT-9, then PROMPT-ALIGN. One prompt per session, in order. |
 | `docs/migration-tracker.md`, `docs/codebase.md`, `docs/ts-migration-plan.md` | Updated cross-links; `docs/diff-mapping-editor-core.md` was deleted (merged into the plan). |

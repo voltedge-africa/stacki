@@ -1,4 +1,4 @@
-// Which sentence a `stacki://` notice or failure puts in its toast. Pure, so every reason is held to a message by
+// Which sentence a `webstudio://` notice or failure puts in its toast. Pure, so every reason is held to a message by
 // the compiler (the switches are exhaustive) and by a test.
 import type { DeepLinkRejection } from '../../../shared/ipc/deepLink';
 import type { DeepLinkFailure, DeepLinkNotice } from '../../../shared/ipc/deepLinkChannel';
@@ -38,7 +38,7 @@ type RejectionKey =
   | 'deepLink.notice.remote'
   | 'deepLink.notice.invalid';
 
-/** A refused link's sentence: the reasons a person can act on have their own, the rest say the link is not one Stacki reads. */
+/** A refused link's sentence: the reasons a person can act on have their own, the rest say the link is not one Webstudio reads. */
 export function rejectionKey(reason: DeepLinkRejection): RejectionKey {
   switch (reason) {
     case 'tooLong':
@@ -51,7 +51,7 @@ export function rejectionKey(reason: DeepLinkRejection): RejectionKey {
       return 'deepLink.notice.credentials';
     case 'badRemote':
       return 'deepLink.notice.remote';
-    case 'notStackiLink':
+    case 'notWebstudioLink':
     case 'unknownAction':
     case 'badCharacters':
     case 'badEncoding':

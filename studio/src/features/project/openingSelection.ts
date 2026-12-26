@@ -1,10 +1,10 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { flatten, type ParserNode } from '../source/source';
 
 const transparent = new Set(['cond', 'branch', 'map', 'chunk-group']);
 const inert = new Set(['head', 'script', 'style', 'link', 'meta', 'title', 'base', 'template']);
 
-// Match Stacki's component entry: prefer a layout's body, otherwise descend
+// Match Webstudio's component entry: prefer a layout's body, otherwise descend
 // through control flow/slots/fragments to the first actual rendered element.
 export function openingSelection(file: string, nodes: readonly ParserNode[]) {
   const outer = nodes.find(markup) ?? nodes[0];

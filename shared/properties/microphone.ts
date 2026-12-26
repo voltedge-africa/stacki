@@ -1,6 +1,6 @@
 // Microphone access for dictation: what the operating system says about it, and what the
 // person can do about it. The operating system owns the permission (macOS keeps it per
-// application, under the application's own name), so Stacki asks the question and points
+// application, under the application's own name), so Webstudio asks the question and points
 // the way; it never decides for the system. These are the values that cross the preload
 // bridge, parsed on the way in (docs/contracts.md, "Microphone access").
 import { assert } from '../core/assert';
@@ -16,7 +16,7 @@ export type MicrophoneStatus = (typeof MICROPHONE_STATUSES)[number];
 
 export interface MicrophoneReport {
   readonly status: MicrophoneStatus;
-  /** The name the system lists the permission under: "Electron" while developing, "Stacki" installed. */
+  /** The name the system lists the permission under: "Electron" while developing, "Webstudio" installed. */
   readonly appName: string;
   /** Whether the Microphone privacy pane can be opened from the app (macOS). */
   readonly settingsAvailable: boolean;
@@ -58,7 +58,7 @@ export function parseMicrophoneOpened(input: unknown): true {
 /**
  * What to tell a person whose microphone is off: the sentence, and the one-line hint naming the
  * application to switch on (macOS lists the development build as "Electron", the installed app
- * as "Stacki"; switching on the wrong one changes nothing).
+ * as "Webstudio"; switching on the wrong one changes nothing).
  */
 export function microphoneAdvice(report: MicrophoneReport): MicrophoneAdvice {
   assert(report.appName.length > 0, 'microphoneAdvice: the application has a name');

@@ -42,7 +42,7 @@ interface Harness {
 }
 
 function harness(context: TestContext, options: { readonly version: string; readonly code?: string }): Harness {
-  const directory = mkdtempSync(path.join(tmpdir(), 'stacki-gh-'));
+  const directory = mkdtempSync(path.join(tmpdir(), 'webstudio-gh-'));
   writeFileSync(path.join(directory, 'gh'), STAND_IN);
   chmodSync(path.join(directory, 'gh'), 0o755);
   writeFileSync(path.join(directory, 'version.txt'), options.version);
@@ -187,7 +187,7 @@ test('after the gh is updated, trying again re-checks the version and signs in',
   const subject = harness(context, { version: 'gh version 2.30.0\n', code: 'ABCD-1234' });
   await startAndReadVersion(subject, first);
   assert.equal(subject.account.request(root, { action: 'status', id: first, provider: 'github' }).kind, 'failed');
-  // The person updates gh outside Stacki, as the message says; the stand-in now reports a current version.
+  // The person updates gh outside Webstudio, as the message says; the stand-in now reports a current version.
   writeFileSync(path.join(subject.directory, 'version.txt'), 'gh version 2.97.0\n');
   await startAndReadVersion(subject, second);
   assert.deepEqual(subject.steps, ['version', 'version', 'starting']);

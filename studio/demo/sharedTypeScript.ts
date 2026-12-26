@@ -5,7 +5,7 @@
 // its own (see sharedTypeScriptPlugin.ts), so a visitor downloads and compiles it once.
 import ts from 'typescript';
 
-export const SHARED_TYPESCRIPT_GLOBAL = '__stackiDemoTypeScript';
+export const SHARED_TYPESCRIPT_GLOBAL = '__webstudioDemoTypeScript';
 
 /** Publishes this bundle's TypeScript before the client loads. Called once, by the demo's entry. */
 export function shareTypeScript(): void {

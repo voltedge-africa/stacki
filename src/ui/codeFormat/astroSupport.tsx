@@ -1,4 +1,4 @@
-// "Add Astro support to Prettier", the one-click fix for the main file type of every Stacki project (docs/formatting.md,
+// "Add Astro support to Prettier", the one-click fix for the main file type of every Webstudio project (docs/formatting.md,
 // "Astro files"). Main installs `prettier-plugin-astro` with the project's package manager and registers it in the
 // project's config; a config written as code is not edited, and its lines are shown in the app's own dialog to copy.
 // A Format that meets an `.astro` file Prettier cannot read yet offers this on its toast (useCodeFormat.ts).

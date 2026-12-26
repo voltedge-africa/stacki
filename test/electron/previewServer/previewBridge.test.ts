@@ -238,7 +238,7 @@ const OTHER = `---
 `;
 
 function project() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-bridge-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preview-bridge-')));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));

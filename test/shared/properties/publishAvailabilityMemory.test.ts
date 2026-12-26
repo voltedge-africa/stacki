@@ -71,10 +71,10 @@ test('no event sequence draws pending without a check that said pending', () => 
 
 test('generated and scratch files are irrelevant; anything else, or an unnamed change, is relevant', () => {
   assert.equal(
-    publishRelevantChange(['/p/.stacki/preview/a.html', '/p/node_modules/x/y.js', '/p/.astro/types.d.ts', '/p/src/.DS_Store', '/p/a.astro~']),
+    publishRelevantChange(['/p/.webstudio/preview/a.html', '/p/node_modules/x/y.js', '/p/.astro/types.d.ts', '/p/src/.DS_Store', '/p/a.astro~']),
     false,
   );
-  assert.equal(publishRelevantChange(['/p/.stacki/preview/a.html', '/p/src/a.astro']), true);
-  assert.equal(publishRelevantChange(['/p/.stacki/components.json']), true);
+  assert.equal(publishRelevantChange(['/p/.webstudio/preview/a.html', '/p/src/a.astro']), true);
+  assert.equal(publishRelevantChange(['/p/.webstudio/components.json']), true);
   assert.equal(publishRelevantChange([]), true);
 });

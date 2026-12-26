@@ -1,10 +1,10 @@
 // Durable node keys (docs/apps.md, "Durable node keys"). A node id lasts as
 // long as the open page's session: Desktop carries ids across edits by
 // source mapping (src/editor/nodeHandles.ts), but reopening the page, an edit
-// made outside Stacki, or Studio (whose ids are positions) mints new ones. An
+// made outside Webstudio, or Studio (whose ids are positions) mints new ones. An
 // app that remembers an element between sessions asks for a key instead.
 //
-// The key lives in the markup, as one `data-stacki-key` attribute written only
+// The key lives in the markup, as one `data-webstudio-key` attribute written only
 // when an app asks (`node.key`), as one undo step. It is the one design that
 // survives every edit — moves, wraps, renames, outside edits, Git merges,
 // another editor — because it travels with the element's own source. A
@@ -67,10 +67,10 @@ export function mintNodeKey(): string {
 export async function nodeKey(host: NodeKeyHost, nodeId: string): Promise<AppNodeKeyOutcome> {
   const node = host.node(nodeId);
   if (node === undefined) {
-    return { applied: false, reason: 'No element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+    return { applied: false, reason: 'No element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
   }
   if (node.kind !== 'element' && node.kind !== 'component') {
-    return { applied: false, reason: 'Only an element or a component carries a key; text and expressions hold no attributes' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+    return { applied: false, reason: 'Only an element or a component carries a key; text and expressions hold no attributes' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
   }
   const existing = ownKey(node);
   if (existing !== undefined && keyHolders(host.tree(), existing)[0] === nodeId) {
@@ -114,7 +114,7 @@ export function keyHolders(roots: readonly AppNodeView[], key: string): readonly
   return holders;
 }
 
-/** The key an element carries, when it is one Stacki could have minted: a hand-written value is no key. */
+/** The key an element carries, when it is one Webstudio could have minted: a hand-written value is no key. */
 export function ownKey(node: AppNodeView): string | undefined {
   const value = Object.hasOwn(node.attributes, NODE_KEY_ATTRIBUTE) ? node.attributes[NODE_KEY_ATTRIBUTE] : undefined;
   if (value === undefined) {

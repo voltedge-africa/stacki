@@ -437,7 +437,7 @@ function scriptNode(id: NodeId): EditorNode {
   return { id, kind: 'raw', name: 'script', props: {}, inner: '' };
 }
 
-// A new `<style is:global>` holding `inner`: the one place a block Stacki adds is shaped, for the
+// A new `<style is:global>` holding `inner`: the one place a block Webstudio adds is shaped, for the
 // insert palette (empty) and for the Style panel's first styles (a first rule).
 export function globalStyleNode(id: NodeId, inner: string): EditorNode {
   return { id, kind: 'raw', name: 'style', props: { [STYLE_GLOBAL_ATTRIBUTE]: { type: 'bare' } }, inner };

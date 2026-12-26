@@ -5,7 +5,7 @@
 // - Reads are bounded by LIMITS.sourceBytesMax before and after the read.
 // - The advisory lock (§5.2 step 7) is a lock file in the target's stable hidden
 //   save directory, created exclusively and naming its owner (process, host, token).
-//   It excludes only cooperating writers — another Stacki window or process. A lock whose owner
+//   It excludes only cooperating writers — another Webstudio window or process. A lock whose owner
 //   process is gone (a crash) is broken by the next writer; any lock is broken
 //   once it is older than LOCK_STALE_MS. Node has
 //   no portable flock, so a lock file is the "where available" of the plan.
@@ -465,7 +465,7 @@ function refuseInstalled(file: string): Result<void, { readonly code: 'failed'; 
     return err({
       code: 'failed',
       message:
-        `${path.basename(landing)} ${what}, so Stacki will not save it: the next install ` +
+        `${path.basename(landing)} ${what}, so Webstudio will not save it: the next install ` +
         `would replace the change, and the package may be shared with other projects. ` +
         `Edit the package's own source instead.`,
     });

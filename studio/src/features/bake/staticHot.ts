@@ -111,7 +111,7 @@ function isPageRendering(input: RequestInfo | URL): boolean {
   return input === location.href;
 }
 
-// `.../stacki-runtime/preview.js` sits one folder under the baked site's root.
+// `.../webstudio-runtime/preview.js` sits one folder under the baked site's root.
 const siteRoot = new URL('../', import.meta.url).pathname;
 
 // The interactive full-site preview lets a visitor click the site's own links. Those are written

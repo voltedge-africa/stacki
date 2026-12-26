@@ -154,8 +154,8 @@ export async function repositoryVisibility(fetcher: GitHubFetch, owner: string, 
   return isPrivate ? 'private' : 'public';
 }
 
-/** The GitHub topic that marks a repository as holding a Stacki app (docs/apps.md, Publishing). */
-export const STACKI_APP_TOPIC = 'stacki-app';
+/** The GitHub topic that marks a repository as holding a Webstudio app (docs/apps.md, Publishing). */
+export const WEBSTUDIO_APP_TOPIC = 'webstudio-app';
 /** GitHub refuses a search query longer than this. */
 const SEARCH_QUERY_CHARS_MAX = 256;
 
@@ -166,14 +166,14 @@ export interface RepositoryOwner {
 }
 
 /**
- * The search query for the account's Stacki app repositories: the topic, then a
+ * The search query for the account's Webstudio app repositories: the topic, then a
  * `user:` or `org:` qualifier per owner (GitHub ORs repeated qualifiers). Owners
  * are added in order while the query fits GitHub's length limit; the ones left
  * out are still caught by the topics each listed repository carries.
  */
-export function stackiAppSearchQuery(owners: readonly RepositoryOwner[]): string {
+export function webstudioAppSearchQuery(owners: readonly RepositoryOwner[]): string {
   assert(owners.length > 0, 'A tagged-repository search names at least one owner');
-  let query = `topic:${STACKI_APP_TOPIC}`;
+  let query = `topic:${WEBSTUDIO_APP_TOPIC}`;
   const seen = new Set<string>();
   for (const owner of owners.slice(0, APP_GITHUB_LIMITS.searchOwnersMax)) {
     assert(owner.login.length > 0, 'An owner login is never empty');
@@ -193,7 +193,7 @@ export function stackiAppSearchQuery(owners: readonly RepositoryOwner[]): string
 
 /**
  * The repositories a signed-in account can read (its own, its collaborations and
- * its organizations'), each marked `stackiApp` when it carries the `stacki-app`
+ * its organizations'), each marked `webstudioApp` when it carries the `webstudio-app`
  * topic. The topic comes from a repository search over the account and its
  * organizations, sorted by update, which sees private repositories the token can
  * read; the topics `/user/repos` returns mark the rest. A tagged repository the
@@ -208,11 +208,11 @@ export async function listRepositories(fetcher: GitHubFetch, token: string, logi
       owners.push({ login: entry.repository.owner, kind: 'organization' });
     }
   }
-  const tagged = await searchStackiApps(fetcher, token, stackiAppSearchQuery(owners));
+  const tagged = await searchWebstudioApps(fetcher, token, webstudioAppSearchQuery(owners));
   const keyOf = (repository: AppRepository) => `${repository.owner}/${repository.name}`.toLowerCase();
   const taggedKeys = new Set(tagged.map(keyOf));
   const repositories: AppRepository[] = listed.map((entry) =>
-    taggedKeys.has(keyOf(entry.repository)) ? { ...entry.repository, stackiApp: true } : entry.repository,
+    taggedKeys.has(keyOf(entry.repository)) ? { ...entry.repository, webstudioApp: true } : entry.repository,
   );
   const listedKeys = new Set(repositories.map(keyOf));
   for (const repository of tagged) {
@@ -259,15 +259,15 @@ async function listAccountRepositories(fetcher: GitHubFetch, token: string): Pro
 }
 
 /** One page of tagged repositories. A refused search (rate limit, an unreadable org) falls back to the listing's own topics. */
-async function searchStackiApps(fetcher: GitHubFetch, token: string, query: string): Promise<readonly AppRepository[]> {
-  assert(query.startsWith(`topic:${STACKI_APP_TOPIC}`), 'The search is for the Stacki app topic');
+async function searchWebstudioApps(fetcher: GitHubFetch, token: string, query: string): Promise<readonly AppRepository[]> {
+  assert(query.startsWith(`topic:${WEBSTUDIO_APP_TOPIC}`), 'The search is for the Webstudio app topic');
   const url = `${API_ORIGIN}/search/repositories?q=${encodeURIComponent(query)}&sort=updated&order=desc&per_page=${APP_GITHUB_LIMITS.searchResultsMax}`;
   const response = await apiGet(fetcher, url, token);
   if (!response.ok) {
     return [];
   }
   const items = toArray(record(await readJSON(response))['items']) ?? [];
-  const found = items.slice(0, APP_GITHUB_LIMITS.searchResultsMax).map((item) => ({ ...repositoryOf(record(item)), stackiApp: true }));
+  const found = items.slice(0, APP_GITHUB_LIMITS.searchResultsMax).map((item) => ({ ...repositoryOf(record(item)), webstudioApp: true }));
   assert(found.length <= APP_GITHUB_LIMITS.searchResultsMax, 'Search results are bounded');
   return found;
 }
@@ -304,7 +304,7 @@ function repositoryOf(value: Readonly<Record<string, unknown>>): AppRepository {
     name: text(value['name']),
     private: value['private'] === true,
     updatedAt: text(value['pushed_at'] ?? value['updated_at']),
-    stackiApp: topics.slice(0, APP_GITHUB_LIMITS.topicsMax).includes(STACKI_APP_TOPIC),
+    webstudioApp: topics.slice(0, APP_GITHUB_LIMITS.topicsMax).includes(WEBSTUDIO_APP_TOPIC),
     organization: record(value['owner'])['type'] === 'Organization',
   };
 }
@@ -316,7 +316,7 @@ function apiGet(fetcher: GitHubFetch, url: string, token: string | undefined): P
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       // i18n-ignore: HTTP header value or request path, protocol text.
-      'User-Agent': 'Stacki',
+      'User-Agent': 'Webstudio',
       // i18n-ignore: HTTP header value or request path, protocol text.
       ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
     },
@@ -459,7 +459,7 @@ async function followDownload(
     const authorization = options.token !== undefined && host === 'api.github.com' ? { Authorization: `Bearer ${options.token}` } : {};
     const response = await fetcher(url, {
       // i18n-ignore: HTTP header value or request path, protocol text.
-      headers: { Accept: 'application/octet-stream', 'User-Agent': 'Stacki', ...authorization },
+      headers: { Accept: 'application/octet-stream', 'User-Agent': 'Webstudio', ...authorization },
       redirect: 'manual',
       signal: AbortSignal.timeout(APP_GITHUB_LIMITS.requestMsMax),
     });

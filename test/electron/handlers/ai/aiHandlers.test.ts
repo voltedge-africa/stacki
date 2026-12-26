@@ -32,7 +32,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 test('a new chat in the open project is stored under userData and listed', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-handlers-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-handlers-'));
   const userData = path.join(root, 'user');
   const project = path.join(root, 'site');
   fs.mkdirSync(path.join(project, 'src/pages'), { recursive: true });
@@ -72,7 +72,7 @@ test('a new chat in the open project is stored under userData and listed', async
 });
 
 test('the list channels: move, sections, pin, archive, unread, fork, diff, mentions, and honest refusals', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-list-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-list-'));
   const userData = path.join(root, 'user');
   const project = path.join(root, 'site');
   fs.mkdirSync(path.join(project, 'src/pages'), { recursive: true });
@@ -185,7 +185,7 @@ test('the list channels: move, sections, pin, archive, unread, fork, diff, menti
 });
 
 test('opening an earlier session: one a chat holds is refused, and a failed import leaves no chat behind', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-import-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-import-'));
   const userData = path.join(root, 'user');
   const project = path.join(root, 'site');
   fs.mkdirSync(path.join(project, 'src/pages'), { recursive: true });

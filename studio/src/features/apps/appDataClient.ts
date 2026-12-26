@@ -8,8 +8,8 @@
 // browser's storage and switched from the account menu. The server always
 // answers the whole person; this module keeps only the id when hidden, so no
 // detail reaches an app either way.
-import { parseAppsResult } from '../../../vendor/stacki/shared/properties/apps';
-import { parseAppMembers, parseAppPerson, type AppEditOutcome, type AppMember, type AppPerson } from '../../../vendor/stacki/shared/properties/appsRpc';
+import { parseAppsResult } from '../../../vendor/webstudio/shared/properties/apps';
+import { parseAppMembers, parseAppPerson, type AppEditOutcome, type AppMember, type AppPerson } from '../../../vendor/webstudio/shared/properties/appsRpc';
 import {
   APP_STORAGE_LIMITS,
   parseAppStorageChange,
@@ -18,7 +18,7 @@ import {
   type AppStorageChange,
   type AppStorageScope,
   type AppStorageWriter,
-} from '../../../vendor/stacki/shared/properties/appStorage';
+} from '../../../vendor/webstudio/shared/properties/appStorage';
 import { record } from '../../shared/validation';
 import { request } from '../project/projectClient';
 

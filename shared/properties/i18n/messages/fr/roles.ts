@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'Réglages de l’éditeur',
   'roles.feature.settingsFolders': 'Dossiers',
   'roles.feature.settingsCms': 'Connexions CMS et médias',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'Instructions masquées',
   'roles.feature.settingsAudits': 'Vérifications d’audit',
   'roles.delete.noMembers': 'Il n’a aucun membre.',
@@ -93,9 +93,9 @@ export const messages = {
   'roles.studio.role': 'Rôle',
   'roles.studio.submit': 'Inviter',
   'roles.studio.cancel': 'Annuler',
-  'roles.studio.noEmail': 'Stacki n’envoie pas d’e-mail. Copiez le lien et envoyez-le vous-même.',
+  'roles.studio.noEmail': 'Webstudio n’envoie pas d’e-mail. Copiez le lien et envoyez-le vous-même.',
   'roles.studio.signIn': 'La personne se connecte sur {link} avec ce compte {provider}.',
-  'roles.studio.accessReminder': 'Autorisez aussi cette personne dans votre politique Cloudflare Zero Trust Access. Stacki ne peut pas la modifier.',
+  'roles.studio.accessReminder': 'Autorisez aussi cette personne dans votre politique Cloudflare Zero Trust Access. Webstudio ne peut pas la modifier.',
   'roles.studio.passkeyLink': 'Lien d’invitation à usage unique, valable jusqu’au {date}. Il n’est affiché qu’ici.',
   'roles.studio.copy': 'Copier le lien',
   'roles.studio.copied': 'Copié',

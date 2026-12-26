@@ -6,7 +6,7 @@ entry in `dependencies` and `devDependencies` must have a `### \`name\`` heading
 heading must name a declared dependency. Adding a package without a paragraph fails the gate;
 removing one without deleting its paragraph fails it too.
 
-Each entry answers three questions: **Does** (what it does for Stacki), **Why not the platform**
+Each entry answers three questions: **Does** (what it does for Webstudio), **Why not the platform**
 (what Node, Electron, or the browser lacks), and **Cost** (install weight, risk, or lock-in).
 
 ## Downloaded programs
@@ -25,7 +25,7 @@ built here: `desktop/scripts/fetchNeutralino.mts` downloads it, and refuses anyt
 
 **Does:** prints an `.astro` file as TSX with a source map for the code editor's type checker
 (`electron/lib/codeIntel/`, in the code intelligence utility process only), and is the reference the
-tests hold Stacki's own readers to. Main never loads it: its 2 GiB WebAssembly heap runs out on pages
+tests hold Webstudio's own readers to. Main never loads it: its 2 GiB WebAssembly heap runs out on pages
 of a few hundred kilobytes, so the property walks read pages through `electron/parse/astroTemplateTree.ts`,
 and a trap in the utility process is contained (`electron/lib/codeIntel/compilerTrap.ts`).
 **Why not the platform:** Astro's grammar (frontmatter, expressions, components) has no platform
@@ -126,7 +126,7 @@ for 2.5 s per decode.
 The server runs the same package in Node for a page that cannot run it well itself, the desktop shell's webview first
 (`electron/app/dictationRecogniserChild.ts`, a process of its own that is started by the first dictation and ended a
 minute after the last; openspec `browser-parity` 7.1). There the package's Node build loads `onnxruntime-node` (MIT,
-its own dependency, pinned by it; Stacki declares and imports nothing of it). **Cost:** in the app folder 45 MB for
+its own dependency, pinned by it; Webstudio declares and imports nothing of it). **Cost:** in the app folder 45 MB for
 `onnxruntime-node` (this system's library only: `desktop/scripts/stageServer.mts` leaves the other systems' out, and
 `onnxruntime-web`, which the server never loads) and 1.4 MB for the package's Node build; while dictating about
 520 MB to 610 MB in the recogniser's process with the Fast model, none a minute after. Electron builds package
@@ -317,7 +317,7 @@ are retained; Mac packages exclude architecture-specific sharp binaries.
 
 Copied source with no entry in `package.json`, so nothing is installed or updated by Bun.
 
-**Central Icon System v1.35** by Iconists supplies rounded outline glyphs. Stacki includes only
+**Central Icon System v1.35** by Iconists supplies rounded outline glyphs. Webstudio includes only
 the drawings it renders, as local SVG geometry, so the editor can use its own theme colors and
 work offline without loading a whole icon library. See [asset terms](central-icons.md).
 
@@ -331,7 +331,7 @@ scripts, which means executing the page's code in a frame the editor owns; its r
 selectors, which do not map back to the `.astro` source element or to a deterministic fix, so
 every result would need a second, hand-written mapping anyway; and most of its rules repeat checks
 the static pass already makes on the source with a source location and a fix. The rendered checks
-Stacki needs (computed contrast, the final heading outline, names that arrive through slots,
+Webstudio needs (computed contrast, the final heading outline, names that arrive through slots,
 page-wide duplicate ids, the final head) are small, pure functions over a plain tree
 (`shared/page/auditRendered.ts`, `shared/page/auditContrast.ts`), tested like the rest of
 `shared/`, with no runtime dependency and no third-party code in the renderer. **Cost of
@@ -340,11 +340,11 @@ those can be added as hand-rolled checks one at a time.
 
 ## Installed on demand, outside `package.json`
 
-These are not dependencies of Stacki's build: nothing installs them until a person asks the AI chat
+These are not dependencies of Webstudio's build: nothing installs them until a person asks the AI chat
 panel to connect an agent, and then only into `userData/agents/<agent>-<version>/`. They are recorded
 here (as bold entries, not `###` headings, which the gate holds to `package.json`) because they are
-third-party code Stacki runs. `electron/handlers/ai/agentRegistry.ts` pins each one: an exact
-version, the lockfile Stacki ships in `resources/agents/` with its SHA-256, and the SHA-256 of the
+third-party code Webstudio runs. `electron/handlers/ai/agentRegistry.ts` pins each one: an exact
+version, the lockfile Webstudio ships in `resources/agents/` with its SHA-256, and the SHA-256 of the
 installed entry file. `npm ci --omit=optional --ignore-scripts` verifies every tarball against the
 lockfile's integrity; install scripts never run.
 
@@ -352,7 +352,7 @@ lockfile's integrity; install scripts never run.
 stdio for Claude, by driving the Claude Agent SDK, which runs the person's own `claude` binary
 (`CLAUDE_CODE_EXECUTABLE`) with their own sign-in. **Why not the platform:** the agent's session
 handling, tools, permissions and streaming live in Anthropic's SDK; reimplementing them would mean
-reimplementing Claude Code. Stacki's side, the ACP client, is hand-written (`shared/properties/ai/acpWire.ts`).
+reimplementing Claude Code. Webstudio's side, the ACP client, is hand-written (`shared/properties/ai/acpWire.ts`).
 **Cost:** about 75 MB on disk once connected (the SDK's own platform binary is left out); a new
 version is a deliberate pin bump. Runs as Electron-as-Node, so no Node install is needed.
 
@@ -361,9 +361,9 @@ version is a deliberate pin bump. Runs as Electron-as-Node, so no Node install i
 OpenAI's app server protocol. **Cost:** about 21 MB on disk; the bundled Codex binary is left out.
 
 **Gemini CLI, Antigravity CLI and OpenCode: no dependency.** All three speak ACP themselves
-(`gemini --acp`, `agy acp`, `opencode acp`), so Stacki starts the person's own CLI from their PATH and
+(`gemini --acp`, `agy acp`, `opencode acp`), so Webstudio starts the person's own CLI from their PATH and
 installs nothing (`electron/handlers/ai/agentRegistry.ts`, `native`). Why not pin a copy as for Claude and
-Codex: those pins are adapters that translate a CLI into ACP, and these need none; a Stacki-installed Gemini
+Codex: those pins are adapters that translate a CLI into ACP, and these need none; a Webstudio-installed Gemini
 CLI (about 99 MB, Apache-2.0) or OpenCode would be a second copy the person never signed in to; and
 Antigravity CLI is a proprietary native binary whose terms allow driving it over ACP but not redistributing it.
 The panel's install button runs each vendor's own published package or installer on request

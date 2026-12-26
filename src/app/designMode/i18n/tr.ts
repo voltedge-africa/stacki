@@ -54,7 +54,7 @@ export const designModeTr: DesignCatalog = {
   'unlink.busy': 'Sayfa hâlâ güncelleniyor. Birazdan bağlantıyı kaldırmayı yeniden deneyin.',
   'unlink.notInstance': 'Yalnızca bu sayfaya yerleştirilmiş bir bileşenin bağlantısı kaldırılabilir.',
   'unlink.inList': 'Bu bileşen bir liste tarafından tekrarlanıyor, bu yüzden bağlantısı tek başına kaldırılamaz.',
-  'unlink.unreadable': 'Stacki bu bileşenin dosyasını okuyamadı, bu yüzden bağlantısı kaldırılmadı.',
+  'unlink.unreadable': 'Webstudio bu bileşenin dosyasını okuyamadı, bu yüzden bağlantısı kaldırılmadı.',
   'unlink.notSame': 'Bağlantıyı kaldırmak bu bileşenin görünümünü değiştirirdi, bu yüzden olduğu gibi bırakıldı.',
   'unlink.notRendered': 'Bu bileşen bu sayfada hiçbir şey göstermiyor, bu yüzden kaldırılacak bir bağlantı yok.',
   'unlink.script': 'Bu bileşen kendi betiğini çalıştırıyor ve düz öğeler bunu kaybederdi, bu yüzden bağlantısı kaldırılamaz.',

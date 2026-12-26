@@ -88,9 +88,9 @@ const firstSettings = {
 for (const [key, value] of Object.entries(firstSettings)) {
   const kind = metadataKind(key);
   test(`${kind} creates its own file on first Desktop save without guide settings`, (context) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-first-settings-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-first-settings-'));
     context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
-    const directory = path.join(root, '.stacki');
+    const directory = path.join(root, '.webstudio');
     assert.deepEqual(readProjectMetadata(root, kind), { ok: true, value: {} });
     assert.equal(writeProjectMetadata(root, { kind, source: '{broken' }).ok, false);
     assert.equal(fs.existsSync(directory), false);
@@ -110,7 +110,7 @@ for (const [key, value] of Object.entries(firstSettings)) {
 }
 
 test('metadata creates once, saves against its base and reports external edits', (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-metadata-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-metadata-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = '{"version":1,"components":{}}\n';
   assert.deepEqual(readProjectMetadata(root, 'components'), { ok: true, value: {} });
@@ -127,7 +127,7 @@ test('metadata creates once, saves against its base and reports external edits',
   assert.equal(writeProjectMetadata(root, { kind: 'components', source: next }).ok, false);
   assert.equal(writeProjectMetadata(root, { kind: 'components', source: next, base: source }).ok, true);
   assert.equal(writeProjectMetadata(root, { kind: 'components', source, base: source }).ok, false);
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/components.json'), 'utf8'), next);
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/components.json'), 'utf8'), next);
   assert.equal(writeProjectMetadata(root, { kind: 'components', source: '{broken', base: next }).ok, false);
 });
 
@@ -136,11 +136,11 @@ test('metadata refuses symlink directories and leaves the destination untouched'
     context.skip('Symlink privilege differs on Windows');
     return;
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-metadata-link-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-metadata-link-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const outside = path.join(root, 'outside');
   fs.mkdirSync(outside);
-  fs.symlinkSync(outside, path.join(root, '.stacki'), 'dir');
+  fs.symlinkSync(outside, path.join(root, '.webstudio'), 'dir');
   assert.equal(
     writeProjectMetadata(root, {
       kind: 'components',
@@ -152,7 +152,7 @@ test('metadata refuses symlink directories and leaves the destination untouched'
 });
 
 test('page and folder ordering uses shared metadata and rejects stale writes', (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-order-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-order-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = JSON.stringify({
     version: 1,
@@ -161,7 +161,7 @@ test('page and folder ordering uses shared metadata and rejects stale writes', (
   assert.deepEqual(readProjectMetadata(root, 'pages'), { ok: true, value: {} });
   assert.equal(writeProjectMetadata(root, { kind: 'pages', source }).ok, true);
   assert.deepEqual(readProjectMetadata(root, 'pages'), { ok: true, value: { source } });
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/pages.json'), 'utf8'), source);
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/pages.json'), 'utf8'), source);
   assert.equal(writeProjectMetadata(root, { kind: 'pages', source }).ok, false);
   assert.equal(writeProjectMetadata(root, { kind: 'pages', source: '{}', base: source }).ok, false);
 });

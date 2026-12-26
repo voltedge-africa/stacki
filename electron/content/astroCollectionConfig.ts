@@ -23,7 +23,7 @@ import { configPathOf } from './contentConfig';
 export const CONTENT_CONFIG_PATH = 'src/content.config.ts';
 
 const COLLECTIONS_EXPORT = /export\s+const\s+collections\s*(?::[^=]+)?=\s*\{/;
-// A config is a page of code; past this it is not one Stacki should patch.
+// A config is a page of code; past this it is not one Webstudio should patch.
 
 export interface CollectionPatch {
   readonly text: string;

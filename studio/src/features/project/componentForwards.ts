@@ -5,11 +5,11 @@
 // files here and left out of what the client receives.
 
 import path from 'node:path';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { PROP_FORWARD_LIMITS, resolveForwardedSchemas, type PropForwards } from '../../../vendor/stacki/shared/properties/propForwarding';
-import type { PropForwardsRead } from '../../../vendor/stacki/electron/parse/propModel/propForwards';
-import type { SchemaField } from '../../../vendor/stacki/electron/parse/astroParserTypes';
-import { propFieldOf, schemaFieldOf } from '../../../vendor/stacki/electron/parse/schemaFieldForm';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { PROP_FORWARD_LIMITS, resolveForwardedSchemas, type PropForwards } from '../../../vendor/webstudio/shared/properties/propForwarding';
+import type { PropForwardsRead } from '../../../vendor/webstudio/electron/parse/propModel/propForwards';
+import type { SchemaField } from '../../../vendor/webstudio/electron/parse/astroParserTypes';
+import { propFieldOf, schemaFieldOf } from '../../../vendor/webstudio/electron/parse/schemaFieldForm';
 
 interface ScannedComponent {
   readonly file: string;

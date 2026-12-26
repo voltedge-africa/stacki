@@ -92,7 +92,7 @@ test('edits are allowed, to the files that define the gates too; .git is refused
     '.githooks/pre-commit',
     '.claude/settings.json',
     '.codex/hooks.json',
-    '.pi/extensions/stacki-policy/index.ts',
+    '.pi/extensions/webstudio-policy/index.ts',
     '.github/workflows/check.yml',
     'shared/core/limits.ts',
     // The bounds stay protected in a shared/ area folder, where the restructure moves them.

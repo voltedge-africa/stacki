@@ -1,6 +1,6 @@
-// "Needs wiring" (docs/lint-audits.md): a config written as code is never rewritten by Stacki on its own. When Stacki's
+// "Needs wiring" (docs/lint-audits.md): a config written as code is never rewritten by Webstudio on its own. When Webstudio's
 // include file is not read by it yet, this works out the exact one or two lines the person must approve: an import (or
-// require) of the include, and one entry where the tool will read it. Stacki applies them only after an explicit
+// require) of the include, and one entry where the tool will read it. Webstudio applies them only after an explicit
 // approval (`wiring: 'approved'`), and only when the config has a shape this recognizes; anything else is `manual`, and
 // the person adds the lines themselves.
 //
@@ -12,7 +12,7 @@ import { toArray, toRecord } from '../../../shared/core/record';
 import type { LintTool, LintWiring } from '../../../shared/properties/lintAudits/lintAuditsTypes';
 import { LINT_MANAGED_FILES, packageJsonKey, type LintDataEdit } from '../../../shared/properties/lintAudits/lintRulePlan';
 
-/** A wiring step: what the person is shown and, when Stacki can apply it, the config's text afterwards. */
+/** A wiring step: what the person is shown and, when Webstudio can apply it, the config's text afterwards. */
 export interface WiringStep {
   readonly wiring: LintWiring;
   /** The config's text with the lines added; absent when only the person can wire it (`mode: 'manual'`). */
@@ -34,7 +34,7 @@ interface Insertion {
 /** Oxlint has no include file, so it is never wired (lintRulePlan.ts LINT_MANAGED_FILES). */
 type WiredTool = Exclude<LintTool, 'oxlint'>;
 
-const IMPORT_NAMES: Readonly<Record<WiredTool, string>> = { eslint: 'stackiAudits', stylelint: 'stackiStyles', lighthouse: 'stackiLighthouse' };
+const IMPORT_NAMES: Readonly<Record<WiredTool, string>> = { eslint: 'webstudioAudits', stylelint: 'webstudioStyles', lighthouse: 'webstudioLighthouse' };
 
 type ModuleSystem = 'esm' | 'commonjs';
 
@@ -154,7 +154,7 @@ function propertyOf(object: ts.ObjectLiteralExpression, name: string, source: ts
   });
 }
 
-/** The wiring a config written as code needs so the tool reads Stacki's include for `tool`. */
+/** The wiring a config written as code needs so the tool reads Webstudio's include for `tool`. */
 export function codeWiring(tool: WiredTool, file: string, text: string): WiringStep {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, /\.(ts|mts|cts)$/.test(file) ? ts.ScriptKind.TS : ts.ScriptKind.JS);
   const system = moduleSystemOf(file, source);
@@ -219,7 +219,7 @@ export function codeWiring(tool: WiredTool, file: string, text: string): WiringS
       if (node === undefined || !ts.isObjectLiteralExpression(node)) {
         return manual(file, managedFile, snippet);
       }
-      // First, so an assertion the person writes in their own file wins over Stacki's.
+      // First, so an assertion the person writes in their own file wins over Webstudio's.
       const after = applyInsertions(text, [importInsertion(source, line), prependProperty(text, node, entry)]);
       return { wiring: { file, managedFile, snippet, mode: 'apply' }, after };
     }

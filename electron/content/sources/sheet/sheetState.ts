@@ -1,8 +1,8 @@
 // Where a sheet source's rows wait between fetches, so the CMS table opens at once (instant UI) and Studio can show
 // them without fetching:
-//   - `.stacki/preview/sources/<collection>.csv`: the last fetched CSV, exactly as fetched. Ignored by Git (the
-//     only ignored `.stacki/` path), so it is this computer's own cache.
-//   - `.stacki/preview/sources/<collection>.json`: when it was fetched, and when the last attempt failed.
+//   - `.webstudio/preview/sources/<collection>.csv`: the last fetched CSV, exactly as fetched. Ignored by Git (the
+//     only ignored `.webstudio/` path), so it is this computer's own cache.
+//   - `.webstudio/preview/sources/<collection>.json`: when it was fetched, and when the last attempt failed.
 //   - the source's saved copy (`src/data/<name>.snapshot.csv`, when the source keeps one): committed with the site,
 //     so a clean build and hosted Studio have rows too. Rewritten after each successful refresh, never deleted.
 // The table lists the cache when there is one, else the saved copy. None of this is part of an undo step: a
@@ -16,13 +16,13 @@ import { createProjectText, writeProjectText } from '../../../documents/document
 import { readProjectFile } from '../sourceSteps';
 
 export const SHEET_STATE_LIMITS = {
-  /** The state file is a few numbers; anything larger is not Stacki's. */
+  /** The state file is a few numbers; anything larger is not Webstudio's. */
   stateBytesMax: 4096,
   /** A cached or saved CSV: the codec's own cap. */
   rowsBytesMax: 8 * 1024 * 1024,
 } as const satisfies Record<string, number>;
 
-const CACHE_FOLDER = '.stacki/preview/sources';
+const CACHE_FOLDER = '.webstudio/preview/sources';
 const STATE_VERSION = 1;
 
 /** What a source's last fetches left behind. Times are milliseconds since 1970. */
@@ -45,7 +45,7 @@ export function sheetRowsFile(projectPath: string, collection: string, snapshot:
   return undefined;
 }
 
-/** The source's state, or none when it was never fetched here (or its state file is not one Stacki wrote). */
+/** The source's state, or none when it was never fetched here (or its state file is not one Webstudio wrote). */
 export function readSheetState(projectPath: string, collection: string): SheetState {
   const file = path.join(projectPath, cacheFile(collection, 'json'));
   let raw: string;

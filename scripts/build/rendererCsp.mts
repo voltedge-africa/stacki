@@ -1,7 +1,7 @@
-// The Content Security Policy of Stacki's main window, written into the built index.html (vite.config.mts).
+// The Content Security Policy of Webstudio's main window, written into the built index.html (vite.config.mts).
 //
 // The window holds window.avb, which reads and writes the person's files, so a script that was not shipped with
-// Stacki must never run in it. The policy says exactly that: scripts come from the app's own files, plus the inline
+// Webstudio must never run in it. The policy says exactly that: scripts come from the app's own files, plus the inline
 // scripts of index.html by their SHA-256; no plugins; no <base> that would move where relative URLs resolve.
 // 'wasm-unsafe-eval' lets the page (and the dictation worker, which inherits this policy) compile WebAssembly:
 // the ONNX Runtime that runs Whisper on this computer is WebAssembly (docs/voice-engine.md). It permits

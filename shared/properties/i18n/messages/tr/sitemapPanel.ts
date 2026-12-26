@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Derleme bittiğinde sayfalarınız burada görünür.',
   'sitemapPanel.empty.buildingTitle': 'Site haritanız derleniyor',
   'sitemapPanel.empty.desktop': 'Site haritanız, siteniz derlendiğinde oluşturulur.',
-  'sitemapPanel.empty.desktopNote': 'Stacki Desktop’ta derle',
+  'sitemapPanel.empty.desktopNote': 'Webstudio Desktop’ta derle',
   'sitemapPanel.empty.nothing': 'Site haritanız, siteniz derlendiğinde veya önizlemesi çalıştığında görünür.',
   'sitemapPanel.empty.preview': 'Bu site haritasını kendi kodunuz oluşturuyor. Görmek için önizlemeyi başlatın.',
   'sitemapPanel.empty.title': 'Henüz site haritası yok',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': '{name} dosyasını görüntüle',
   'sitemapPanel.help.current': 'Güncel: bu derleme, sayfalarınızla ve ayarlarınızla şu anki haliyle eşleşiyor.',
   'sitemapPanel.help.desktop':
-    'Derleme bilgisayarınızda çalışır, bu yüzden Stacki Desktop’ta kullanılabilir. Derlemek ve site haritasını görmek için bu projeyi orada açın.',
+    'Derleme bilgisayarınızda çalışır, bu yüzden Webstudio Desktop’ta kullanılabilir. Derlemek ve site haritasını görmek için bu projeyi orada açın.',
   'sitemapPanel.help.earlier':
     'Önceki derleme: son derlemenizin bıraktığı site haritası. Sayfalarınızla artık eşleşmeyebilir; emin olmak için yeniden derleyin.',
   'sitemapPanel.help.extra': 'Elle eklenen adresler: bu projenin hiçbir sayfası oluşturmasa da site haritanızda listelenir.',

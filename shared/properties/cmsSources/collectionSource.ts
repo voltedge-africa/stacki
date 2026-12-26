@@ -1,6 +1,6 @@
 // What a collection's listing says about its source, across IPC and Studio's server: which registry kind it is and
 // whether the table may edit it now. The access is a value of its own, not the kind's capability: a CSV file is an
-// editable kind, but one whose rows Stacki reads differently from the build is shown read-only until they agree.
+// editable kind, but one whose rows Webstudio reads differently from the build is shown read-only until they agree.
 import { assert } from '../../core/assert';
 import { isCmsSourceKind, sourceDescriptor, type CmsSourceKind } from './sourceKinds';
 
@@ -13,7 +13,7 @@ export const COLLECTION_SOURCE_LIMITS = {
  * Why a collection is read-only, each with one plain sentence in the catalog (`cmsSources.readOnly.*`):
  * - `web-source`: rows come from a sheet, an API or a feed; change them there.
  * - `built-by-code`: a loader in the project builds the rows on every sync.
- * - `differs-from-build`: Stacki reads the file differently from the build (a parser Stacki cannot reverse, or a
+ * - `differs-from-build`: Webstudio reads the file differently from the build (a parser Webstudio cannot reverse, or a
  *   multi-line cell the old reader splits), so a save could land on the wrong row.
  * - `parser-failed`: the file's parser throws; the build has no rows. This is the errored state.
  */

@@ -32,7 +32,7 @@ test('batchFiles bounds each batch by count and by characters and loses no file'
 });
 
 function fixture(): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'stacki-format-tree-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'webstudio-format-tree-'));
   const run = (...argumentsList: readonly string[]): void => {
     const result = spawnSync('git', argumentsList, { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);

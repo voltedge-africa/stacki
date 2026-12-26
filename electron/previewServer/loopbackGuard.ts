@@ -1,4 +1,4 @@
-// Stacki's own routes on the project's dev server answer this computer only.
+// Webstudio's own routes on the project's dev server answer this computer only.
 //
 // The dev server normally listens on 127.0.0.1, where only this computer can reach it. With the
 // preview open on the local network (devServers.ts, `--host 0.0.0.0`) every device on the Wi-Fi can,
@@ -199,10 +199,10 @@ export const SCAN_THE_CODE_PAGE =
   '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
   '<title>Scan the code</title><body style="font:17px/1.5 system-ui;padding:24px">' +
   '<h1 style="font-size:22px">Scan the code to open this site</h1>' +
-  '<p>On your computer, open Phone preview in Stacki and scan its QR code with this device. Typing the address is not enough.</p>';
+  '<p>On your computer, open Phone preview in Webstudio and scan its QR code with this device. Typing the address is not enough.</p>';
 
 const SERVER_GUARD = loopbackGuard(SERVER_KEY);
-/** The dev server middleware: registered first, before any Stacki route and before Vite's own. */
+/** The dev server middleware: registered first, before any Webstudio route and before Vite's own. */
 export const loopbackGuardMiddleware = SERVER_GUARD.middleware;
 /** The dev server's `upgrade` listener, put before Vite's own (guardUpgrade). */
 export const loopbackGuardUpgrade = SERVER_GUARD.upgrade;
@@ -245,7 +245,7 @@ function guardMiddleware(key: PreviewKey | undefined, request: IncomingMessage, 
 }
 
 // Vite's live-reload WebSocket never passes a middleware, so a device the key keeps out of the site is kept out
-// of it here too. Only the key is judged: an upgrade asks for no Stacki route, and the page's own socket carries
+// of it here too. Only the key is judged: an upgrade asks for no Webstudio route, and the page's own socket carries
 // the cookie like any request.
 function guardUpgrade(key: PreviewKey | undefined, request: IncomingMessage, socket: Duplex): void {
   const verdict = judgeSiteRequest(guardedRequest(request, key));

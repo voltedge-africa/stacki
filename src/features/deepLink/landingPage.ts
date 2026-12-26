@@ -1,4 +1,4 @@
-// The page a `stacki://` link asked to land on (`page=`), carried to the moment the project's pages are known.
+// The page a `webstudio://` link asked to land on (`page=`), carried to the moment the project's pages are known.
 //
 // Opening another project reloads the window (leaveProject), so the page is kept in sessionStorage: it survives the
 // reload of this window and no other. It is tied to the project it was asked for and consumed on read, so it never
@@ -8,7 +8,7 @@ import type { DeepLinkPage } from '../../../shared/ipc/deepLink';
 import { parsePage } from '../../../shared/ipc/deepLink';
 import { record, text } from '../../../shared/core/boundary';
 
-const STORAGE_KEY = 'stacki.deepLink.landingPage';
+const STORAGE_KEY = 'webstudio.deepLink.landingPage';
 
 /** Remembers `page` for the next open of `projectPath`. */
 export function rememberLandingPage(projectPath: string, page: DeepLinkPage): void {

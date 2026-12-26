@@ -14,7 +14,7 @@ import { moduleRedirectKey, moduleRedirects, redirectModuleSpecifiers } from '..
 import { record } from '../src/shared/validation';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));
-const vendor = path.join(studio, 'vendor/stacki');
+const vendor = path.join(studio, 'vendor/webstudio');
 
 const redirects = moduleRedirects(
   {

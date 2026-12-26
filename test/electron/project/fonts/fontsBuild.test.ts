@@ -44,7 +44,7 @@ test('FontFamilyNotFound is found, repaired by an upload, and the repaired site 
     context.skip('Astro is not installed in studio/node_modules');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-build-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-build-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {
@@ -87,7 +87,7 @@ test('FontFamilyNotFound is found, repaired by an upload, and the repaired site 
   assert.ok(setUp.ok, setUp.ok ? '' : setUp.error.code);
   assert.deepEqual(setUp.value.state.problems, []);
 
-  // The preload filter is the one Stacki writes for "Load early": the regular upright face only.
+  // The preload filter is the one Webstudio writes for "Load early": the regular upright face only.
   const layout = path.join(project, 'src/layouts/Base.astro');
   fs.writeFileSync(
     layout,
@@ -107,12 +107,12 @@ test('FontFamilyNotFound is found, repaired by an upload, and the repaired site 
   );
 });
 
-test('an online entry Stacki writes passes Astro’s own font schema', async (context) => {
+test('an online entry Webstudio writes passes Astro’s own font schema', async (context) => {
   if (!fs.existsSync(ASTRO_BIN)) {
     context.skip('Astro is not installed in studio/node_modules');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-schema-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-schema-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {

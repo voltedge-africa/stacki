@@ -109,7 +109,7 @@ async function fetchPublishBases(
   if (bases.length === 0) {
     return;
   }
-  const references = bases.map((base, index) => `+${gitRevision(base)}:refs/stacki/publish-base/${index}`);
+  const references = bases.map((base, index) => `+${gitRevision(base)}:refs/webstudio/publish-base/${index}`);
   for (let start = 0; start < references.length; start += GIT_REFSPECS_PER_FETCH) {
     const batch = references.slice(start, start + GIT_REFSPECS_PER_FETCH);
     await run(['fetch', '--quiet', '--depth=301', '--filter=blob:none', '--no-tags', remote, ...batch]);

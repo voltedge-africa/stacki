@@ -67,9 +67,9 @@ export function MarketplaceDetailsPopup(props: MarketplaceDetailsProps) {
                 </AppDetailsItem>
                 <AppDetailsItem label={translate('apps.market.version')}>v{latest.version}</AppDetailsItem>
                 {app.license === MARKETPLACE_LICENSE && <AppDetailsItem label={translate('apps.publish.license')}>{MARKETPLACE_LICENSE}</AppDetailsItem>}
-                {latest.stackiVersionMin !== undefined && (
+                {latest.webstudioVersionMin !== undefined && (
                   <AppDetailsItem label={translate('apps.about.needs')}>
-                    {translate('apps.about.needsVersion', { version: latest.stackiVersionMin })}
+                    {translate('apps.about.needsVersion', { version: latest.webstudioVersionMin })}
                   </AppDetailsItem>
                 )}
                 {app.categories.length > 0 && <AppDetailsItem label={translate('apps.market.categories')}>{app.categories.join(', ')}</AppDetailsItem>}

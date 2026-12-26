@@ -1,6 +1,6 @@
 import { opendir } from 'node:fs/promises';
 import path from 'node:path';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 /** Include empty folders so live rename validation agrees with the filesystem. */
 export async function projectPageFolders(root: string): Promise<readonly string[]> {

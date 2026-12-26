@@ -75,7 +75,7 @@ export async function addAdapter(root: string, page: string, adapter: RenderingA
   return texts;
 }
 
-// The host the site publishes to, from .stacki/publish.json; undefined when none is set or the file cannot be read.
+// The host the site publishes to, from .webstudio/publish.json; undefined when none is set or the file cannot be read.
 // Shared with the Site settings screen's Hosting rows (siteHostingHandlers.ts).
 export function hostAdapterOf(root: string): RenderingAdapter | undefined {
   try {

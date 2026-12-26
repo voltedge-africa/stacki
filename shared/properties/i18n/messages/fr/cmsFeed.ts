@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} n’est pas une source de flux.',
   'cmsFeed.pageWithoutFeed': 'Cette page n’indique aucun flux. Collez plutôt l’adresse du flux lui-même.',
   'cmsFeed.problem.badCharacter': 'Ce flux contient un caractère non autorisé dans un flux (ligne {line}, colonne {column}).',
-  'cmsFeed.problem.declarations': 'Ce flux déclare ses propres entités, que Stacki ne lit pas par sécurité.',
+  'cmsFeed.problem.declarations': 'Ce flux déclare ses propres entités, que Webstudio ne lit pas par sécurité.',
   'cmsFeed.problem.malformed': 'Ce flux contient une erreur dans son balisage (ligne {line}, colonne {column}).',
   'cmsFeed.problem.notFeed': 'Ce lien ouvre un fichier, mais pas un flux RSS ou Atom.',
   'cmsFeed.problem.notUtf8': 'Ce flux n’est pas un texte UTF-8 valide.',

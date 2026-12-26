@@ -1,4 +1,4 @@
-// A project can change while Stacki is in the background. Both ways of
+// A project can change while Webstudio is in the background. Both ways of
 // returning to the window run the same reconciliation, without a polling loop.
 export function onWindowReturn(reconcile: () => void): () => void {
   const whenVisible = (): void => {

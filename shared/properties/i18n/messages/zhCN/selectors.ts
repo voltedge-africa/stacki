@@ -37,7 +37,7 @@ export const messages = {
   'selectors.filter.unknown': '无法确定',
   'selectors.filter.unused': '未使用',
   'selectors.folder.root': '项目根目录',
-  'selectors.keepList.readError': '无法读取 .stacki/styles.json：{error}',
+  'selectors.keepList.readError': '无法读取 .webstudio/styles.json：{error}',
   'selectors.lock.changeSheet': '更改样式表锁定',
   'selectors.lock.unlockStyle': '解锁样式',
   'selectors.more': '显示更多',

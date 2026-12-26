@@ -2,7 +2,7 @@
 // (header, saving, conflicts, Source) with the CMS's own fields for its form, so
 // a skill's name and description edit exactly as a CMS entry's fields do, and
 // its body is the CMS's rich text field. Composed here, in the app layer,
-// because one feature does not import another (eslint `stacki/source-layers`).
+// because one feature does not import another (eslint `webstudio/source-layers`).
 //
 // Each frontmatter key is one field, chosen by what its YAML reads as: text
 // (`description` as a multiline box), a number, an on/off switch or a date.

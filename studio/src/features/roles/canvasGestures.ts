@@ -1,7 +1,7 @@
 // What a role does on Studio's canvas, in one place for the frame, the canvas and
 // the keys. Free of React, so tests read the same answers.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 
 export interface CanvasGestures {
   /** Drag to reorder on the page. */

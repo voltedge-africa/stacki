@@ -25,7 +25,7 @@ import { parseIpcPayload } from '#dist/shared/ipc/ipcPayloads.js';
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-pins-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-pins-${name}-`));
 }
 
 type Request = { readonly method: string; readonly params: Record<string, unknown> };
@@ -342,10 +342,10 @@ test('what a crash left is swept once it is a day old; the read rule is an absol
   const file = written.value.get(1)?.[0]?.path ?? '';
   const another = new PinPictures(userData);
   another.sweep(Date.now());
-  assert.ok(fs.existsSync(file), 'a young folder may be another running Stacki’s');
+  assert.ok(fs.existsSync(file), 'a young folder may be another running Webstudio’s');
   another.sweep(Date.now() + PIN_PICTURE_LIMITS.staleMsMin + 1_000);
   assert.equal(fs.existsSync(file), false);
-  assert.equal(readRuleFor('/Users/a/Library/Application Support/Stacki/x'), 'Read(//Users/a/Library/Application Support/Stacki/x/**)');
+  assert.equal(readRuleFor('/Users/a/Library/Application Support/Webstudio/x'), 'Read(//Users/a/Library/Application Support/Webstudio/x/**)');
   assert.equal(readRuleFor('C:\\Users\\a\\x'), 'Read(//c/Users/a/x/**)');
 });
 

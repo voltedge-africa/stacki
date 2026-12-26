@@ -71,7 +71,7 @@ export function componentPreviewInputs(source: unknown, name: unknown, sample?: 
   for (const field of schema) {
     if (field.name === 'preview' && field.type === 'boolean') {
       // The project's design-mode switch ("keep open in design mode"), set over its default: with
-      // it, and the `stacki-designer` class the route puts on <html>, a modal, dropdown or tab set
+      // it, and the `webstudio-designer` class the route puts on <html>, a modal, dropdown or tab set
       // shows what it holds instead of waiting to be opened. Only a preview reads it.
       props[field.name] = true;
       continue;
@@ -85,7 +85,7 @@ export function componentPreviewInputs(source: unknown, name: unknown, sample?: 
         props[field.name] = label;
       } else if (field.name === 'id') {
         // A modal or a tab set often renders nothing without an id to be opened by; the preview gives it one.
-        props[field.name] = 'stacki-preview-' + label.replace(/[^\w-]/g, '-');
+        props[field.name] = 'webstudio-preview-' + label.replace(/[^\w-]/g, '-');
       }
     } else if (field.name === 'render' && field.type === 'boolean') {
       props[field.name] = true;
@@ -143,7 +143,7 @@ export function componentPreviewPath(paths: readonly string[], requestedPath: un
   if (selected) {
     const key = '/' + selected.replace(/^\/+/, '');
     // Only a file the route's own globs loaded can match: those name the configured
-    // component and layout folders (.stacki/folders.json), so src/ is the outer bound.
+    // component and layout folders (.webstudio/folders.json), so src/ is the outer bound.
     if (/^\/(src|node_modules)\/.+\.astro$/.test(key)) {
       return paths.find((candidate) => candidate === key);
     }
@@ -229,19 +229,19 @@ export function componentPreviewPlugin(projectDirectories: readonly string[], pa
       }
     },
     load(this: unknown, id: string): string | undefined {
-      if (id === '\0virtual:stacki-component-preview-context') {
+      if (id === '\0virtual:webstudio-component-preview-context') {
         const context = componentPreviewContextModule(root, projectIndex());
         for (const file of context.watchFiles) {
           addWatchFile(this, file);
         }
         return context.code;
       }
-      if (id === '\0virtual:stacki-package-components') {
+      if (id === '\0virtual:webstudio-package-components') {
         const root = roots[0];
         assert(root !== undefined, 'Package preview requires a project root');
         return packagePreviewModule(packages(root), root);
       }
-      if (id === '\0virtual:stacki-component-preview-styles') {
+      if (id === '\0virtual:webstudio-component-preview-styles') {
         const root = roots[0];
         assert(root !== undefined, 'Preview styles require a project root');
         return componentPreviewStylesModule(root);
@@ -251,7 +251,7 @@ export function componentPreviewPlugin(projectDirectories: readonly string[], pa
         return undefined;
       }
       const query = new URLSearchParams(id.slice(separator + 1));
-      if (!query.has('raw') || !query.has('stacki-preview-props')) {
+      if (!query.has('raw') || !query.has('webstudio-preview-props')) {
         return undefined;
       }
       const file = path.resolve(id.slice(0, separator));
@@ -416,9 +416,9 @@ export const HMR_FILTER_SCRIPT = `(function () {
 })();`;
 
 const PREVIEW_VIRTUAL_MODULES: readonly string[] = [
-  'virtual:stacki-component-preview-context',
-  'virtual:stacki-component-preview-styles',
-  'virtual:stacki-package-components',
+  'virtual:webstudio-component-preview-context',
+  'virtual:webstudio-component-preview-styles',
+  'virtual:webstudio-package-components',
 ];
 
 /**
@@ -436,11 +436,11 @@ function addWatchFile(context: unknown, file: string): void {
 }
 
 /** The recipe node component, written beside the route's page: the page imports it by this name. */
-export const PREVIEW_RECIPE_FILE = 'stacki-preview-recipe.astro';
+export const PREVIEW_RECIPE_FILE = 'webstudio-preview-recipe.astro';
 
 /** The guard and attempt components, written beside the route's page: the page imports the attempt by this name. */
-export const PREVIEW_ATTEMPT_FILE = 'stacki-preview-attempt.astro';
-export const PREVIEW_GUARD_FILE = 'stacki-preview-guard.astro';
+export const PREVIEW_ATTEMPT_FILE = 'webstudio-preview-attempt.astro';
+export const PREVIEW_GUARD_FILE = 'webstudio-preview-guard.astro';
 
 /** Every generated file the route imports from beside its page, by file name. */
 export function previewSupportFiles(): Readonly<Record<string, string>> {
@@ -454,7 +454,7 @@ export function previewSupportFiles(): Readonly<Record<string, string>> {
 }
 
 export function renderComponentPreviewGuard(): string {
-  return PREVIEW_GUARD.replace('__STACKI_ONLY_NAME__', () => previewRendersOnlyName.toString() + '\n' + previewRendersNoContent.toString());
+  return PREVIEW_GUARD.replace('__WEBSTUDIO_ONLY_NAME__', () => previewRendersOnlyName.toString() + '\n' + previewRendersNoContent.toString());
 }
 
 export function renderComponentPreviewAttempt(): string {
@@ -463,12 +463,12 @@ export function renderComponentPreviewAttempt(): string {
     { length: ATTEMPT_LIMITS.namedSlotsMax },
     (_, index) => `<Fragment slot={namedName(${index})} set:html={namedHtml(${index})} />`,
   );
-  return PREVIEW_ATTEMPT.replace('__STACKI_PREVIEW_RECIPE__', PREVIEW_RECIPE_FILE)
-    .replace('__STACKI_DATE_TAG__', PREVIEW_DATE_TAG)
-    .replace('__STACKI_ENTRY_TAG__', PREVIEW_ENTRY_TAG)
-    .replace('__STACKI_IMAGE_TAG__', PREVIEW_IMAGE_TAG)
-    .replace('__STACKI_PREVIEW_GUARD__', PREVIEW_GUARD_FILE)
-    .replace('__STACKI_NAMED_POSITIONS__', () => positions.join('\n      '));
+  return PREVIEW_ATTEMPT.replace('__WEBSTUDIO_PREVIEW_RECIPE__', PREVIEW_RECIPE_FILE)
+    .replace('__WEBSTUDIO_DATE_TAG__', PREVIEW_DATE_TAG)
+    .replace('__WEBSTUDIO_ENTRY_TAG__', PREVIEW_ENTRY_TAG)
+    .replace('__WEBSTUDIO_IMAGE_TAG__', PREVIEW_IMAGE_TAG)
+    .replace('__WEBSTUDIO_PREVIEW_GUARD__', PREVIEW_GUARD_FILE)
+    .replace('__WEBSTUDIO_NAMED_POSITIONS__', () => positions.join('\n      '));
 }
 
 export function renderComponentPreviewRecipe(): string {
@@ -477,24 +477,24 @@ export function renderComponentPreviewRecipe(): string {
     { length: RECIPE_LIMITS.slotsMax },
     (_, index) => `<Fragment slot={slotName(${index})}>{slotNodes(${index}).map((child) => <Astro.self node={child} modules={modules} />)}</Fragment>`,
   );
-  return PREVIEW_RECIPE_NODE.replace('__STACKI_SLOT_POSITIONS__', () => positions.join('\n      '));
+  return PREVIEW_RECIPE_NODE.replace('__WEBSTUDIO_SLOT_POSITIONS__', () => positions.join('\n      '));
 }
 
 /**
  * The preview route's page. Its globs name the project's component and layout folders
- * (`.stacki/folders.json`, read when the dev server starts), so a configured folder
+ * (`.webstudio/folders.json`, read when the dev server starts), so a configured folder
  * previews like `src/components` does. Without a configuration the page is what it always was.
  */
 export function renderComponentPreviewPage(config?: ProjectFolders): string {
   // previewFolders asserts each folder is a plain path, so it sits inside single quotes as it is.
   const globs = previewFolders(config).map((folder) => `'/${folder}/**/*.astro'`);
   // An empty glob list would be a Vite error; a pattern no file matches previews nothing instead.
-  const list = '[' + (globs.length === 0 ? ["'/src/__stacki_no_components__/*.astro'"] : globs).join(', ') + ']';
-  return PREVIEW_PAGE.replace('__STACKI_PREVIEW_PATH__', () => componentPreviewPath.toString() + '\n' + componentPreviewLayout.toString())
-    .replace('__STACKI_PREVIEW_ATTEMPT__', PREVIEW_ATTEMPT_FILE)
-    .replace('__STACKI_SAMPLE_LABELS__', () => JSON.stringify(SAMPLE_ATTEMPT_LABELS))
-    .replace('__STACKI_HMR_FILTER__', () => JSON.stringify(HMR_FILTER_SCRIPT))
-    .replaceAll('__STACKI_PREVIEW_GLOBS__', () => list);
+  const list = '[' + (globs.length === 0 ? ["'/src/__webstudio_no_components__/*.astro'"] : globs).join(', ') + ']';
+  return PREVIEW_PAGE.replace('__WEBSTUDIO_PREVIEW_PATH__', () => componentPreviewPath.toString() + '\n' + componentPreviewLayout.toString())
+    .replace('__WEBSTUDIO_PREVIEW_ATTEMPT__', PREVIEW_ATTEMPT_FILE)
+    .replace('__WEBSTUDIO_SAMPLE_LABELS__', () => JSON.stringify(SAMPLE_ATTEMPT_LABELS))
+    .replace('__WEBSTUDIO_HMR_FILTER__', () => JSON.stringify(HMR_FILTER_SCRIPT))
+    .replaceAll('__WEBSTUDIO_PREVIEW_GLOBS__', () => list);
 }
 
 /** The folders the preview route loads components from: the component folders, then the layout ones. */
@@ -538,7 +538,7 @@ function previewString(input: unknown, label: string): string {
 }
 
 const PREVIEW_PAGE = `---
-// Generated by Stacki (dev preview only) — do not edit.
+// Generated by Webstudio (dev preview only) — do not edit.
 // Styles and the default slot retain the project's appearance. Site-wide inline
 // styles sit at the start of the body, after the project's stylesheets, where the
 // pages' own global components put them. The stage uses
@@ -546,18 +546,18 @@ const PREVIEW_PAGE = `---
 // On-demand so Astro.url keeps its query string (prerendered pages get
 // their searchParams stripped, even in dev).
 export const prerender = false;
-__STACKI_PREVIEW_PATH__
-import 'virtual:stacki-component-preview-styles';
-import { contextStyles, htmlAttributes, bodyAttributes } from 'virtual:stacki-component-preview-context';
-import { packageModules, packageInputs } from 'virtual:stacki-package-components';
-import Attempt from './__STACKI_PREVIEW_ATTEMPT__';
+__WEBSTUDIO_PREVIEW_PATH__
+import 'virtual:webstudio-component-preview-styles';
+import { contextStyles, htmlAttributes, bodyAttributes } from 'virtual:webstudio-component-preview-context';
+import { packageModules, packageInputs } from 'virtual:webstudio-package-components';
+import Attempt from './__WEBSTUDIO_PREVIEW_ATTEMPT__';
 const mods = {
-  ...import.meta.glob(__STACKI_PREVIEW_GLOBS__), ...packageModules,
+  ...import.meta.glob(__WEBSTUDIO_PREVIEW_GLOBS__), ...packageModules,
 };
 // A canvas page (\`?defaults=<id>\`) never reaches this page: the plugin's middleware hands it to the canvas route
 // (canvasRoute.ts), whose styles are the canvas page's own rather than every component's.
-const inputs = { ...import.meta.glob(__STACKI_PREVIEW_GLOBS__, {
-  query: '?raw&stacki-preview-props', import: 'default',
+const inputs = { ...import.meta.glob(__WEBSTUDIO_PREVIEW_GLOBS__, {
+  query: '?raw&webstudio-preview-props', import: 'default',
 }), ...packageInputs };
 const selected = componentPreviewPath(
   Object.keys(mods), Astro.url.searchParams.get('p') || '', Astro.url.searchParams.get('c') || '',
@@ -578,12 +578,12 @@ const recipeModules = {};
 // rendering the component or loading its styles' worth of markup.
 const known = Astro.url.searchParams.get('known') || '';
 let unchanged = false;
-const HMR_FILTER = __STACKI_HMR_FILTER__;
+const HMR_FILTER = __WEBSTUDIO_HMR_FILTER__;
 if (selected) {
   ({ attempts, missing, key, context, watch = [] } = await inputs[selected]());
   // "Try with sample data": skip the project's own recipe, defaults and instance, and draw from the component's types.
   if (Astro.url.searchParams.get('attempts') === 'sample') {
-    const sampled = attempts.filter((attempt) => __STACKI_SAMPLE_LABELS__.includes(attempt.label));
+    const sampled = attempts.filter((attempt) => __WEBSTUDIO_SAMPLE_LABELS__.includes(attempt.label));
     if (sampled.length > 0) attempts = sampled;
   }
   unchanged = layout === 'snapshot' && known !== '' && known === key;
@@ -601,7 +601,7 @@ if (selected) {
   }
 }
 ---
-<html {...htmlAttributes} class={[htmlAttributes.class, 'stacki-designer'].filter(Boolean).join(' ')}>
+<html {...htmlAttributes} class={[htmlAttributes.class, 'webstudio-designer'].filter(Boolean).join(' ')}>
   <head>
     <meta charset="utf-8" />
     <meta name="avb-layout" content={layout} />
@@ -860,7 +860,7 @@ if (selected) {
           var styles = page.querySelectorAll('style, link[rel~="stylesheet"][href]');
           for (var i = 0; i < styles.length && i < 512; i++) {
             var source = styles[i];
-            if (/^(avb-|stacki-)/.test(source.id || '')) continue;
+            if (/^(avb-|webstudio-)/.test(source.id || '')) continue;
             var copy;
             if (source.localName === 'style') {
               copy = document.createElement('style');
@@ -1334,14 +1334,14 @@ if (selected) {
 // `modules`). Nested nodes render through `Astro.self`; the recipe resolver bounds the depth, and
 // a child of a component goes to the slot its `slot` prop names.
 const PREVIEW_RECIPE_NODE = `---
-// Generated by Stacki (dev preview only) — do not edit.
+// Generated by Webstudio (dev preview only) — do not edit.
 const { node, modules } = Astro.props;
 const { slot: _slot, ...props } = node && node.props ? node.props : {};
 const content = node && node.content ? node.content : { kind: 'empty' };
 const groups = content.kind === 'children' ? content.children : [];
 const children = groups;
 // A component's children come grouped by slot; an unused position gets a name no component declares.
-const slotName = (index) => (groups[index] ? groups[index].name : 'stacki-unused-' + index);
+const slotName = (index) => (groups[index] ? groups[index].name : 'webstudio-unused-' + index);
 const slotNodes = (index) => (groups[index] ? groups[index].children : []);
 const Component = node && typeof node.component === 'string' ? modules[node.component] : undefined;
 const Tag = node && typeof node.element === 'string' ? node.element : undefined;
@@ -1349,7 +1349,7 @@ const Tag = node && typeof node.element === 'string' ? node.element : undefined;
 {node && typeof node.literal === 'string' ? node.literal
   : Component ? (content.kind === 'text' ? <Component {...props}>{content.text}</Component>
     : content.kind === 'children' ? <Component {...props}>
-      __STACKI_SLOT_POSITIONS__
+      __WEBSTUDIO_SLOT_POSITIONS__
     </Component>
     : <Component {...props} />)
   : Tag ? (content.kind === 'text' ? <Tag {...props}>{content.text}</Tag>
@@ -1362,8 +1362,8 @@ const Tag = node && typeof node.element === 'string' ? node.element : undefined;
 // attempt fails (it threw, or drew nothing but the component's own name) and a later attempt exists, that one
 // is drawn instead (the `fallback` slot, rendered only here); the last attempt is kept whatever it drew.
 const PREVIEW_GUARD = `---
-// Generated by Stacki (dev preview only) — do not edit.
-__STACKI_ONLY_NAME__
+// Generated by Webstudio (dev preview only) — do not edit.
+__WEBSTUDIO_ONLY_NAME__
 const { name, label, last } = Astro.props;
 let html = '';
 let failure = '';
@@ -1384,9 +1384,9 @@ const fallbackHtml = useFallback ? await Astro.slots.render('fallback') : '';
 
 // One attempt: the component with one set of props and slot content, inside a guard whose fallback is the next attempt.
 const PREVIEW_ATTEMPT = `---
-// Generated by Stacki (dev preview only) — do not edit.
-import Guard from './__STACKI_PREVIEW_GUARD__';
-import RecipeNode from './__STACKI_PREVIEW_RECIPE__';
+// Generated by Webstudio (dev preview only) — do not edit.
+import Guard from './__WEBSTUDIO_PREVIEW_GUARD__';
+import RecipeNode from './__WEBSTUDIO_PREVIEW_RECIPE__';
 const { component: C, attempts, index, name, modules } = Astro.props;
 const attempt = attempts[index];
 const next = index + 1 < attempts.length;
@@ -1433,14 +1433,14 @@ const revive = async (value, depth, inList = false) => {
     return items.filter((item) => item !== PAST_END);
   }
   const only = Object.keys(value).length === 1;
-  const date = value['__STACKI_DATE_TAG__'];
+  const date = value['__WEBSTUDIO_DATE_TAG__'];
   if (only && typeof date === 'string') return new Date(date);
-  const image = value['__STACKI_IMAGE_TAG__'];
+  const image = value['__WEBSTUDIO_IMAGE_TAG__'];
   if (only && typeof image === 'object' && image !== null) {
     const picture = await projectPicture();
     return picture ?? revive(image.fallback, depth + 1);
   }
-  const entry = value['__STACKI_ENTRY_TAG__'];
+  const entry = value['__WEBSTUDIO_ENTRY_TAG__'];
   if (only && typeof entry === 'object' && entry !== null && typeof entry.collection === 'string') {
     const entries = await entriesOf(entry.collection);
     const at = Number.isSafeInteger(entry.index) && entry.index >= 0 ? entry.index : 0;
@@ -1453,14 +1453,14 @@ const revive = async (value, depth, inList = false) => {
 };
 const props = await revive(attempt.props, 0);
 const named = slot.kind === 'sample' ? slot.named : [];
-const namedName = (position) => (named[position] ? named[position].name : 'stacki-unused-' + position);
+const namedName = (position) => (named[position] ? named[position].name : 'webstudio-unused-' + position);
 const namedHtml = (position) => (named[position] ? named[position].html : '');
 ---
 <Guard name={name} label={attempt.label} last={!next}>
   {slot.kind === 'recipe' ? <RecipeNode node={{ ...slot.node, props }} modules={modules} />
     : slot.kind === 'html' ? <C {...props}><Fragment set:html={slot.html} /></C>
     : slot.kind === 'sample' ? <C {...props}><Fragment set:html={slot.html} />
-      __STACKI_NAMED_POSITIONS__
+      __WEBSTUDIO_NAMED_POSITIONS__
     </C>
     : slot.kind === 'none' ? <C {...props} />
     : <C {...props}>{name}</C>}

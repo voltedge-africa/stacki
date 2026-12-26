@@ -1,8 +1,8 @@
-// Astro's id rule for a file() loader whose data is an array, so Stacki lists the entries the build makes and no
+// Astro's id rule for a file() loader whose data is an array, so Webstudio lists the entries the build makes and no
 // others. Verified on Astro 5, 6 and 7 (docs/cms-sources-astro-facts.md §1, astro/dist/content/loaders/file.js):
 //   id = (row.id ?? row.slug)?.toString(); a row with no id (or an empty one) is skipped with a logged error;
 //   a repeated id replaces the earlier row ("later row wins").
-// Before this rule Stacki named an id-less row by its position (ids 0 1 2 3) while the build had none of them.
+// Before this rule Webstudio named an id-less row by its position (ids 0 1 2 3) while the build had none of them.
 import { assert } from '../../core/assert';
 
 /** One row the build keeps: its position in the array and its id. */

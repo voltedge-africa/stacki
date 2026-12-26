@@ -1,6 +1,6 @@
-// The loader file Stacki writes into a site for a feed source: its path, its version and its size bound. The text
+// The loader file Webstudio writes into a site for a feed source: its path, its version and its size bound. The text
 // itself is generated from the feed reader's core files (scripts/build/feedLoader.mts), so a site reads a feed with
-// the same code Stacki previews it with.
+// the same code Webstudio previews it with.
 import { assert } from '../../../core/assert';
 import { FEED_LOADER_SOURCE } from '../../generated/feedLoaderSource';
 import { hasSourceMarker } from '../../cmsSources/loaderRecognition';

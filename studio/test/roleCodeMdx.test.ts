@@ -8,7 +8,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { CodeGuard } from '../src/features/roles/codeGuard';
-import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const CLIENT = roleViewOf(DEFAULT_PROJECT_ROLES, 'client');
 const POST = 'src/content/blog/post.mdx';

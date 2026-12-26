@@ -1,4 +1,4 @@
-// Goal: `.stacki/variables.json` parses only into a bounded, sorted, unique list of custom property names; every other
+// Goal: `.webstudio/variables.json` parses only into a bounded, sorted, unique list of custom property names; every other
 // shape is an error value (never a throw), and the pure toggle and serialize functions keep the list sorted, unique,
 // idempotent and bounded.
 // Method: parse the known-good file, then each known-bad shape and each bound one past its limit, pinning the error
@@ -73,7 +73,7 @@ test('a name of any length and any number of names parse and round-trip', () => 
 test('a parse failure never throws, and its message names the file', () => {
   const parsed = parseVariableVisibilitySource('[1, 2');
   assert.equal(parsed.ok, false);
-  assert.match(parsed.ok ? '' : parsed.error.message, /^\.stacki\/variables\.json: not valid JSON/);
+  assert.match(parsed.ok ? '' : parsed.error.message, /^\.webstudio\/variables\.json: not valid JSON/);
 });
 
 test('isVariableName accepts custom property names and nothing else', () => {
@@ -135,7 +135,7 @@ test('serializing refuses what the parser would refuse', () => {
 
 test('the metadata validator refuses a bad variables file and accepts a good one', () => {
   assert.doesNotThrow(() => validateMetadata('variables', JSON.stringify(good)));
-  assert.throws(() => validateMetadata('variables', '{broken'), /\.stacki\/variables\.json: not valid JSON/);
+  assert.throws(() => validateMetadata('variables', '{broken'), /\.webstudio\/variables\.json: not valid JSON/);
   assert.throws(() => validateMetadata('variables', JSON.stringify({ version: 2, hiddenFromSuggestions: [] })), /unsupported version/);
 });
 

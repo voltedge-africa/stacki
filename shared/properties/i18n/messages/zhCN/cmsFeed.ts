@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} 不是订阅源。',
   'cmsFeed.pageWithoutFeed': '该页面没有指明订阅源。请改为粘贴订阅源本身的地址。',
   'cmsFeed.problem.badCharacter': '此订阅源含有订阅源中不允许的字符（第 {line} 行，第 {column} 列）。',
-  'cmsFeed.problem.declarations': '此订阅源声明了自己的实体，出于安全考虑 Stacki 不会读取。',
+  'cmsFeed.problem.declarations': '此订阅源声明了自己的实体，出于安全考虑 Webstudio 不会读取。',
   'cmsFeed.problem.malformed': '此订阅源的标记有错误（第 {line} 行，第 {column} 列）。',
   'cmsFeed.problem.notFeed': '该链接打开的是一个文件，但不是 RSS 或 Atom 订阅源。',
   'cmsFeed.problem.notUtf8': '此订阅源不是有效的 UTF-8 文本。',

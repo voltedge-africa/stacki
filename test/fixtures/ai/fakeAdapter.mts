@@ -34,9 +34,9 @@
 // FAKE_CLOSE=1 advertises `session/close` and `session/resume`;
 // FAKE_LOAD=1 advertises `loadSession` and `session/list`: the list holds sessions "started outside" (`ext-1`, `ext-2`,
 // `ext-fail`) and the ones made here, in two pages; loading `ext-1` or `ext-2` replays a short history, `ext-fail` fails;
-// FAKE_OUTSIDE_FILE=<path> continues `ext-1` outside Stacki while that file exists: its listed time moves a day later
+// FAKE_OUTSIDE_FILE=<path> continues `ext-1` outside Webstudio while that file exists: its listed time moves a day later
 // and its replay gains a turn (`m3`, answered `a3`). The file's words choose how: `more` adds the turn, `compacted`
-// replays a compaction and that turn alone (compacted after the turns Stacki holds), `compacted-earlier` a compaction,
+// replays a compaction and that turn alone (compacted after the turns Webstudio holds), `compacted-earlier` a compaction,
 // the second held turn and the new one (compacted before it), `compacted-fails` replays as `compacted` and then
 // fails the load, `plain` adds it with no message ids anywhere;
 // FAKE_PIN_ACTIVITY=1 gives each subagent a newest step of its own (an edit, a command, a search, a read);
@@ -59,7 +59,7 @@ const legacyModes = process.env['FAKE_LEGACY_MODES'] === '1';
 const loading = process.env['FAKE_LOAD'] === '1';
 // The sessions this adapter made, listed by `session/list` beside the ones started "outside" (EARLIER).
 const made = new Set<string>();
-// Sessions started outside Stacki, as `session/list` reports them for any folder. Page one holds `ext-1` and the
+// Sessions started outside Webstudio, as `session/list` reports them for any folder. Page one holds `ext-1` and the
 // sessions made here; page two holds `ext-2` and `ext-fail`, whose load fails.
 const EARLIER = [
   { sessionId: 'ext-1', title: 'Fix the hero', updatedAt: '2026-12-01T10:00:00.000Z' },
@@ -79,7 +79,7 @@ const historyOf = (sessionId: string): readonly JsonObject[] => [
   { sessionUpdate: 'user_message_chunk', messageId: 'm2', content: { type: 'text', text: 'Thanks' } },
   { sessionUpdate: 'agent_message_chunk', messageId: 'a2', content: { type: 'text', text: 'You are welcome.' } },
 ];
-// The turn added to `ext-1` outside Stacki (FAKE_OUTSIDE_FILE).
+// The turn added to `ext-1` outside Webstudio (FAKE_OUTSIDE_FILE).
 const ADDED_OUTSIDE = [
   { sessionUpdate: 'user_message_chunk', messageId: 'm3', content: { type: 'text', text: 'Done in the app?' } },
   { sessionUpdate: 'agent_message_chunk', messageId: 'a3', content: { type: 'text', text: 'Yes, from the app.' } },
@@ -111,7 +111,7 @@ const replayOf = (sessionId: string): readonly JsonObject[] => {
 // `ext-1` as listed: a day later once it was continued outside.
 const listedEarlier = () =>
   outside() === undefined ? EARLIER : EARLIER.map((session) => (session.sessionId === 'ext-1' ? { ...session, updatedAt: '2026-12-02T12:00:00.000Z' } : session));
-// Claude's own mode ids, so Stacki's asking mode (`default`) and its unrestricted one are the real ones.
+// Claude's own mode ids, so Webstudio's asking mode (`default`) and its unrestricted one are the real ones.
 const startMode = process.env['FAKE_BYPASS'] === '1' ? 'bypassPermissions' : 'auto';
 const MODES = [
   { id: 'default', name: 'Manual', description: 'Always ask before making changes' },
@@ -282,7 +282,7 @@ async function answer(line: string): Promise<void> {
     if (text.includes('refuse')) {
       send({ id, error: { code: -32602, message: 'Steering refused' } });
     } else if (text.includes('garbled')) {
-      // Accepted, but answered in a shape Stacki cannot read; the turn stays held.
+      // Accepted, but answered in a shape Webstudio cannot read; the turn stays held.
       send({ id, result: { outcome: 'bogus' } });
     } else if (!held.has(params.sessionId)) {
       send({ id, result: { outcome: 'promptRequired', reason: 'noRunningTurn' } });

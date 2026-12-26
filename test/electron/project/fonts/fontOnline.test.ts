@@ -75,7 +75,7 @@ function online(
 }
 
 function cacheFile(): string {
-  return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-catalog-')), 'font-catalog.json');
+  return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-catalog-')), 'font-catalog.json');
 }
 
 test('the catalog is downloaded once from the fixed endpoint, searched locally, and kept on disk', async (context) => {

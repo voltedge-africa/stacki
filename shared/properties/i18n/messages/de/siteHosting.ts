@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Wo du veröffentlichst',
-  'siteHosting.adapterOther': 'Dieser Adapter gehört nicht zu denen, die Stacki installiert, deshalb bleibt er wie geschrieben. Ändere ihn im Code.',
+  'siteHosting.adapterOther': 'Dieser Adapter gehört nicht zu denen, die Webstudio installiert, deshalb bleibt er wie geschrieben. Ändere ihn im Code.',
   'siteHosting.done.adapter': 'Hosting-Adapter auf {adapter} gesetzt.',
   'siteHosting.done.adapterServer': '{adapter} hinzugefügt. Seiten werden jetzt bei jedem Besuch erstellt, sofern sie nichts anderes festlegen.',
   'siteHosting.done.mode': 'Hosting-Modus auf {mode} gesetzt.',
   'siteHosting.done.noAdapter': 'Hosting-Adapter entfernt.',
-  'siteHosting.error.adapterOther': 'Der Adapter dieser Website gehört nicht zu denen, die Stacki installiert. Ändere ihn im Code.',
+  'siteHosting.error.adapterOther': 'Der Adapter dieser Website gehört nicht zu denen, die Webstudio installiert. Ändere ihn im Code.',
   'siteHosting.error.changed': 'astro.config hat sich seit dieser Prüfung geändert. Wähle erneut, um den neuesten Stand zu sehen.',
-  'siteHosting.error.configCode': '{file} ist so geschrieben, dass Stacki sie nicht sicher ändern kann. Ändere das Hosting im Code.',
+  'siteHosting.error.configCode': '{file} ist so geschrieben, dass Webstudio sie nicht sicher ändern kann. Ändere das Hosting im Code.',
   'siteHosting.error.install': 'Das Paket {package} konnte nicht installiert werden, deshalb wurde nichts geändert.',
   'siteHosting.error.noConfig': 'Diese Website hat keine astro.config-Datei, die sich ändern ließe.',
   'siteHosting.error.remove': 'Das Paket {package} konnte nicht entfernt werden und ist noch installiert. Entferne es unter Pakete.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'Mit „Rückgängig“ kommt astro.config zurück.',
   'siteHosting.review.undoInstalled': 'Mit „Rückgängig“ kommt astro.config zurück. Das Paket bleibt installiert.',
   'siteHosting.review.undoRemoved': 'Mit „Rückgängig“ kommt astro.config zurück, aber nicht das entfernte Paket: Füge es unter Pakete wieder hinzu.',
-  'siteHosting.unavailable': 'Hosting wird in Stacki Desktop geändert.',
+  'siteHosting.unavailable': 'Hosting wird in Webstudio Desktop geändert.',
   'siteHosting.undo.adapter': 'Hosting-Adapter ändern',
   'siteHosting.undo.mode': 'Hosting-Modus ändern',
 } as const satisfies CatalogOf<MessageKey>;

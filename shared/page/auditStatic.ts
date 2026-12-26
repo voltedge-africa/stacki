@@ -9,7 +9,7 @@
 // Most markup checks are the project's own ESLint and Lighthouse CI audits now
 // (docs/lint-audits.md, "Built-in checks that moved"); what stays here is what
 // no lint rule sees: ids repeated by a loop, a second h1, broken internal links,
-// head tags a page leaves out, and Stacki's own style-block conventions.
+// head tags a page leaves out, and Webstudio's own style-block conventions.
 //
 // A static check flags only what the source states. An attribute written as
 // an expression or reachable through a spread, and content that is a

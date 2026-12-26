@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': '{option} में जोड़ें',
   'siteIntegrations.addItemPlaceholder': 'जोड़ें…',
-  'siteIntegrations.codeHelp': 'यह कोड से तय होता है, इसलिए Stacki इसे दिखाता है पर बदलता नहीं। बदलने के लिए इसे कोड के रूप में खोलें।',
+  'siteIntegrations.codeHelp': 'यह कोड से तय होता है, इसलिए Webstudio इसे दिखाता है पर बदलता नहीं। बदलने के लिए इसे कोड के रूप में खोलें।',
   'siteIntegrations.done.option': 'ऐड-ऑन विकल्प सहेजा गया।',
   'siteIntegrations.done.remove': 'ऐड-ऑन astro.config से हटा दिया गया।',
-  'siteIntegrations.error.code': 'यह ऐड-ऑन ऐसे तरीके से लिखा है जिसे Stacki सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में बदलें।',
+  'siteIntegrations.error.code': 'यह ऐड-ऑन ऐसे तरीके से लिखा है जिसे Webstudio सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में बदलें।',
   'siteIntegrations.error.undo': 'ऐड-ऑन में किया गया वह बदलाव पूर्ववत नहीं हो सका। हो सकता है तब से astro.config बदल गया हो।',
   'siteIntegrations.invalidNumber': '{option} में एक संख्या चाहिए।',
   'siteIntegrations.notDirect': 'यह ऐड-ऑन कोड से जोड़ा गया है (किसी शर्त के पीछे, या कोड से बनी सूची में), इसलिए यहाँ दिखाया गया है, बदला नहीं जा सकता।',

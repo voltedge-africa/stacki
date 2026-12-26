@@ -533,7 +533,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Nilai yang dipakai (sumber tidak tercantum)',
   'style.provenanceList.usedValueIn': 'Nilai yang dipakai dari {condition} (sumber tidak tercantum)',
   'style.provenanceList.usedValueTip':
-    'Halaman memakai nilai ini, tetapi tidak ada aturan yang tercantum di sini yang menghasilkannya. Mungkin berasal dari browser, skrip, query lain, atau aturan yang tidak dapat dibaca Stacki.',
+    'Halaman memakai nilai ini, tetapi tidak ada aturan yang tercantum di sini yang menghasilkannya. Mungkin berasal dari browser, skrip, query lain, atau aturan yang tidak dapat dibaca Webstudio.',
   'style.radiusControl.borderRadius': 'Radius garis tepi',
   'style.radiusControl.bottomLeft': 'Kiri bawah',
   'style.radiusControl.bottomRight': 'Kanan bawah',

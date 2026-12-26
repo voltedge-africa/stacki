@@ -17,6 +17,6 @@ if (trackingFailures.length > 0) {
 // Fails before anything is written when the file is larger than installed clients accept.
 const text = serializeRelease(release);
 await mkdir(path.join(root, 'release'), { recursive: true });
-const destination = path.join(root, 'release', `stacki-studio-${release.version}.json`);
+const destination = path.join(root, 'release', `webstudio-studio-${release.version}.json`);
 await writeFile(destination, text);
 console.log(destination);

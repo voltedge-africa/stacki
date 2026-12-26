@@ -32,7 +32,7 @@ const DIGEST = 'a'.repeat(64);
 const CORPUS = path.resolve('test/corpus');
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-code-editor-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-code-editor-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

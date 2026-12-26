@@ -17,7 +17,7 @@
 // animation) plays slower on the canvas than in a browser. WebAssembly still runs (checked).
 //
 // The owner's rule is the lightest option that keeps the limits (openspec/config.yaml), so the compiler is off. A
-// person who wants it back sets `JSC_useJIT=true` before starting Stacki: a value that is already set is left alone.
+// person who wants it back sets `JSC_useJIT=true` before starting Webstudio: a value that is already set is left alone.
 //
 // The engine also sizes its heap's growth from the memory the computer has. Told it has 512 MB, it collects a little
 // sooner once a heap passes 128 MB and lets less garbage pile up while a project loads, which matters here because

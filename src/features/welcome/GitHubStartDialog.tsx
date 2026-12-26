@@ -348,7 +348,7 @@ function FormatterChoiceField(props: {
       icon: <FormatterLogo formatter={formatter} />,
     };
   });
-  // A formatter Stacki does not set up (dprint, deno fmt) is offered as itself, kept as the repository has it.
+  // A formatter Webstudio does not set up (dprint, deno fmt) is offered as itself, kept as the repository has it.
   const kept =
     repository?.kind === 'other' ? [{ value: KEEP, label: translate('welcome.github.fromRepository', { name: repository.name }), icon: undefined }] : [];
   return (

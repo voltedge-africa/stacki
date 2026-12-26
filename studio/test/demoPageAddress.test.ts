@@ -89,8 +89,8 @@ test('an address names its page with or without the trailing slash, and nothing 
 });
 
 test('the title comes from the page, decoded, and an oversized or missing one is refused', () => {
-  assert.equal(documentTitle('<head><title>Docs &amp; guides | Stacki</title></head>'), 'Docs & guides | Stacki');
-  assert.equal(documentTitle('<title data-avb-p="a|7 0">Docs | Stacki</title>'), 'Docs | Stacki', 'Baked titles carry markers');
+  assert.equal(documentTitle('<head><title>Docs &amp; guides | Webstudio</title></head>'), 'Docs & guides | Webstudio');
+  assert.equal(documentTitle('<title data-avb-p="a|7 0">Docs | Webstudio</title>'), 'Docs | Webstudio', 'Baked titles carry markers');
   assert.equal(documentTitle('<head></head>'), undefined);
   assert.equal(documentTitle(`<title>${'x'.repeat(301)}</title>`), undefined);
 });

@@ -37,7 +37,7 @@ export function registerDependencyHandlers({ ipcMain, send, openProject }: Pick<
 }
 
 /**
- * The packages under a project changed (an install of Stacki's, or one run in a terminal): the content config reader
+ * The packages under a project changed (an install of Webstudio's, or one run in a terminal): the content config reader
  * bundles again with what is installed now, and the panels that read collections ask again.
  */
 export function dependenciesChanged(send: MainHost['send'], projectPath: string): void {

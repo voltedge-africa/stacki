@@ -1,4 +1,4 @@
-# Migration Tracker — TypeScript conversion of Stacki
+# Migration Tracker — TypeScript conversion of Webstudio
 
 Living status document for the migration, now on `main` after PR #26.
 Each task here replaces a bullet in `docs/ts-migration-plan.md` once its
@@ -64,7 +64,7 @@ Field lessons a real project surfaced (a user's Windows machine, 2026-09-15):
 the renderer contract had never run against a real scan payload (every suite
 stubs `window.avb`), and the first live run exposed a wrong wire shape —
 fixed in b94457c, see Phase 2. The repo runs end-to-end against a real Astro
-site after that fix. The packaged `Stacki.exe` on that machine is a stale
+site after that fix. The packaged `Webstudio.exe` on that machine is a stale
 snapshot (old contract baked into its `dist/`); test from the repo with
 `npm run dev` / `npm start`, which rebuild `dist/shared` first.
 
@@ -204,7 +204,7 @@ conflict handoff. All scheduled root `.js` leaves are now converted.
 200, plus smaller controls and hooks. `ConfirmDialog` is converted; the actual
 inventory also includes `sound`, `soundScope`, and the four interaction hooks.
 
-UI leaf batch: `Icons`, `StackiLogo`, `VariableTypeIcon`, `FileStatus`,
+UI leaf batch: `Icons`, `WebstudioLogo`, `VariableTypeIcon`, `FileStatus`,
 `SegSwitch`, `AutoTextarea`, `BranchActions`, `soundScope`, `usePopupOpen`,
 `useDismiss`, `chipKeys`. All 196 old/new markup comparisons pass, with vector
 paths byte-identical. The full gate passes 129/129 commands (94.0s). The binding
@@ -638,7 +638,7 @@ the sole source-run script because it removes `dist` before compilation.
 - Electron and script compilers emit only under `dist/`; authored source trees
   contain no generated JavaScript sidecars.
 - Parity harness preserves the relative layout under
-  `node_modules/.stacki-test/orig/` for require closures.
+  `node_modules/.webstudio-test/orig/` for require closures.
 - Known tolerated lint warnings (max-lines-per-function): jsCollections
   `parseValue` 79, projectWatcher `watchProject` 84, conflicts `threeWay` 84 /
   `parseConflict` 76, contentConfig 1 warning. Warnings are not errors; do not
@@ -652,7 +652,7 @@ the sole source-run script because it removes `dist` before compilation.
 
 ## Post-Phase-3 target — Editor core ⬜
 
-`docs/stacki-editor-core-plan.md` is the adopted, consolidated plan; it
+`docs/webstudio-editor-core-plan.md` is the adopted, consolidated plan; it
 supersedes `docs/diff-mapping-editor-core.md` (removed with the merge). Tracked
 item by item in `docs/editor-core-tracker.md`. Identity = a span mapped through
 one pure function `(lastKnownBytes, currentBytes, edit)`; the file is the
@@ -676,7 +676,7 @@ with **minimal fidelity** — the intent processor deletes that layer later
 ## Test-suite state
 
 - Gate green at last run: 150/150 (108.6s), exit 0. No quarantined tests remain.
-  The optional external-project corpus sweep still skips without `STACKI_CORPUS`.
+  The optional external-project corpus sweep still skips without `WEBSTUDIO_CORPUS`.
 - Contract suite: 160/160. Full-repository lint retains existing warnings and no
   errors; the new bridge, entry point, editor model, and release script have no warnings.
 - Healed out of quarantine during Phase 3 (verified two consecutive direct

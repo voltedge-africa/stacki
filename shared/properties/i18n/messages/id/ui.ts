@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': 'Hapus {label}',
   'ui.multiSelect.typeToFilter': '{label}: ketik untuk memfilter',
   'ui.open': 'Buka',
-  'ui.overrideNote.title': 'Dibuka di {owner}. Alt-klik untuk pemilih bawaan Stacki.',
+  'ui.overrideNote.title': 'Dibuka di {owner}. Alt-klik untuk pemilih bawaan Webstudio.',
   'ui.overrideNote.via': 'melalui {owner}',
   'ui.page.fallback': 'Halaman',
   'ui.page.home': 'Beranda',

@@ -164,7 +164,7 @@ test('stale intent, edit elsewhere: one of two identical cards is refused, not g
   assert.equal(againstCurrent(`${FOOTER}${CARD}${CARD}`).result, 'rejected: anchor-ambiguous');
   assert.equal(againstCurrent(`${HERO}${FOOTER}${CARD}<hr />\n${CARD}`).result, 'rejected: anchor-ambiguous');
   assert.equal(againstCurrent(`<main>\n  ${HERO}  ${FOOTER}  ${CARD}  ${CARD}</main>\n`).result, 'rejected: anchor-ambiguous');
-  // The first card retitled outside Stacki: the second card's bytes are now
+  // The first card retitled outside Webstudio: the second card's bytes are now
   // unique in the current file, but they were not in the authored one — the
   // same bytes arise from the second card retitled and the two swapped, and
   // step 10's seed 3005 removed the target beside its twin (below). Refused.
@@ -180,7 +180,7 @@ test('stale intent, the target itself in question: typed rejections, never anoth
   assert.equal(againstCurrent(`${HERO}${FOOTER}${CARD}`).result, 'rejected: anchor-ambiguous');
   // A third identical card: which two are the originals is a guess.
   assert.equal(againstCurrent(`${SIBLINGS}${CARD}`).result, 'rejected: anchor-ambiguous');
-  // Its title changed outside Stacki: the tag the edit lives in is gone.
+  // Its title changed outside Webstudio: the tag the edit lives in is gone.
   assert.equal(againstCurrent(`${HERO}${FOOTER}${CARD}<Card title="Ext" />\n`).result, 'rejected: anchor-moved');
   // An attribute added inside its name-to-last-attribute region.
   assert.equal(againstCurrent(`${HERO}${FOOTER}${CARD}<Card data-x="1" title="Old" />\n`).result, 'rejected: anchor-moved');

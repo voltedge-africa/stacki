@@ -1,6 +1,6 @@
 // Goal: a setup command is never a .cmd or .bat shim handed straight to the operating system (that is
 // `spawn EINVAL` on current Node, CVE-2024-27980). On Windows a shim becomes the JavaScript entry it runs,
-// under a real node.exe or Stacki's own binary; only when no entry exists does a quoted cmd.exe line run it,
+// under a real node.exe or Webstudio's own binary; only when no entry exists does a quoted cmd.exe line run it,
 // and that line is built from checked constants. Off Windows nothing changes.
 // Methodology: the pure resolver from dist/ with an injected platform, environment and in-memory file
 // system, so Windows behaviour is tested on any host. Paths are built with path.win32, never the host's path.
@@ -43,7 +43,7 @@ function windows(files: Readonly<Record<string, string>>, environment: Record<st
     platform,
     environment: { Path: 'C:\\Windows\\System32;C:\\Program Files\\nodejs', ...environment },
     home: 'C:\\Users\\Ada',
-    execPath: 'C:\\Program Files\\Stacki\\Stacki.exe',
+    execPath: 'C:\\Program Files\\Webstudio\\Webstudio.exe',
     fileSystem: fakeFileSystem(files),
   };
 }
@@ -130,7 +130,7 @@ test('opencode.cmd runs its extension-less entry as Node, so a PATH without node
   const entry = win.join(prefix, 'node_modules', 'opencode-ai', 'bin', 'opencode');
   const files = { [shim]: '"%_prog%"  "%dp0%\\node_modules\\opencode-ai\\bin\\opencode" %*', [entry]: '' };
   const result = resolveWindowsCommand({ command: 'opencode', args: ['acp'] }, windows(files, { Path: prefix }));
-  assert.equal(result.ok && result.value.command.command, 'C:\\Program Files\\Stacki\\Stacki.exe');
+  assert.equal(result.ok && result.value.command.command, 'C:\\Program Files\\Webstudio\\Webstudio.exe');
   assert.deepEqual(result.ok && result.value.command.args, [entry, 'acp']);
   assert.deepEqual(result.ok && result.value.environment, { ELECTRON_RUN_AS_NODE: '1' });
 });
@@ -155,10 +155,10 @@ test('a shim naming an .exe outside its own node_modules is not followed', () =>
   assert.equal(result.ok && result.value.command.argumentStyle, 'verbatim');
 });
 
-test('with no node.exe anywhere, Stacki’s own binary runs the entry as Node', () => {
+test('with no node.exe anywhere, Webstudio’s own binary runs the entry as Node', () => {
   const files = { [win.join(NODE_DIRECTORY, 'npm.cmd')]: '', [win.join(NODE_DIRECTORY, 'node_modules', 'npm', 'bin', 'npm-cli.js')]: '' };
   const result = resolveWindowsCommand({ command: 'npm.cmd', args: NPM_ARGS }, windows(files));
-  assert.equal(result.ok && result.value.command.command, 'C:\\Program Files\\Stacki\\Stacki.exe');
+  assert.equal(result.ok && result.value.command.command, 'C:\\Program Files\\Webstudio\\Webstudio.exe');
   assert.deepEqual(result.ok && result.value.environment, { ELECTRON_RUN_AS_NODE: '1' });
   assert.match(result.ok ? result.value.description : '', /^ELECTRON_RUN_AS_NODE=1 /);
 });

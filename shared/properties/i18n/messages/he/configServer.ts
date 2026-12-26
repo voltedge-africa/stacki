@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': 'בקשת האי השרת הגדולה ביותר',
   'configServer.islandBodySizeHelp': 'הכמות הגדולה ביותר של נתונים, בבייטים, שאי שרת רשאי להחזיר. ברירת המחדל היא 1 MB.',
   'configServer.open': 'פתיחת לשונית דפדפן',
-  'configServer.openHelp': 'פותח את הדפדפן כשהשרת של Astro עצמו מתחיל. התצוגה המקדימה של Stacki לא צריכה זאת.',
+  'configServer.openHelp': 'פותח את הדפדפן כשהשרת של Astro עצמו מתחיל. התצוגה המקדימה של Webstudio לא צריכה זאת.',
   'configServer.toolbarPlacement': 'מיקום סרגל הכלים',
   'configServer.toolbarPlacement.center': 'למטה במרכז',
   'configServer.toolbarPlacement.left': 'למטה משמאל',

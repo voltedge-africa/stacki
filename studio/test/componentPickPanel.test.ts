@@ -5,8 +5,8 @@
 // panel stays there, and an invalid request is refused. No suite covers the rendered menu, the row click or the writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerComponentRequest, endComponentRequest, followComponentPicks, requestComponent } from '../vendor/stacki/src/ui/componentPick';
-import { assetSwitchPresentation } from '../vendor/stacki/src/features/props/frontmatter/assetSwitch';
+import { answerComponentRequest, endComponentRequest, followComponentPicks, requestComponent } from '../vendor/webstudio/src/ui/componentPick';
+import { assetSwitchPresentation } from '../vendor/webstudio/src/features/props/frontmatter/assetSwitch';
 import type { Panel } from '../src/app/EditorRail';
 
 test('an image switch asks for the panel, which Studio answers with its Assets panel', () => {

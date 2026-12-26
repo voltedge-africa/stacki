@@ -1,4 +1,4 @@
-// Goal: Stacki Apps' `node.insert` in Studio becomes the quick insert's own
+// Goal: Webstudio Apps' `node.insert` in Studio becomes the quick insert's own
 // structural action, at the selection or at the place the app named, and a place
 // that cannot hold the node (or a tag Studio's insert contract lacks) is refused
 // with the reason instead of inserting somewhere else.
@@ -70,7 +70,7 @@ test('a place that cannot hold the node, an unknown anchor and a tag Studio lack
   assert.match(refused(planStudioInsert(page(), project, { item: div, place: { kind: 'after', anchor: 'n99' } })), /No element has that id/);
   assert.match(refused(planStudioInsert(page(), project, { item: div, place: { kind: 'inside', anchor: section, index: 5 } })), /past the anchor/);
   const custom = { kind: 'element', tag: 'my-widget', attributes: {} } as const;
-  assert.match(refused(planStudioInsert(page(), project, { item: custom, place: { kind: 'selection' } })), /Stacki Desktop/);
+  assert.match(refused(planStudioInsert(page(), project, { item: custom, place: { kind: 'selection' } })), /Webstudio Desktop/);
   const missing = { kind: 'component', name: 'Nope', props: {} } as const;
   assert.match(refused(planStudioInsert(page(), project, { item: missing, place: { kind: 'selection' } })), /no component named Nope/);
 });

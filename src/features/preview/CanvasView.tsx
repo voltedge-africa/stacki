@@ -20,7 +20,7 @@ interface CanvasBreakpoint {
   readonly viewportHeight: number;
 }
 // The all-breakpoints canvas draws Desktop at the project's Desktop frame width (90rem, 1440px, unless set in Settings: never a media
-// query) and every breakpoint at its width (`.stacki/breakpoints.json`), in the preview bar's order: the wider ones, Desktop, the narrower ones.
+// query) and every breakpoint at its width (`.webstudio/breakpoints.json`), in the preview bar's order: the wider ones, Desktop, the narrower ones.
 function canvasBreakpoints(resolved: readonly ResolvedBreakpoint[], desktopFramePx: number, translate: Translator): readonly CanvasBreakpoint[] {
   const frames: CanvasBreakpoint[] = [];
   for (const device of barDevices(resolved)) {

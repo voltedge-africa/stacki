@@ -2,7 +2,7 @@
 import { record } from '../core/boundary';
 import { LIMITS, PLATFORM_LIMITS } from '../core/limits';
 
-// Every page of any site can be ordered: both bounds are the platform's, not Stacki's (AGENTS.md rule 11).
+// Every page of any site can be ordered: both bounds are the platform's, not Webstudio's (AGENTS.md rule 11).
 export const PAGE_ORDER_LIMITS = { entriesMax: PLATFORM_LIMITS.arrayLengthMax, pathCharsMax: LIMITS.ipcPathCharsMax } as const;
 export interface PageOrder {
   readonly version: 1;

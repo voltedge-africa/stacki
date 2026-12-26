@@ -4,7 +4,7 @@
 //
 //   node scripts/reports/resourceReport.mts [--app=<app folder>] [--display=<:n>|private] [--runs=<n>] [--json=<file>]
 //
-//   --app            the packaged app folder (the one holding app.json). Default: release/desktop/stacki-<version>-<system>,
+//   --app            the packaged app folder (the one holding app.json). Default: release/desktop/webstudio-<version>-<system>,
 //                    which `bun run app:package` makes.
 //   --display        the X display the window goes to. Default: $DISPLAY; `private` starts an Xvfb of the report's own,
 //                    which draws without a graphics card, so its memory figures differ from a person's screen.
@@ -109,7 +109,7 @@ function readOptions(argv: readonly string[]): Options {
 function defaultAppFolder(): string {
   const manifest: unknown = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const version = isRecord(manifest) && typeof manifest['version'] === 'string' ? manifest['version'] : '0.0.0';
-  return path.join(ROOT, 'release', 'desktop', `stacki-${version}-${process.platform}-${process.arch}`);
+  return path.join(ROOT, 'release', 'desktop', `webstudio-${version}-${process.platform}-${process.arch}`);
 }
 
 /** A port nobody listens on now, for the page's inspector. */
@@ -222,7 +222,7 @@ async function main(): Promise<number> {
     throw new UsageError(`Not installed: ${missing.join(', ')} (the package x11-utils has both).`);
   }
   const app = requireAppFolder(options.appFolder);
-  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-resource-'));
+  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-resource-'));
   let privateDisplay: PrivateDisplay | undefined = undefined;
   const runs: { readonly result: SessionResult; readonly verdicts: readonly LimitVerdict[] }[] = [];
   try {

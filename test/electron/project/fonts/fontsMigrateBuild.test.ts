@@ -57,7 +57,7 @@ test('a hand-written @font-face family moved to Astro fonts builds, served from 
     context.skip('Astro or the Inter fixture is not installed');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-migrate-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-migrate-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = site(parent);
   const service = testFontService({ port: plainFontPort });
@@ -90,7 +90,7 @@ test('a moved Google link passes Astro’s own font schema', async (context) => 
     context.skip('Astro or the Inter fixture is not installed');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-migrate-schema-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-migrate-schema-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = site(parent);
   const service = testFontService({ port: plainFontPort });

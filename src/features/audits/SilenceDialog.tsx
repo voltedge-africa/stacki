@@ -1,7 +1,7 @@
 // Silencing a warning, in plain words (docs/audits.md, "Silencing"): how far it reaches (just this spot, this whole
-// file, or this rule everywhere), an optional reason, and what will be written, then Silence. One dialog for Stacki's
+// file, or this rule everywhere), an optional reason, and what will be written, then Silence. One dialog for Webstudio's
 // own checks and for the project's tools: the caller names each choice and says whether it can be had, and draws what
-// it would write (a tool's comment as a highlighted diff; nothing for Stacki's own list). A choice that cannot be had
+// it would write (a tool's comment as a highlighted diff; nothing for Webstudio's own list). A choice that cannot be had
 // stays in place, dimmed, with why in its tooltip, so the person sees what exists and why it is not offered here.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';

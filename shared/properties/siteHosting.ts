@@ -1,7 +1,7 @@
 // The Site settings screen's Hosting rows: the site's hosting mode (astro.config `output`) and its server adapter,
 // changed after a review, never in place. A change is planned from disk (the config's text before and after, the
 // package it installs or may remove, and the pages it affects) and written as one undo step only when the person
-// confirms it. Astro 7 semantics: `output: 'static'` (the default, so Stacki writes it by taking `output` out)
+// confirms it. Astro 7 semantics: `output: 'static'` (the default, so Webstudio writes it by taking `output` out)
 // builds every page once unless a page says `prerender = false`; `output: 'server'` builds every page on each visit
 // unless a page says `prerender = true`; either way a page built on each visit needs an adapter.
 //
@@ -93,7 +93,7 @@ export interface HostingApplied {
   readonly packageRemoved: boolean;
 }
 
-/** The adapter a package is, when it is one Stacki can install and write. */
+/** The adapter a package is, when it is one Webstudio can install and write. */
 export function adapterOfPackage(packageName: string): RenderingAdapter | undefined {
   return RENDERING_ADAPTERS.find((adapter) => ADAPTER_PACKAGES[adapter].packageName === packageName);
 }

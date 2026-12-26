@@ -40,7 +40,7 @@ Measured 2026-12-03 and 04 on an M-series MacBook Pro under normal background lo
 2. **The dev server: compile and HMR, then the page render (SSR).** From the file written to the canvas
    starting its fetch: 350 ms on the large page at full speed (700 to 900 ms with background QoS); the SSR fetch
    itself: 490 to 850 ms (2.4 s with background QoS). This is Astro compiling an 85 KB page and rendering
-   3,700 elements; most of it is not Stacki's code.
+   3,700 elements; most of it is not Webstudio's code.
 3. **Main's reply parse blocking the dev server's touch.** `page:edit` started `/__avb/touch` and then
    parsed the whole page synchronously for its reply; Node writes a fetch only once the loop turns, so the
    compile began only after the parse (the handler's 40 ms on the large page, more on a slow core).
@@ -122,7 +122,7 @@ What it means:
 ## Panel redraws
 
 **Measured with** `editLatency.js --renders`: a React Profiler around each panel (`src/lib/renderTrace.tsx`, on only
-when `stacki.trace` names `renders`) records every commit in the panel's subtree and React's time in it, from the
+when `webstudio.trace` names `renders`) records every commit in the panel's subtree and React's time in it, from the
 input until the edit is quiet. Four runs per action and setting; p50 / p95 of React time per edit, with the panel's
 commits per edit (p50) in brackets. Before is `2fd300943` (the probe alone), after is `e29523593`, both through
 `--renderer-revision`, so each side is one tree. *Whole editor* is every commit under the editor shell; the panels are

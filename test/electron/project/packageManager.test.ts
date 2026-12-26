@@ -1,5 +1,5 @@
 // Goal: a project's package manager comes from package.json's packageManager field when it
-// names one Stacki runs, then from its lockfile, then npm; each installs with its own command.
+// names one Webstudio runs, then from its lockfile, then npm; each installs with its own command.
 // A new site is created only with a manager from the tested list, at the IPC boundary too.
 // Method: parse valid, versioned, unknown, malformed and oversized fields, then detect inside
 // temporary project folders that combine fields and lockfiles, and pin each install command.
@@ -30,7 +30,7 @@ const starter = (packageManager: string | undefined) => ({
 });
 
 async function project(context: TestContext, files: Readonly<Record<string, string>>) {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-package-manager-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-package-manager-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await writeFile(path.join(root, 'package-lock.json'), '{}');
   const directory = path.join(root, 'project');

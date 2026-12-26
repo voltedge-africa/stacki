@@ -89,7 +89,7 @@ export function canonicalToolName(typed: string): string {
 /**
  * What a tool, known or not, can do to the project. A scoped rule (`Bash(git status:*)`) carries the risk of the tool
  * it scopes, so a custom chip that runs commands still wears the caution mark; any other name (an MCP tool) is unknown
- * to Stacki and wears none.
+ * to Webstudio and wears none.
  */
 export function toolRisk(name: string): ToolRisk {
   const open = name.indexOf('(');

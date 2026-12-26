@@ -59,7 +59,7 @@ export async function startApi(context: { onTestFinished: (run: () => void | Pro
     switch (url.pathname) {
       case '/v1/products':
         if (!bearer) {
-          // A real API often echoes what it was sent; Stacki must not repeat it.
+          // A real API often echoes what it was sent; Webstudio must not repeat it.
           send(response, 401, JSON.stringify({ error: 'bad key', got: request.headers['authorization'] ?? '' }));
           return;
         }
@@ -110,7 +110,7 @@ export async function startApi(context: { onTestFinished: (run: () => void | Pro
 
 /** A throwaway Astro 7 project with one glob collection and, optionally, a `.env.example`. */
 export function makeProject(options: { readonly envExample?: boolean } = {}): string {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rest-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rest-')));
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
     'astro.config.mjs': 'export default {};\n',

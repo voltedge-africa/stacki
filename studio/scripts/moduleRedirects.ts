@@ -18,14 +18,14 @@ export type ModuleRedirects = ReadonlyMap<string, string>;
 const SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"\n]+)\2/g;
 const SOURCE_EXTENSION = /\.(?:tsx?|mts|jsx?|mjs)$/;
 
-/** The key a vendored path is stored under: posix, relative to vendor/stacki, no extension. */
+/** The key a vendored path is stored under: posix, relative to vendor/webstudio, no extension. */
 export function moduleRedirectKey(file: string): string {
   return file.replace(SOURCE_EXTENSION, '');
 }
 
 /**
  * Builds the redirects from the `modules` map: each key is an inventory path (relative to
- * vendor/stacki), each value a path relative to the Studio folder.
+ * vendor/webstudio), each value a path relative to the Studio folder.
  */
 export function moduleRedirects(modules: Readonly<Record<string, string>>, studio: string): ModuleRedirects {
   const redirects = new Map<string, string>();
@@ -41,7 +41,7 @@ export function moduleRedirects(modules: Readonly<Record<string, string>>, studi
 
 /**
  * Rewrites every relative specifier in `text` (the vendored file `file`, a path relative to
- * vendor/stacki) that names a replaced entry, to a relative specifier for Studio's module. The
+ * vendor/webstudio) that names a replaced entry, to a relative specifier for Studio's module. The
  * specifier is resolved against the file's folder, so `./appsBridge`, `../ipc/appsBridge` and
  * `../ipc/appsBridge.ts` all match; anything else is left exactly as written.
  */

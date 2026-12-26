@@ -1,7 +1,7 @@
 // Goal: the Instructions panel's contract sorts every Markdown path into the
 // section its agents expect (skills, rules, docs), reads a skill's frontmatter
 // only when it names the skill and says what it is for, splits frontmatter
-// without moving a byte, and keeps `.stacki/instructions.json` bounded and
+// without moving a byte, and keeps `.webstudio/instructions.json` bounded and
 // anchored: a hidden path hides itself and everything below it and nothing else,
 // and a pattern reaches as far as its `*` and `**` say.
 // Method: table tests over paths, parsed frontmatter values and settings files:
@@ -236,7 +236,7 @@ test('adding and removing hidden paths round-trips through the file', () => {
 });
 
 test('the settings are a project metadata kind validated at the same boundary', () => {
-  assert.equal(METADATA_FILES.instructions, '.stacki/instructions.json');
+  assert.equal(METADATA_FILES.instructions, '.webstudio/instructions.json');
   assert.equal(metadataKind('instructions'), 'instructions');
   validateMetadata('instructions', instructionSettingsSource({ version: 1, hidden: ['a'] }));
   assert.throws(() => validateMetadata('instructions', '{"version":1,"hidden":["../a"]}'), /stays inside/);

@@ -23,7 +23,7 @@
 // admin, whether an action is running, the project and the panel's actions. A
 // component owns its hooks, which is why a slot renders a component rather than
 // computing rows itself. The services slot lists what an app reaches outside
-// Stacki and the review slot shows a folder app's secret scan (AppFolderRows.tsx).
+// Webstudio and the review slot shows a folder app's secret scan (AppFolderRows.tsx).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { appAuthorLogin, type AppSummary } from '../../../shared/properties/apps';
@@ -316,9 +316,9 @@ function AboutSection({ app, place }: AppDetailsContext) {
             <ListedLatest version={place.listedVersion} repository={appRepository(app, place)} />
           </AppDetailsItem>
         )}
-        {manifest.stackiVersionMin !== undefined && (
+        {manifest.webstudioVersionMin !== undefined && (
           <AppDetailsItem label={translate('apps.about.needs')} hint={translate('apps.about.needsHint')}>
-            {translate('apps.about.needsVersion', { version: manifest.stackiVersionMin })}
+            {translate('apps.about.needsVersion', { version: manifest.webstudioVersionMin })}
           </AppDetailsItem>
         )}
         <AppDetailsItem label={translate('apps.about.storedIn')} hint={explained}>

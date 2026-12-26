@@ -80,7 +80,7 @@ export interface UseSpot {
 export interface UseFile {
   /** Project-relative, with `/` separators. */
   readonly path: string;
-  /** Empty when the file says the name somewhere Stacki does not point at (a config read as a tree). */
+  /** Empty when the file says the name somewhere Webstudio does not point at (a config read as a tree). */
   readonly spots: readonly UseSpot[];
 }
 
@@ -114,7 +114,7 @@ export interface PackageRow {
   readonly parts: readonly PackagePart[];
   readonly warnings: readonly PackageWarning[];
   readonly latest: LatestState;
-  /** An Astro integration: Stacki's own list, or the package says so. */
+  /** An Astro integration: Webstudio's own list, or the package says so. */
   readonly integration: boolean;
 }
 

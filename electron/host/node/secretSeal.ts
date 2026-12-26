@@ -1,4 +1,4 @@
-// Sealing the secrets Stacki keeps on this computer (CMS and media keys, deploy links, the Claude key, app settings):
+// Sealing the secrets Webstudio keeps on this computer (CMS and media keys, deploy links, the Claude key, app settings):
 // Electron's `safeStorage` without Electron.
 //
 // One random 256-bit key per person, made at the first run, seals every value with AES-256-GCM. The key is kept by
@@ -211,7 +211,7 @@ function sealBytes(key: Buffer, text: string): Buffer {
 
 // A value that does not open throws, as `safeStorage.decryptString` does: every store catches it.
 function openBytes(key: Buffer, data: Buffer): string {
-  if (sealedFormat(data) !== 'stacki') {
+  if (sealedFormat(data) !== 'webstudio') {
     throw new Error(hostWords('error.server.secretVersion'));
   }
   const header = data.subarray(0, HEADER_BYTES);
@@ -231,10 +231,10 @@ const DPAPI_START = Buffer.from('01000000d08c9ddf', 'hex');
  * Who sealed a value, given its bytes or the base64 the stores keep. `electron` is one from before the app left
  * Electron, which only the person can replace, by connecting again.
  */
-export function sealedFormat(sealed: Buffer | string): 'stacki' | 'electron' | 'unknown' {
+export function sealedFormat(sealed: Buffer | string): 'webstudio' | 'electron' | 'unknown' {
   const data = typeof sealed === 'string' ? Buffer.from(sealed, 'base64') : sealed;
   if (data.length >= OVERHEAD_BYTES && data.subarray(0, MAGIC.length).equals(MAGIC)) {
-    return 'stacki';
+    return 'webstudio';
   }
   // Chromium's OSCrypt marks its values `v10`, `v11`, and later numbers for later key providers.
   if (/^v\d\d/.test(data.subarray(0, 3).toString('latin1')) || data.subarray(0, DPAPI_START.length).equals(DPAPI_START)) {

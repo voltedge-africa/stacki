@@ -12,8 +12,8 @@ import type { FetchTarget } from '../../../shared/properties/safeFetch/fetchTarg
 import { problemOfNetworkError } from './networkErrors';
 import { SAFE_FETCH_LIMITS } from './safeFetchLimits';
 
-/** Says it is Stacki and nothing about the person, the project or the machine. */
-export const SAFE_FETCH_USER_AGENT = 'Stacki (+https://stacki.build)';
+/** Says it is Webstudio and nothing about the person, the project or the machine. */
+export const SAFE_FETCH_USER_AGENT = 'Webstudio (+https://stacki.build)';
 const ACCEPT_ENCODING = 'gzip, deflate, br';
 
 /** The headers of one hop: fixed ones first, then the caller's secrets (already checked for names and values). */

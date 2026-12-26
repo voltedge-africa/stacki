@@ -17,7 +17,7 @@ import { parsePageDiskRead, parsePageEditResult, type PageDiskRead } from '#dist
 import type { PageNode } from '#dist/shared/page/pageNode.js';
 import { LIMITS } from '#dist/shared/core/limits.js';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-invalid-placement-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-invalid-placement-'));
 fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
 fs.mkdirSync(path.join(root, 'user'));
 fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

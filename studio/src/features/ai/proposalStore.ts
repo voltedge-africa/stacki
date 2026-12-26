@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { aiConfiguration, propose, proposedSource, type Proposal } from './agent';
 import type { createRooms } from '../collaboration/rooms';
 import { changeFiles } from '../project/changeFiles';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { assertRoleWrite } from '../roles/writeRules';
 import { record, sourcePath, string } from '../../shared/validation';
 

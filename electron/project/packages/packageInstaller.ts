@@ -1,4 +1,4 @@
-// The one safe way Stacki changes a project's packages: the Packages screen, and the sitemap and robots.txt setup
+// The one safe way Webstudio changes a project's packages: the Packages screen, and the sitemap and robots.txt setup
 // (plan 4.2 found the sitemap installer restored package.json and the lockfiles but neither the installed files nor
 // turned install scripts off). A run:
 //
@@ -112,7 +112,7 @@ export function changedSince(snapshot: Snapshot): readonly string[] {
 }
 
 function writeAtomically(file: string, bytes: Buffer): void {
-  const temporary = `${file}.stacki-${randomUUID()}.tmp`;
+  const temporary = `${file}.webstudio-${randomUUID()}.tmp`;
   try {
     const mode = fs.existsSync(file) ? fs.statSync(file).mode : undefined;
     fs.writeFileSync(temporary, bytes, { flag: 'wx', ...(mode === undefined ? {} : { mode }) });

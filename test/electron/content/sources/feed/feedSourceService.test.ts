@@ -5,7 +5,7 @@
 // fetch time, Refresh (rows rewritten, the dev server asked to reload only the feed loader, the 30 s limit, a failed
 // fetch keeping the last good rows), replacing the link, removing the source, and Studio's server, which has no
 // network: it lists the snapshot's posts and refuses every fetch in words.
-// Method: throwaway projects whose node_modules link Studio's real astro and rolldown, read by Stacki's real content
+// Method: throwaway projects whose node_modules link Studio's real astro and rolldown, read by Webstudio's real content
 // config reader. "The internet" is a local HTTPS server with a throwaway CA, reached through safeFetch's test seams
 // (test/helpers/safeFetchServer.ts): names resolve from a table, every checked public address dials the local server.
 // No case touches the network. Without Studio's dependencies the checks skip and say why.
@@ -65,7 +65,7 @@ afterAll(() => {
 });
 
 function project(): string {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-feed-source-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-feed-source-')));
   projects.push(directory);
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
@@ -256,12 +256,12 @@ test('add, list, refresh, replace, remove, with undo: a feed source end to end',
     plan.files.map((file) => [file.path, file.action]),
     [
       ['src/content.config.ts', 'change'],
-      ['src/loaders/stacki-feed.ts', 'create'],
+      ['src/loaders/webstudio-feed.ts', 'create'],
       ['src/data/news.snapshot.json', 'create'],
     ],
   );
   const config = plan.files[0]?.text ?? '';
-  assert.match(config, /import \{ feedLoader \} from '\.\/loaders\/stacki-feed';/);
+  assert.match(config, /import \{ feedLoader \} from '\.\/loaders\/webstudio-feed';/);
   assert.match(
     config,
     /loader: feedLoader\(\{ url: 'https:\/\/news\.example\.com:\d+\/feed\.xml', itemsMax: 2, idFrom: 'link', snapshot: 'src\/data\/news\.snapshot\.json' \}\),/,
@@ -271,7 +271,7 @@ test('add, list, refresh, replace, remove, with undo: a feed source end to end',
   // The feed changes after the review: the plan the person saw (the kept read) is what lands.
   web.setTitles(['Changed']);
   const step = parseSourceStep(await service.feedEdit({ kind: 'add', spec, revision: plan.revision }));
-  assert.equal(read(projectPath, 'src/loaders/stacki-feed.ts'), FEED_LOADER_TEXT);
+  assert.equal(read(projectPath, 'src/loaders/webstudio-feed.ts'), FEED_LOADER_TEXT);
   const snapshot: unknown = JSON.parse(read(projectPath, 'src/data/news.snapshot.json') ?? '{}');
   const items: unknown = typeof snapshot === 'object' && snapshot !== null ? Reflect.get(snapshot, 'items') : undefined;
   assert.ok(Array.isArray(items));
@@ -295,7 +295,7 @@ test('add, list, refresh, replace, remove, with undo: a feed source end to end',
   web.tick(31_000);
   const refreshed = parseFeedRefreshAnswer(await service.feedEdit({ kind: 'refresh', collection: 'news' }));
   assert.equal(refreshed.itemCount, 1);
-  assert.deepEqual(web.dev.at(-1), ['stacki-feed']);
+  assert.deepEqual(web.dev.at(-1), ['webstudio-feed']);
   assert.match(await refusal(() => service.feedEdit({ kind: 'refresh', collection: 'news' })), /Try again in \d+ seconds/);
   assert.deepEqual(
     parseRemoteDocumentList(await service.documents('news')).documents.map((document) => document.title),
@@ -334,21 +334,21 @@ test('add, list, refresh, replace, remove, with undo: a feed source end to end',
     removePlan.files.map((file) => [file.path, file.action]),
     [
       ['src/content.config.ts', 'change'],
-      ['src/loaders/stacki-feed.ts', 'remove'],
+      ['src/loaders/webstudio-feed.ts', 'remove'],
       ['src/data/news.snapshot.json', 'remove'],
     ],
   );
   const removed = parseSourceStep(await service.sourceRemove('news', removePlan.revision));
   assert.equal(read(projectPath, 'src/content.config.ts'), CONFIG);
-  assert.equal(read(projectPath, 'src/loaders/stacki-feed.ts'), undefined);
+  assert.equal(read(projectPath, 'src/loaders/webstudio-feed.ts'), undefined);
   await service.sourceRevert(removed.undo, 'undo');
-  assert.equal(read(projectPath, 'src/loaders/stacki-feed.ts'), FEED_LOADER_TEXT);
+  assert.equal(read(projectPath, 'src/loaders/webstudio-feed.ts'), FEED_LOADER_TEXT);
   // Undo of the add itself takes the source out again.
   await service.sourceRevert(removed.undo, 'redo');
   await assert.rejects(service.sourceRevert(step.undo, 'undo'), 'an add whose files moved on since is not undone blindly');
 });
 
-test('no snapshot: the rows live in Stacki’s preview cache, and the config names no snapshot', realOnly, async (context) => {
+test('no snapshot: the rows live in Webstudio’s preview cache, and the config names no snapshot', realOnly, async (context) => {
   forgetFeedReads();
   const web = await internet(context);
   const projectPath = project();
@@ -362,7 +362,7 @@ test('no snapshot: the rows live in Stacki’s preview cache, and the config nam
   }
   assert.doesNotMatch(plan.files[0]?.text ?? '', /snapshot/);
   await service.feedEdit({ kind: 'add', spec, revision: plan.revision });
-  assert.ok(read(projectPath, '.stacki/preview/sources/news.json') !== undefined);
+  assert.ok(read(projectPath, '.webstudio/preview/sources/news.json') !== undefined);
   assert.equal(read(projectPath, 'src/data/news.snapshot.json'), undefined);
   assert.equal(parseRemoteDocumentList(await service.documents('news')).documents.length, 3);
 });
@@ -385,6 +385,6 @@ test('Studio’s server has no network: it lists the snapshot and refuses every 
     () => studio.feedRead({ kind: 'preview', preview: { url, idFrom: undefined } }),
     () => studio.feedEdit({ kind: 'refresh', collection: 'news' }),
   ]) {
-    assert.match(await refusal(run), /Works in Stacki Desktop/);
+    assert.match(await refusal(run), /Works in Webstudio Desktop/);
   }
 });

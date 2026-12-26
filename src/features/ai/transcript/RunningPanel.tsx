@@ -8,7 +8,7 @@
 //
 // The panel lives in the chat column, not a portal: the transcript scrolls under it and it stays open. Escape or a
 // press outside closes it (Popup), and the chip toggles it. Its only control that acts is "Stop all", at the top, which
-// stops the whole turn; no row has a Stop of its own because the adapters cannot stop one subagent for Stacki
+// stops the whole turn; no row has a Stop of its own because the adapters cannot stop one subagent for Webstudio
 // (runningWork.ts says why), and a button that only pretended would be worse than none. Once pressed it reads
 // "Stopping…" and waits, disabled, until what it stopped has ended; a stop that never reached the agent is a toast.
 import { memo, useId, useMemo, useRef, useState } from 'react';

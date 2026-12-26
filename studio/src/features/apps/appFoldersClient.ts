@@ -3,11 +3,11 @@
 // through scripts/shared-source.json), over HTTP to the Studio server
 // (appsServer.ts). The editor has no file watcher of its own, so it polls the
 // folder's stamps every `pollMs` while something listens and compares them, as
-// Desktop's watcher does (vendor/stacki/electron/project/appsWatcher.ts). Like
+// Desktop's watcher does (vendor/webstudio/electron/project/appsWatcher.ts). Like
 // the watcher, it waits for the folder to settle: a change is announced on the
 // first poll that reads the same as the one before it, so an agent writing a
 // bundle across several polls makes one notice, naming every folder that moved.
-import { parseAppsResult, type AppsResult } from '../../../vendor/stacki/shared/properties/apps';
+import { parseAppsResult, type AppsResult } from '../../../vendor/webstudio/shared/properties/apps';
 import {
   APP_FOLDER_LIMITS,
   changedAppFolders,
@@ -16,7 +16,7 @@ import {
   type AppFolderBroken,
   type AppFolderStamps,
   type AppFoldersChange,
-} from '../../../vendor/stacki/shared/properties/appFolders';
+} from '../../../vendor/webstudio/shared/properties/appFolders';
 import { request } from '../project/projectClient';
 
 /** A browser cannot show a folder in the file manager. */
@@ -40,7 +40,7 @@ export interface AppFolderPollState {
   latest: AppFolderStamps | undefined;
 }
 
-/** Hears `.stacki/apps/` change; one poll serves every listener, and stops with the last. */
+/** Hears `.webstudio/apps/` change; one poll serves every listener, and stops with the last. */
 export function onAppFoldersChanged(_projectPath: string, listener: (change: AppFoldersChange) => void): () => void {
   listeners.add(listener);
   if (poll === undefined) {

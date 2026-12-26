@@ -169,7 +169,7 @@ export function marketplaceSubmitRoute(
 }
 
 /**
- * Two sections: "Your GitHub apps" (the account's `stacki-app` repositories, as
+ * Two sections: "Your GitHub apps" (the account's `webstudio-app` repositories, as
  * the Load chooser lists them, with a pasted repository's Use row first) and
  * "Uploaded to this project" (apps installed from a file). Typing filters both.
  */

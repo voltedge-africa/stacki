@@ -5,7 +5,7 @@
 // every rule; and hold every locale to a label for the group and each grantable CLI feature.
 import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
-import { CLI_ACCESS_FEATURES, cliFeatureAllowed } from '#dist/shared/properties/cli/stackiFeatures.js';
+import { CLI_ACCESS_FEATURES, cliFeatureAllowed } from '#dist/shared/properties/cli/webstudioFeatures.js';
 import {
   ACCESS_FEATURES,
   ACCESS_GROUPS,

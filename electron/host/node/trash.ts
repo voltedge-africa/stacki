@@ -128,7 +128,7 @@ async function moveWithFinder(item: string, found: fs.Stats, host: TrashHost): P
   if (moved.ok) {
     return moved;
   }
-  // Finder is not there to ask (a login over SSH), or the person has not allowed Stacki to control it.
+  // Finder is not there to ask (a login over SSH), or the person has not allowed Webstudio to control it.
   return runAndConfirm(item, foundation, host.run);
 }
 
@@ -159,7 +159,7 @@ function isRefusal(printed: string): printed is keyof typeof REFUSALS {
 // SHFileOperation, which Microsoft.VisualBasic calls, deletes for good without a word where there is no recycle bin or
 // the item is larger than it. So the script first asks what kind of drive this is and what its bin is set to take.
 const RECYCLE_SCRIPT = [
-  '$item = $env:STACKI_TRASH_ITEM',
+  '$item = $env:WEBSTUDIO_TRASH_ITEM',
   `function Refuse($why) { [Console]::Error.WriteLine($why); exit ${NO_BIN_EXIT_CODE} }`,
   '$root = [IO.Path]::GetPathRoot($item)',
   "if ($root -notmatch '^[A-Za-z]:') { Refuse 'network-folder' }",
@@ -178,7 +178,7 @@ const RECYCLE_SCRIPT = [
 
 function moveToRecycleBin(item: string, host: TrashHost): Promise<TrashResult> {
   const program = powerShellCommand(RECYCLE_SCRIPT);
-  return runAndConfirm(item, { ...program, environment: { STACKI_TRASH_ITEM: item }, timeoutMs: LIMITS.commandMs }, host.run);
+  return runAndConfirm(item, { ...program, environment: { WEBSTUDIO_TRASH_ITEM: item }, timeoutMs: LIMITS.commandMs }, host.run);
 }
 
 // ───────────────────────────── Both ─────────────────────────────

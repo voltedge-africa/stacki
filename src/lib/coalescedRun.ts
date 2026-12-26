@@ -34,7 +34,7 @@ export function createCoalescedRun<T>(run: () => Promise<T>): CoalescedRun<T> {
   const phaseTag = (): Phase<T>['tag'] => phase.tag;
   // A run starts the next one from its settled promise's callback, not from the stack:
   // each run starts on its own microtask, and at most one run waits.
-  // eslint-disable-next-line stacki/bounded-recursion -- promise re-entry, not recursion
+  // eslint-disable-next-line webstudio/bounded-recursion -- promise re-entry, not recursion
   const start = (answer: Waiting<T>, at: 'microtask' | 'now' = 'microtask'): void => {
     phase = { tag: 'running', waiting: undefined };
     // 'now' runs the run's synchronous part here: a save whose request must leave before a long

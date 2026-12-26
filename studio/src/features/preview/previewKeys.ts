@@ -1,7 +1,7 @@
 import { record } from '../../shared/validation';
-import { railActionOf } from '../../../vendor/stacki/src/app/railShortcuts';
-import { isReservedShortcut, shortcutOfPress } from '../../../vendor/stacki/shared/properties/appShortcuts';
-import { historyStepOfPress, parseKeyPress, type HistoryStep } from '../../../vendor/stacki/shared/properties/keyPress';
+import { railActionOf } from '../../../vendor/webstudio/src/app/railShortcuts';
+import { isReservedShortcut, shortcutOfPress } from '../../../vendor/webstudio/shared/properties/appShortcuts';
+import { historyStepOfPress, parseKeyPress, type HistoryStep } from '../../../vendor/webstudio/shared/properties/keyPress';
 const keys = new Set([
   'z',
   'y',
@@ -41,7 +41,7 @@ export function forwardPreviewKeys(post: (message: unknown) => void, interactive
   // The app command range (APP_RESERVED_SHORTCUTS, ⌘⌥⇧1 to 9), as Desktop's canvas forwards it
   // (frameDesign.ts forwardShortcut): the editor's own listener (AppsHost.tsx) never sees a key
   // pressed in here, so an app's command would not run while the canvas has focus. Forwarded in
-  // both canvas modes and from fields, as Desktop does: no Stacki shortcut or typed text uses it.
+  // both canvas modes and from fields, as Desktop does: no Webstudio shortcut or typed text uses it.
   // The message is Desktop's, so one parser (previewMessages.ts) reads it in both editors.
   window.addEventListener(
     'keydown',

@@ -34,7 +34,7 @@ export async function publishGitProject(projectPath: string, request: PublishReq
   assert(Number.isSafeInteger(state.value.ahead), 'Git publish: ahead count must be an integer');
   if (state.value.dirty || state.value.branch === '(no commits yet)') {
     request.onStep(translate('git.publish.step.committing'));
-    const committed = await commitGitChanges(projectPath, 'Initial commit from Stacki');
+    const committed = await commitGitChanges(projectPath, 'Initial commit from Webstudio');
     if (!committed.ok) {
       return committed;
     }

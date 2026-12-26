@@ -1,17 +1,17 @@
 import { studioTranslate, studioTranslateRef } from '../../shared/studioTranslate';
-import { parseOptionalMessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
-import { parseRenameFolders } from '../../../vendor/stacki/shared/properties/pageRenameConflicts';
+import { parseOptionalMessageRef } from '../../../vendor/webstudio/shared/core/i18n/messageReference';
+import { parseRenameFolders } from '../../../vendor/webstudio/shared/properties/pageRenameConflicts';
 import { parseWorkspaceId } from '../../shared/workspaceIdentity';
-import { parseScanPages, type ScanPage } from '../../../vendor/stacki/shared/properties/projectScan';
-import { parseProjectRendering, type ProjectRendering } from '../../../vendor/stacki/shared/properties/pageRendering';
+import { parseScanPages, type ScanPage } from '../../../vendor/webstudio/shared/properties/projectScan';
+import { parseProjectRendering, type ProjectRendering } from '../../../vendor/webstudio/shared/properties/pageRendering';
 import { parseNumericBindings, type NumericStyleBinding } from '../preview/numericStyleProtocol';
 import { responseError, StudioRequestError } from './responseError';
-import { parseField, type PropField } from '../../../vendor/stacki/shared/properties/propSchema';
+import { parseField, type PropField } from '../../../vendor/webstudio/shared/properties/propSchema';
 import { beginOperation } from '../session/activity';
 import { record, string } from '../../shared/validation';
-import { componentFile } from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { parseComponentOrigin, type ComponentOrigin } from '../../../vendor/stacki/shared/properties/componentSources';
-import { parseLengthUnit, type LengthUnit } from '../../../vendor/stacki/shared/properties/lengthUnit';
+import { componentFile } from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { parseComponentOrigin, type ComponentOrigin } from '../../../vendor/webstudio/shared/properties/componentSources';
+import { parseLengthUnit, type LengthUnit } from '../../../vendor/webstudio/shared/properties/lengthUnit';
 
 export interface Component {
   readonly origin?: ComponentOrigin;
@@ -20,7 +20,7 @@ export interface Component {
   readonly renderTag?: { readonly tag?: string; readonly prop?: string };
   readonly file: string;
   readonly name: string;
-  /** In one of the project's layout folders (.stacki/folders.json; by default src/layouts). */
+  /** In one of the project's layout folders (.webstudio/folders.json; by default src/layouts). */
   readonly isLayout?: true;
   /** The Components panel group, when the project chose its component folders. */
   readonly folder?: string;
@@ -214,4 +214,4 @@ export function routeFor(file: string) {
     .replace(/(^|\/)index$/, '');
   return '/' + relative;
 }
-import { isDefaultsCanvas, defaultsCanvasRoute } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isDefaultsCanvas, defaultsCanvasRoute } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';

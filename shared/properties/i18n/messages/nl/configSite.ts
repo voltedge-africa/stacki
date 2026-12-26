@@ -27,7 +27,7 @@ export const messages = {
   'configSite.publicDirHelp': 'Bestanden hierin worden ongewijzigd naar de site gekopieerd, zoals favicon.ico of robots.txt.',
   'configSite.redirectsHelp': 'Adressen die bezoekers doorsturen naar andere pagina’s.',
   'configSite.root': 'Projectmap',
-  'configSite.rootHelp': 'De map die Astro als het project beschouwt. Stacki opent het project vanuit zijn eigen map.',
+  'configSite.rootHelp': 'De map die Astro als het project beschouwt. Webstudio opent het project vanuit zijn eigen map.',
   'configSite.scopedStyleStrategy': 'Methode voor componentstijlen',
   'configSite.scopedStyleStrategy.attribute': 'Data-attributen',
   'configSite.scopedStyleStrategy.class': 'Klassenamen',

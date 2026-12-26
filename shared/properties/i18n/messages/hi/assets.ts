@@ -41,7 +41,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Bunny से कनेक्ट करें',
   'assets.connect.bunny.choose': 'स्टोरेज ज़ोन',
   'assets.connect.bunny.explain':
-    'अपनी खाता API कुंजी चिपकाएँ: Stacki इससे आपके स्टोरेज ज़ोन ढूँढता है, फिर केवल चुने हुए ज़ोन का स्टोरेज पासवर्ड एन्क्रिप्ट करके रखता है। खाता कुंजी नहीं रखी जाती।',
+    'अपनी खाता API कुंजी चिपकाएँ: Webstudio इससे आपके स्टोरेज ज़ोन ढूँढता है, फिर केवल चुने हुए ज़ोन का स्टोरेज पासवर्ड एन्क्रिप्ट करके रखता है। खाता कुंजी नहीं रखी जाती।',
   'assets.connect.bunny.find': 'स्टोरेज ज़ोन खोजें',
   'assets.connect.bunny.keyLabel': 'Bunny खाता API कुंजी',
   'assets.connect.bunny.noZones': 'इस खाते में अभी कोई स्टोरेज ज़ोन नहीं है।',
@@ -72,7 +72,7 @@ export const messages = {
   'assets.connect.r2.button': 'Cloudflare से कनेक्ट करें',
   'assets.connect.r2.choose': 'बकेट',
   'assets.connect.r2.explain':
-    'Cloudflare R2 रीड और राइट टोकन भरकर खुलता है। उसे बनाएँ, फिर यहाँ चिपकाएँ: Stacki इससे आपके बकेट ढूँढता है और केवल उस बकेट की कुंजियाँ एन्क्रिप्ट करके रखता है।',
+    'Cloudflare R2 रीड और राइट टोकन भरकर खुलता है। उसे बनाएँ, फिर यहाँ चिपकाएँ: Webstudio इससे आपके बकेट ढूँढता है और केवल उस बकेट की कुंजियाँ एन्क्रिप्ट करके रखता है।',
   'assets.connect.r2.find': 'बकेट खोजें',
   'assets.connect.r2.keyLabel': 'Cloudflare API टोकन',
   'assets.connect.r2.noBuckets': 'यह टोकन किसी R2 बकेट तक नहीं पहुँचता। पहले एक बकेट बनाएँ, या टोकन के खाते जाँचें।',
@@ -244,7 +244,7 @@ export const messages = {
   'assets.sort.type': 'प्रकार',
   'assets.source.addConnector': 'कनेक्टर जोड़ें',
   'assets.source.project': 'प्रोजेक्ट',
-  'assets.source.removeBody': 'Stacki इस होस्ट और इसकी कुंजियों को भूल जाता है। होस्ट पर मौजूद फ़ाइलों को छुआ नहीं जाता, और उनके लिंक काम करते रहते हैं।',
+  'assets.source.removeBody': 'Webstudio इस होस्ट और इसकी कुंजियों को भूल जाता है। होस्ट पर मौजूद फ़ाइलों को छुआ नहीं जाता, और उनके लिंक काम करते रहते हैं।',
   'assets.source.removeTitle': '{label} हटाएँ?',
   'assets.source.switch': 'स्रोत बदलें',
   'assets.tile.clickToEdit': '{path} — संपादित करने के लिए क्लिक करें',

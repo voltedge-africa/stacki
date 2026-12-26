@@ -1,4 +1,4 @@
-// Studio's local folders, made ready and moved into `.stacki/studio/` once.
+// Studio's local folders, made ready and moved into `.webstudio/studio/` once.
 // Called wherever Studio is about to read or write them — the desktop app's
 // local Studio, Studio's own server, and the updater — so a project from an
 // older Studio keeps its drafts, history and backups under the new layout.

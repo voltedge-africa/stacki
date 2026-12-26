@@ -4,9 +4,9 @@
 // room therefore lets a person step back and forth through states their own
 // accepted changes made, exactly, and only while nobody else has changed the file
 // since. Anything else is judged as a new edit (documentAccess.ts).
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { EDITOR_PARTS } from '../../../vendor/stacki/shared/properties/projectRoles';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { EDITOR_PARTS } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 
 export const EDITOR_UNDO_LIMITS = {
   /** States kept for one person in one document. */

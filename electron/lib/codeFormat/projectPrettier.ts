@@ -179,7 +179,7 @@ export function formatInUtilityProcess(utility: FormatUtility, job: FormatJob, o
     let settled = false;
     // The project's folder is the process's own, as a `prettier` command started there has it: plugins named in the
     // config are found from it.
-    const child = utility.fork(path.join(__dirname, 'formatProcess.js'), [], { serviceName: 'Stacki Prettier', cwd: job.root, stdio: 'ignore' });
+    const child = utility.fork(path.join(__dirname, 'formatProcess.js'), [], { serviceName: 'Webstudio Prettier', cwd: job.root, stdio: 'ignore' });
     const finish = (reply: CodeFormatReply): void => {
       if (settled) {
         return;

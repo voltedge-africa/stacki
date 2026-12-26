@@ -14,7 +14,7 @@
 //               export is removed too). Specifiers resolve relative, through tsconfig `paths` and component sources, and
 //               with the extension or `/index` left off. In `import { Div, Button } from` only `Div` goes.
 //
-// What refuses the deletion, listed by file and line (COMPONENT_REMOVAL_REVIEW_KINDS): a use Stacki cannot rewrite. The
+// What refuses the deletion, listed by file and line (COMPONENT_REMOVAL_REVIEW_KINDS): a use Webstudio cannot rewrite. The
 // whole plan is computed either way, so the confirmation can show every place at once.
 //
 // Why imports are taken out even where nothing renders the component: an import of a file that is gone breaks

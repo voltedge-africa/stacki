@@ -59,7 +59,7 @@ async function project() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-code-writes-'));
   const files: Readonly<Record<string, string>> = {
     'package.json': '{"type":"module"}',
-    '.stacki/roles.json': JSON.stringify(ROLES),
+    '.webstudio/roles.json': JSON.stringify(ROLES),
     [PAGE]: PAGE_SOURCE,
     [ENDPOINT]: ENDPOINT_SOURCE,
     [COMPONENT]: '---\nconst { label } = Astro.props;\n---\n<article>{label}</article>\n',
@@ -189,7 +189,7 @@ test('creating a file never gives a role without code permission new code', asyn
     ['src/content/blog/post.mdx', "import fs from 'node:fs';\n\n# Post\n"],
     ['src/content/blog/other.mdx', '# Post\n\n{process.env.STUDIO_CONTAINER_TOKEN}\n'],
     ['src/pages/page.mdx', 'export const leak = process.env;\n'],
-    ['.stacki/canvas/00000000-0000-0000-0000-000000000000.astro', '<main />\n'],
+    ['.webstudio/canvas/00000000-0000-0000-0000-000000000000.astro', '<main />\n'],
   ];
   for (const [file, source] of hostile) {
     const answer = await post(served, 'acme', 'create', { file, source });
@@ -267,7 +267,7 @@ test('the style save writes styles only, for a role without code permission', as
   const served = await serve(context);
   const roles = JSON.stringify(ROLES);
   const hostile: readonly (readonly [string, string, string])[] = [
-    ['.stacki/roles.json', roles, roles.replace('"members":["owner"]', '"members":["owner","sty"]')],
+    ['.webstudio/roles.json', roles, roles.replace('"members":["owner"]', '"members":["owner","sty"]')],
     [ENDPOINT, ENDPOINT_SOURCE, 'export const GET = () => new Response(JSON.stringify(process.env));\n'],
     [COMPONENT, await read(served, COMPONENT), '---\nconst all = process.env;\n---\n<pre>{all}</pre>\n'],
     [PAGE, PAGE_SOURCE, PAGE_SOURCE.replace('<h1>{title}</h1>', '<h1>{process.env.HOME}</h1>')],
@@ -277,7 +277,7 @@ test('the style save writes styles only, for a role without code permission', as
     assert.equal(answer.ok, false, `${file} must be refused`);
   }
   await studioRuntime(served.root).rooms.persist();
-  assert.equal(await read(served, '.stacki/roles.json'), roles);
+  assert.equal(await read(served, '.webstudio/roles.json'), roles);
   assert.equal(await read(served, ENDPOINT), ENDPOINT_SOURCE);
   const css = await post(served, 'sty', 'source', { file: STYLES, base: '.card { color: red; }\n', source: '.card { color: blue; }\n' });
   assert.equal(css.status, 200, String(css.body['error']));

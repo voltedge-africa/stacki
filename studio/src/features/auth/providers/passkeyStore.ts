@@ -3,8 +3,8 @@
 // Every read-modify-write runs inside `storage.transaction`, so two requests cannot both spend one invite, answer one
 // challenge, or both advance one counter. Records are parsed when read back (a corrupted value is a programmer error that
 // crashes loudly, never trusted), and every collection has a stated ceiling.
-import { assert } from '../../../../vendor/stacki/shared/core/assert';
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { assert } from '../../../../vendor/webstudio/shared/core/assert';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { decodeBase64url, encodeBase64url, randomToken, sha256, utf8Bytes } from './base64url';
 import { parseStoredKey, type StoredKey } from './webauthn';
 
@@ -130,7 +130,7 @@ export interface PasskeyStore {
 }
 
 export async function inviteHash(code: string): Promise<string> {
-  return encodeBase64url(await sha256(utf8Bytes(`stacki-passkey-invite:${code}`)));
+  return encodeBase64url(await sha256(utf8Bytes(`webstudio-passkey-invite:${code}`)));
 }
 
 const key = {

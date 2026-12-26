@@ -7,13 +7,13 @@ export const messages = {
   'site.block.astroMissingHelp': '먼저 프로젝트의 패키지를 설치하세요. 그때까지는 이 설정을 볼 수만 있습니다.',
   'site.block.astroUntested': '이 Astro에서는 보기 전용',
   'site.block.astroUntestedHelp':
-    '이 프로젝트는 Astro {version}을(를) 사용합니다. Stacki는 이 설정을 Astro 7로 확인했기 때문에 여기서는 바꾸지 않습니다. 코드로 편집하세요.',
+    '이 프로젝트는 Astro {version}을(를) 사용합니다. Webstudio는 이 설정을 Astro 7로 확인했기 때문에 여기서는 바꾸지 않습니다. 코드로 편집하세요.',
   'site.block.configCode': '코드로 만든 설정',
-  'site.block.configCodeHelp': 'astro.config가 코드로 설정을 만들기 때문에 Stacki가 안전하게 바꿀 수 없습니다. 코드로 편집하세요.',
+  'site.block.configCodeHelp': 'astro.config가 코드로 설정을 만들기 때문에 Webstudio가 안전하게 바꿀 수 없습니다. 코드로 편집하세요.',
   'site.block.configMissing': 'astro.config 없음',
   'site.block.configMissingHelp': '이 프로젝트에는 astro.config 파일이 없어 Astro 기본값이 적용되며, 여기서는 아무것도 바꿀 수 없습니다.',
   'site.block.configUnreadable': 'astro.config를 읽을 수 없음',
-  'site.block.configUnreadableHelp': 'astro.config가 너무 크거나 오류가 있어 Stacki가 바꾸지 않습니다. 먼저 코드로 고치세요.',
+  'site.block.configUnreadableHelp': 'astro.config가 너무 크거나 오류가 있어 Webstudio가 바꾸지 않습니다. 먼저 코드로 고치세요.',
   'site.cancel': '취소',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': '페이지마다 자체 폴더',

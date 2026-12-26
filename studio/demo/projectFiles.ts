@@ -1,7 +1,7 @@
 // Project files the demo keeps in the browser that no room holds: project settings the
-// bake did not have (a first `.stacki/guide.json`, say) and uploaded assets. Each one is
+// bake did not have (a first `.webstudio/guide.json`, say) and uploaded assets. Each one is
 // saved with the visitor's other edits, so it survives a reload and Reset clears it.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import type { SavedFiles } from './store';
 
 export const UPLOAD_LIMITS = {

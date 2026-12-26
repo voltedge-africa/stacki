@@ -146,7 +146,7 @@ export const messages = {
   'componentProps.variants.badValue': 'Gebruik een korte naam zonder aanhalingstekens of backslashes.',
   'componentProps.variants.booleanOptions': '{name} is true of false: de twee opties kunnen niet worden toegevoegd, hernoemd of verwijderd.',
   'componentProps.variants.cannotAttach': '{name} is niet gedeclareerd in de props die elke optie deelt, dus hier kunnen geen variantregels worden toegevoegd.',
-  'componentProps.variants.cannotGroup': 'Props is niet geschreven als type waaraan Stacki variantregels kan toevoegen.',
+  'componentProps.variants.cannotGroup': 'Props is niet geschreven als type waaraan Webstudio variantregels kan toevoegen.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Voorwaardelijk',
   'componentProps.variants.duplicateOption': 'Er is al een optie {value}.',
@@ -159,7 +159,8 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Het runtimetype van het component kan hier geen nieuwe eigenschap krijgen.',
   'componentProps.variants.noType': '{name} heeft geen type om toe te staan. Geef het eerst een type.',
   'componentProps.variants.notAllowedThere': '{name} is niet toegestaan voor {value}.',
-  'componentProps.variants.optionInCode': 'De code van het component gebruikt {value} op een manier die Stacki niet kan bijwerken. Wijzig het in de broncode.',
+  'componentProps.variants.optionInCode':
+    'De code van het component gebruikt {value} op een manier die Webstudio niet kan bijwerken. Wijzig het in de broncode.',
   'componentProps.variants.optionPassed': '{file} geeft {value} door als {name}. Wijzig eerst die instantie.',
   'componentProps.variants.optionsLimit': 'Een eigenschap kan hoogstens {max} opties hebben.',
   'componentProps.variants.readOnly': 'De variantregels die door {name} worden bestuurd, kunnen alleen in de broncode worden gewijzigd.',

@@ -21,11 +21,11 @@ export interface SitemapDescription {
   readonly notes: readonly SeoNote[];
   readonly setups: readonly SeoSetup[];
   readonly codeFiles: readonly string[];
-  /** The data files a visual change may write: static sitemaps and Stacki's settings file. */
+  /** The data files a visual change may write: static sitemaps and Webstudio's settings file. */
   readonly dataFiles: readonly string[];
   /** Where the managed settings are, when the site uses them. */
   readonly settingsFile: string | undefined;
-  /** The list of paths the site's own filter reads, when it is one Stacki recognises (sitemapHideList.ts). */
+  /** The list of paths the site's own filter reads, when it is one Webstudio recognises (sitemapHideList.ts). */
   readonly hideList: HideList | undefined;
   readonly integration: SitemapIntegration | undefined;
   readonly options: SitemapOptions | undefined;
@@ -123,7 +123,7 @@ export function defaultSettingsFile(model: Pick<SiteModel, 'sourceDirectory'>): 
   return `${model.sourceDirectory}/${SETTINGS_FILE_NAME}`;
 }
 
-/** Whether Stacki can add its filter or extra addresses to this config without touching the site's own code. */
+/** Whether Webstudio can add its filter or extra addresses to this config without touching the site's own code. */
 export function connectable(integration: SitemapIntegration, options: SitemapOptions): boolean {
   if (integration.via !== SITEMAP_PACKAGE || integration.call === undefined || !integration.call.direct || integration.opaque) {
     return false;

@@ -1,5 +1,5 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/cms-views.json`: the saved table views of each CMS collection.
+// `.webstudio/cms-views.json`: the saved table views of each CMS collection.
 import {
   CMS_VIEW_CONJUNCTIONS,
   CMS_VIEW_DIRECTIONS,
@@ -11,7 +11,7 @@ import {
 } from '../../cmsViews';
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { parseCmsViews } from '../../cmsViewsParse';
-import { arrayOf, field, integer, literal, mapOf, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, integer, literal, mapOf, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../webstudioSchema';
 
 const fieldKey = text(PLATFORM_LIMITS.stringUnitsMax, { charsMin: 1 });
 const fieldKeys = (description: string): FieldSchema =>
@@ -32,7 +32,7 @@ function serializeCmsViewsDocument(document: Record<string, unknown>): string {
 
 export const CMS_VIEWS_FILE_SCHEMA: FileSchema = {
   id: 'cmsViews',
-  file: '.stacki/cms-views.json',
+  file: '.webstudio/cms-views.json',
   description:
     "Saved table views of each CMS collection: which fields show, their order, pins and widths, sorts, filters, grouping and row height. A view never changes a schema or an item's content.",
   requires: 'panel:cms',

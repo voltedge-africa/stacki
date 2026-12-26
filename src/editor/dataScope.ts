@@ -10,10 +10,10 @@ import type { LoopCopy } from './loopSelection';
 // Numbered names tried for a collection's entries before settling on `…X`: a
 // page reads a handful of collections, never dozens under one name.
 
-// Stamped on the queries Stacki writes itself, so it can take them away again
+// Stamped on the queries Webstudio writes itself, so it can take them away again
 // when the last thing using them goes — and never take away one that was
 // written by hand.
-export const QUERY_MARK = 'stacki:query';
+export const QUERY_MARK = 'webstudio:query';
 
 export interface MarkedQuery {
   readonly name: string;

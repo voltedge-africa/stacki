@@ -3,8 +3,8 @@
 // the plan read before anything is written; the edited texts are written first (through the document actors, leased
 // together), then the files move in two synchronous passes so the dev server never sees a page with stale imports:
 //
-//   1. Each arriving file's final bytes are staged in the project's .stacki/io (ignored by the watcher).
-//   2. Every leaving file is renamed into .stacki/io; then every staged file is renamed to its destination.
+//   1. Each arriving file's final bytes are staged in the project's .webstudio/io (ignored by the watcher).
+//   2. Every leaving file is renamed into .webstudio/io; then every staged file is renamed to its destination.
 //
 // A swap's two pages therefore never collide (A → staging, B → staging, then both arrive), a case-only rename on a
 // case-insensitive disk works, and each page arrives already holding its rewritten imports. A failure anywhere puts

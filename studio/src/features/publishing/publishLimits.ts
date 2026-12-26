@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 
 // Git objects avoid a second checkout. Builds need room for source, output and dependencies.
 // The byte budgets are the container's disk and GitHub's 100 MiB file limit. There is no

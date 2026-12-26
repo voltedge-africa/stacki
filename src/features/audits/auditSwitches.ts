@@ -1,4 +1,4 @@
-// Turning audits on and off from the Audits panel. A check is off when `.stacki/audits.json` says
+// Turning audits on and off from the Audits panel. A check is off when `.webstudio/audits.json` says
 // `checks.<id>.enabled: false`. The panel lists only active audits and gathers the ones turned off in a collapsed
 // "Turned off (N)" group at the bottom, each with its switch. Pure, apart from the group's open state, which is kept
 // per project in local storage like the panel's category.
@@ -9,7 +9,7 @@ import { configuredFindings } from './configuredFindings';
 
 export type AuditSwitchState = 'on' | 'off';
 
-/** The checks turned off, in the order Stacki lists them. */
+/** The checks turned off, in the order Webstudio lists them. */
 export function turnedOffAudits(file: Pick<AuditFile, 'checks'>): readonly AuditCheckId[] {
   const off = AUDIT_CHECK_IDS.filter((check) => file.checks[check]?.enabled === false);
   assert(off.length <= AUDIT_CHECK_IDS.length, 'turnedOffAudits: at most every check');
@@ -35,7 +35,7 @@ export function activeFindings(findings: readonly AuditFinding[], file: Pick<Aud
   return kept;
 }
 
-const OFF_OPEN_KEY = 'stacki.audits.turnedOffOpen';
+const OFF_OPEN_KEY = 'webstudio.audits.turnedOffOpen';
 
 /** Whether this project's Turned off group was left open; closed by default and when storage is blocked. */
 export function storedOffOpen(projectPath: string): boolean {

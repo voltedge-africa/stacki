@@ -1,6 +1,6 @@
 // The lint-audits contract (docs/lint-audits.md, docs/contracts.md "Lint audits"): the audits a project already keeps in
 // its own tools (ESLint, Oxlint, Stylelint, Lighthouse CI), normalized so the Audits panel shows and manages them beside
-// Stacki's own checks. Types only, plus the closed sets they are built from: the request parsers are in
+// Webstudio's own checks. Types only, plus the closed sets they are built from: the request parsers are in
 // lintAuditsRequests.ts and the reply parsers in lintAuditsReplies.ts. Nothing here describes a rule: titles,
 // descriptions and links come from the tools; category and icon are derived (lintCategory.ts, lintAuditIcon.ts).
 import type { Data } from '../../core/boundary';
@@ -56,7 +56,7 @@ export const LINT_AUDIT_ICONS = [
 export type LintAuditIcon = (typeof LINT_AUDIT_ICONS)[number];
 
 /**
- * The format of a config file Stacki can edit in place, key by key. Anything else is code, and only read. `jsonc`: JSON
+ * The format of a config file Webstudio can edit in place, key by key. Anything else is code, and only read. `jsonc`: JSON
  * with comments and trailing commas (`.oxlintrc.json`). `vite-lint`: the `lint` block of a Vite+ `vite.config.*`, edited
  * only while it and its `rules` are plain values written out (docs/lint-audits.md, "Oxlint").
  */
@@ -65,12 +65,12 @@ export type LintDataFormat = (typeof LINT_DATA_FORMATS)[number];
 
 /**
  * Where an audit's setting is written. `data`: a JSON or YAML config (or package.json's key), edited in place.
- * `stacki`: the Stacki-managed include file beside a config written as code. `code`: a config written as code, or a
- * preset it loads; Stacki shows it and never rewrites it.
+ * `webstudio`: the Webstudio-managed include file beside a config written as code. `code`: a config written as code, or a
+ * preset it loads; Webstudio shows it and never rewrites it.
  */
 export type LintSettingSource =
   | { readonly kind: 'data'; readonly file: string; readonly format: LintDataFormat }
-  | { readonly kind: 'stacki'; readonly file: string }
+  | { readonly kind: 'webstudio'; readonly file: string }
   | { readonly kind: 'code'; readonly file: string };
 
 /** One audit the project's tool runs: a lint rule, or a Lighthouse CI assertion. */
@@ -91,7 +91,7 @@ export interface LintAudit {
   readonly priority: LintPriority;
   /** The tool's own words: ESLint `meta.docs.description`, a Lighthouse audit's title; the rule id when it has none. */
   readonly title: string;
-  /** The person's own name for it, shown in place of any title (`.stacki/audit-names.json`, lintAuditNames.ts). */
+  /** The person's own name for it, shown in place of any title (`.webstudio/audit-names.json`, lintAuditNames.ts). */
   readonly name?: string;
   readonly description?: string;
   readonly docsUrl?: string;
@@ -118,7 +118,7 @@ export type LintSilenceTool = (typeof LINT_SILENCE_TOOLS)[number];
 export const LINT_SILENCE_KINDS = ['spot', 'range', 'file', 'rest'] as const;
 export type LintSilenceKind = (typeof LINT_SILENCE_KINDS)[number];
 
-/** One rule a disable comment in the project silences, whoever wrote it (Stacki, a person or an AI). */
+/** One rule a disable comment in the project silences, whoever wrote it (Webstudio, a person or an AI). */
 export interface LintSilence {
   readonly tool: LintSilenceTool;
   /** Project-relative, `/`-separated. */
@@ -185,15 +185,15 @@ export interface LintInstallPlan {
   readonly command: string;
 }
 
-/** The exact change a config written as code needs so the tool reads Stacki's include file. */
+/** The exact change a config written as code needs so the tool reads Webstudio's include file. */
 export interface LintWiring {
   /** The config written as code: `eslint.config.mjs`, `stylelint.config.js`, `lighthouserc.js`. */
   readonly file: string;
-  /** The include file Stacki manages beside it. */
+  /** The include file Webstudio manages beside it. */
   readonly managedFile: string;
   /** The lines to add, as the person would write them. */
   readonly snippet: string;
-  /** Stacki can make the change itself after the person approves it; `manual`: only the person can (the shape is unusual). */
+  /** Webstudio can make the change itself after the person approves it; `manual`: only the person can (the shape is unusual). */
   readonly mode: 'apply' | 'manual';
   /** With `apply`: the change to the config, as the dry run shows it. */
   readonly change?: LintFileChange;
@@ -209,7 +209,7 @@ export type LintToolSetup =
       readonly configFile: string;
       readonly managedFile?: string;
       /**
-       * Why Stacki only reads this config, when it is one it would otherwise edit: a Vite+ `lint` block built with code
+       * Why Webstudio only reads this config, when it is one it would otherwise edit: a Vite+ `lint` block built with code
        * (a spread, a variable, a call) is shown, never rewritten.
        */
       readonly readOnly?: LintReadOnlyReason;
@@ -225,7 +225,7 @@ export type LintToolSetup =
   | { readonly state: 'config-error'; readonly version: string; readonly configFile?: string; readonly detail: string };
 export type LintSetupState = LintToolSetup['state'];
 
-/** Why a config Stacki would edit is only read. */
+/** Why a config Webstudio would edit is only read. */
 export const LINT_READ_ONLY_REASONS = ['vite-lint-code'] as const;
 export type LintReadOnlyReason = (typeof LINT_READ_ONLY_REASONS)[number];
 
@@ -273,11 +273,11 @@ export type LintPackageManager = (typeof LINT_PACKAGE_MANAGERS)[number];
  * which needs a built site, a server and a Chrome, so it is never chained into `build`).
  *
  * - `on`: `script` is the package.json script that runs the tool (absent when `build` runs the tool's command itself);
- *   `removable` says Stacki can take it out again without touching anything else (else the person changes it).
+ *   `removable` says Webstudio can take it out again without touching anything else (else the person changes it).
  * - `off`: nothing runs it; turning it on is planned like any change.
  * - `partly`: the build names the tool's script but that script is missing (`script-missing`), or only `prebuild`
  *   runs it and the package manager skips pre scripts (`pre-script-skipped`: pnpm, Yarn 2+, Bun).
- * - `manual`: `build` is missing or not a plain command line Stacki can extend safely; the person adds `run` first
+ * - `manual`: `build` is missing or not a plain command line Webstudio can extend safely; the person adds `run` first
  *   in `build`, and the script when `script.exists` is false.
  * - `unavailable`: the tool is not set up yet (the setup row's step comes first), or the project has no package.json.
  */
@@ -337,7 +337,7 @@ export type LintOperation =
     }
   | { readonly kind: 'remove-rule'; readonly tool: LintTool; readonly ruleId: string }
   /**
-   * Gives an audit the person's own name in `.stacki/audit-names.json`, or without `name` takes it back. The tool's
+   * Gives an audit the person's own name in `.webstudio/audit-names.json`, or without `name` takes it back. The tool's
    * config is not touched, so a rule set in code can be renamed too.
    */
   | { readonly kind: 'set-name'; readonly tool: LintTool; readonly ruleId: string; readonly name?: string }
@@ -388,15 +388,15 @@ export interface LintPlan {
   readonly digest: string;
   readonly changes: readonly LintFileChange[];
   readonly skipped: readonly LintSkipped[];
-  /** The change a config written as code needs before the tool reads Stacki's file; applied only with `approveWiring`. */
+  /** The change a config written as code needs before the tool reads Webstudio's file; applied only with `approveWiring`. */
   readonly wiring?: LintWiring;
   /** For `install`: what the package manager would add. */
   readonly install?: LintInstallPlan;
-  /** For `set-build-gate` off: scripts Stacki added that it leaves, because they were changed since or are still used. */
+  /** For `set-build-gate` off: scripts Webstudio added that it leaves, because they were changed since or are still used. */
   readonly kept?: readonly LintKeptScript[];
 }
 
-/** A script Stacki added that turning the build step off leaves in place, and why. */
+/** A script Webstudio added that turning the build step off leaves in place, and why. */
 export interface LintKeptScript {
   readonly script: string;
   readonly reason: 'changed' | 'used';

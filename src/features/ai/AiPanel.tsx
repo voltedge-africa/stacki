@@ -1,7 +1,7 @@
 // The AI chat panel: chats with the person's own Claude and Codex, driven
 // through the Agent Client Protocol by the main process (electron/handlers/ai/).
-// Stacki never asks for an API key or a password: an agent that needs signing
-// in is signed in by the person, in Stacki's terminal, with the agent's own CLI.
+// Webstudio never asks for an API key or a password: an agent that needs signing
+// in is signed in by the person, in Webstudio's terminal, with the agent's own CLI.
 //
 // The panel is a frame-agnostic pair: `renderFrame` receives its header and
 // body, so the app can put them in the docked left panel or a floating window
@@ -378,7 +378,7 @@ function AgentGate(
   if (stage !== undefined) {
     return <SignInCard agent={agent} stage={stage} details={props.details} onOpenExternal={props.onOpenExternal} onOpenTerminal={props.onOpenTerminal} />;
   }
-  // The person's own CLI first (install), by buttons; then Stacki's connector.
+  // The person's own CLI first (install), by buttons; then Webstudio's connector.
   // A sign-in that could not be checked is no gate: the note under the composer says so, and the person can send.
   if (setup !== undefined && setup.step !== 'ready' && setup.step !== 'signed-out' && setup.step !== 'unchecked' && setup.step !== 'signing-in') {
     return <SetupCard setup={setup} />;

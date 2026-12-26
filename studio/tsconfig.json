@@ -19,6 +19,6 @@
     "noPropertyAccessFromIndexSignature": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "scripts", "test", "vendor/stacki"],
+  "include": ["src", "scripts", "test", "vendor/webstudio"],
   "exclude": ["src/cloudflare", "adapters", "test/fixtures"]
 }

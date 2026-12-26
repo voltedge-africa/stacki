@@ -1,4 +1,4 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { canvasRoute, canvasRouteBase } from './canvasRoute';
 import { pageForRoute } from '../pages/templateRoutes';
 

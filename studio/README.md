@@ -1,15 +1,15 @@
-# Stacki Studio
+# Webstudio Studio
 
-An open-source visual CMS for Astro, with a studio at `/studio`. The editor is assembled from Stacki's canonical MIT-licensed source, with browser and Cloudflare host adapters. See [the attribution](vendor/stacki/PROVENANCE.md).
+An open-source visual CMS for Astro, with a studio at `/studio`. The editor is assembled from Webstudio's canonical MIT-licensed source, with browser and Cloudflare host adapters. See [the attribution](vendor/webstudio/PROVENANCE.md).
 
 All authored application code, scripts, and tests are TypeScript. Features live together under `src/features`; the app composes them, and the server and Cloudflare Worker handle transport. Strict compiler checks, ESLint, formatting, and regression tests enforce the project rules in [AGENTS.md](AGENTS.md).
 
 ## Run locally
 
-In Stacki desktop, adding Studio starts it with the website preview. Open the main
+In Webstudio desktop, adding Studio starts it with the website preview. Open the main
 website's localhost address followed by `/studio`. This mode edits the original
 website files directly, shows **Local files**, and needs no Cloudflare setup or
-Publish action. Stacki keeps the terminal closed and stops Studio with the preview.
+Publish action. Webstudio keeps the terminal closed and stops Studio with the preview.
 
 The standalone command below is useful for testing an isolated draft or hosting setup.
 
@@ -22,32 +22,32 @@ npm --prefix studio ci
 npm --prefix studio run dev
 ```
 
-In an installed release, `npm run dev` from `studio/` opens the parent Astro project. In the canonical Stacki repository, it opens the fixed test fixture instead.
+In an installed release, `npm run dev` from `studio/` opens the parent Astro project. In the canonical Webstudio repository, it opens the fixed test fixture instead.
 
 Open <http://localhost:4350/studio>. The editable copy lives in `studio/.studio/workspace` relative to the website root. Local development trusts loopback requests; GitHub login is enforced by the hosted Worker.
 
-Stacki's interface sound effects are enabled by default. Open the logo menu and
+Webstudio's interface sound effects are enabled by default. Open the logo menu and
 toggle **Sound effects** to mute them. This browser remembers the preference and
 shares it between Studio tabs. The role menu uses Phosphor's regular paint-brush
 and user-circle icons (MIT; see `vendor/phosphor/LICENSE`).
 
 Open the logo menu → **Project settings** to configure each component's initial
 props, literal text, and ordered children. Desktop exposes the same editor in
-**File → Settings**. These insertion presets live in `.stacki/components.json`
+**File → Settings**. These insertion presets live in `.webstudio/components.json`
 at the website root and apply when adding new instances.
 
-Column guide controls save automatically to `.stacki/guide.json`, including their
+Column guide controls save automatically to `.webstudio/guide.json`, including their
 CSS variable connections. Existing browser preferences migrate when that file
 is absent. Commit both files to share settings between Desktop and hosted Studio;
-hosted drafts include them when publishing. `.stacki/preview/` remains local.
+hosted drafts include them when publishing. `.webstudio/preview/` remains local.
 
 After moving or renaming an Astro component, update its owner key and child
 references in `components.json`, or use **Relink a moved or renamed component**
 in Project settings. Run `node studio/dist/cli.mjs check-project .` from the
-website root to check references and guide settings. No Stacki markup is needed
+website root to check references and guide settings. No Webstudio markup is needed
 in component files.
 
-The titlebar play icon opens Stacki's interactive preview across the full workspace.
+The titlebar play icon opens Webstudio's interactive preview across the full workspace.
 Click it again or press Escape to return to editing. Links work normally, and the
 editor follows the page you browsed to when you exit; the design canvas keeps its
 breakpoint and size. Preview still requires the authenticated draft session.
@@ -57,7 +57,7 @@ Shift+Tab outdents. Press Escape followed by Tab to move focus out of the editor
 The direct `@codemirror/commands` dependency supplies the standard indentation commands.
 
 While editing a component, open **Properties** in the left rail (shortcut **K**)
-to manage its prop declarations with Stacki's controls: types, defaults, tooltips,
+to manage its prop declarations with Webstudio's controls: types, defaults, tooltips,
 required/readonly flags, option lists, and ordering. Renames update supported
 instances across the draft; undo/redo checks every affected source revision.
 Returning to a page hides the component-only panel.
@@ -88,11 +88,11 @@ The runner supports `astro.config.ts`, `.mts`, `.cts`, `.js`, `.mjs`, or `.cjs`,
 
 ## Available in this implementation
 
-- Stacki-based dark editor shell with pages, navigator, components, assets, collections, AI, and settings.
-- Stacki navigator, component palette, props, rich text, code and Style panels. Drag rows or components to reorder/nest, including touch dragging; double-click components to edit their source in the current page preview. Exact Stacki hover/selection outlines, icons, spacing highlights, prop dropdown hover previews, and responsive/multiple-breakpoint canvases.
+- Webstudio-based dark editor shell with pages, navigator, components, assets, collections, AI, and settings.
+- Webstudio navigator, component palette, props, rich text, code and Style panels. Drag rows or components to reorder/nest, including touch dragging; double-click components to edit their source in the current page preview. Exact Webstudio hover/selection outlines, icons, spacing highlights, prop dropdown hover previews, and responsive/multiple-breakpoint canvases.
 - Props inferred from Astro source, including imported local types, variants, defaults, class suggestions, expression controls, and literal object/list fields. No per-component CMS schema registration.
-- Yjs merged text editing, project-wide collaborator presence, live named cursors with matching selection colors, profile pictures, and avatar navigation to a collaborator’s page and element. Your own outlines keep Stacki’s normal colors. Press `/` in the preview or choose **Cursor chat** to type a live message beside your cursor. The message follows your pointer and stays until you erase all its text with Backspace; Enter and Escape finish typing without clearing it. Everyone can select elements and insert children. Settings stay read-only while another editor owns the element; **Take over** in the inspector transfers editing access while keeping both selections. Per-editor text/layout/style undo, persistent draft identities, reconnection, and browser IndexedDB recovery of pending edits.
-- Immediate previews for literal text edits, reconciled with server-rendered Astro. A live iframe preview using Stacki DOM morphing. Ordinary prop/text/layout changes do not navigate the page. Astro still renders the affected preview and compiles invalidated modules; script changes or failed morphs may reload for correctness.
+- Yjs merged text editing, project-wide collaborator presence, live named cursors with matching selection colors, profile pictures, and avatar navigation to a collaborator’s page and element. Your own outlines keep Webstudio’s normal colors. Press `/` in the preview or choose **Cursor chat** to type a live message beside your cursor. The message follows your pointer and stays until you erase all its text with Backspace; Enter and Escape finish typing without clearing it. Everyone can select elements and insert children. Settings stay read-only while another editor owns the element; **Take over** in the inspector transfers editing access while keeping both selections. Per-editor text/layout/style undo, persistent draft identities, reconnection, and browser IndexedDB recovery of pending edits.
+- Immediate previews for literal text edits, reconciled with server-rendered Astro. A live iframe preview using Webstudio DOM morphing. Ordinary prop/text/layout changes do not navigate the page. Astro still renders the affected preview and compiles invalidated modules; script changes or failed morphs may reload for correctness.
 - Cross-page copy/paste carries required component imports, asset imports, and dependent frontmatter declarations. Relative module paths are rebased for the destination, existing bindings are reused, and a single undo restores both markup and imports. Component insertion recognizes alias and relative imports of the same file.
 - JSON and Markdown/frontmatter collection fields, nested values, and draggable lists. Files remain in the project.
 - Shared draft asset uploads, copied into the GitHub publish snapshot.
@@ -103,7 +103,7 @@ The runner supports `astro.config.ts`, `.mts`, `.cts`, `.js`, `.mjs`, or `.cjs`,
 
 ## Sign-in providers
 
-Hosted Studio signs people in with GitHub, and that stays the default. An instance owner or fork can swap in their own provider (Google, email one-time codes, SSO/OIDC, passkeys) without touching Studio core: add `studio/cloudflare/auth-provider.ts`, which updates preserve, and rebuild. Core keeps the session, CSRF state, roles and permission checks; the provider only says who someone is. Stacki does not ship other providers. The interface is **experimental and may change in minor versions**: see [docs/auth-providers.md](docs/auth-providers.md).
+Hosted Studio signs people in with GitHub, and that stays the default. An instance owner or fork can swap in their own provider (Google, email one-time codes, SSO/OIDC, passkeys) without touching Studio core: add `studio/cloudflare/auth-provider.ts`, which updates preserve, and rebuild. Core keeps the session, CSRF state, roles and permission checks; the provider only says who someone is. Webstudio does not ship other providers. The interface is **experimental and may change in minor versions**: see [docs/auth-providers.md](docs/auth-providers.md).
 
 ## Privacy
 
@@ -126,14 +126,14 @@ requests. A `wrangler deploy` you run yourself is covered in the
 
 ## Install and update
 
-Studio is distributed as a versioned source bundle alongside Stacki desktop releases.
+Studio is distributed as a versioned source bundle alongside Webstudio desktop releases.
 It has not been published to npm. See [releases and updates](docs/releases.md) for
 installation, project version pinning, customization replacement, and recovery.
 For Cloudflare, read [the deployment guide](docs/cloudflare.md).
 
 ## Verification
 
-In the canonical Stacki repository, run these commands from `studio/`. Unit and
+In the canonical Webstudio repository, run these commands from `studio/`. Unit and
 browser tests use `test/fixtures/site`, never a customer's website.
 
 ```sh
@@ -158,8 +158,8 @@ and release publishing still require verification in the destination account.
 
 Project settings lists components with insertion defaults. Choose Add or Edit to open one
 component inside the selected layout, then use the normal canvas, navigator, and inspector
-to set its props, text, and children. Save defaults updates `.stacki/components.json` for
+to set its props, text, and children. Save defaults updates `.webstudio/components.json` for
 Desktop and Studio; existing page instances stay as they are. Defaults support literal
 values, native HTML children, and nested components. Grid guide settings are stored in
-`.stacki/guide.json`. Both files travel with the project. Temporary editing pages under
-`.stacki/canvas/` are excluded from publication.
+`.webstudio/guide.json`. Both files travel with the project. Temporary editing pages under
+`.webstudio/canvas/` are excluded from publication.

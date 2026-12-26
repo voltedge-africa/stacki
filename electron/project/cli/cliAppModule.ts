@@ -3,7 +3,7 @@
 // What IS enforced (each has a test in test/electron/project/cli/cliAppModule.test.ts):
 //   - the module runs only for an installed, enabled, trusted app (the caller, cliAppHandlers.ts, checks that before it gets here);
 //   - the child is `process.execPath` with FIXED arguments and `shell: false`: nothing the app or a user typed is ever a command line;
-//   - its environment is `{ STACKI_CLI_PROTOCOL: '1' }` and nothing else: no inherited variable, so no token or secret, and the project's `.env`
+//   - its environment is `{ WEBSTUDIO_CLI_PROTOCOL: '1' }` and nothing else: no inherited variable, so no token or secret, and the project's `.env`
 //     is a file the child cannot read (below). One exception: inside Electron the binary needs ELECTRON_RUN_AS_NODE=1 to run a script at all;
 //     it is added only then, and carries no data. The operating system adds its own start-up variables to every child (on Windows, libuv
 //     copies PATH, SYSTEMROOT, TEMP, USERPROFILE and the like from the parent); those are the platform's, not the parent's secrets;
@@ -23,7 +23,7 @@ import * as path from 'node:path';
 import { toArray, toRecord } from '../../../shared/core/record';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { APP_LIMITS } from '../../../shared/properties/apps';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
 
 export const MODULE_LIMITS = {
   /** The request line sent to the handler. */
@@ -126,7 +126,7 @@ export async function runModule(run: ModuleRun): Promise<Result<ModuleAnswer, Cl
   if (Buffer.byteLength(line) > MODULE_LIMITS.requestBytesMax) {
     return failed(`The state this command works on is larger than ${MODULE_LIMITS.requestBytesMax} bytes.`);
   }
-  const environment: Record<string, string> = { STACKI_CLI_PROTOCOL: '1' };
+  const environment: Record<string, string> = { WEBSTUDIO_CLI_PROTOCOL: '1' };
   if (process.versions['electron'] !== undefined) {
     environment['ELECTRON_RUN_AS_NODE'] = '1';
   }

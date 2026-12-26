@@ -2,43 +2,43 @@
    sheets: what an element holds as data (a dropdown's options, the tabs' labels)
    is never drawn, and each element's mount takes no box of its own, so the
    component sits in the app's layout as it sits in the editor's. */
-stacki-dropdown > option,
-stacki-dropdown > optgroup,
-stacki-tabs > button,
-stacki-menu > button,
-stacki-menu > hr,
-stacki-menu > header,
-stacki-confirm,
-.stacki-kit-content {
+webstudio-dropdown > option,
+webstudio-dropdown > optgroup,
+webstudio-tabs > button,
+webstudio-menu > button,
+webstudio-menu > hr,
+webstudio-menu > header,
+webstudio-confirm,
+.webstudio-kit-content {
   display: none;
 }
-stacki-dropdown,
-stacki-tabs,
-stacki-search,
-stacki-input,
-stacki-textarea {
+webstudio-dropdown,
+webstudio-tabs,
+webstudio-search,
+webstudio-input,
+webstudio-textarea {
   display: block;
 }
-stacki-switch,
-stacki-button,
-stacki-menu,
-stacki-popover,
-stacki-reset-label,
-stacki-tooltip {
+webstudio-switch,
+webstudio-button,
+webstudio-menu,
+webstudio-popover,
+webstudio-reset-label,
+webstudio-tooltip {
   display: inline-block;
 }
-.stacki-kit-mount {
+.webstudio-kit-mount {
   display: contents;
 }
 /* A switch with its label shown is a row: the label first, the switch at the end. */
-stacki-switch[label]:not([label=''], [label-hidden]) {
+webstudio-switch[label]:not([label=''], [label-hidden]) {
   display: block;
 }
-/* An icon button (`<stacki-button icon>` with no text) and the menu's ⋯ button:
+/* An icon button (`<webstudio-button icon>` with no text) and the menu's ⋯ button:
    square, the icon centred, as the editor's icon buttons draw. Two classes, so
    they outweigh the scoped `button.ghost` padding. */
-.stacki-kit-mount button.stacki-kit-icon-button,
-.stacki-kit-mount button.stacki-kit-menu-button {
+.webstudio-kit-mount button.webstudio-kit-icon-button,
+.webstudio-kit-mount button.webstudio-kit-menu-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -48,60 +48,60 @@ stacki-switch[label]:not([label=''], [label-hidden]) {
 }
 /* The row the keyboard or pointer is on is the dropdown's highlighted row
    (KitMenu.tsx adds `.highlight`), so it needs no focus outline of its own. */
-.stacki-kit-menu .dd-option:focus {
+.webstudio-kit-menu .dd-option:focus {
   outline: none;
 }
-/* A toggle button that is on (`<stacki-button pressed>`): the accent's soft fill
+/* A toggle button that is on (`<webstudio-button pressed>`): the accent's soft fill
    and the accent, as the editor's pressed tool buttons draw (richText.css
    `.html-tool[aria-pressed='true']`). Two classes' weight, to outweigh the
    scoped button fills. */
-.stacki-kit-mount button[aria-pressed='true'][aria-pressed='true'] {
-  background: var(--stacki-accent-soft);
-  color: var(--stacki-accent);
+.webstudio-kit-mount button[aria-pressed='true'][aria-pressed='true'] {
+  background: var(--webstudio-accent-soft);
+  color: var(--webstudio-accent);
 }
 /* A popover's body is the app's own markup: hidden in its element while the
    popover is closed, and padded inside the popup while it is open. */
-stacki-popover > .stacki-kit-popover-body {
+webstudio-popover > .webstudio-kit-popover-body {
   display: none;
 }
-.stacki-kit-popover .stacki-kit-popover-body {
+.webstudio-kit-popover .webstudio-kit-popover-body {
   padding: 8px;
 }
-/* A question (`<stacki-confirm>`, KitConfirm.tsx): small and calm, a popover
-   fill and shadow with no border, as Stacki's surfaces draw. Centred in the
+/* A question (`<webstudio-confirm>`, KitConfirm.tsx): small and calm, a popover
+   fill and shadow with no border, as Webstudio's surfaces draw. Centred in the
    frame by the editor's dialog (popup.css), or fixed beside its anchor. */
-.stacki-kit-confirm {
+.webstudio-kit-confirm {
   width: 320px;
   max-width: calc(100vw - 32px);
   padding: 16px;
-  background: var(--stacki-bg-popover);
+  background: var(--webstudio-bg-popover);
   border-radius: 6px;
-  box-shadow: var(--stacki-shadow-popover);
-  color: var(--stacki-text);
+  box-shadow: var(--webstudio-shadow-popover);
+  color: var(--webstudio-text);
 }
-.stacki-kit-confirm.stacki-kit-confirm-anchored {
+.webstudio-kit-confirm.webstudio-kit-confirm-anchored {
   position: fixed;
   z-index: 400;
   width: auto;
   max-width: 320px;
   padding: 12px;
 }
-.stacki-kit-confirm-heading {
+.webstudio-kit-confirm-heading {
   font-size: 13px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.stacki-kit-confirm-heading + .stacki-kit-confirm-message {
+.webstudio-kit-confirm-heading + .webstudio-kit-confirm-message {
   margin-top: 6px;
 }
-.stacki-kit-confirm-message {
+.webstudio-kit-confirm-message {
   font-size: 12px;
   line-height: 1.55;
-  color: var(--stacki-text-muted);
+  color: var(--webstudio-text-muted);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.stacki-kit-confirm-actions {
+.webstudio-kit-confirm-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -109,38 +109,38 @@ stacki-popover > .stacki-kit-popover-body {
 }
 /* The destructive answer is the editor's red. Four classes' weight, to outweigh
    the scoped `button.primary:hover:not(:disabled)` accent fill. */
-.stacki-kit-confirm .stacki-kit-confirm-actions button.stacki-kit-confirm-danger.stacki-kit-confirm-danger {
-  background: var(--stacki-danger);
+.webstudio-kit-confirm .webstudio-kit-confirm-actions button.webstudio-kit-confirm-danger.webstudio-kit-confirm-danger {
+  background: var(--webstudio-danger);
   color: #fff;
 }
-.stacki-kit-confirm .stacki-kit-confirm-actions button.stacki-kit-confirm-danger.stacki-kit-confirm-danger:hover:not(:disabled) {
-  background: var(--stacki-danger);
+.webstudio-kit-confirm .webstudio-kit-confirm-actions button.webstudio-kit-confirm-danger.webstudio-kit-confirm-danger:hover:not(:disabled) {
+  background: var(--webstudio-danger);
   filter: brightness(1.08);
 }
 /* The kit's popups scroll as the editor's lists do (styles.css, `::-webkit-scrollbar`): without these an app's frame
    draws the operating system's bar inside them. Only the kit's own elements; the app's page keeps its own bars. */
-.stacki-ui ::-webkit-scrollbar {
+.webstudio-ui ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-.stacki-ui ::-webkit-scrollbar-thumb {
+.webstudio-ui ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border: 2px solid transparent;
   border-radius: 4px;
   background-clip: padding-box;
 }
-.stacki-ui ::-webkit-scrollbar-thumb:hover,
-.stacki-ui ::-webkit-scrollbar-thumb:active {
+.webstudio-ui ::-webkit-scrollbar-thumb:hover,
+.webstudio-ui ::-webkit-scrollbar-thumb:active {
   background: var(--scrollbar-thumb-hover);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-.stacki-ui ::-webkit-scrollbar-track,
-.stacki-ui ::-webkit-scrollbar-corner {
+.webstudio-ui ::-webkit-scrollbar-track,
+.webstudio-ui ::-webkit-scrollbar-corner {
   background: transparent;
 }
 @supports not selector(::-webkit-scrollbar) {
-  :where(.stacki-ui *) {
+  :where(.webstudio-ui *) {
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }

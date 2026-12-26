@@ -1,7 +1,7 @@
 // Goal: deleting a component prop removes it everywhere in one undoable batch:
 // its declarations (every variant of a discriminated union included) and its
 // destructure, and the value every instance on the site passes, in every
-// attribute form; a spread Stacki cannot see
+// attribute form; a spread Webstudio cannot see
 // into is listed for review and left alone; code that still reads it keeps
 // working through a constant holding its default, and a read no constant can
 // stand in for refuses the deletion with its lines; untouched bytes stay as
@@ -82,7 +82,7 @@ interface Project {
 }
 
 function project(component: string, run: (files: Project) => void): void {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-prop-removal-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-prop-removal-'));
   const write = (relative: string, text: string): string => {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -1,4 +1,4 @@
-// Goal: Studio's scanners read the same `.stacki/folders.json` Desktop does: with
+// Goal: Studio's scanners read the same `.webstudio/folders.json` Desktop does: with
 // no file they list what they always listed, and with one the components,
 // layouts, assets and stylesheets come from the chosen folders; asset writes
 // outside the chosen folders are refused.
@@ -15,10 +15,10 @@ import { assetCatalog } from '../src/features/assets/assetCatalog';
 import { mutateAsset } from '../src/features/assets/assetOperations';
 import { assetFolderPath } from '../src/features/assets/assetFolders';
 import { styleFiles } from '../src/features/settings/styleRoutes';
-import { parseAssetListing } from '../vendor/stacki/src/features/assets/assetPanelBridge';
+import { parseAssetListing } from '../vendor/webstudio/src/features/assets/assetPanelBridge';
 import { checkProject } from '../scripts/checkProject';
 import { cmsFixture } from './cmsFixture';
-import { parseCmsFiles } from '../vendor/stacki/src/features/cms/cmsPanelBridge';
+import { parseCmsFiles } from '../vendor/webstudio/src/features/cms/cmsPanelBridge';
 import { metadataFiles } from '../src/features/settings/projectMetadata';
 
 const SITE: Readonly<Record<string, string>> = {
@@ -41,11 +41,11 @@ async function fixture() {
     await mkdir(path.dirname(path.join(root, relative)), { recursive: true });
     await writeFile(path.join(root, relative), text);
   }
-  await mkdir(path.join(root, '.stacki/studio/state'), { recursive: true });
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await mkdir(path.join(root, '.webstudio/studio/state'), { recursive: true });
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   return root;
 }
-const writeFolders = (root: string, folders: unknown) => writeFile(path.join(root, '.stacki/folders.json'), JSON.stringify({ version: 1, folders }));
+const writeFolders = (root: string, folders: unknown) => writeFile(path.join(root, '.webstudio/folders.json'), JSON.stringify({ version: 1, folders }));
 
 test('components and layouts: every .astro outside src/pages without settings, the chosen folders with them', async () => {
   const root = await fixture();
@@ -113,15 +113,18 @@ test('stylesheets: src and public without settings, the chosen style folders wit
   }
 });
 
-test('check-project and the metadata inventory accept a folders file, keep one from a newer Stacki, and refuse a bad one', async (context) => {
+test('check-project and the metadata inventory accept a folders file, keep one from a newer Webstudio, and refuse a bad one', async (context) => {
   const root = await fixture();
   context.after(() => rm(root, { recursive: true, force: true }));
   // check-project prints its report; keep the test output to the test's own lines.
   context.mock.method(console, 'log', () => undefined);
   await checkProject(root);
-  await writeFile(path.join(root, '.stacki/folders.json'), JSON.stringify({ version: 1, theme: 'dark', folders: { widgets: ['x'], styles: ['src/styles'] } }));
+  await writeFile(
+    path.join(root, '.webstudio/folders.json'),
+    JSON.stringify({ version: 1, theme: 'dark', folders: { widgets: ['x'], styles: ['src/styles'] } }),
+  );
   await checkProject(root);
-  assert.deepEqual(await metadataFiles(root), ['.stacki/folders.json']);
+  assert.deepEqual(await metadataFiles(root), ['.webstudio/folders.json']);
   await writeFolders(root, { components: ['../outside'] });
   await assert.rejects(checkProject(root), /cannot step out/);
 });
@@ -137,9 +140,9 @@ test('the CMS panel lists the chosen data files in Studio too, and detects them 
     const listed = async () => [...new Set(parseCmsFiles((await fixture.post('cms:list', 'studio'))['value']).map((file) => file.rel.split('#')[0]))].sort();
     // Studio's own detection lists every data module's single values (cmsPaths.ts), as it always has.
     assert.deepEqual(await listed(), ['components/Hero.astro', 'consts.ts', 'lib/settings.ts', 'pages/example-components.astro']);
-    await mkdir(path.join(fixture.root, '.stacki'), { recursive: true });
+    await mkdir(path.join(fixture.root, '.webstudio'), { recursive: true });
     await writeFile(
-      path.join(fixture.root, '.stacki/folders.json'),
+      path.join(fixture.root, '.webstudio/folders.json'),
       JSON.stringify({ version: 1, cms: { files: ['src/components/Hero.astro', 'src/lib/settings.ts'] } }),
     );
     assert.deepEqual(

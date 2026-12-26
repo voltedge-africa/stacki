@@ -13,7 +13,7 @@ import { classMentionFiles, findClassMentions } from '#dist/electron/properties/
 type Files = Readonly<Record<string, string>>;
 
 function project(files: Files): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-class-mentions-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-class-mentions-'));
   for (const [rel, text] of Object.entries(files)) {
     const file = path.join(root, rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });

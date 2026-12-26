@@ -1,4 +1,4 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { pathFor } from '../project/previewSelection';
 import { randomUUID } from 'node:crypto';
 import type { ViteDevServer, WebSocketClient } from 'vite';

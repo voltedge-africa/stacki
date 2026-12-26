@@ -256,7 +256,7 @@ async function linkFixturePackages(target: string): Promise<void> {
 
 export async function makeProject(): Promise<{ readonly root: string; readonly stop: () => Promise<void> }> {
   // The real path: Astro and Vite disagree about a symlinked temporary folder.
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'stacki-demo-')));
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'webstudio-demo-')));
   for (const [file, text] of Object.entries(FIXTURE_FILES)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), text);
@@ -288,7 +288,7 @@ const TYPES: Readonly<Record<string, string>> = {
 
 /** Lays out `/demo/` from .studio/demo-release and the bake, then serves files. Nothing else. */
 export async function serveDemo(site: string): Promise<{ readonly url: string; readonly requests: readonly string[]; readonly stop: () => Promise<void> }> {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-demo-host-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-demo-host-'));
   const assets = path.join(studio, '.studio/demo-release');
   await mkdir(path.join(root, 'demo/app'), { recursive: true });
   for (const name of ['studio.js', 'studio.css', 'demo.js', 'demo.css']) {

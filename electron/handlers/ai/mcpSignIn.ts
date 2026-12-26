@@ -1,5 +1,5 @@
-// Signing in to an MCP server from Stacki, through the agent's own CLI, so a designer never needs a terminal and
-// Stacki never handles a token: the CLI runs the browser callback on this computer, stores the token where its
+// Signing in to an MCP server from Webstudio, through the agent's own CLI, so a designer never needs a terminal and
+// Webstudio never handles a token: the CLI runs the browser callback on this computer, stores the token where its
 // own sessions read it (the panel's agents are those sessions: same CLI, same environment, same project folder),
 // and keeps it across chats and restarts.
 //
@@ -14,7 +14,7 @@
 //   --no-browser`. Sign out: `codex mcp logout <name>`.
 // A CLI that lists no `mcp login` in its help is too old; one without `--no-browser` opens the page itself.
 //
-// The sign-in page: with `--no-browser` the CLI prints it and Stacki opens it, only when it is an https address
+// The sign-in page: with `--no-browser` the CLI prints it and Webstudio opens it, only when it is an https address
 // with no user name in it. It carries one-time values, so it is held in memory for "open again" and goes nowhere
 // else: not to the window, not to a log. Nothing a CLI prints here is logged: its listings hold header values.
 //

@@ -6,10 +6,10 @@
 //   GET  /  and its files      dist/renderer, with the boot seed in the page (the preload read it synchronously
 //                              under Electron; a page cannot wait on a socket before its first render)
 //   GET  /socket   (upgrade)   every call, one-way send and event (pageChannels.ts)
-//   GET  /asset/<path>         a file of the open project: `stacki-asset://local/<path>`
+//   GET  /asset/<path>         a file of the open project: `webstudio-asset://local/<path>`
 //   GET  /app/<id>/…           an installed app's entry: sends the frame on to its signed address
-//   GET  /signed-app/<s>/<id>/…  the app's files: `stacki-app://<id>/…`, for a frame that carries no cookie
-//   GET  /model/whisper/…      a downloaded speech model's file: `stacki-model://whisper/…`
+//   GET  /signed-app/<s>/<id>/…  the app's files: `webstudio-app://<id>/…`, for a frame that carries no cookie
+//   GET  /model/whisper/…      a downloaded speech model's file: `webstudio-model://whisper/…`
 //   POST /upload?name=…        a file the person dropped or picked in the page, kept so the services can read it by path
 //        &tree=<id>            the same for one file of a dropped folder: `name` is its path in the folder, and every file
 //        &kind=folder          that names the same tree is kept together; an empty folder is sent by itself
@@ -17,7 +17,7 @@
 //   POST /session/end          signs every page out, in every browser: the kept session secret is replaced (sessionSecret.ts)
 //   GET  /rest, /rest/wake     the editor's resting page, and the request it holds until it is wanted (restRoute.ts)
 //   POST /shell/open           a later launch hands over a folder or a link (desktop/README.md)
-//   POST /shell/link           `stacki connect` asks for a sign-in link for one more browser (desktop/README.md)
+//   POST /shell/link           `webstudio connect` asks for a sign-in link for one more browser (desktop/README.md)
 //
 // Every route but the last two kinds of caller is asked who is calling first (localAccess.ts): this computer's
 // browser, on this server's own page, with the launch's session. An app's frame is sandboxed without an origin, so
@@ -63,7 +63,7 @@ export type HandOff = { readonly kind: 'folder'; readonly folder: string } | { r
 export interface EditorServerOptions {
   /** The built interface: dist/renderer. */
   readonly rendererRoot: string;
-  /** What a Stacki app's document runs besides its own scripts (dist/electron/preload/appFrameScript.js). */
+  /** What a Webstudio app's document runs besides its own scripts (dist/electron/preload/appFrameScript.js). */
   readonly appFrameScript: string;
   /** The port to listen on when it is free: the same at every launch, so the page's own storage survives one. */
   readonly preferredPort: number;
@@ -267,7 +267,7 @@ class Routes {
     } else if (url.pathname.startsWith('/app/')) {
       this.appEntry(response, url);
     } else if (url.pathname.startsWith('/model/')) {
-      await sendWebResponse(response, await serveModelRequest(`stacki-model://${url.pathname.slice('/model/'.length)}`, method, this.options.modelRoot()));
+      await sendWebResponse(response, await serveModelRequest(`webstudio-model://${url.pathname.slice('/model/'.length)}`, method, this.options.modelRoot()));
     } else {
       await this.interfaceFile(request, response, url);
     }
@@ -325,7 +325,7 @@ class Routes {
     await sendFile(request, response, file, { 'Cache-Control': relative.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' });
   }
 
-  /** A file of the open project and no other: the same reach the `stacki-asset:` scheme had. */
+  /** A file of the open project and no other: the same reach the `webstudio-asset:` scheme had. */
   private async asset(request: IncomingMessage, response: ServerResponse, url: URL): Promise<void> {
     const decoded = decodePath(url.pathname.slice('/asset'.length));
     if (decoded === undefined) {
@@ -512,7 +512,7 @@ function sendNoSession(response: ServerResponse): void {
   // The server's language: the interface, which knows the page's own, has not loaded and will not.
   const words = translateMain('error.server.noSession').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const locale = activeMainLocale();
-  const page = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><meta charset="utf-8"><title>Stacki</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>${words}</p>`;
+  const page = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><meta charset="utf-8"><title>Voltedge Webstudio</title><style>html{background:#111;color:#ddd;font:15px system-ui;padding:40px}</style><p>${words}</p>`;
   response
     .writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(Buffer.byteLength(page)), 'Cache-Control': 'no-store' })
     .end(page);

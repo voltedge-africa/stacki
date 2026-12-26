@@ -1,5 +1,5 @@
 // A table as the entries a content collection holds: what the generated loader hands Astro, built
-// the same way in Stacki so the CMS shows exactly the entries the site will build.
+// the same way in Webstudio so the CMS shows exactly the entries the site will build.
 //
 //   - the id is the address column's value as a slug; an empty or repeated one is a problem,
 //     because Astro would silently keep only one of two entries with the same id;
@@ -52,7 +52,7 @@ export function csvEntries(table: Pick<ParsedTable, 'columns' | 'rows'>, idColum
 /**
  * Rows Astro's file() loader would skip: it takes an entry's id from the row's `id` field, else
  * its `slug` field, and drops a row with neither (logging, not failing). For a file read by some
- * other parser than Stacki's, this says which rows would silently be missing from the site.
+ * other parser than Webstudio's, this says which rows would silently be missing from the site.
  * Returns 0-based row indexes, in order.
  */
 export function csvRowsWithoutId(table: Pick<ParsedTable, 'columns' | 'rows'>): readonly number[] {

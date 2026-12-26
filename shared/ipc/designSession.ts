@@ -1,7 +1,7 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): the one channel, `design:session`, between
 // the renderer and main.
 //
-// Design mode is the normal editor on a sandbox: a copy of the project in Stacki's own data folder, which the
+// Design mode is the normal editor on a sandbox: a copy of the project in Webstudio's own data folder, which the
 // window opens instead of the project while the mode is on. Every panel edits the copy for real, and main's
 // fence (electron/lib/designMode/designFence.ts) refuses any request that could reach past it. Frames are
 // versions of that copy: the copy shows one at a time, and each keeps its own changed files.
@@ -14,11 +14,11 @@ import { parseDesignSnapshot, type DesignSnapshot } from './designSnapshot';
 /** The single switch. False: no header button, and main answers every request as if nothing were open. */
 export const DESIGN_MODE_ENABLED = true;
 
-/** The systems Stacki ships on: macOS, Windows and Linux. */
+/** The systems Webstudio ships on: macOS, Windows and Linux. */
 const DESIGN_PLATFORMS: ReadonlySet<string> = new Set(['darwin', 'win32', 'linux']);
 
 /**
- * Whether this computer offers Design mode (experimental): the three systems Stacki ships on. A platform belongs here
+ * Whether this computer offers Design mode (experimental): the three systems Webstudio ships on. A platform belongs here
  * only where a dev server a crash left running from a copy can be found and stopped (designLeftovers.ts), so the copy,
  * and the `.env` in it, can be deleted. Both ends ask: elsewhere the window draws no button, and main refuses every
  * request.

@@ -182,7 +182,7 @@ export const messages = {
   'editor.paste.blocked.environment': '{name} reads the computer’s settings or secrets.',
   'editor.paste.blocked.exported': '{name} is something its file shares with Astro.',
   'editor.paste.blocked.importMeta': '{name} reads the project’s settings or secrets.',
-  'editor.paste.blocked.unreadable': 'The code behind {name} has a mistake, so Stacki can’t follow it.',
+  'editor.paste.blocked.unreadable': 'The code behind {name} has a mistake, so Webstudio can’t follow it.',
   'editor.paste.blocked.volatile': '{name} is different each time the page builds.',
   'editor.paste.brought': 'Pasted. Also brought along: {list}.',
   'editor.paste.broughtCheck': 'Pasted. Also brought along: {list}. Some values start empty: see What changed.',
@@ -220,8 +220,8 @@ export const messages = {
   'editor.preflight.finding.namedFromAstro': '{subject} would be imported by name from a component file, which only has a default.',
   'editor.preflight.finding.propsInPage': 'a page doesn’t receive settings, so these values would be empty.',
   'editor.preflight.finding.undefinedName': '{subject} isn’t defined in this file.',
-  'editor.preflight.refused': 'Stacki didn’t make this change because it would break the page.',
-  'editor.preflight.refusedBecause': 'Stacki didn’t make this change because it would break the page: {reason}',
+  'editor.preflight.refused': 'Webstudio didn’t make this change because it would break the page.',
+  'editor.preflight.refusedBecause': 'Webstudio didn’t make this change because it would break the page: {reason}',
   'editor.propDeclaration.attributes.htmlOnly': 'Only an HTML element can take an attributes property.',
   'editor.propDeclaration.attributes.nameDuplicate': 'Each default attribute has to have its own name.',
   'editor.propDeclaration.attributes.nameEmpty': 'Each default attribute needs a name.',
@@ -275,14 +275,14 @@ export const messages = {
     '“{name}” isn’t declared in this file, so the page would crash. Declare it in the frontmatter, or choose a list in the Source menu.',
   'editor.rename.unreadableCode': 'This code can’t be read to rename it safely: {excerpt} Rename it in the code.',
   'editor.rename.usedAsTag': '“{name}” is used as a tag, <{name}>, so it can’t be renamed here. Rename it in the code.',
-  'editor.selectorRemoval.bound': '{name} is bound to {code}, so Stacki leaves it for you to change in code.',
-  'editor.selectorRemoval.computed': '“{name}” may come from {code} in {attribute}, which Stacki can’t rewrite safely. Change it in code.',
+  'editor.selectorRemoval.bound': '{name} is bound to {code}, so Webstudio leaves it for you to change in code.',
+  'editor.selectorRemoval.computed': '“{name}” may come from {code} in {attribute}, which Webstudio can’t rewrite safely. Change it in code.',
   'editor.selectorRemoval.notOneThing': 'The {name} attribute holds more than one thing, so it can’t be removed as one chip.',
   'editor.selectorRemoval.notWritten': '“{name}” isn’t written on this element, so there is nothing here to remove.',
   'editor.selectorRemoval.notWrittenSpread':
     '“{name}” isn’t written on this element; it may come from a spread or a component prop, so there is nothing here to remove.',
   'editor.selectorRemoval.showInCode': 'Show in code',
-  'editor.selectorRemoval.unreadable': 'Stacki couldn’t read {code} safely, so it left “{name}” as written. Change it in code.',
+  'editor.selectorRemoval.unreadable': 'Webstudio couldn’t read {code} safely, so it left “{name}” as written. Change it in code.',
 } as const satisfies CatalogOf<`editor.${string}`>;
 
 export type MessageKey = keyof typeof messages;

@@ -23,7 +23,7 @@ export function useDesktopDefaultsCanvas(app: ReturnType<typeof useAppScope>) {
   const canvas = useDefaultsCanvas({
     project,
     defaults,
-    isOpen: app.currentPage?.path?.includes('/.stacki/canvas/') ?? false,
+    isOpen: app.currentPage?.path?.includes('/.webstudio/canvas/') ?? false,
     open: async (session) => {
       if (opened.current !== session.file) {
         previous.current = {

@@ -63,16 +63,16 @@ const found = (processes: readonly ListedProcess[], where: RunsFrom) =>
     .sort((left, right) => left - right);
 
 test('macOS and Linux: what runs from the copy is taken; what only names it, or a neighbour, is left alone', () => {
-  const root = '/home/ada/.config/Stacki/design-sandboxes/1234';
+  const root = '/home/ada/.config/Webstudio/design-sandboxes/1234';
   const live = `${root}/site/My Site`;
   const node = '/usr/local/bin/node';
-  const where: RunsFrom = { roots: [root], platform: 'linux', ownPid: 10, ownProgram: '/opt/Stacki/stacki' };
+  const where: RunsFrom = { roots: [root], platform: 'linux', ownPid: 10, ownProgram: '/opt/Webstudio/webstudio' };
   const taken = [
     listed(100, node, `${node} ${live}/node_modules/astro/astro.js dev --port 4321`),
     listed(101, `${live}/node_modules/@esbuild/linux-x64/bin/esbuild`, 'esbuild --service=0.27.0 --ping'),
     listed(102, '', `${live}/node_modules/.bin/astro dev`),
     // The app itself, run as Node for Studio.
-    listed(103, '/opt/Stacki/stacki', `/opt/Stacki/stacki ${live}/node_modules/astro/bin/astro.mjs dev`),
+    listed(103, '/opt/Webstudio/webstudio', `/opt/Webstudio/webstudio ${live}/node_modules/astro/bin/astro.mjs dev`),
     // A worker started by a relative name: Linux tells where it stands.
     told(listed(104, node, 'node worker.js'), { cwd: live }),
     // And where the system does not tell, its parent does.
@@ -85,7 +85,7 @@ test('macOS and Linux: what runs from the copy is taken; what only names it, or 
     told(listed(202, '/bin/bash', 'bash'), { cwd: live }),
     listed(203, '/usr/bin/grep', `grep -r secret ${root}`),
     listed(204, node, `${node} ${root}-old/site/server.js`),
-    listed(205, node, `${node} /home/ada/.config/Stacki/design-sandboxes/12345/site/server.js`),
+    listed(205, node, `${node} /home/ada/.config/Webstudio/design-sandboxes/12345/site/server.js`),
     told(listed(206, node, `${node} /home/ada/work/site/node_modules/astro/astro.js dev`), { cwd: '/home/ada/work/site' }),
     // A browser the dev server opened is a child of it, and the person's own.
     told(listed(207, '/usr/lib/firefox/firefox', 'firefox http://localhost:4321/'), { parentPid: 100 }),
@@ -100,8 +100,8 @@ test('macOS and Linux: what runs from the copy is taken; what only names it, or 
     taken.map((entry) => entry.pid),
   );
   // macOS: `ps` gives the same command lines, spaces and all, and no working directory.
-  const mac = '/Users/ada/Library/Application Support/Stacki/design-sandboxes/1234';
-  const darwin: RunsFrom = { roots: [mac], platform: 'darwin', ownPid: 10, ownProgram: '/Applications/Stacki.app/Contents/MacOS/Stacki' };
+  const mac = '/Users/ada/Library/Application Support/Webstudio/design-sandboxes/1234';
+  const darwin: RunsFrom = { roots: [mac], platform: 'darwin', ownPid: 10, ownProgram: '/Applications/Webstudio.app/Contents/MacOS/Webstudio' };
   assert.deepEqual(
     found(
       [
@@ -117,16 +117,16 @@ test('macOS and Linux: what runs from the copy is taken; what only names it, or 
 });
 
 test('Windows: either slash and any case name the copy; cmd.exe shims count; a reused parent id does not', () => {
-  const root = 'C:\\Users\\Ada Lovelace\\AppData\\Roaming\\Stacki\\design-sandboxes\\1234';
+  const root = 'C:\\Users\\Ada Lovelace\\AppData\\Roaming\\Webstudio\\design-sandboxes\\1234';
   const live = `${root}\\site\\web`;
   const node = 'C:\\Program Files\\nodejs\\node.exe';
-  const where: RunsFrom = { roots: [root], platform: 'win32', ownPid: 10, ownProgram: 'C:\\Programs\\Stacki\\Stacki.exe' };
+  const where: RunsFrom = { roots: [root], platform: 'win32', ownPid: 10, ownProgram: 'C:\\Programs\\Webstudio\\Webstudio.exe' };
   const processes = [
     told(listed(100, node, `"${node}" "${live}\\node_modules\\astro\\astro.js" dev`), { startedMs: 1_000 }),
     listed(101, node, `"${node}" ${live.toUpperCase().replaceAll('\\', '/')}/node_modules/vite/bin/vite.js`),
     listed(102, `${live}\\node_modules\\@esbuild\\win32-x64\\esbuild.exe`, 'esbuild --service=0.27.0'),
     listed(103, 'C:\\Windows\\System32\\cmd.exe', `cmd.exe /d /s /c ""${live}\\node_modules\\.bin\\astro.cmd" dev"`),
-    listed(104, 'C:\\Programs\\Stacki\\Stacki.exe', `Stacki.exe "${live}\\node_modules\\astro\\bin\\astro.mjs" dev`),
+    listed(104, 'C:\\Programs\\Webstudio\\Webstudio.exe', `Webstudio.exe "${live}\\node_modules\\astro\\bin\\astro.mjs" dev`),
     // Started by the server, named relatively.
     told(listed(105, 'node.exe', 'node worker.js'), { parentPid: 100, startedMs: 2_000 }),
     // Older than its "parent": the id it remembers has since been given to the server.
@@ -182,7 +182,7 @@ test('this computer lists its processes, this one among them with its command li
 });
 
 test('stopping answers honestly: unread processes, and one that outlasts every round', async () => {
-  const root = path.join(os.tmpdir(), 'stacki-leftover-none', 'copy');
+  const root = path.join(os.tmpdir(), 'webstudio-leftover-none', 'copy');
   const unread = await stopServersIn(root, () => Promise.reject(new Error('no process table')));
   assert.ok(unread.kind === 'unlisted' && unread.detail.includes('no process table'));
   // An id no system gives out, so the signals reach nobody, listed again each time as if it would not end.
@@ -201,7 +201,7 @@ test('stopping answers honestly: unread processes, and one that outlasts every r
 
 function scratchAppData(): string {
   // A home folder as people have them: a space, brackets, a plus and a letter outside ASCII.
-  const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'stacki-left-'));
+  const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'webstudio-left-'));
   const appData = path.join(root, 'Zoë (work) + play', 'Application Support');
   fs.mkdirSync(appData, { recursive: true });
   return appData;
@@ -367,14 +367,14 @@ test('a held copy is tried a bounded number of times, whatever its depth, and a 
     asked.push(options);
     return Promise.reject(Object.assign(new Error('held'), refusal));
   });
-  await assert.rejects(removeSandboxAsync(path.join(os.tmpdir(), 'stacki-held-copy')), /held/);
+  await assert.rejects(removeSandboxAsync(path.join(os.tmpdir(), 'webstudio-held-copy')), /held/);
   assert.equal(asked.length, DESIGN_SANDBOX_LIMITS.removeRetriesMax + 1);
   for (const options of asked) {
     assert.deepEqual(options, { recursive: true, force: true, maxRetries: 0 });
   }
   asked.length = 0;
   refusal.code = 'EACCES';
-  await assert.rejects(removeSandboxAsync(path.join(os.tmpdir(), 'stacki-held-copy')), /held/);
+  await assert.rejects(removeSandboxAsync(path.join(os.tmpdir(), 'webstudio-held-copy')), /held/);
   assert.equal(asked.length, 1);
 });
 

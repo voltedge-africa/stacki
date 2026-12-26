@@ -12,7 +12,7 @@ import { described, type Described } from '../../shared/properties/i18n/messageR
 import { DescribedError } from '../../shared/properties/describedError';
 import { readPublishConfig } from './publishConfig';
 import { ensureToolPath } from '../lib/nodeTools';
-import { deploysFromStacki, parsePublishCommitMessage, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
+import { deploysFromWebstudio, parsePublishCommitMessage, type PublishConfig, type PublishTarget } from '../../shared/properties/publishConfig';
 import type { DeployLinkStore } from './deployLinkStore';
 import { findDestination, requestedDestination, type DestinationId, type PublishRequestTarget } from '../../shared/properties/publishDestinations';
 import { DESTINATION_SERVICES, readPublishDestinations, type DestinationServices } from './publishDestination';
@@ -419,7 +419,7 @@ function doneState(run: PublishRun): PublishOutcome {
 }
 
 /**
- * Stacki's own described refusals keep their sentence. Anything else is said in one plain sentence: a fault's own text
+ * Webstudio's own described refusals keep their sentence. Anything else is said in one plain sentence: a fault's own text
  * can quote a command line, its output or an address, and so a token or a deploy link. The log has it, cleaned.
  */
 function unexpectedProblem(error: unknown): Described {
@@ -497,7 +497,7 @@ function publishedTree(root: string): Effect.Effect<string | undefined> {
 }
 
 function productionEnvironment(target: PublishTarget): Readonly<Record<string, string>> {
-  return { STACKI_PUBLISH_TARGET: target, STACKI_PUBLISH_ENV: 'production' };
+  return { WEBSTUDIO_PUBLISH_TARGET: target, WEBSTUDIO_PUBLISH_ENV: 'production' };
 }
 
 function runningState(step: Described, completed: number, total: number): DesktopPublishState {
@@ -526,13 +526,13 @@ const preparePublishJob = Effect.fnUntraced(function* (
     if (config.githubWorkflow?.kind === 'pull-request') {
       return yield* jobFailed(described('error.publish.reviewHint'));
     }
-    if (!deploysFromStacki(config)) {
+    if (!deploysFromWebstudio(config)) {
       return yield* jobFailed(described(config.customHosting === undefined ? 'error.publish.chooseHosting' : 'publish.custom.autoDeploy'));
     }
     return { root: canonical, target, config, message, plan: { kind: 'hosting', repository: undefined } };
   }
   const repository = yield* preparePublishRepository(canonical, config);
-  const kind = target === 'github' || !deploysFromStacki(config) || config.githubWorkflow?.kind === 'pull-request' ? 'github' : 'hosting';
+  const kind = target === 'github' || !deploysFromWebstudio(config) || config.githubWorkflow?.kind === 'pull-request' ? 'github' : 'hosting';
   return { root: canonical, target, config, message, plan: { kind, repository } };
 });
 
@@ -549,6 +549,6 @@ const buildSnapshot = Effect.fnUntraced(function* (job: PublishJob, snapshot: Pu
   yield* scripts(job.config.beforePublish, productionEnvironment(job.target));
   // The host behind a deploy link does its own build from GitHub.
   if (job.config.customHosting?.deploy !== 'link') {
-    yield* scripts([job.config.buildScript], { STACKI_PUBLISH_ENV: 'production' });
+    yield* scripts([job.config.buildScript], { WEBSTUDIO_PUBLISH_ENV: 'production' });
   }
 });

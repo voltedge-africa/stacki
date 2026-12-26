@@ -14,7 +14,7 @@ after a failed navigation of exactly the open route and assumed "serving" otherw
 | Failure matched by exact URL | A query (loop source), a defaults rendering or a trailing slash: failure ignored, never polled |
 | "Serving" assumed until a navigation failed | An error that arrived any other way (cut-off page, between two checks) left it asleep |
 | Verdict was the HTTP status only | A 200 cut-off page counted as recovered |
-| Healthy pages judged "truncated" | Stacki's marks and the page script follow `</html>`; a healthy marked page failed the end-of-document test (fixed in `shared/ipc/previewHealth.ts`) |
+| Healthy pages judged "truncated" | Webstudio's marks and the page script follow `</html>`; a healthy marked page failed the end-of-document test (fixed in `shared/ipc/previewHealth.ts`) |
 | Poll every 700 ms forever | A persistent error rendered the page twice a second until the window closed |
 
 ## The contract
@@ -69,11 +69,11 @@ Everything above needs the dev server to send something. These send nothing:
 
 | What happened | What the canvas showed | Why nothing noticed |
 |---|---|---|
-| The dev server died, and was a detached (daemon) server | Empty, see-through frame on the next load: the dark pane | Astro >= 7 forks a detached server when the environment shows an AI agent (Stacki started from an agent's shell). Nothing heard it exit, `dev:start` kept answering with its address, and an unreachable check has no words for a notice |
+| The dev server died, and was a detached (daemon) server | Empty, see-through frame on the next load: the dark pane | Astro >= 7 forks a detached server when the environment shows an AI agent (Webstudio started from an agent's shell). Nothing heard it exit, `dev:start` kept answering with its address, and an unreachable check has no words for a notice |
 | The dev server hung | The old page, or a load that never ends | No exit, no failed navigation |
 | The frame's process died | A flat grey box | Electron raises no event for a subframe's process |
 
-- **Cause, removed:** every Astro server starts with `ASTRO_DEV_BACKGROUND=1`, so it stays Stacki's own
+- **Cause, removed:** every Astro server starts with `ASTRO_DEV_BACKGROUND=1`, so it stays Webstudio's own
   process. `dev:start` asks a held server whether it still serves and replaces one that does not.
   `astro dev stop` (the detached fallback) runs only while the project's lock names our port, and a
   replacement starts after it has ended: still running, it would read the new server's lock and end it.

@@ -1,6 +1,6 @@
-// Goal: Stacki recognises each loader shape the content config reader reports, and trusts a Stacki source only when
+// Goal: Webstudio recognises each loader shape the content config reader reports, and trusts a Webstudio source only when
 // both halves agree: a valid `source` descriptor (and, for a web source, its loader name) AND the marker at the top
-// of the loader file Stacki writes for that kind. A comment alone or a shape alone is somebody's own code.
+// of the loader file Webstudio writes for that kind. A comment alone or a shape alone is somebody's own code.
 // Method: every recognised shape is fed with the marker present and absent; each descriptor field is broken in turn
 // (the negative space of parseSourceConfig: missing, wrong type, http, userinfo, PUBLIC_ secret, too many headers,
 // newer version); malformed manifests (null, arrays, unknown kinds, a name past its bound) fall to safe answers.
@@ -12,9 +12,9 @@ import { parseSourceConfig, SOURCE_CONFIG_LIMITS } from '#dist/shared/properties
 import { astroArrayIds, astroRowId } from '#dist/shared/properties/cmsSources/astroEntryIds.js';
 import { kindAccess, parseCollectionSource } from '#dist/shared/properties/cmsSources/collectionSource.js';
 
-const CSV = { stacki: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug' };
+const CSV = { webstudio: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug' };
 const REST = {
-  stacki: 1,
+  webstudio: 1,
   kind: 'rest-api',
   url: 'https://api.example.com/v1/products',
   itemsPath: 'data.items',
@@ -22,12 +22,12 @@ const REST = {
   headers: [{ name: 'Authorization', env: 'SHOP_API_TOKEN', scheme: 'bearer' }],
 };
 const SHEET = {
-  stacki: 1,
+  webstudio: 1,
   kind: 'sheet-link',
   url: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd/export?format=csv&gid=0',
   idColumn: 'slug',
 };
-const FEED = { stacki: 1, kind: 'rss-feed', url: 'https://example.com/feed.xml' };
+const FEED = { webstudio: 1, kind: 'rss-feed', url: 'https://example.com/feed.xml' };
 
 const marked = () => true;
 const unmarked = () => false;
@@ -40,7 +40,7 @@ test('glob, plain file() and no loader', () => {
   assert.equal(sourceKindOf(recognizeLoader({ kind: 'glob' }, marked)), 'content-collection');
 });
 
-test('the CSV wrapper: a file() parser with Stacki’s descriptor and the marked table-file loader', () => {
+test('the CSV wrapper: a file() parser with Webstudio’s descriptor and the marked table-file loader', () => {
   const loader = { kind: 'file', file: 'src/data/team.csv', parser: true, parserSource: CSV };
   const asked: string[] = [];
   const recognized = recognizeLoader(loader, (path, kind) => {
@@ -59,29 +59,33 @@ test('the CSV wrapper: a file() parser with Stacki’s descriptor and the marked
 });
 
 test('web sources: loader name, descriptor and marked file must all agree', () => {
-  assert.equal(recognizeLoader({ kind: 'custom', name: 'stacki-rest', source: REST }, marked).kind, 'rest-api');
-  assert.equal(recognizeLoader({ kind: 'custom', name: 'stacki-sheet', source: SHEET }, marked).kind, 'sheet-link');
-  assert.equal(recognizeLoader({ kind: 'custom', name: 'stacki-feed', source: FEED }, marked).kind, 'rss-feed');
-  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'stacki-rest', source: REST }, unmarked), {
+  assert.equal(recognizeLoader({ kind: 'custom', name: 'webstudio-rest', source: REST }, marked).kind, 'rest-api');
+  assert.equal(recognizeLoader({ kind: 'custom', name: 'webstudio-sheet', source: SHEET }, marked).kind, 'sheet-link');
+  assert.equal(recognizeLoader({ kind: 'custom', name: 'webstudio-feed', source: FEED }, marked).kind, 'rss-feed');
+  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'webstudio-rest', source: REST }, unmarked), {
     kind: 'code-loader',
-    name: 'stacki-rest',
+    name: 'webstudio-rest',
     note: 'no-marker',
   });
   // A descriptor for another kind under this name, or none at all.
-  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'stacki-rest', source: FEED }, marked), {
+  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'webstudio-rest', source: FEED }, marked), {
     kind: 'code-loader',
-    name: 'stacki-rest',
+    name: 'webstudio-rest',
     note: 'bad-descriptor',
   });
-  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'stacki-rest' }, marked), { kind: 'code-loader', name: 'stacki-rest', note: 'bad-descriptor' });
-  // A Stacki descriptor on somebody else's loader name.
+  assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'webstudio-rest' }, marked), {
+    kind: 'code-loader',
+    name: 'webstudio-rest',
+    note: 'bad-descriptor',
+  });
+  // A Webstudio descriptor on somebody else's loader name.
   assert.deepEqual(recognizeLoader({ kind: 'custom', name: 'my-api', source: REST }, marked), { kind: 'code-loader', name: 'my-api', note: 'foreign' });
-  // A CSV descriptor never makes a custom loader Stacki's.
-  assert.equal(recognizeLoader({ kind: 'custom', name: 'stacki-rest', source: CSV }, marked).kind, 'code-loader');
+  // A CSV descriptor never makes a custom loader Webstudio's.
+  assert.equal(recognizeLoader({ kind: 'custom', name: 'webstudio-rest', source: CSV }, marked).kind, 'code-loader');
 });
 
 test('malformed manifests fall to safe answers', () => {
-  // eslint-disable-next-line stacki/no-null -- a manifest is JSON, where null is a value the reader may meet
+  // eslint-disable-next-line webstudio/no-null -- a manifest is JSON, where null is a value the reader may meet
   for (const loader of [undefined, null, [], 'glob', 7, { kind: 'GLOB' }, { kind: 'weird' }]) {
     assert.deepEqual(recognizeLoader(loader, marked), { kind: 'unlisted' }, JSON.stringify(loader));
   }
@@ -95,8 +99,8 @@ test('the marker counts only in the opening lines, for its own kind', () => {
   assert.equal(hasSourceMarker(`﻿${sourceMarkerLine('csv-file')}\r\n`, 'csv-file'), true);
   assert.equal(hasSourceMarker(sourceMarkerLine('rest-api'), 'rss-feed'), false);
   assert.equal(hasSourceMarker(`${'\n'.repeat(20)}${sourceMarkerLine('rest-api')}`, 'rest-api'), false);
-  assert.equal(hasSourceMarker(`const x = 1; // stacki:source rest-api v1`, 'rest-api'), false);
-  assert.equal(hasSourceMarker('// stacki:source rest-apis v1', 'rest-api'), false);
+  assert.equal(hasSourceMarker(`const x = 1; // webstudio:source rest-api v1`, 'rest-api'), false);
+  assert.equal(hasSourceMarker('// webstudio:source rest-apis v1', 'rest-api'), false);
   assert.equal(hasSourceMarker('', 'rest-api'), false);
 });
 
@@ -130,11 +134,11 @@ test('parseSourceConfig: one known-good per kind, then each bad shape', () => {
   assert.equal(parseSourceConfig({ ...REST, params: [{ name: 'a&b', env: 'KEY' }] }).ok, false, 'a parameter name that needs encoding is refused');
   assert.equal(parseSourceConfig({ ...REST, params: [{ name: 'a\r\nb', env: 'KEY' }] }).ok, false, 'a line break in a parameter name is refused');
   assert.equal(parseSourceConfig({ ...REST, snapshot: '../secrets.json' }).ok, false, 'a snapshot outside src/data is refused');
-  assert.equal(parseSourceConfig({ ...REST, snapshot: 'src/data/x.json' }).ok, false, 'only a .snapshot.json copy is Stacki’s');
-  assert.deepEqual(parseSourceConfig(undefined), { ok: false, error: 'not-stacki' });
-  assert.deepEqual(parseSourceConfig({ kind: 'rest-api' }), { ok: false, error: 'not-stacki' });
-  assert.deepEqual(parseSourceConfig({ ...FEED, stacki: 2 }), { ok: false, error: 'newer-version' });
-  assert.deepEqual(parseSourceConfig({ ...FEED, stacki: '1' }), { ok: false, error: 'bad-field' });
+  assert.equal(parseSourceConfig({ ...REST, snapshot: 'src/data/x.json' }).ok, false, 'only a .snapshot.json copy is Webstudio’s');
+  assert.deepEqual(parseSourceConfig(undefined), { ok: false, error: 'not-webstudio' });
+  assert.deepEqual(parseSourceConfig({ kind: 'rest-api' }), { ok: false, error: 'not-webstudio' });
+  assert.deepEqual(parseSourceConfig({ ...FEED, webstudio: 2 }), { ok: false, error: 'newer-version' });
+  assert.deepEqual(parseSourceConfig({ ...FEED, webstudio: '1' }), { ok: false, error: 'bad-field' });
   assert.deepEqual(parseSourceConfig({ ...FEED, kind: 'ftp' }), { ok: false, error: 'unknown-kind' });
   const bad = [
     { ...FEED, url: 'http://example.com/feed.xml' },
@@ -162,12 +166,12 @@ test('Astro’s array id rule: id, else slug, as text; rows without one skipped;
     { id: 'anna' },
     { slug: 'ben' },
     { id: 0 },
-    // eslint-disable-next-line stacki/no-null -- JSON rows hold null: Astro's `??` falls through it to slug
+    // eslint-disable-next-line webstudio/no-null -- JSON rows hold null: Astro's `??` falls through it to slug
     { id: null, slug: 'zed' },
     { name: 'no id' },
     { id: '' },
     'text',
-    // eslint-disable-next-line stacki/no-null -- a JSON array may hold null rows, which Astro skips
+    // eslint-disable-next-line webstudio/no-null -- a JSON array may hold null rows, which Astro skips
     null,
     { id: 'anna', name: 'second' },
   ];

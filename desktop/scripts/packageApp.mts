@@ -58,7 +58,7 @@ export interface PackagedApp {
 }
 
 /** Where a release says its update feed is, at packaging time. */
-export const UPDATE_FEED_VARIABLE = 'STACKI_UPDATE_FEED_URL';
+export const UPDATE_FEED_VARIABLE = 'WEBSTUDIO_UPDATE_FEED_URL';
 
 // The public half of the release's signing key, which updates are checked against, and where the feed is. A build made
 // without the key (every build but a release) carries neither, and takes no update.
@@ -78,7 +78,7 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const mac = process.platform === 'darwin';
   const runtime = windows ? 'runtime/node.exe' : 'runtime/node';
   const launcher = 'launcher/launcher.mjs';
-  const root = path.join(options.outputFolder, mac ? 'Stacki.app' : `stacki-${version}-${process.platform}-${process.arch}`);
+  const root = path.join(options.outputFolder, mac ? 'Webstudio.app' : `webstudio-${version}-${process.platform}-${process.arch}`);
   fs.rmSync(root, { recursive: true, force: true });
   fs.mkdirSync(options.outputFolder, { recursive: true });
   const icons = path.join(ROOT, 'resources');
@@ -88,9 +88,9 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
   const platform = `${process.platform}-${process.arch}`;
   const neutralino = await fetchNeutralino(platform);
   // The program's name is the name the window goes by: its class on Linux, and the webview's data folder.
-  const shell = mac ? 'shell/Stacki.app/Contents/MacOS/stacki' : windows ? 'shell/stacki.exe' : 'shell/stacki';
+  const shell = mac ? 'shell/Webstudio.app/Contents/MacOS/webstudio' : windows ? 'shell/webstudio.exe' : 'shell/webstudio';
   if (mac) {
-    makeWindowBundle(path.join(appFolder, 'shell', 'Stacki.app'), neutralino, path.join(icons, 'icon.icns'), version);
+    makeWindowBundle(path.join(appFolder, 'shell', 'Webstudio.app'), neutralino, path.join(icons, 'icon.icns'), version);
   } else {
     fs.copyFileSync(neutralino, path.join(appFolder, shell));
     fs.chmodSync(path.join(appFolder, shell), 0o755);
@@ -144,11 +144,11 @@ export async function packageApp(options: PackageOptions): Promise<PackagedApp> 
 function addOwnShell(shellFolder: string): void {
   const built = buildShell();
   if (!built.ok) {
-    console.warn(`Packaging the released Neutralino alone, without Stacki's patches: ${built.reason}`);
+    console.warn(`Packaging the released Neutralino alone, without Webstudio's patches: ${built.reason}`);
     return;
   }
   if (built.warning !== undefined) {
-    console.warn(`Stacki's shell was ${built.warning}`);
+    console.warn(`Webstudio's shell was ${built.warning}`);
   }
   placeOwnShell(shellFolder, built.program);
 }
@@ -161,7 +161,7 @@ export function placeOwnShell(shellFolder: string, program: string): void {
     throw new Error(`${program} names no glibc version`);
   }
   // In a folder of its own, because the program's name is the window's class and the webview's data folder.
-  const manifest: OwnShell = { program: 'own/stacki', glibc, library: 'libwebkit2gtk-4.1.so.0', sha256: createHash('sha256').update(bytes).digest('hex') };
+  const manifest: OwnShell = { program: 'own/webstudio', glibc, library: 'libwebkit2gtk-4.1.so.0', sha256: createHash('sha256').update(bytes).digest('hex') };
   const target = path.join(shellFolder, manifest.program);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, bytes, { mode: 0o755 });
@@ -225,21 +225,21 @@ function writeAppImageFiles(appFolder: string, launcher: string): void {
     mode: 0o755,
   });
   // `appimagetool` reads the name and the icon; the entry that a person's desktop uses is the one `--integrate` writes.
-  const entry = ['[Desktop Entry]', 'Type=Application', 'Name=Stacki', 'Exec=AppRun %u', 'Icon=stacki', 'Categories=Development;'];
-  entry.push('MimeType=x-scheme-handler/stacki;inode/directory;', 'StartupWMClass=stacki');
-  fs.writeFileSync(path.join(appFolder, 'stacki.desktop'), `${entry.join('\n')}\n`);
-  fs.copyFileSync(path.join(appFolder, 'shell', 'icon.png'), path.join(appFolder, 'stacki.png'));
+  const entry = ['[Desktop Entry]', 'Type=Application', 'Name=Voltedge Webstudio', 'Exec=AppRun %u', 'Icon=webstudio', 'Categories=Development;'];
+  entry.push('MimeType=x-scheme-handler/webstudio;inode/directory;', 'StartupWMClass=webstudio');
+  fs.writeFileSync(path.join(appFolder, 'webstudio.desktop'), `${entry.join('\n')}\n`);
+  fs.copyFileSync(path.join(appFolder, 'shell', 'icon.png'), path.join(appFolder, 'webstudio.png'));
 }
 
 /**
- * What a person who was given the folder installs it with: `./install.sh` puts the app, the `stacki` command, the
+ * What a person who was given the folder installs it with: `./install.sh` puts the app, the `webstudio` command, the
  * menu entry and the systemd user service in place, and `./uninstall.sh` takes them away (deploy/).
  */
 function writeInstallFiles(appFolder: string): void {
   for (const [name, mode] of [
     ['install.sh', 0o755],
     ['uninstall.sh', 0o755],
-    ['stacki.service', 0o644],
+    ['webstudio.service', 0o644],
   ] as const) {
     fs.copyFileSync(path.join(ROOT, 'deploy', name), path.join(appFolder, name));
     fs.chmodSync(path.join(appFolder, name), mode);

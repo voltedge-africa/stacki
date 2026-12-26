@@ -1,13 +1,13 @@
 // Goal: the "Fix with AI" prompt states every finding with its file, line,
 // element path, reason and reference, groups findings by file, says when a fix
-// in a component changes every use, quotes Stacki's project rules, and stays
+// in a component changes every use, quotes Webstudio's project rules, and stays
 // bounded; bulk hand-offs split into bounded parts. Grouping and ordering of
 // findings is pinned alongside, since the prompt and the panel share it.
 // Method: build findings with `auditFinding`, render prompts, and pin the
 // lines that matter and the context the task carries.
 import { test } from 'vite-plus/test';
 import assert from 'node:assert/strict';
-import { AUDIT_PROMPT_FINDINGS_MAX, STACKI_PROJECT_RULES, auditPrompt, promptBatches } from '#dist/shared/page/auditPrompt.js';
+import { AUDIT_PROMPT_FINDINGS_MAX, WEBSTUDIO_PROJECT_RULES, auditPrompt, promptBatches } from '#dist/shared/page/auditPrompt.js';
 import { auditFinding, findingId, groupedFindings, safeFixes, uniqueFindings, type AuditFinding } from '#dist/shared/page/auditFindings.js';
 
 const finding = (over: Pick<AuditFinding, 'check' | 'file'> & Partial<Pick<AuditFinding, 'fileKind' | 'source' | 'detail'>>): AuditFinding =>
@@ -28,7 +28,7 @@ test('one finding: its title, where, why and reference, and the project rules', 
   assert.match(task.prompt, /1\. Broken link — src="\/a\.png"/);
   assert.match(task.prompt, /Where: <img> on line 12, element path 0\.2/);
   assert.match(task.prompt, /Reference: Broken internal links waste crawl budget/);
-  for (const rule of STACKI_PROJECT_RULES) {
+  for (const rule of WEBSTUDIO_PROJECT_RULES) {
     assert.ok(task.prompt.includes(rule), rule);
   }
   assert.deepEqual(task.context.files, ['src/pages/index.astro']);

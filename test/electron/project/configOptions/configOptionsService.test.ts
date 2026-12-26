@@ -21,7 +21,7 @@ import { measureSpeedFactor } from '../../../helpers/scaleFixtures.ts';
 const ALL = { config: true, code: true };
 
 function project(config: string, files: Readonly<Record<string, string>> = {}, version = '7.4.13'): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-config-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-config-')));
   const all: Record<string, string> = {
     'package.json': '{ "dependencies": { "astro": "^7" } }\n',
     'node_modules/astro/package.json': `{ "name": "astro", "version": "${version}" }\n`,

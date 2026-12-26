@@ -10,7 +10,7 @@
 // default (propertyDefinitions.ts). Two things are never guessed at. A read
 // no constant can stand in for (`Astro.props.direction`, a default that reads
 // the prop itself) refuses the deletion, and the lines are listed. A spread
-// of an object Stacki cannot see into (`{...props}`) may still carry the prop:
+// of an object Webstudio cannot see into (`{...props}`) may still carry the prop:
 // the deletion goes ahead, leaves that object alone, and lists the line.
 //
 // The plan is the same batch every property edit is: each file's exact
@@ -191,7 +191,7 @@ function removeAttributeValue(source: string, attribute: TemplateAttribute, name
 function removeSpreadKey(source: string, attribute: TemplateAttribute, name: string, start: number): Result<AttributeRemoval> {
   const object = literalSpreadObject(attribute.name, SPREAD_PREFIX);
   if (object === undefined) {
-    // An object Stacki cannot see into may carry the key, or may not: the line is listed, the object left as it is.
+    // An object Webstudio cannot see into may carry the key, or may not: the line is listed, the object left as it is.
     return ok({ kind: 'review' });
   }
   const properties = object.properties;

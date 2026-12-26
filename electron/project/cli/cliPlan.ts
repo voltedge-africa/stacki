@@ -3,10 +3,10 @@
 // Why staging first: a plan is the same work as an apply minus the writes, so what a person approves is exactly what is written, and a refusal
 // anywhere (one bad key in one of three files) stops the whole command before the first file changes: all files or none.
 import { err, ok, type Result } from '../../../shared/core/result';
-import { applyConfigOperation, type ConfigOperation } from '../../../shared/properties/cli/stackiConfigEdit';
-import { diffJson, type CliError, type PlannedFile } from '../../../shared/properties/cli/stackiOutput';
-import { parseDocumentText, refusalOfSource, serializeDocument } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import { applyConfigOperation, type ConfigOperation } from '../../../shared/properties/cli/webstudioConfigEdit';
+import { diffJson, type CliError, type PlannedFile } from '../../../shared/properties/cli/webstudioOutput';
+import { parseDocumentText, refusalOfSource, serializeDocument } from '../../../shared/properties/cli/webstudioFiles';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 import { digestOfText, documentOf, readFileState, type FileState } from './cliFiles';
 
 export const PLAN_LIMITS = {

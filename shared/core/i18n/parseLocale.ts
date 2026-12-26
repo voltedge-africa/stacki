@@ -69,7 +69,7 @@ function aliasOf(lower: string): Locale | undefined {
   return undefined;
 }
 
-/** The first of the system's preferred languages that Stacki ships, or English. */
+/** The first of the system's preferred languages that Webstudio ships, or English. */
 export function systemLocale(languageTags: readonly string[]): Locale {
   assert(languageTags.length <= LANGUAGE_TAGS_MAX, 'systemLocale: at most LANGUAGE_TAGS_MAX tags');
   for (const tag of languageTags) {

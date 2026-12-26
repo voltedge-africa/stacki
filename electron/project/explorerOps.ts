@@ -1,6 +1,6 @@
 // What the Files panel does to the open project's disk (docs/contracts.md, "Files panel"): list a folder, open a file,
 // save it, create, rename, move, copy, trash, import and find. Every path is resolved by explorerPaths.ts first, so
-// nothing here reads through a link that leaves the project or writes into `.git` or `.stacki/io`.
+// nothing here reads through a link that leaves the project or writes into `.git` or `.webstudio/io`.
 //
 // The rules that make it safe to point at a real project:
 //
@@ -271,7 +271,7 @@ export function renameEntry(root: ExplorerRoot, source: ExplorerPath, name: stri
       if (!sameDiskEntry(entry.value.absolute, absolute)) {
         return err(explorerError('exists'));
       }
-      const passing = path.join(entry.value.parentReal, `.stacki-rename-${process.pid}-${Date.now().toString(36)}`);
+      const passing = path.join(entry.value.parentReal, `.webstudio-rename-${process.pid}-${Date.now().toString(36)}`);
       assert(!occupied(passing), 'renameEntry: the passing name is free');
       fs.renameSync(entry.value.absolute, passing);
       fs.renameSync(passing, absolute);

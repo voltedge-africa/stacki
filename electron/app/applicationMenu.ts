@@ -11,9 +11,9 @@ import type { MenuEventName } from '../../shared/ipc/ipcEvents';
 
 /**
  * What the View menu's reload items ask for: the site preview refreshed (⌘R), refreshed after the HTTP cache is cleared (⇧⌘R), or
- * Stacki itself reloaded (the escape hatch).
+ * Webstudio itself reloaded (the escape hatch).
  */
-export type ReloadCommand = 'refreshSite' | 'hardRefreshSite' | 'reloadStacki';
+export type ReloadCommand = 'refreshSite' | 'hardRefreshSite' | 'reloadWebstudio';
 
 export interface ApplicationMenuOptions {
   readonly isMac: boolean;
@@ -55,7 +55,7 @@ function isRoleCommand(command: MenuCommand): command is RoleCommand {
 
 export function buildApplicationMenuTemplate(options: ApplicationMenuOptions): MenuItemConstructorOptions[] {
   return applicationMenus(options).map((menu) => ({
-    label: menu.label === undefined ? 'Stacki' : options.translate(menu.label), // i18n-ignore: the product name, replaced by macOS with the bundle name anyway.
+    label: menu.label === undefined ? 'Webstudio' : options.translate(menu.label), // i18n-ignore: the product name, replaced by macOS with the bundle name anyway.
     submenu: menu.entries.map((entry) => menuItem(entry, options)),
   }));
 }
@@ -84,7 +84,7 @@ function run(command: Exclude<MenuCommand, RoleCommand>, options: ApplicationMen
       return;
     case 'refreshSite':
     case 'hardRefreshSite':
-    case 'reloadStacki':
+    case 'reloadWebstudio':
       options.reload(command);
       return;
     case 'closeProject':

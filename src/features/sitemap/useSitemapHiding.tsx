@@ -1,7 +1,7 @@
 // The rows' Hide from sitemap and Show in sitemap actions, worked out once for the list: what each one writes (in
 // its tip, in plain words, with where it writes and that robots.txt is left alone) or why it cannot be done here. A
 // change to the site's code (astro.config, or a list the site keeps in its code) opens "Review changes" with every
-// file it writes before anything is saved; a change to Stacki's settings file is written at once. Either way it is
+// file it writes before anything is saved; a change to Webstudio's settings file is written at once. Either way it is
 // one undo step, drawn at once (the list and its counts answer the click) and corrected by the host's answer.
 import { useState, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';

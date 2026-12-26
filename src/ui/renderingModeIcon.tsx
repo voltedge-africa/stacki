@@ -13,7 +13,7 @@ import { BuildOnVisitIcon, FileIcon } from './Icons';
 
 /**
  * The mode a page's icon shows. Anything that is not exactly "server" (a page built once, a mode set in code that
- * Stacki cannot read, an absent or malformed value) draws the static page icon: building once is Astro's default,
+ * Webstudio cannot read, an absent or malformed value) draws the static page icon: building once is Astro's default,
  * and a page never claims to be built on each visit unless the scan says so.
  */
 export function renderingModeLook(mode: unknown): RenderingMode {

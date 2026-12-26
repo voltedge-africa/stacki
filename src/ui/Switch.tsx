@@ -10,7 +10,7 @@ const keepInside = (event: Event): void => event.stopPropagation();
 
 /**
  * For the hidden input Base UI keeps beside a switch or a checkbox. It fires its own `input` and `change`, which bubble out to
- * whatever holds the control: an app listening to `<stacki-switch>` heard every toggle twice, once from the element and once from
+ * whatever holds the control: an app listening to `<webstudio-switch>` heard every toggle twice, once from the element and once from
  * this input. The control reports a toggle through `onToggle` alone, so the input's events stop here. (React hears a checkbox by
  * its click, so Base UI still learns of the change.)
  */
@@ -57,7 +57,7 @@ export function Switch(props: SwitchProps) {
  * A switch with its label shown: the label first, the switch at the end of the
  * row. The whole row is a `<label>`, so a click on the text toggles the switch,
  * and the switch keeps its own accessible name. The app UI kit's
- * `<stacki-switch label>` draws this.
+ * `<webstudio-switch label>` draws this.
  */
 export function SwitchRow(props: SwitchProps) {
   return (

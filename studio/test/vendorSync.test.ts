@@ -13,7 +13,7 @@ import path from 'node:path';
 import { syncTree, VENDOR_SYNC_LIMITS, withVendorLock } from '../scripts/vendorSync';
 
 async function temporaryFolder(): Promise<string> {
-  return mkdtemp(path.join(os.tmpdir(), 'stacki-vendor-sync-'));
+  return mkdtemp(path.join(os.tmpdir(), 'webstudio-vendor-sync-'));
 }
 
 test('the tree ends up holding exactly the inventory, and a second run writes nothing', async () => {

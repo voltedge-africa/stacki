@@ -1,5 +1,5 @@
 // i18n-ignore-file: a language is always named in its own language (Deutsch, 日本語, العربية), so these names are the same whatever language the interface is in.
-// The interface languages Stacki ships, and the one source of truth for them (docs/i18n.md).
+// The interface languages Webstudio ships, and the one source of truth for them (docs/i18n.md).
 // A language is added here (its tag in `LOCALES` and its row in `LOCALE_INFO`), as a catalog directory in `messages/`, and as one importer in
 // each loader the compiler then asks for (`loadCatalog.ts`, `mainLocale.ts`, Studio's `requestTranslate.ts`); the catalog-parity test holds
 // the new catalog to English's keys and placeholders, and the switcher, the parsers and the tests read the list from here.

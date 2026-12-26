@@ -1,4 +1,4 @@
-// A rule of the project's own ESLint, Stylelint or Lighthouse CI in the Audits panel, drawn like Stacki's own rules: a
+// A rule of the project's own ESLint, Stylelint or Lighthouse CI in the Audits panel, drawn like Webstudio's own rules: a
 // single line with the icon its tool's words chose (tinted by priority), the tool's title, a small tag naming the tool,
 // and the count. Opened, it shows the rule id, an (i) whose tip says what the rule checks (the tool's words, as Settings → Audits does) and a
 // link to the tool's docs at the row's end (the docs stay visible: a tooltip is never their only home), then its

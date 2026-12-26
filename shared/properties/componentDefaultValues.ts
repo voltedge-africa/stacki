@@ -1,7 +1,7 @@
 // The component default values that `props` cannot hold (componentDefaults.ts): an imported file under src/, and a list or
 // object written as a literal.
 //
-// They sit under their own recipe keys, `assets` and `literals`, rather than as new kinds of value in `props`: a Stacki
+// They sit under their own recipe keys, `assets` and `literals`, rather than as new kinds of value in `props`: a Webstudio
 // that does not know them reads a recipe key by key and skips them, so it still opens the file and every other default.
 // An object inside `props` would make it refuse the whole file. (Saving from such a version drops the two keys.)
 //
@@ -231,7 +231,7 @@ export function assetBindingName(file: string, taken: ReadonlySet<string>): stri
 
 // A child that is not an HTML element or a project component: Astro's own `<Fragment>` and `<>`, a built-in the page
 // imports from Astro, or an SVG element spelled with capitals. It is stored as an element child, `{ "element": "div",
-// "tag": "Fragment" }`, so a Stacki that does not know `tag` still reads the file and inserts a div in its place; a new
+// "tag": "Fragment" }`, so a Webstudio that does not know `tag` still reads the file and inserts a div in its place; a new
 // kind of child would make it refuse the whole file.
 export const BUILTIN_MODULES = {
   'astro:components': ['Code', 'Debug'],
@@ -294,7 +294,7 @@ export function elementMarkup(name: string, props: string, children: string | un
 // ─── Markup kept as written ───
 
 // A comment, or a `{…}` that holds nothing the page computes (`{" "}`, `{}`): nothing it renders can differ, so it is kept
-// as written among a recipe's children, as `{ "literal": "", "verbatim": "<!-- Links -->" }`. A Stacki that does not know
+// as written among a recipe's children, as `{ "literal": "", "verbatim": "<!-- Links -->" }`. A Webstudio that does not know
 // `verbatim` reads an empty text there.
 
 /** Whether `markup` is a comment, or braces holding at most one string or number among comments. */

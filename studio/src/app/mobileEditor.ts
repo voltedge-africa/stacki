@@ -1,6 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
-import { editorLayoutFor, type EditorLayout } from '../../vendor/stacki/src/app/shell/editorLayout';
-import { currentWidths, type PanelWidths } from '../../vendor/stacki/src/app/shell/ResizablePanel';
+import { editorLayoutFor, type EditorLayout } from '../../vendor/webstudio/src/app/shell/editorLayout';
+import { currentWidths, type PanelWidths } from '../../vendor/webstudio/src/app/shell/ResizablePanel';
 import type { Panel } from './EditorRail';
 
 // Studio's copy of Desktop's layout rule (editorLayout.ts). The editor collapses its side

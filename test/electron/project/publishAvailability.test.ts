@@ -24,12 +24,12 @@ const config = {
 const repositoryUrl = 'https://github.com/example/fixture';
 
 async function fixture(context: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-availability-test-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-availability-test-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'node_modules'));
-  await mkdir(path.join(root, '.stacki'));
+  await mkdir(path.join(root, '.webstudio'));
   await writeFile(path.join(root, '.gitignore'), 'node_modules/\n.env\n');
-  await writeFile(path.join(root, '.stacki/publish.json'), JSON.stringify(config));
+  await writeFile(path.join(root, '.webstudio/publish.json'), JSON.stringify(config));
   await writeFile(path.join(root, 'page.txt'), 'Published content');
   await git(root, ['init', '--initial-branch=main']);
   await git(root, ['config', 'user.name', 'Publishing Test']);
@@ -80,7 +80,7 @@ test('GitHub detects dirty and unpushed changes independently', async (context) 
 for (const branch of ['main', 'feature/new-page']) {
   test(`GitHub push clears the commit count on ${branch}`, async (context) => {
     const root = await fixture(context);
-    const remote = await mkdtemp(path.join(tmpdir(), 'stacki-push-remote-'));
+    const remote = await mkdtemp(path.join(tmpdir(), 'webstudio-push-remote-'));
     context.onTestFinished(() => rm(remote, { recursive: true, force: true }));
     await git(remote, ['init', '--bare']);
     // Both incoming checks and pushes use a local remote; origin retains its GitHub identity.
@@ -132,7 +132,7 @@ test('Dirty publishing requires a message before building or staging', async (co
 
 test('A failed push never marks its commit as published', async (context) => {
   const root = await fixture(context);
-  const remote = await mkdtemp(path.join(tmpdir(), 'stacki-rejected-push-'));
+  const remote = await mkdtemp(path.join(tmpdir(), 'webstudio-rejected-push-'));
   context.onTestFinished(() => rm(remote, { recursive: true, force: true }));
   await git(remote, ['init', '--bare']);
   await git(root, ['config', `url.${remote}.insteadOf`, `${repositoryUrl}.git`]);
@@ -215,19 +215,19 @@ test('Settings changes and malformed receipts keep deploy available', async (con
   });
   assert.equal((await readPublishAvailability(root)).hosting, 'current');
   await writeFile(
-    path.join(root, '.stacki/publish.json'),
+    path.join(root, '.webstudio/publish.json'),
     JSON.stringify({
       ...config,
       hosting: { ...config.hosting, project: 'another-site' },
     }),
   );
   assert.equal((await readPublishAvailability(root)).hosting, 'pending');
-  await writeFile(path.join(root, '.stacki/publish.json'), JSON.stringify(config));
-  await writeFile(path.join(root, '.git/stacki-deployment.json'), '{"version":1}');
+  await writeFile(path.join(root, '.webstudio/publish.json'), JSON.stringify(config));
+  await writeFile(path.join(root, '.git/webstudio-deployment.json'), '{"version":1}');
   assert.equal((await readPublishAvailability(root)).hosting, 'unknown');
-  await writeFile(path.join(root, '.git/stacki-deployment.json'), ' '.repeat(1025));
+  await writeFile(path.join(root, '.git/webstudio-deployment.json'), ' '.repeat(1025));
   assert.equal((await readPublishAvailability(root)).hosting, 'unknown');
-  await writeFile(path.join(root, '.stacki/publish.json'), JSON.stringify(DEFAULT_PUBLISH_CONFIG));
+  await writeFile(path.join(root, '.webstudio/publish.json'), JSON.stringify(DEFAULT_PUBLISH_CONFIG));
   assert.equal((await readPublishAvailability(root)).hosting, 'unconfigured');
 });
 
@@ -289,7 +289,7 @@ test('a large file staged for removal is still captured: a snapshot has no size 
 
 test('Content-identical writes and ignored files never read as changes to publish', async (context) => {
   const root = await fixture(context);
-  // Opening a project in Stacki writes these local excludes; the check relies on them for generated preview files.
+  // Opening a project in Webstudio writes these local excludes; the check relies on them for generated preview files.
   assert.equal(ensureExcluded(root), true);
   const states: string[] = [(await readPublishAvailability(root)).github];
   // A watcher fires for each of these, but none changes what Publish would send.
@@ -298,8 +298,8 @@ test('Content-identical writes and ignored files never read as changes to publis
   await writeFile(path.join(root, '.env'), 'SECRET=1');
   await mkdir(path.join(root, 'node_modules/pkg'), { recursive: true });
   await writeFile(path.join(root, 'node_modules/pkg/index.js'), 'x');
-  await mkdir(path.join(root, '.stacki/preview'), { recursive: true });
-  await writeFile(path.join(root, '.stacki/preview/page.html'), '<p>preview</p>');
+  await mkdir(path.join(root, '.webstudio/preview'), { recursive: true });
+  await writeFile(path.join(root, '.webstudio/preview/page.html'), '<p>preview</p>');
   states.push((await readPublishAvailability(root)).github);
   assert.deepEqual(states, ['current', 'current', 'current']);
   await writeFile(path.join(root, 'page.txt'), 'Edited');

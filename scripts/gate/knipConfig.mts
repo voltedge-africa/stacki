@@ -8,7 +8,7 @@
 //     knip resolves into the git-ignored dist/ and so never counts as a use of `<root>/x.ts`. The compilers below
 //     rewrite that specifier to the source's relative path before knip parses the file; nothing on disk changes.
 //   - Studio (studio/) is a separate npm package and is not analysed (see `ignore`), but it vendors Desktop
-//     sources (studio/scripts/shared-source.json) and imports them as `vendor/stacki/<path>`. Studio's import
+//     sources (studio/scripts/shared-source.json) and imports them as `vendor/webstudio/<path>`. Studio's import
 //     statements of those files are replayed, specifier rewritten, at the end of this file's text as knip reads it
 //     (this file is an entry: scripts/**), so exactly the names Studio imports count as used. A file Studio names in
 //     any other way (a namespace import, a dynamic import, a path it reads) is an entry outright.
@@ -43,13 +43,13 @@ function sourceDistImports(text: string, file: string): string {
 }
 
 const SOURCE_EXTENSIONS = ['', '.ts', '.tsx', '.mts', '/index.ts', '/index.tsx'] as const;
-const VENDOR_MENTION = /vendor\/stacki\/([A-Za-z0-9_./-]+)/g;
-// A static import or re-export with a named or default clause (`import { a, type B } from '…/vendor/stacki/x'`). The
+const VENDOR_MENTION = /vendor\/webstudio\/([A-Za-z0-9_./-]+)/g;
+// A static import or re-export with a named or default clause (`import { a, type B } from '…/vendor/webstudio/x'`). The
 // clause holds no quote, so a match never spans two statements. Namespace imports (`* as`) are left out: knip cannot
 // tell which of the names a namespace reaches, so those files become entries.
-const VENDOR_IMPORT = /^[ \t]*(import|export)\s+((?:type\s+)?(?!\*)[^;'"*]*?)\s+from\s+['"][^'"]*vendor\/stacki\/([A-Za-z0-9_./-]+)['"]/gm;
+const VENDOR_IMPORT = /^[ \t]*(import|export)\s+((?:type\s+)?(?!\*)[^;'"*]*?)\s+from\s+['"][^'"]*vendor\/webstudio\/([A-Za-z0-9_./-]+)['"]/gm;
 
-/** The Desktop source file a `vendor/stacki/<path>` mention names, or undefined when it names no source file. */
+/** The Desktop source file a `vendor/webstudio/<path>` mention names, or undefined when it names no source file. */
 function vendoredSource(mention: string): string | undefined {
   const specifier = mention.replace(/\.js$/, '');
   for (const extension of SOURCE_EXTENSIONS) {
@@ -116,7 +116,7 @@ const config = {
   exclude: ['subpaths'],
   entry: [
     // The processes Electron starts: main, the window's preload, the canvas frame's client (bundled by
-    // scripts/build/bundleClients.ts), the command-line tool (package.json `stacki`, bundled by bundleStackiCli.ts).
+    // scripts/build/bundleClients.ts), the command-line tool (package.json `webstudio`, bundled by bundleWebstudioCli.ts).
     'electron/main.ts',
     'electron/preload/preload.ts',
     // The headless server (package.json `serve`), and the frame script its preview proxy writes into framed
@@ -125,7 +125,7 @@ const config = {
     'electron/preload/frameScript.ts',
     'electron/preload/appFrameScript.ts',
     'electron/previewClient/morphClient.ts',
-    'electron/handlers/stackiCli.ts',
+    'electron/handlers/webstudioCli.ts',
     // The renderer, loaded by index.html.
     'src/main.tsx',
     // Utility processes forked by built path: projectPrettier.ts (`formatProcess.js`), codeIntel/utilityChild.ts

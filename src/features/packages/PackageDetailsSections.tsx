@@ -19,7 +19,7 @@ const SiteIcon = centralIcon(centralGlobe, 12);
 const BuildIcon = centralIcon(centralWand, 12);
 const ServerIcon = centralIcon(centralServer, 12);
 
-/** A row's plain-words purpose: Stacki's translated glossary first, else the package's own text, stripped. */
+/** A row's plain-words purpose: Webstudio's translated glossary first, else the package's own text, stripped. */
 export function purposeOf(translate: Translator, row: Row): { readonly text: string; readonly own: boolean } | undefined {
   if (row.glossary !== undefined) {
     return { text: translate(GLOSSARY_KEYS[row.glossary]), own: false };
@@ -74,7 +74,7 @@ export function versionVerdict(row: Pick<Row, 'installed' | 'latest'>): Verdict 
 }
 
 /**
- * What the package is for: Stacki's translated words first; else its README's opening paragraph, once the registry was
+ * What the package is for: Webstudio's translated words first; else its README's opening paragraph, once the registry was
  * asked (richer than the one-line description, and never shown beside it); else its own description.
  */
 export function AboutSection({ row, readme }: { readonly row: Row; readonly readme: string | undefined }) {

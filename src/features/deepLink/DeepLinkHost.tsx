@@ -1,4 +1,4 @@
-// The screen's side of a `stacki://` link (main's side: electron/project/deepLink/deepLinkService.ts). Main sends an
+// The screen's side of a `webstudio://` link (main's side: electron/project/deepLink/deepLinkService.ts). Main sends an
 // offer (what Open would do) or a notice (a toast). The offer waits until the window is free (no working cover, no
 // other dialog) and then is asked about in the app's own dialog (DeepLinkDialog.tsx). Open's answer is the folder's
 // answer as "Open from folder" gives it, routed exactly as a dropped folder is (FolderDropHost.tsx).

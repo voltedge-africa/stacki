@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react';
-import { parsePreviewMessage } from '../../../vendor/stacki/src/features/preview/previewMessages';
-import { frameContextPoint, type ContextPoint } from '../../../vendor/stacki/src/features/preview/contextPosition';
+import { parsePreviewMessage } from '../../../vendor/webstudio/src/features/preview/previewMessages';
+import { frameContextPoint, type ContextPoint } from '../../../vendor/webstudio/src/features/preview/contextPosition';
 
 export interface PreviewContextMenu extends ContextPoint {
   readonly generation: number;

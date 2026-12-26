@@ -51,7 +51,7 @@ function locate(text: string, cssVariable: string): Located | undefined {
   }
   const matches = read.entries.flatMap((entry, index) => (entry.kind === 'plain' && entry.cssVariable === cssVariable ? [index] : []));
   const index = matches[0];
-  // Two entries under one variable are merged or conflicting in Astro: which one to edit is not Stacki's guess.
+  // Two entries under one variable are merged or conflicting in Astro: which one to edit is not Webstudio's guess.
   if (index === undefined || matches.length !== 1) {
     return undefined;
   }

@@ -18,7 +18,7 @@ import { shapes } from '../../helpers/projectShapes.ts';
 import { listEntries } from '#dist/electron/content/contentEntries.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-contentshapes-user-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-contentshapes-user-'));
 const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();

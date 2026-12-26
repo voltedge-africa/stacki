@@ -16,7 +16,7 @@ setToolPathHome(os.homedir());
 const SECRET = 'ghp_0123456789secret';
 
 async function failureFor(printed: string) {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-git-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-publish-git-'));
   try {
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     execFileSync('git', ['config', 'alias.refuse', `!echo "${printed} https://x:${SECRET}@example.invalid" >&2; exit 128`], { cwd: root });
@@ -48,7 +48,7 @@ test('a recognised failure is explained, and an unrecognised one is named by its
 });
 
 test("a commit is explained only by what concerns committing, never by its hooks' words", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-commit-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-publish-commit-'));
   try {
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: root });
@@ -68,7 +68,7 @@ test("a commit is explained only by what concerns committing, never by its hooks
 });
 
 test('a commit with no name or email says so', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-identity-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-publish-identity-'));
   try {
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     // Git would otherwise guess an identity from the computer's account.

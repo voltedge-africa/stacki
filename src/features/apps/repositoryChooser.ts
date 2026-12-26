@@ -1,10 +1,10 @@
 // The rows of the Load App From GitHub chooser, from what is typed and the
-// account's repositories. Only repositories carrying the `stacki-app` topic are
-// listed, under "Stacki apps", and typing searches only those. The same field
+// account's repositories. Only repositories carrying the `webstudio-app` topic are
+// listed, under "Webstudio apps", and typing searches only those. The same field
 // takes a pasted repository: text that names one (owner/repo, or a github.com
 // address) pins a "Use owner/repo" row first, for any repository, unless it is
 // already a row below, so it never shows twice; the release bundle's
-// `stacki-app.json` check guards what that row installs. An account with no
+// `webstudio-app.json` check guards what that row installs. An account with no
 // tagged repository gets the list area's empty state, not rows. Pure, so the
 // rows, the dedupe and the keyboard movement are tested without a browser.
 import { assert } from '../../../shared/core/assert';
@@ -30,7 +30,7 @@ export function chooserRows(input: ChooserInput): readonly ChooserRow[] {
   const reference = parseGitHubRepositoryReference(input.query);
   const needle = reference === undefined ? input.query.trim().toLowerCase() : `${reference.owner}/${reference.repository}`.toLowerCase();
   const searching = needle.length > 0;
-  const tagged = (input.repositories ?? []).slice(0, APP_GITHUB_CHOICE_LIMITS.repositoriesMax).filter((repository) => repository.stackiApp);
+  const tagged = (input.repositories ?? []).slice(0, APP_GITHUB_CHOICE_LIMITS.repositoriesMax).filter((repository) => repository.webstudioApp);
   const matches = searching ? tagged.filter((repository) => repositoryKey(repository).includes(needle)) : tagged;
   const rows: ChooserRow[] = [];
   if (reference !== undefined) {
@@ -40,7 +40,7 @@ export function chooserRows(input: ChooserInput): readonly ChooserRow[] {
     }
   }
   if (matches.length > 0) {
-    rows.push({ kind: 'section', key: 'section:tagged', label: 'Stacki apps', labelRef: messageRef('apps.chooser.sectionStacki') }); // i18n-ignore: English identity of the section; the heading drawn is `labelRef` translated.
+    rows.push({ kind: 'section', key: 'section:tagged', label: 'Webstudio apps', labelRef: messageRef('apps.chooser.sectionWebstudio') }); // i18n-ignore: English identity of the section; the heading drawn is `labelRef` translated.
     rows.push(...matches.map((repository) => repositoryRow(repository)));
   } else if (searching && tagged.length > 0) {
     // With nothing tagged, the empty state speaks instead; a notice would repeat it.
@@ -48,15 +48,15 @@ export function chooserRows(input: ChooserInput): readonly ChooserRow[] {
   }
   assert(matches.length <= tagged.length, 'Rows come from the tagged repositories');
   assert(
-    rows.every((row) => row.kind !== 'repository' || row.repository.stackiApp),
+    rows.every((row) => row.kind !== 'repository' || row.repository.webstudioApp),
     'Only tagged repositories are listed',
   );
   return rows;
 }
 
-/** Whether the account has any repository to list: none means the "No Stacki apps" empty state. */
-export function hasStackiApps(repositories: readonly AppRepository[]): boolean {
-  return repositories.some((repository) => repository.stackiApp);
+/** Whether the account has any repository to list: none means the "No Webstudio apps" empty state. */
+export function hasWebstudioApps(repositories: readonly AppRepository[]): boolean {
+  return repositories.some((repository) => repository.webstudioApp);
 }
 
 /** The rows Enter and the arrows move over, in order. */

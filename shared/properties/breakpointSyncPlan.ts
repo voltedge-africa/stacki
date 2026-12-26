@@ -22,7 +22,7 @@ export interface SyncOccurrence {
   readonly beforeText: string;
   readonly afterText: string;
   readonly reason: SyncReason;
-  /** Unchecked earlier and remembered in `.stacki/breakpoint-sync.json`: listed as "Not synced". */
+  /** Unchecked earlier and remembered in `.webstudio/breakpoint-sync.json`: listed as "Not synced". */
   readonly excluded: boolean;
   /** Whether it starts checked: exact and not excluded. */
   readonly checked: boolean;
@@ -46,7 +46,7 @@ export interface BreakpointSyncScan {
   readonly truncated: boolean;
   /** Files too large to read. */
   readonly skipped: number;
-  /** Why `.stacki/breakpoint-sync.json` could not be used, when it could not; nothing is remembered then. */
+  /** Why `.webstudio/breakpoint-sync.json` could not be used, when it could not; nothing is remembered then. */
   readonly recordProblem: string | undefined;
 }
 

@@ -1,4 +1,4 @@
-// The package manager commands Stacki runs, made here and nowhere else: a fixed program and an argument list, never
+// The package manager commands Webstudio runs, made here and nowhere else: a fixed program and an argument list, never
 // a shell string, from checked names only (packageNames.ts). Install scripts are blocked unless the person allowed
 // them for this one run (plan, decision 15): `--ignore-scripts` for npm, pnpm, Yarn classic and Bun, and Yarn's
 // own setting for the newer Yarn, which has no such flag. Every option that matters is written out rather than left

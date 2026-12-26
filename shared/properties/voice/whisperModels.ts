@@ -1,7 +1,7 @@
-// The speech models Stacki can download for dictation, pinned to the byte. Each entry names the
+// The speech models Webstudio can download for dictation, pinned to the byte. Each entry names the
 // Hugging Face repository, the commit it is read at, and every file with its size and SHA-256;
 // the main process refuses any file whose bytes differ (electron/app/dictationDownload.ts), and
-// the renderer loads only these files (stacki-model://, electron/app/dictationProtocol.ts).
+// the renderer loads only these files (webstudio-model://, electron/app/dictationProtocol.ts).
 //
 // Why these files: Transformers.js runs Whisper from an ONNX encoder and a merged decoder plus
 // the tokenizer and the three configs it reads. The decoders are 8-bit (`quantized`): a quarter of
@@ -53,10 +53,10 @@ export const VAD_FILE_PATH = VAD_FILE.path;
 
 /**
  * Where the models are served from, as a pattern, up to and including `whisper/`: Electron's scheme
- * (`stacki-model://whisper/`) or the server's route over HTTP (`http://127.0.0.1:<port>/model/whisper/`,
+ * (`webstudio-model://whisper/`) or the server's route over HTTP (`http://127.0.0.1:<port>/model/whisper/`,
  * src/lib/hostAddresses.ts). The workers' parsers build their address checks on it, so both forms pass one check.
  */
-export const MODEL_ROOT_PATTERN = String.raw`(?:stacki-model:\/\/|https?:\/\/[^\/\s]+\/model\/)whisper\/`;
+export const MODEL_ROOT_PATTERN = String.raw`(?:webstudio-model:\/\/|https?:\/\/[^\/\s]+\/model\/)whisper\/`;
 const MODEL_ROOT = new RegExp(`^${MODEL_ROOT_PATTERN}`, 'u');
 
 /** The root of a model address (through `whisper/`), or undefined when `address` is under neither form. */
@@ -240,7 +240,7 @@ for (const id of WHISPER_MODEL_IDS) {
 
 /**
  * The languages the picker offers: Whisper's codes for the most spoken languages it transcribes
- * well, plus every interface language Stacki ships. The names come from `Intl.DisplayNames` in
+ * well, plus every interface language Webstudio ships. The names come from `Intl.DisplayNames` in
  * the person's language, so no string here needs translating.
  */
 export const WHISPER_LANGUAGES = [

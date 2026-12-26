@@ -34,7 +34,7 @@ test('the entry is byte-for-byte stable, sections in a fixed order', () => {
   const expected = [
     '## 1.4.4',
     '',
-    '- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.4.',
+    '- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.4.',
     '- **Features**',
     '  - release: button',
     '- **Fixes**',

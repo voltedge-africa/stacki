@@ -38,7 +38,7 @@ export const messages = {
   'publish.account.setup.stillRunning': '{provider} wird noch eingerichtet. Versuche es gleich noch einmal.',
   'publish.account.setup.timedOut': 'Die Einrichtung von {provider} hat zu lange gedauert. Prüfe deine Verbindung und versuche es dann erneut.',
   'publish.account.setup.verifyFailed':
-    'Der Download von {provider} entsprach nicht den Erwartungen von Stacki und wurde deshalb nicht verwendet. Bitte versuche es erneut.',
+    'Der Download von {provider} entsprach nicht den Erwartungen von Webstudio und wurde deshalb nicht verwendet. Bitte versuche es erneut.',
   'publish.account.signInTitle': 'Bei {provider} anmelden',
   'publish.account.starting': 'Anmeldung bei {provider} wird gestartet …',
   'publish.account.step.setup': 'Wird eingerichtet …',
@@ -101,26 +101,26 @@ export const messages = {
   'publish.custom.link.otherRepository':
     'Der gespeicherte Deploy-Link wurde für ein anderes Repository hinzugefügt. Füge ihn in den Veröffentlichungseinstellungen erneut hinzu.',
   'publish.custom.link.privacy':
-    'Stacki speichert diesen Link nur verschlüsselt auf diesem Computer, nie im Projekt. Alle anderen, die veröffentlichen, fügen ihren eigenen hinzu.',
+    'Webstudio speichert diesen Link nur verschlüsselt auf diesem Computer, nie im Projekt. Alle anderen, die veröffentlichen, fügen ihren eigenen hinzu.',
   'publish.custom.link.remove': 'Entfernen',
   'publish.custom.link.replace': 'Ersetzen',
   'publish.custom.link.saveFailed': 'Der Deploy-Link konnte auf diesem Computer nicht aktualisiert werden.',
-  'publish.custom.link.studio': 'Deploy-Links funktionieren nur in der Stacki-Desktop-App.',
-  'publish.custom.link.unavailable': 'Dieser Computer kann keine Geheimnisse verschlüsseln, daher speichert Stacki den Deploy-Link nicht.',
+  'publish.custom.link.studio': 'Deploy-Links funktionieren nur in der Webstudio-Desktop-App.',
+  'publish.custom.link.unavailable': 'Dieser Computer kann keine Geheimnisse verschlüsseln, daher speichert Webstudio den Deploy-Link nicht.',
   'publish.custom.linkBuildsGitHub': 'Dein Host baut, was auf GitHub liegt. Pushe zuerst, damit neue Änderungen enthalten sind.',
   'publish.custom.mode': 'Art des Deployments',
   'publish.custom.mode.github': 'Automatisches Deployment über GitHub',
-  'publish.custom.mode.githubHint': 'Dein Host aktualisiert sich selbst, wenn sich GitHub ändert. Stacki pusht nur zu GitHub.',
+  'publish.custom.mode.githubHint': 'Dein Host aktualisiert sich selbst, wenn sich GitHub ändert. Webstudio pusht nur zu GitHub.',
   'publish.custom.mode.link': 'Deploy-Link',
-  'publish.custom.mode.linkHint': 'Stacki pusht zu GitHub und sendet dann eine POST-Anfrage an den privaten Deploy-Link deines Hosts.',
+  'publish.custom.mode.linkHint': 'Webstudio pusht zu GitHub und sendet dann eine POST-Anfrage an den privaten Deploy-Link deines Hosts.',
   'publish.custom.mode.script': 'Deploy-Skript',
   'publish.custom.mode.scriptHint':
-    'Stacki baut eine saubere Kopie deiner Website und führt dann dieses package.json-Skript aus. Von Git ignorierte Dateien wie .env sind nicht in der Kopie.',
+    'Webstudio baut eine saubere Kopie deiner Website und führt dann dieses package.json-Skript aus. Von Git ignorierte Dateien wie .env sind nicht in der Kopie.',
   'publish.custom.more': 'Name des Hosts und Website-Adresse',
   'publish.custom.noScripts': 'Keine Skripte in package.json',
   'publish.custom.nothingNew': 'Nichts Neues zu senden',
   'publish.custom.provider': 'Benutzerdefiniert',
-  'publish.custom.request.redirected': 'Der Deploy-Link hat weitergeleitet, daher hat Stacki abgebrochen. Kopiere den endgültigen Link von deinem Host.',
+  'publish.custom.request.redirected': 'Der Deploy-Link hat weitergeleitet, daher hat Webstudio abgebrochen. Kopiere den endgültigen Link von deinem Host.',
   'publish.custom.request.refused': 'Dein Host hat die Deploy-Anfrage nicht angenommen (Status {status}).',
   'publish.custom.request.timedOut':
     'Dein Host hat nicht rechtzeitig geantwortet. Das Deployment wurde möglicherweise gestartet, prüfe daher deinen Host, bevor du es erneut versuchst.',
@@ -132,7 +132,7 @@ export const messages = {
   'publish.custom.scriptRan': 'Deploy-Skript für diese Änderungen ausgeführt',
   'publish.custom.targetAuto': 'Dein Host aktualisiert sich über GitHub, daher pusht „Veröffentlichen“ nur dorthin.',
   'publish.custom.updatesFromGitHub': 'Aktualisiert sich bei Änderungen auf GitHub',
-  'publish.custom.updatesFromGitHubTip': 'Dein Host deployt nach einem Push selbst. Stacki kann nicht sehen, wann er fertig ist.',
+  'publish.custom.updatesFromGitHubTip': 'Dein Host deployt nach einem Push selbst. Webstudio kann nicht sehen, wann er fertig ist.',
   'publish.custom.yourHost': 'Dein Host',
   'publish.destination.add': 'Ziel hinzufügen',
   'publish.destination.afterPublish': 'Nach dem Veröffentlichen hierher',
@@ -140,26 +140,26 @@ export const messages = {
   'publish.destination.beforePublish': 'Vor dem Veröffentlichen hierher',
   'publish.destination.branch': 'Branch', // same
   'publish.destination.buildScriptHint':
-    'Dieser Build erhält STACKI_PUBLISH_ENV=staging und STACKI_PUBLISH_DESTINATION={id}. Was sich hier ändert, etwa Entwürfe anzeigen oder noindex hinzufügen, bestimmt deine Website.',
+    'Dieser Build erhält WEBSTUDIO_PUBLISH_ENV=staging und WEBSTUDIO_PUBLISH_DESTINATION={id}. Was sich hier ändert, etwa Entwürfe anzeigen oder noindex hinzufügen, bestimmt deine Website.',
   'publish.destination.defaultLabel': 'Staging', // same
-  'publish.destination.desktopOnly': 'Zusätzliche Ziele werden über die Stacki-Desktop-App veröffentlicht.',
+  'publish.destination.desktopOnly': 'Zusätzliche Ziele werden über die Webstudio-Desktop-App veröffentlicht.',
   'publish.destination.environment': 'Wrangler-Umgebung',
   'publish.destination.error.builtForProduction':
-    '{label}: Der Build zielte nicht auf env.{environment}, daher hat Stacki ihn nicht deployt. Der Cloudflare-Adapter wählt die Umgebung anhand von CLOUDFLARE_ENV.',
+    '{label}: Der Build zielte nicht auf env.{environment}, daher hat Webstudio ihn nicht deployt. Der Cloudflare-Adapter wählt die Umgebung anhand von CLOUDFLARE_ENV.',
   'publish.destination.error.changed':
     'Die Einstellungen von {label} wurden während des Veröffentlichens geändert, daher wurde nichts weiter gesendet. Veröffentliche erneut.',
   'publish.destination.error.currentBranch': 'Du bist auf dem Branch {branch}. Wähle für {label} einen separaten Branch.',
   'publish.destination.error.defaultUnknown':
-    'Stacki konnte nicht erkennen, welcher Branch auf GitHub der Standard ist. Pushe einmal zu GitHub und veröffentliche dann auf {label}.',
+    'Webstudio konnte nicht erkennen, welcher Branch auf GitHub der Standard ist. Pushe einmal zu GitHub und veröffentliche dann auf {label}.',
   'publish.destination.error.diverged':
-    'Der Branch {branch} auf GitHub enthält Commits, die Stacki nicht veröffentlicht hat. Führe sie zusammen, lösche sie oder wähle einen anderen Branch.',
-  'publish.destination.error.hostUnconfirmed': 'Stacki konnte {label} nicht beim Host prüfen und hat daher nicht veröffentlicht.',
+    'Der Branch {branch} auf GitHub enthält Commits, die Webstudio nicht veröffentlicht hat. Führe sie zusammen, lösche sie oder wähle einen anderen Branch.',
+  'publish.destination.error.hostUnconfirmed': 'Webstudio konnte {label} nicht beim Host prüfen und hat daher nicht veröffentlicht.',
   'publish.destination.error.linkedProject':
     '{label}: Dieser Ordner ist mit diesem Projekt verknüpft, daher behandelt „Veröffentlichen“ es als Produktion. Wähle ein anderes oder speichere zuerst das Hosting der Produktion.',
   'publish.destination.error.noEnvironment': '{label}: Die Wrangler-Konfiguration hat keinen Abschnitt env.{environment}.',
   'publish.destination.error.notSetUp': 'Dieses Ziel ist nicht eingerichtet. Füge es in den Veröffentlichungseinstellungen hinzu.',
   'publish.destination.error.pagesUnconfirmed':
-    'Stacki konnte den Produktions-Branch von Pages nicht bestätigen und hat daher nicht auf {label} veröffentlicht.',
+    'Webstudio konnte den Produktions-Branch von Pages nicht bestätigen und hat daher nicht auf {label} veröffentlicht.',
   'publish.destination.error.productionAddress': '{label} hat die Website-Adresse der Produktion. Gib diesem Ziel eine eigene Adresse.',
   'publish.destination.error.productionLink':
     'Die Produktion und ein anderes Ziel können nicht denselben Deploy-Link verwenden. Nutze einen Link, der nur dieses Ziel deployt.',
@@ -169,9 +169,9 @@ export const messages = {
   'publish.destination.error.productionScript': '{label} führt ein Skript aus, das die Produktion deployt. Entferne dieses Skript daraus.',
   'publish.destination.error.providerChanged':
     'Der Produktions-Host wurde geändert, seit {label} eingerichtet wurde. Richte das Ziel in den Veröffentlichungseinstellungen erneut ein.',
-  'publish.destination.error.review': 'Dieses Projekt veröffentlicht per Pull-Request-Review, daher veröffentlicht Stacki nicht direkt auf andere Ziele.',
+  'publish.destination.error.review': 'Dieses Projekt veröffentlicht per Pull-Request-Review, daher veröffentlicht Webstudio nicht direkt auf andere Ziele.',
   'publish.destination.error.routesUnreadable':
-    'Stacki konnte die Wrangler-Routen nicht lesen und kann daher nicht ausschließen, dass {label} eine andere Website ändern würde.',
+    'Webstudio konnte die Wrangler-Routen nicht lesen und kann daher nicht ausschließen, dass {label} eine andere Website ändern würde.',
   'publish.destination.error.sameAsProduction': '{label} zeigt auf denselben Ort wie die Produktion. Wähle ein anderes Ziel.',
   'publish.destination.error.sameRepository':
     '{label} verwendet ein Projekt, das aus diesem Repository baut. Es könnte also deine Live-Website sein. Wähle ein anderes Projekt.',
@@ -187,7 +187,7 @@ export const messages = {
   'publish.destination.error.vercelFirstDeploy':
     '{label}: Vercel macht das erste Deployment eines Projekts zur Produktion. Veröffentliche zuerst einmal in Produktion.',
   'publish.destination.error.vercelUnconfirmed':
-    'Stacki konnte nicht bestätigen, dass Vercel bereits ein Produktions-Deployment hat, und hat daher nicht auf {label} veröffentlicht.',
+    'Webstudio konnte nicht bestätigen, dass Vercel bereits ein Produktions-Deployment hat, und hat daher nicht auf {label} veröffentlicht.',
   'publish.destination.hint.cloudflareEnvironment':
     'Baut auf diesem Computer und deployt dann diese Wrangler-Umgebung. GitHub und die Produktion bleiben unberührt.',
   'publish.destination.hint.cloudflareWorker':
@@ -195,7 +195,7 @@ export const messages = {
   'publish.destination.hint.githubBranch':
     'Pusht deine aktuellen Dateien nur in diesen Branch, nie erzwungen. Dein Host muss den Branch selbst bauen. Dein eigener Branch und die Produktion bleiben unberührt.',
   'publish.destination.hint.link':
-    'Pusht deine aktuellen Dateien nur in diesen Branch und sendet dann den Deploy-Link dieses Ziels. Nutze einen Link, der diesen Branch deployt. Stacki kann nicht prüfen, was ein Link auslöst.',
+    'Pusht deine aktuellen Dateien nur in diesen Branch und sendet dann den Deploy-Link dieses Ziels. Nutze einen Link, der diesen Branch deployt. Webstudio kann nicht prüfen, was ein Link auslöst.',
   'publish.destination.hint.netlify': 'Erstellt unter diesem Alias einen Netlify-Entwurfs-Deploy. Deine Live-Website und GitHub bleiben unberührt.',
   'publish.destination.hint.ownProject':
     'Veröffentlicht als Live-Website dieses Projekts. Verwende daher ein Projekt, das nur für dieses Ziel erstellt wurde. GitHub bleibt unberührt.',
@@ -203,7 +203,7 @@ export const messages = {
     'Deployt diesen Worker ohne deine Wrangler-Routen oder Zeitpläne. Er behält dieselben Bindings, prüfe also, auf welche Daten sie zugreifen. GitHub bleibt unberührt.',
   'publish.destination.hint.pages': 'Deployt einen Vorschau-Branch deines Pages-Projekts. GitHub und die Produktion bleiben unberührt.',
   'publish.destination.hint.script':
-    'Baut eine saubere Kopie deiner Website und führt dann dieses Skript aus. Stacki kann nicht prüfen, was ein Skript tut, stelle also sicher, dass es nur dieses Ziel deployt.',
+    'Baut eine saubere Kopie deiner Website und führt dann dieses Skript aus. Webstudio kann nicht prüfen, was ein Skript tut, stelle also sicher, dass es nur dieses Ziel deployt.',
   'publish.destination.hint.vercel':
     'Erstellt eine Vercel-Vorschau, die Vercel baut. Das Projekt braucht zuerst ein Produktions-Deployment. GitHub bleibt unberührt.',
   'publish.destination.hooksHint': 'Skripte der Produktion und anderer Ziele laufen hier nie. Verwende npm-Skriptnamen, durch Kommas getrennt.',
@@ -246,7 +246,7 @@ export const messages = {
   'publish.destination.step.pushing': 'Push in den Branch {branch}…',
   'publish.destination.title': 'Ziele',
   'publish.destination.unreadable':
-    'Stacki konnte .stacki/publish-destinations.json nicht lesen. Korrigiere die Datei und öffne diese Einstellungen dann erneut.',
+    'Webstudio konnte .webstudio/publish-destinations.json nicht lesen. Korrigiere die Datei und öffne diese Einstellungen dann erneut.',
   'publish.destination.vercelPreview': 'Vercel-Vorschau',
   'publish.destination.worker.choose': 'Worker wählen…',
   'publish.destination.worker.new': 'Neu. Wird beim ersten Veröffentlichen hierher erstellt',
@@ -310,7 +310,7 @@ export const messages = {
   'publish.moreOptions': 'Weitere Veröffentlichungsoptionen',
   'publish.netlify.error.adapterNeeded':
     'Diese Website wird bei Bedarf gerendert. Füge den Adapter @astrojs/netlify hinzu, um sie auf Netlify bereitzustellen.',
-  'publish.netlify.error.config': 'Stacki konnte netlify.toml nicht lesen. Korrigiere die Datei und veröffentliche erneut.',
+  'publish.netlify.error.config': 'Webstudio konnte netlify.toml nicht lesen. Korrigiere die Datei und veröffentliche erneut.',
   'publish.netlify.error.createFailed': 'Netlify konnte die Website nicht erstellen. Versuche es erneut.',
   'publish.netlify.error.createUnconfirmed': 'Netlify hat die neue Website nicht bestätigt. Aktualisiere die Projektliste, bevor du es erneut versuchst.',
   'publish.netlify.error.nameRefused': 'Netlify hat diesen Namen nicht akzeptiert. Vielleicht ist er schon vergeben. Versuche einen anderen.',
@@ -318,7 +318,7 @@ export const messages = {
     'Diese Website verwendet den Astro-Adapter eines anderen Hosters. Wechsle zu @astrojs/netlify, um auf Netlify bereitzustellen.',
   'publish.netlify.error.otherSite': 'Netlify hat auf einer anderen als der ausgewählten Website bereitgestellt. Prüfe dein Netlify-Dashboard.',
   'publish.netlify.error.outputFolder':
-    'Stacki hat den Build-Ordner der Website nicht gefunden. Prüfe das Build-Skript oder lege publish in netlify.toml fest.',
+    'Webstudio hat den Build-Ordner der Website nicht gefunden. Prüfe das Build-Skript oder lege publish in netlify.toml fest.',
   'publish.netlify.error.siteNotFound':
     'Netlify findet diese Website mit dem angemeldeten Konto nicht. Wähle sie in den Veröffentlichungseinstellungen erneut aus.',
   'publish.netlify.error.unconfirmed': 'Netlify hat die Bereitstellung nicht bestätigt. Prüfe die Website in deinem Netlify-Dashboard.',
@@ -415,7 +415,7 @@ export const messages = {
   'publish.status.destinationPushed': 'Nur in den eigenen Branch gepusht',
   'publish.status.githubDone': 'Änderungen zu GitHub gepusht',
   'publish.status.hostingDone': 'Hosting-Deployment abgeschlossen',
-  'publish.status.keepOpen': 'Lass Stacki geöffnet, bis die Veröffentlichung abgeschlossen ist.',
+  'publish.status.keepOpen': 'Lass Webstudio geöffnet, bis die Veröffentlichung abgeschlossen ist.',
   'publish.status.openPullRequest': 'Pull Request öffnen',
   'publish.status.project': 'Projekt: {project}',
   'publish.status.reviewSent': 'Deine Änderungen wurden zur Prüfung gesendet. Die Website ändert sich, sobald sie freigegeben sind.',
@@ -460,11 +460,11 @@ export const messages = {
   'publish.stopped.final': 'Was bereits gesendet wurde, bleibt. Ein abgeschlossener Push oder ein Deployment lässt sich nicht rückgängig machen.',
   'publish.stopped.nothingRan': 'Es wurde nichts an GitHub oder deinen Host gesendet.',
   'publish.stopped.nothingSent':
-    'Stacki hat nichts an GitHub oder deinen Host gesendet. Dein eigener Build, deine Skripte und Git-Hooks haben möglicherweise etwas gesendet, bevor sie gestoppt wurden.',
+    'Webstudio hat nichts an GitHub oder deinen Host gesendet. Dein eigener Build, deine Skripte und Git-Hooks haben möglicherweise etwas gesendet, bevor sie gestoppt wurden.',
   'publish.stopped.pushUnconfirmed': 'Der Push wurde unterbrochen. GitHub hat ihn möglicherweise erhalten, möglicherweise auch nicht.',
   'publish.stopped.reviewUnconfirmed': 'Der Pull Request ist möglicherweise bereits offen. Prüfe GitHub.',
   'publish.stopped.scripts':
-    'Ein Build oder Skript hat etwas laufen lassen. Stacki kann nicht feststellen, was es gesendet hat, und es läuft möglicherweise noch.',
+    'Ein Build oder Skript hat etwas laufen lassen. Webstudio kann nicht feststellen, was es gesendet hat, und es läuft möglicherweise noch.',
   'publish.studio.accountUnreachable': 'Die Kontoanmeldung ist nicht erreichbar. Versuche es erneut.',
   'publish.studio.error.alreadySyncing': 'Das Veröffentlichen synchronisiert bereits GitHub. Warte, bis es abgeschlossen ist.',
   'publish.studio.error.baselineMissing': 'Die Repository-Basis fehlt.',
@@ -532,16 +532,17 @@ export const messages = {
   'publish.worker.setup.existingConfig':
     'Diese Website hat bereits eigene Cloudflare-Einstellungen, die nicht angeben, was veröffentlicht werden soll. Bitte jemanden aus der Entwicklung, den Build-Ordner dort einzutragen.',
   'publish.worker.setup.installFailed':
-    'Stacki konnte das Veröffentlichungswerkzeug von Cloudflare nicht zu dieser Website hinzufügen. Prüfe deine Internetverbindung und versuche es erneut.',
+    'Webstudio konnte das Veröffentlichungswerkzeug von Cloudflare nicht zu dieser Website hinzufügen. Prüfe deine Internetverbindung und versuche es erneut.',
   'publish.worker.setup.needed': 'Diese Website ist noch nicht für Cloudflare Workers eingerichtet.',
-  'publish.worker.setup.notSite': 'Dieser Ordner ist kein Website-Projekt, daher kann Stacki ihn nicht für Cloudflare einrichten.',
+  'publish.worker.setup.notSite': 'Dieser Ordner ist kein Website-Projekt, daher kann Webstudio ihn nicht für Cloudflare einrichten.',
   'publish.worker.setup.onDemand':
     'Diese Website erstellt Seiten bei Bedarf und braucht dafür die Astro-Erweiterung von Cloudflare. Bitte jemanden aus der Entwicklung, sie hinzuzufügen, und versuche es dann erneut.',
   'publish.worker.setup.otherHost': 'Diese Website ist für einen anderen Host gebaut und kann daher nicht bei Cloudflare Workers veröffentlicht werden.',
-  'publish.worker.setup.outputFolder': 'Stacki kann nicht erkennen, in welchen Ordner diese Website gebaut wird, und kann Cloudflare daher nicht einrichten.',
+  'publish.worker.setup.outputFolder':
+    'Webstudio kann nicht erkennen, in welchen Ordner diese Website gebaut wird, und kann Cloudflare daher nicht einrichten.',
   'publish.worker.setup.running': 'Cloudflare wird eingerichtet…',
-  'publish.worker.setup.writeFailed': 'Stacki konnte die Cloudflare-Einstellungen nicht im Ordner dieser Website speichern.',
-  'publish.worker.setupHint': 'Stacki richtet diese Website für Cloudflare ein und wählt den Worker aus. Deine erste Veröffentlichung erstellt ihn.',
+  'publish.worker.setup.writeFailed': 'Webstudio konnte die Cloudflare-Einstellungen nicht im Ordner dieser Website speichern.',
+  'publish.worker.setupHint': 'Webstudio richtet diese Website für Cloudflare ein und wählt den Worker aus. Deine erste Veröffentlichung erstellt ihn.',
   'publish.worker.title': 'Cloudflare-Worker hinzufügen',
   'publish.workflow.direct': 'Im aktuellen Branch veröffentlichen',
   'publish.workflow.label': 'GitHub-Workflow',

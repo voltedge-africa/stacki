@@ -1,7 +1,7 @@
 // The title bar's entry switcher for a template page: Desktop's own picker
 // (src/app/DynamicPicker.tsx), fed from the template entry store. It sits beside the
 // page switcher, where Desktop has it beside the URL field.
-import DynamicPicker from '../../../vendor/stacki/src/app/DynamicPicker';
+import DynamicPicker from '../../../vendor/webstudio/src/app/DynamicPicker';
 import { routeFor } from '../project/projectClient';
 import { chooseTemplateEntry, useTemplateEntries } from './templateEntryStore';
 

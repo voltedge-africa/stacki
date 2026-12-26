@@ -769,7 +769,7 @@ export function PropertiesTab({ app }: { readonly app: ShellView }) {
   );
 }
 
-// The open component's fields as the Properties panel's editing rows read and write them (.stacki/components.json).
+// The open component's fields as the Properties panel's editing rows read and write them (.webstudio/components.json).
 function desktopFieldEditing(app: ShellView, componentPath: string): FieldEditingHost | undefined {
   const component = app.scan.components.find((entry) => entry.path === componentPath);
   if (component === undefined) {
@@ -1170,7 +1170,7 @@ export function HistoryTab({ app }: { readonly app: ShellView }) {
       project={app.project}
       gitInfo={app.gitInfo}
       controls={<HistoryGitControls app={app} />}
-      // A link that opens this project in Stacki, only once there is a remote for it to name (features/deepLink/CopyOpenLinkMenu.tsx).
+      // A link that opens this project in Webstudio, only once there is a remote for it to name (features/deepLink/CopyOpenLinkMenu.tsx).
       headerActions={app.gitInfo?.isRepo === true && app.gitInfo.remote ? <CopyOpenLinkMenu page={app.currentScanPage} showToast={app.showToast} /> : undefined}
       previewRef={app.previewRef}
       onPreviewCommit={app.onPreviewCommit}

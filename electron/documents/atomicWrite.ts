@@ -5,7 +5,7 @@
 //
 // Why atomic: a plain writeFileSync truncates the target first, so a crash, a
 // full disk or a concurrent reader can observe a half-written page. Here the
-// bytes go to a temporary file in a project’s .stacki/io directory (same filesystem,
+// bytes go to a temporary file in a project’s .webstudio/io directory (same filesystem,
 // so the rename is atomic), are flushed, and replace the target in one rename.
 // The target holds the old bytes or the new ones, never a mixture.
 //
@@ -58,9 +58,9 @@ export type AtomicWriteError =
   | { readonly code: 'exists'; readonly message: string }
   | { readonly code: 'not-durable'; readonly message: string };
 
-const TEMPORARY_PREFIX = '.stacki-write-';
+const TEMPORARY_PREFIX = '.webstudio-write-';
 const TEMPORARY_SUFFIX = '.tmp';
-export const LOCK_PREFIX = '.stacki-lock-';
+export const LOCK_PREFIX = '.webstudio-lock-';
 export const LOCK_SUFFIX = '.lock';
 /** Permission bits a replacement keeps; file-type bits are not settable. */
 const MODE_BITS = 0o7777;
@@ -77,11 +77,11 @@ export function digestOf(bytes: Uint8Array | string): Digest {
 /** True for the temporary and lock files the write protocol creates, so the
  * project watcher can ignore them instead of reporting an outside edit. */
 export function isAtomicTemporary(name: string): boolean {
-  if (/(?:^|[\\/])\.stacki[\\/]io(?:[\\/]|$)/.test(name)) {
+  if (/(?:^|[\\/])\.webstudio[\\/]io(?:[\\/]|$)/.test(name)) {
     return true;
   }
   // Recognize older staging folders until projects have removed them.
-  if (name.split(/[\\/]/).includes('.stacki-io')) {
+  if (name.split(/[\\/]/).includes('.webstudio-io')) {
     return true;
   }
   const base = path.basename(name);
@@ -137,7 +137,8 @@ export function replaceFileAtomic(file: string, bytes: Uint8Array, seams?: Renam
     return err({
       code: 'filesystem',
       message:
-        `${path.basename(target.value)} is hard-linked to another file, so Stacki will not ` + `save it: saving would leave the other copy with the old text.`,
+        `${path.basename(target.value)} is hard-linked to another file, so Webstudio will not ` +
+        `save it: saving would leave the other copy with the old text.`,
     });
   }
   // Replacing by rename would succeed even though the file itself forbids writing (the rename
@@ -146,7 +147,7 @@ export function replaceFileAtomic(file: string, bytes: Uint8Array, seams?: Renam
   if ((stats.mode & 0o222) === 0) {
     return err({
       code: 'filesystem',
-      message: `${path.basename(target.value)} is read-only, so Stacki will not save it. Make it writable to edit it here.`,
+      message: `${path.basename(target.value)} is read-only, so Webstudio will not save it. Make it writable to edit it here.`,
     });
   }
   const directory = prepareAtomicDirectory(target.value);

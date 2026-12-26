@@ -1,5 +1,5 @@
 // The feed reader's text rules: HTML in a post turned into plain text (v1 shows a post's words, never its markup, so
-// a feed's HTML can never run in a site or in Stacki), links kept only when they are http or https, dates written as
+// a feed's HTML can never run in a site or in Webstudio), links kept only when they are http or https, dates written as
 // ISO 8601 when they can be read and left as the feed wrote them when they cannot, and page addresses made from ids.
 //
 // Every function here is linear in its input, and the input is already bounded by the XML reader.

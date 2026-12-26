@@ -7,7 +7,7 @@
 import { loadProjectPreference, saveProjectPreference, type PreferenceStorage, type ProjectPreferenceSpec } from '../../lib/projectPreference';
 import { isSelectorFilter, type SelectorFilter } from './selectorList';
 
-export const SELECTOR_TAB_KEY = 'stacki.selectorsPanel.tabs';
+export const SELECTOR_TAB_KEY = 'webstudio.selectorsPanel.tabs';
 
 /** Projects whose tab is remembered; the least recently changed is forgotten first. */
 export const SELECTOR_TAB_PROJECTS_MAX = 50;

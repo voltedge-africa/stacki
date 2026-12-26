@@ -3,10 +3,10 @@
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
-  'menu.app.about': 'About Stacki',
-  'menu.app.hide': 'Hide Stacki',
+  'menu.app.about': 'About Voltedge Webstudio',
+  'menu.app.hide': 'Hide Webstudio',
   'menu.app.hideOthers': 'Hide Others',
-  'menu.app.quit': 'Quit Stacki',
+  'menu.app.quit': 'Quit Webstudio',
   'menu.app.services': 'Services',
   'menu.app.showAll': 'Show All',
   'menu.edit.copy': 'Copy',
@@ -29,7 +29,7 @@ export const messages = {
   'menu.view.forceReload': 'Hard Refresh Site',
   'menu.view.fullScreen': 'Toggle Full Screen',
   'menu.view.reload': 'Refresh Site',
-  'menu.view.reloadAllCode': 'Reload Stacki',
+  'menu.view.reloadAllCode': 'Reload Webstudio',
   'menu.view.restartPreview': 'Restart Preview',
   'menu.view.title': 'View',
   'menu.view.toggleDevTools': 'Toggle Developer Tools',

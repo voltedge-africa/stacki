@@ -122,7 +122,7 @@ function currentTarget(
     return err('anchor-moved');
   }
   // The same bytes can mean a different node once the file around them changed:
-  // an element someone wrapped in a loop outside Stacki is now one source node
+  // an element someone wrapped in a loop outside Webstudio is now one source node
   // rendered many times, and an edit authored against one element would change
   // every copy. What the user saw is the authored capability; a different one
   // now is a change they have not seen (step 7).

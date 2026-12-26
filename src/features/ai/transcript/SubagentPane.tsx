@@ -5,8 +5,8 @@
 // `ChatView` of the subagent's items (subagents.ts), so its messages, thoughts, tool calls and
 // permission requests are drawn exactly as the chat's are, and it updates live as events arrive.
 //
-// There is no stop button for one subagent: the adapters Stacki drives cancel a whole turn (ai:cancel),
-// and only a JetBrains AIR client is offered per-subagent sessions, which Stacki does not impersonate.
+// There is no stop button for one subagent: the adapters Webstudio drives cancel a whole turn (ai:cancel),
+// and only a JetBrains AIR client is offered per-subagent sessions, which Webstudio does not impersonate.
 import { useCallback, useMemo, useState, type ComponentProps } from 'react';
 import { ChevronLeftIcon } from '../../../ui/Icons';
 import { useTranslate } from '../../../lib/i18n/useTranslate';

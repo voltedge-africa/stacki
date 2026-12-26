@@ -1,5 +1,5 @@
 // CMS connections: which hosted CMS a project's content comes from, and the key
-// Stacki writes drafts with. The key itself never crosses to the renderer — it
+// Webstudio writes drafts with. The key itself never crosses to the renderer — it
 // is sent once, when a connection is saved, and from then on only the main
 // process holds it (encrypted at rest). Everything else here is what the
 // Settings section shows and what the sign-in steps report.
@@ -63,7 +63,7 @@ export type CmsConnection =
       readonly collection: string;
       /**
        * `apiKey`: the secret is a Payload API key. `password`: the secret is the account's password and
-       * Stacki logs in (POST /api/<collection>/login), keeping the token in memory only.
+       * Webstudio logs in (POST /api/<collection>/login), keeping the token in memory only.
        */
       readonly auth: PayloadAuthMode;
       /** The account's email, for a `password` connection; absent for an API key. */

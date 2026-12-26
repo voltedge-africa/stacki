@@ -60,7 +60,7 @@ test('rate limiting honors GitHub wait time and blocks repeated exchanges until 
   let calls = 0;
   t.mock.method(globalThis, 'fetch', async (_input: string, init?: RequestInit) => {
     calls++;
-    assert.equal(new Headers(init?.headers).get('User-Agent'), 'Stacki-Studio');
+    assert.equal(new Headers(init?.headers).get('User-Agent'), 'Webstudio-Studio');
     return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '120' } });
   });
   const response = await githubLogin(await callback(), config, async () => true);

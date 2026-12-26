@@ -67,6 +67,6 @@
   "import-flag-path": {},
   "raw-capture-page": {},
   "bare-package-manager-spawn": {
-    "scripts/createStacki/build.ts": 1
+    "scripts/createWebstudio/build.ts": 1
   }
 }

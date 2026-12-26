@@ -1,6 +1,6 @@
 // Where app settings live (shared/properties/appSettings.ts). `text` and `url`
-// values go in the project's `.stacki/apps/settings.json`, shared with every
-// collaborator. A `secret` value never goes under the project: `.stacki/` is
+// values go in the project's `.webstudio/apps/settings.json`, shared with every
+// collaborator. A `secret` value never goes under the project: `.webstudio/` is
 // committed to git, so a key written there is a key published with the site.
 // Secrets go to a vault outside the project, one sealed file per project, keyed
 // by the project's real path and the app id:
@@ -8,7 +8,7 @@
 // - Desktop: Electron's `safeStorage` (the operating system's keychain) seals
 //   each value, in a folder under the app's user data (electron/handlers/appsHandlers.ts).
 // - A local Studio: AES-256-GCM under a random key kept beside the vault in the
-//   user's home folder, `~/.stacki/studio-app-secrets/`, the same place and the
+//   user's home folder, `~/.webstudio/studio-app-secrets/`, the same place and the
 //   same per-project naming Studio's media connections use
 //   (studio/src/features/apps/appSettingsVault.ts).
 //
@@ -54,7 +54,7 @@ const VAULT_LIMITS = {
   sealedCharsMax: APP_SETTINGS_LIMITS.valueCharsMax * 2 + 256,
 } as const satisfies Record<string, number>;
 
-/** One app's settings, plain and secret, as the app reads them with `stacki.settings.get()`. */
+/** One app's settings, plain and secret, as the app reads them with `webstudio.settings.get()`. */
 export function readAppSettings(projectRoot: string, vault: SecretVault, manifest: AppManifest): AppSettingValues {
   const plain = readSettingsFile(projectRoot).apps[manifest.id] ?? {};
   const secrets = readVaultApp(vault, projectRoot, manifest.id);
@@ -125,7 +125,7 @@ function readSettingsFile(projectRoot: string): AppSettingsFile {
 
 function writeSettingsFile(projectRoot: string, settings: AppSettingsFile): void {
   const file = path.join(projectRoot, APP_SETTINGS_FILE);
-  assert(path.dirname(file) === path.join(projectRoot, APPS_DIRECTORY), 'The settings file sits in .stacki/apps');
+  assert(path.dirname(file) === path.join(projectRoot, APPS_DIRECTORY), 'The settings file sits in .webstudio/apps');
   const source = serializeAppSettingsFile(settings);
   atomicWrite(file, source, { mode: 0o644 });
   assert(fs.readFileSync(file, 'utf8') === source, 'The settings file reads back as written');

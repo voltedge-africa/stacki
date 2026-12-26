@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { renamedPagePath, type PageRename } from '../../../vendor/stacki/shared/properties/pageRename';
+import { renamedPagePath, type PageRename } from '../../../vendor/webstudio/shared/properties/pageRename';
 import { request } from '../project/projectClient';
 
 export function usePageRename({
@@ -21,7 +21,7 @@ export function usePageRename({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(change),
     });
-    window.dispatchEvent(new Event('stacki:pages-renamed'));
+    window.dispatchEvent(new Event('webstudio:pages-renamed'));
     refresh();
     if (file.startsWith('src/pages/')) {
       open('src/pages/' + renamedPagePath(file.slice(10), change));

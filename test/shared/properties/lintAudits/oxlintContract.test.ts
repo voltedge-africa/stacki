@@ -9,7 +9,7 @@
 // Methodology: CAPTURED outputs of Oxlint 1.97.0 (2026-12-07) on a probe project (an .astro page with a frontmatter and a
 // `<script>`, a .ts with a syntax error, .js and .ts files): oxlint-report.json (`--format json`), oxlint-print-config.json
 // (`--print-config` with a `.oxlintrc.json` holding comments, `deny` and `off`), oxlint-rules.json (`--rules --format
-// json`, every rule, trimmed to the fields Stacki reads). Bad shapes are hand-made. Plans are pure (planRuleOperation).
+// json`, every rule, trimmed to the fields Webstudio reads). Bad shapes are hand-made. Plans are pure (planRuleOperation).
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import * as fs from 'node:fs';
@@ -59,7 +59,7 @@ test('an Oxlint report drops generated folders, reads advice as a warning, and k
     {
       diagnostics: [
         { message: 'a', code: 'eslint(no-alert)', severity: 'error', filename: 'dist/out.js', labels: [{ span: { line: 1, column: 1 } }] },
-        { message: 'b', code: 'eslint(no-alert)', severity: 'error', filename: '.stacki/canvas/x.astro', labels: [] },
+        { message: 'b', code: 'eslint(no-alert)', severity: 'error', filename: '.webstudio/canvas/x.astro', labels: [] },
         { message: 'c', code: 'jsx-a11y(alt-text)', severity: 'advice', filename: './src/a.jsx', labels: [{ span: { line: 2, column: 3 } }] },
         { message: 'd', code: 'eslint(no-alert)', severity: 'warning', filename: '../elsewhere.js', labels: [] },
         { message: 'e', code: 'eslint(no-alert)', severity: 'warning', filename: `${ROOT}/src/abs.js`, labels: [] },

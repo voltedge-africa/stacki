@@ -3,11 +3,11 @@
 // its current translator to this module (`useStudioTranslatorBridge`); every later call speaks the language on screen. Before the app
 // mounts, and in tests, it is English. The one module-level variable is written in one place and read in one function.
 import { useEffect } from 'react';
-import { parseMessageRef, type MessageRef } from '../../vendor/stacki/shared/core/i18n/messageReference';
-import { ENGLISH_TRANSLATE } from '../../vendor/stacki/shared/properties/i18n/englishTranslator';
-import type { Translator } from '../../vendor/stacki/shared/properties/i18n/messageRef';
-import { isKnownMessageKey } from '../../vendor/stacki/src/lib/i18n/localeContext';
-import { useTranslate } from '../../vendor/stacki/src/lib/i18n/useTranslate';
+import { parseMessageRef, type MessageRef } from '../../vendor/webstudio/shared/core/i18n/messageReference';
+import { ENGLISH_TRANSLATE } from '../../vendor/webstudio/shared/properties/i18n/englishTranslator';
+import type { Translator } from '../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { isKnownMessageKey } from '../../vendor/webstudio/src/lib/i18n/localeContext';
+import { useTranslate } from '../../vendor/webstudio/src/lib/i18n/useTranslate';
 
 let current: Translator = ENGLISH_TRANSLATE;
 

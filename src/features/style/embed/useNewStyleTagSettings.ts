@@ -1,7 +1,7 @@
 // Reads the project's new-style locations into the panel's store (model/newStyleTagSettings.ts)
 // when a project opens, and again when the window returns, so a change made by the CLI, by git or in
 // the other app is the one the next write uses. A project without the section gets the older single
-// template for both scopes, or Stacki's default.
+// template for both scopes, or Webstudio's default.
 
 import { useEffect } from 'react';
 import { DEFAULT_NEW_STYLE_LOCATIONS } from '../../../../shared/properties/newStyleLocations';

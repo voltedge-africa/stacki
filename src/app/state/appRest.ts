@@ -263,7 +263,7 @@ function useStepContext(app: ShellView): void {
   setStepContext({
     translate,
     rescan: async () => {
-      window.dispatchEvent(new Event('stacki:pages-renamed'));
+      window.dispatchEvent(new Event('webstudio:pages-renamed'));
       await latest.current.rescan(latest.current.project.path);
     },
     completePropertySave: () => latest.current.completePropertySave(),

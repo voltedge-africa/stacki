@@ -1,5 +1,5 @@
 // How people sign in to a hosted Studio: the choices, the non-secret values each one needs, and
-// the text that tells the owner what is left to do. One pure module, used by `npm create stacki`
+// the text that tells the owner what is left to do. One pure module, used by `npm create webstudio`
 // and by Desktop's "Add Studio" dialog, so the two cannot disagree about a variable's name or a
 // next step. It reads no files and runs nothing; the wrangler.jsonc edit lives in
 // studioAuthConfigFile.ts. The contract with Studio's providers is documented in
@@ -13,7 +13,7 @@ import { err, ok, type Result } from '../core/result';
 
 export const STUDIO_AUTH_KINDS = ['github', 'access', 'google', 'oidc', 'passkey'] as const;
 export type StudioAuthKind = (typeof STUDIO_AUTH_KINDS)[number];
-/** What a project's wrangler.jsonc says today: one of the four, or a provider Stacki did not write. */
+/** What a project's wrangler.jsonc says today: one of the four, or a provider Webstudio did not write. */
 export type StudioSignIn = StudioAuthKind | 'custom';
 
 export const STUDIO_AUTH_LIMITS = {
@@ -505,12 +505,12 @@ export function studioAuthNextSteps(config: StudioAuthConfig): readonly string[]
         'In Cloudflare Zero Trust, create an Access application (Self-hosted) that covers your site hostname and the path /studio*',
         '(or turn on Access for the workers.dev route), with a policy that allows your team.',
         `Copy the application's Audience (AUD) tag into ACCESS_AUD (setup recorded the one you gave, ${config.aud.slice(0, 8)}...); update it if it differs.`,
-        'People need BOTH: to be allowed by the Access policy AND to be listed in .stacki/roles.json (invite them from the Roles panel).',
+        'People need BOTH: to be allowed by the Access policy AND to be listed in .webstudio/roles.json (invite them from the Roles panel).',
       ];
     case 'passkey':
       return [
         `Sign-in: Passkeys. The first administrator is ${config.admin} (AUTH_BOOTSTRAP_ADMIN).`,
-        `Choose a long random code (${SETUP_CODE_CHARS.min} to ${SETUP_CODE_CHARS.max} characters, no spaces) and store it yourself; Stacki never asks for it or saves it:`,
+        `Choose a long random code (${SETUP_CODE_CHARS.min} to ${SETUP_CODE_CHARS.max} characters, no spaces) and store it yourself; Webstudio never asks for it or saves it:`,
         ...guide.secretLines.map((line) => `  ${line}`),
         `Deploy, then open https://<your-site>${PASSKEY_BOOTSTRAP_PATH} once and enter the code to create the first passkey.`,
         'After that, create invites for everyone else from the Roles view in Studio.',
@@ -524,7 +524,7 @@ export function studioAuthNextSteps(config: StudioAuthConfig): readonly string[]
           ? 'Create an OAuth client (type: Web application) in the Google Cloud console, under APIs & Services, Credentials.'
           : `Create an application (a confidential or a public PKCE client) at your identity provider, ${config.issuer}.`,
         `Register this redirect URI: https://<your-site>${guide.redirectPath ?? ''}`,
-        `Then store the client secret yourself; Stacki never asks for it:`,
+        `Then store the client secret yourself; Webstudio never asks for it:`,
         ...guide.secretLines.map((line) => `  ${line}`),
       ];
       if (config.kind === 'oidc') {
@@ -625,7 +625,7 @@ export function studioAuthAdminSubject(config: StudioAuthConfig): string {
   return config.kind === 'github' ? '' : config.admin.slice(config.kind.length + 1);
 }
 
-/** A random code the owner may copy for AUTH_SETUP_CODE: 32 random bytes as 43 URL-safe characters. Never stored by Stacki. */
+/** A random code the owner may copy for AUTH_SETUP_CODE: 32 random bytes as 43 URL-safe characters. Never stored by Webstudio. */
 export function suggestSetupCode(randomBytes: Uint8Array): string {
   if (randomBytes.length !== 32) {
     throw new Error('A setup code suggestion needs exactly 32 random bytes');

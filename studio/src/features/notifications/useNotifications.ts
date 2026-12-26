@@ -1,8 +1,8 @@
-import { useErrorToasts } from '../../../vendor/stacki/src/ui/errorNotices';
+import { useErrorToasts } from '../../../vendor/webstudio/src/ui/errorNotices';
 import { useCallback, useEffect } from 'react';
-import { useToastStack, type ToastNotice } from '../../../vendor/stacki/src/features/notifications/useToastStack';
-import { failureText } from '../../../vendor/stacki/src/lib/failureText';
-import type { ToastKind } from '../../../vendor/stacki/src/ui/toastNotice';
+import { useToastStack, type ToastNotice } from '../../../vendor/webstudio/src/features/notifications/useToastStack';
+import { failureText } from '../../../vendor/webstudio/src/lib/failureText';
+import type { ToastKind } from '../../../vendor/webstudio/src/ui/toastNotice';
 import { ActionableNotice, type NoticeDetails } from './notice';
 import { DEMO_NOTICE_EVENT, DEMO_NOTICE_READY_EVENT, parseDemoNotice } from './demoNotice';
 

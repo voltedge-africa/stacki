@@ -5,7 +5,7 @@
 // a draft in a CMS (live where a Payload collection keeps no drafts, as the
 // item editor says), a file for an Astro entry. Writes run one at a time
 // (remoteWrites.ts); a run of several asks first, since a CMS keeps no undo
-// for Stacki to offer. A cell shows its new value at once and goes back to the
+// for Webstudio to offer. A cell shows its new value at once and goes back to the
 // stored one if the write fails.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { assert } from '../../../../../shared/core/assert';
@@ -300,7 +300,7 @@ function useRemoteAdapter(input: AdapterInput): TableAdapter {
   };
 }
 
-// A run of several writes asks first: a CMS keeps no undo Stacki can offer.
+// A run of several writes asks first: a CMS keeps no undo Webstudio can offer.
 async function confirmAndWrite(
   changes: readonly RemoteChange[],
   how: { readonly many: boolean; readonly enforced: boolean; readonly template: RemoteDocument | undefined; readonly translate: Translator },

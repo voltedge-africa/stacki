@@ -1,7 +1,7 @@
 # Testing a CMS connection against a real server
 
 Why: unit tests with mocks passed while real people hit login and address problems. A
-connection is only "works" once Stacki's own code has talked to a real server. CI cannot run a
+connection is only "works" once Webstudio's own code has talked to a real server. CI cannot run a
 real server, and no suite holds the connection since 2026-12-24; this page is how a maintainer
 makes the real run. Everything below uses a throwaway local server and throwaway credentials; nothing
 touches a real site, and nothing here is committed.
@@ -22,7 +22,7 @@ curl -s -X POST localhost:3101/api/users/first-register -H 'content-type: applic
 # Enable an API key for that user: PATCH /api/users/1 {"enableAPIKey":true,"apiKey":"<throwaway>"}
 ```
 
-Run Stacki's own provider against it. Compile just the provider into a scratch folder (this never touches
+Run Webstudio's own provider against it. Compile just the provider into a scratch folder (this never touches
 the repository's `dist`), then call the same functions the IPC handlers call:
 
 ```sh
@@ -40,7 +40,7 @@ rm -rf node_modules                 # about 900 MB
 
 ## What a real Payload does that mocks get wrong
 
-| Behaviour (Payload 3.93) | Consequence in Stacki |
+| Behaviour (Payload 3.93) | Consequence in Webstudio |
 | --- | --- |
 | `GET /api/<collection>/me` with a wrong key, a wrong collection prefix or garbage is HTTP **200** with `{"user":null}` | Connection check requires a non-null `user`, never trusts the status |
 | A wrong key with `?draft=true` reads **published only** (no error) | Never skip the `/me` check; drafts would silently go missing |
@@ -70,7 +70,7 @@ as above plus `posts` (drafts and versions, localized `title` and `tagline`, ric
 number, checkbox, date, email, code, json, point, hasMany select, group, array, relationship, upload),
 `pages` (no drafts, blocks), `media` (upload), `categories`, `users` (auth, API keys on, tokens last 60 s);
 563 posts when listed. Setup is the recipe above (fields as in `Posts.ts` / `Pages.ts`), then a seed script that
-registers the first user, enables its API key and POSTs the content. Stacki's provider code was compiled to a
+registers the first user, enables its API key and POSTs the content. Webstudio's provider code was compiled to a
 scratch folder and driven directly (no Electron was started); a proxy in front of the server produced the
 failures a real server does not produce on demand (cut replies, slow replies, 500s, redirects).
 
@@ -85,8 +85,8 @@ table was found by the run, not by reading documentation.
 | Connection: wrong auth collection | PASS | badAddress: No Payload API at http://localhost:3101/api/admins/me. Use the CMS server’s own address (not the website or /admin), and the collection that holds the account… |
 | Connection: closed port | PASS | network: Nothing is answering at http://localhost:3999. Is the CMS running, and is the port right? |
 | Connection: wrong password then retry (no loop) | PASS | 1:login 2:loginPaused 3:loginPaused; real login afterwards HTTP 200 |
-| Connection: locked account (5 raw wrong passwords, then Stacki login with RIGHT password) | PASS | raw=401,401,401,401,401,401 -> locked: Too many attempts; try again in about 10 minutes. |
-| Connection: expired JWT used on a protected route (token lifetime 60s; clock held back so Stacki thinks it is fresh) | PASS | docs=1 |
+| Connection: locked account (5 raw wrong passwords, then Webstudio login with RIGHT password) | PASS | raw=401,401,401,401,401,401 -> locked: Too many attempts; try again in about 10 minutes. |
+| Connection: expired JWT used on a protected route (token lifetime 60s; clock held back so Webstudio thinks it is fresh) | PASS | docs=1 |
 | Connection: session revoked server-side (logout all sessions) must not turn into silent published-only reads | PASS | logout HTTP 200; drafts before 100 after revoke 100 |
 | Connection: token refresh before expiry (clock moved forward past exp) | PASS | ok 5 |
 | Collections: list with counts | PASS | media:7 categories:3 posts:569 pages:2 users:5 |
@@ -125,7 +125,7 @@ table was found by the run, not by reading documentation.
 | Relationship search | PASS | Guides / all=categories.3,categories.2,categories.1,users.4,users.3,users.5,users.2,users.1 |
 | Upload small image | PASS | {"id":"image-media-8","url":"http://localhost:3101/api/media/file/sample%20one-5.png","filename":"sample one-5.png"} |
 | Write cover = uploaded asset | PASS | cover=8 expected 8 |
-| Upload over the limit | PASS | tooLarge That is larger than Payload or Stacki accepts (50 MB). |
+| Upload over the limit | PASS | tooLarge That is larger than Payload or Webstudio accepts (50 MB). |
 | Failure: connection cut mid-list-reply | PASS | PayloadError/malformed: http://localhost:3102 answered, but not like Payload. Use the CMS server’s address, not the website’s. |
 | Failure: request dropped during a write | PASS | network: The connection to http://localhost:3102 was cut off. Try again. |
 | Failure: server answers 500 HTML | PASS | server: Payload answered with a server error (500). Check the CMS server and try again. |
@@ -138,7 +138,7 @@ table was found by the run, not by reading documentation.
 | Huge document (400k-char text, 3000 links) | PASS | snippet len 99000 ro=always links 3000 ro=undefined |
 
 Also done against the real server by hand, outside that script: the real server process was killed with `kill -9`
-while a list was in flight (Stacki said "The connection to http://localhost:3101 was cut off. Try again."), and a
+while a list was in flight (Webstudio said "The connection to http://localhost:3101 was cut off. Try again."), and a
 write and a list sent afterwards both said "Nothing is answering at http://localhost:3101. Is the CMS running, and
 is the port right?" with nothing partly written.
 
@@ -163,9 +163,9 @@ without `draft=true` publishing, anonymous reads after expiry, lockout on the si
 | What | State |
 | --- | --- |
 | Click-through in the running app (Settings, CMS connections, Payload; the CMS panel) | **Needs a human.** No Electron window was started |
-| Canvas click-to-edit of Payload text | **Not built.** Sanity's works through stega source maps; Payload has none, so canvas text cannot be traced to a document and field. The dev server gets `STACKI_PAYLOAD_URL/COLLECTION/API_KEY` (API-key connections only) and the card shows the `.env` and fetch snippet to use in an Astro page; the loop and data-picker catalogs list Sanity and Astro collections only |
+| Canvas click-to-edit of Payload text | **Not built.** Sanity's works through stega source maps; Payload has none, so canvas text cannot be traced to a document and field. The dev server gets `WEBSTUDIO_PAYLOAD_URL/COLLECTION/API_KEY` (API-key connections only) and the card shows the `.env` and fetch snippet to use in an Astro page; the loop and data-picker catalogs list Sanity and Astro collections only |
 | Writing `PAYLOAD_URL` / `PAYLOAD_API_KEY` into the site's `.env` | Not done; the card shows the lines to add (the key is never printed) |
-| Stacki Studio | The Studio panel and form compile (Studio check shows no errors in these files) but Studio's server keeps Sanity-only connection books (`studio/src/features/cms/cmsConnectionBook.ts`), so Test connection says it is unavailable and Payload cannot be browsed from Studio yet |
+| Webstudio Studio | The Studio panel and form compile (Studio check shows no errors in these files) but Studio's server keeps Sanity-only connection books (`studio/src/features/cms/cmsConnectionBook.ts`), so Test connection says it is unavailable and Payload cannot be browsed from Studio yet |
 | Custom CMS | Unchanged: saves the connection; browsing says "not available yet" |
 | Locale switcher | A localized top-level field is edited as one entry per locale in one form (so no switcher is needed); a localized field inside a group, array or block is shown as JSON and read-only |
 | Rich text | Plain paragraphs are editable; any formatting, heading, link, list or upload makes the field read-only with a text preview (Payload's own editor is the place to edit) |

@@ -1,12 +1,12 @@
-// `.stacki/audit-names.json`: the names the person gave the project's lint audits (Settings → Audits, a row's ⋯ →
+// `.webstudio/audit-names.json`: the names the person gave the project's lint audits (Settings → Audits, a row's ⋯ →
 // Rename…). A tracked project file, so a team sees the same names:
 // `{ "version": 1, "names": { "eslint": { "lumos/grid-breakpoints": "Grid breakpoints" } } }`.
-// It only renames what Stacki shows: the tool's config is never touched and the rule id stays beside the name. Names
+// It only renames what Webstudio shows: the tool's config is never touched and the rule id stays beside the name. Names
 // are the person's content, never capped (AGENTS.md rule 11).
 import { record, text } from '../../core/boundary';
 import { LINT_TOOLS, type LintTool } from './lintAuditsTypes';
 
-export const LINT_AUDIT_NAMES_FILE = '.stacki/audit-names.json';
+export const LINT_AUDIT_NAMES_FILE = '.webstudio/audit-names.json';
 
 /** Tool → rule id → the person's name for it. */
 export type LintAuditNames = ReadonlyMap<LintTool, ReadonlyMap<string, string>>;

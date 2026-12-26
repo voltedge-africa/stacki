@@ -1,6 +1,6 @@
 // What a component preview renders when the project gives the component an insertion recipe.
 //
-// `.stacki/components.json` says what a component holds when it is inserted: its props, its text,
+// `.webstudio/components.json` says what a component holds when it is inserted: its props, its text,
 // or the components and elements nested in it (shared/properties/componentDefaults.ts). A preview
 // of the component, in the Components panel's hover card or in an insert palette card, shows that
 // same thing, so what is previewed is what the insert produces. A component without a recipe, an
@@ -165,7 +165,7 @@ function withStandIns(root: ResolvedRecipe): { readonly recipe: ResolvedRecipe; 
   const bindings = new Map<string, string>();
   const values: (readonly [string, string])[] = [];
   const binding = (file: string): string => {
-    const held = bindings.get(file) ?? `stackiDefaultAsset${bindings.size}`;
+    const held = bindings.get(file) ?? `webstudioDefaultAsset${bindings.size}`;
     bindings.set(file, held);
     return held;
   };
@@ -177,7 +177,7 @@ function withStandIns(root: ResolvedRecipe): { readonly recipe: ResolvedRecipe; 
       binding,
     ).map(([name, attribute]) => {
       // The expression and its files are in the stand-in, so a changed default changes the preview's cache key.
-      const standIn = `stacki-default:${values.length}:${JSON.stringify([attribute.value, node.assets, node.literals])}`;
+      const standIn = `webstudio-default:${values.length}:${JSON.stringify([attribute.value, node.assets, node.literals])}`;
       values.push([standIn, attribute.value]);
       return [name, standIn] as const;
     });

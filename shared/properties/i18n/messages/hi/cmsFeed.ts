@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} फ़ीड सोर्स नहीं है।',
   'cmsFeed.pageWithoutFeed': 'यह पेज किसी फ़ीड का नाम नहीं बताता। इसके बजाय फ़ीड का अपना पता पेस्ट करें।',
   'cmsFeed.problem.badCharacter': 'इस फ़ीड में ऐसा वर्ण है जो फ़ीड में मान्य नहीं है (लाइन {line}, कॉलम {column})।',
-  'cmsFeed.problem.declarations': 'यह फ़ीड अपनी एंटिटी खुद घोषित करती है, जिन्हें Stacki सुरक्षा के लिए नहीं पढ़ता।',
+  'cmsFeed.problem.declarations': 'यह फ़ीड अपनी एंटिटी खुद घोषित करती है, जिन्हें Webstudio सुरक्षा के लिए नहीं पढ़ता।',
   'cmsFeed.problem.malformed': 'इस फ़ीड की मार्कअप में गलती है (लाइन {line}, कॉलम {column})।',
   'cmsFeed.problem.notFeed': 'यह लिंक एक फ़ाइल खोलता है, लेकिन RSS या Atom फ़ीड नहीं।',
   'cmsFeed.problem.notUtf8': 'यह फ़ीड मान्य UTF-8 टेक्स्ट नहीं है।',

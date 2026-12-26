@@ -1,4 +1,4 @@
-// The variable suggestion dropdowns' view of `.stacki/variables.json`: `useHiddenVariables(projectPath)`.
+// The variable suggestion dropdowns' view of `.webstudio/variables.json`: `useHiddenVariables(projectPath)`.
 //
 //   const { hidden, isHidden } = useHiddenVariables(projectPath);
 //   const shown = suggestionNames(candidates, hidden, appliedName);   // shared/properties/variableVisibility.ts

@@ -100,7 +100,7 @@ export interface GuideValue {
   readonly px: number;
   readonly source: GuideSource;
 }
-export type GuideColumnSource = 'project' | 'stacki';
+export type GuideColumnSource = 'project' | 'webstudio';
 
 /** Every value the guide is drawn with, and where each one came from. */
 export interface ResolvedGuide {
@@ -313,7 +313,7 @@ function columnCountOf(metrics: GuideMetrics, settings: GuideSettings): Pick<Res
   const setting = settings.columns;
   if (setting.kind === 'count') {
     assert(isGuideColumnPick(setting.count), 'Guide: the literal count is within range');
-    return { columnCount: setting.count, columnSource: 'stacki' };
+    return { columnCount: setting.count, columnSource: 'webstudio' };
   }
   const name = setting.kind === 'automatic' ? GUIDE_COLUMN_VARIABLE_DEFAULT : setting.name;
   const declared = metrics.variableCounts[name];
@@ -324,7 +324,7 @@ function columnCountOf(metrics: GuideMetrics, settings: GuideSettings): Pick<Res
   if (isGuideColumnPick(fallback)) {
     return { columnCount: fallback, columnSource: 'project' };
   }
-  return { columnCount: GUIDE_COLUMN_COUNT_DEFAULT, columnSource: 'stacki' };
+  return { columnCount: GUIDE_COLUMN_COUNT_DEFAULT, columnSource: 'webstudio' };
 }
 
 // A margin or gutter: the menu's, else the project's own, else the

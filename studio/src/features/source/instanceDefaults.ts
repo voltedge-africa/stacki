@@ -1,15 +1,15 @@
 import type { ParserNode } from './source';
 import type { ComponentImport } from './imports';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import {
   resolveComponentRecipe,
   RECIPE_WALK_LIMITS,
   type ComponentDefaults,
   type DefaultComponent,
   type ResolvedNode,
-} from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { starterDefaults, INSTANCE_HEADING, INSTANCE_PARAGRAPH } from '../../../vendor/stacki/shared/properties/componentStarterDefaults';
-import { assetBindingName, defaultAttributes, isFragmentTag, withoutMissingAssets } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
+} from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { starterDefaults, INSTANCE_HEADING, INSTANCE_PARAGRAPH } from '../../../vendor/webstudio/shared/properties/componentStarterDefaults';
+import { assetBindingName, defaultAttributes, isFragmentTag, withoutMissingAssets } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
 export const HEADING_TEXT = INSTANCE_HEADING;
 export const PARAGRAPH_TEXT = INSTANCE_PARAGRAPH;
 

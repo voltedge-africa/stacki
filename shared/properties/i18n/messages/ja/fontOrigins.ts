@@ -8,9 +8,9 @@ export const messages = {
     'この ID で公開されている Adobe Fonts の Web プロジェクトはありません。ID を確認し、fonts.adobe.com でプロジェクトを公開してください。',
   'fontOrigins.adobe.project': 'Web プロジェクト ID',
   'fontOrigins.adobe.projectHelp':
-    'fonts.adobe.com で「マイ Adobe Fonts」を開き、「Web プロジェクト」を開きます。ID はプロジェクトに表示される短いコードです。パスワードではありません。プロジェクトを使うページにはすべて表示されます。Stacki が Adobe のパスワードを求めることはありません。',
+    'fonts.adobe.com で「マイ Adobe Fonts」を開き、「Web プロジェクト」を開きます。ID はプロジェクトに表示される短いコードです。パスワードではありません。プロジェクトを使うページにはすべて表示されます。Webstudio が Adobe のパスワードを求めることはありません。',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki はこのプロバイダーを読み取れないため、書かれたままにしておきます。コードで変更してください。',
+  'fontOrigins.custom': 'Webstudio はこのプロバイダーを読み取れないため、書かれたままにしておきます。コードで変更してください。',
   'fontOrigins.draft.package': 'フォントの提供元のパッケージを選んでください。',
   'fontOrigins.draft.project': 'Adobe Fonts の Web プロジェクトの ID を入力してください。',
   'fontOrigins.freeCommercial': '商用利用無料',

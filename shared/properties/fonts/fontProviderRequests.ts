@@ -13,7 +13,7 @@ export type CatalogRequest = { readonly catalog: Exclude<NetworkCatalog, 'adobe-
 /** A family a package's stylesheet declares, with the weights and styles its `@font-face` rules give. */
 export interface PackageFamily {
   readonly family: string;
-  /** Ascending hundreds; empty when the rules give none Stacki can choose. */
+  /** Ascending hundreds; empty when the rules give none Webstudio can choose. */
   readonly weights: readonly number[];
   readonly styles: readonly FontStyle[];
 }

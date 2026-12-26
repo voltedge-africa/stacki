@@ -1,9 +1,9 @@
 # Lint audits: the project's own ESLint, Oxlint, Stylelint and Lighthouse CI
 
-The Audits panel runs Stacki's own checks (docs/audits.md). It also shows and manages the audits a project already keeps
-in its own tooling, so a project built outside Stacki keeps its audits and designers can manage them visually:
+The Audits panel runs Webstudio's own checks (docs/audits.md). It also shows and manages the audits a project already keeps
+in its own tooling, so a project built outside Webstudio keeps its audits and designers can manage them visually:
 
-| Tool | What it checks | How Stacki reads it |
+| Tool | What it checks | How Webstudio reads it |
 |---|---|---|
 | ESLint | Markup accessibility in `.astro` (eslint-plugin-astro), code rules | `eslint --format json-with-metadata`, `--print-config`, rule meta from ESLint's API |
 | Oxlint (Vite projects only) | Code rules in scripts: .js/.ts, an `.astro` file's frontmatter and `<script>` blocks, never its markup | `oxlint --format json` (or `vp lint …` in Vite+), `--print-config`, `--rules --format json` |
@@ -11,9 +11,9 @@ in its own tooling, so a project built outside Stacki keeps its audits and desig
 | Lighthouse CI | Speed, accessibility, SEO and best-practice assertions on built pages | `lhci autorun`, `.lighthouseci/assertion-results.json` and the reports beside it |
 
 The Audits panel and Settings → Audits show and manage them (below, "In the panel" and "In Settings"). Every built-in
-check one of these tools covers moved here as a recommended audit (below, "Built-in checks that moved"); the few Stacki
+check one of these tools covers moved here as a recommended audit (below, "Built-in checks that moved"); the few Webstudio
 keeps (docs/audits.md) are shown beside these. These audits replace the regular-expression custom audits an older
-Stacki kept in `.stacki/audits.json`: a file that still holds them still loads, nothing runs them, the next save drops
+Webstudio kept in `.webstudio/audits.json`: a file that still holds them still loads, nothing runs them, the next save drops
 them, and the panel says so once (docs/audits.md). Studio (hosted) has no Audits panel: Desktop only.
 
 Code: contract `shared/properties/lintAudits/`, channels `shared/ipc/lintAuditsChannels.ts`, main
@@ -25,8 +25,8 @@ Code: contract `shared/properties/lintAudits/`, channels `shared/ipc/lintAuditsC
 Code: `src/features/audits/lint/` (bridge, store, runner, view, rows, dialogs), mounted by `AuditsPanel.tsx`; the runner
 (`useLintAuditRunner.ts`) is mounted with the shell in `src/app/shell/DesktopAudits.tsx`.
 
-- **Findings beside Stacki's own.** Each tool's findings group by rule, under the panel's priorities (High first; under each
-  priority Stacki's rules, then the tools'). A row has the rule's derived icon tinted by priority, its title (Stacki's
+- **Findings beside Webstudio's own.** Each tool's findings group by rule, under the panel's priorities (High first; under each
+  priority Webstudio's rules, then the tools'). A row has the rule's derived icon tinted by priority, its title (Webstudio's
   plain title for a recommended rule, else the tool's own), a tag naming the tool, and the count. Opened: the rule id, the
   tool's description (or why a recommended rule matters), a Docs link, then findings by file (Lighthouse: by page), each
   the tool's message and `file:line:column` (Lighthouse: what was measured, or the element's selector). Categories:
@@ -48,7 +48,7 @@ Code: `src/features/audits/lint/` (bridge, store, runner, view, rows, dialogs), 
   setup… (the exact lines as a diff; Approve writes them, Not now writes nothing and a toast says what is missing).
   Config error → the tool's own words (two lines, the rest in the tooltip) and Open config. Needs Chrome → said plainly,
   with an (i) on how to give Lighthouse a Chrome; no action. A project that already has its own setup is never asked to
-  update it, even when Stacki's include was written by an older Stacki (below, "TypeScript and generated folders"). A project with no tool set up sees one card instead: "Check your code too", whose second line says
+  update it, even when Webstudio's include was written by an older Webstudio (below, "TypeScript and generated folders"). A project with no tool set up sees one card instead: "Check your code too", whose second line says
   that alt text, placeholder copy, raw sizes and speed are checked here now, with Add recommended audits for all three. In the panel, a click
   on a row (any state; its name is the keyboard's button) opens Settings → Audits on that tool's tab; the row's own
   buttons do only their action.
@@ -78,7 +78,7 @@ Code: `src/features/audits/lint/` (bridge, store, runner, view, rows, dialogs), 
 
 Owner's decision (2026-12-09): a warning can be silenced from its finding row, and everything silenced is listed with
 Restore; Silence replaces the panel's old Ignore (docs/audits.md, "Silencing"). Each tool's own mechanism is used, so the
-command line agrees with Stacki and nothing of Stacki's is written into the project's files.
+command line agrees with Webstudio and nothing of Webstudio's is written into the project's files.
 
 Code: comments read and taken out `shared/properties/lintAudits/lintSilences.ts` (pure); where a new comment goes
 `electron/properties/lintAudits/lintSilenceWrite.ts`; the files a run reads `electron/project/lintAudits/lintSilenceScan.ts`;
@@ -112,7 +112,7 @@ the operations `silence` and `unsilence` in the service; the dialog `src/feature
   per rule a comment names, with how far it reaches (one line, lines A–B up to the `-enable` that names the rule, the
   whole file, or from a line to the end), the reason after ` -- `, and the comment's lines. A comment naming no rule is
   "Every rule". `// eslint-disable` (a line comment) is not listed: the tools pass over it. "Everywhere" lists the rules
-  turned off in a config the project or Stacki wrote (a data config or Stacki's include), never the many a preset in code
+  turned off in a config the project or Webstudio wrote (a data config or Webstudio's include), never the many a preset in code
   leaves off.
 - **Restore.** One action: the rule is taken out of exactly the comments on the silence's lines (a comment naming other
   rules keeps them; a comment alone on its line takes its line with it; a range's `-enable` that names the rule goes too,
@@ -134,7 +134,7 @@ read-only fallback". Code: detection `electron/project/lintAudits/lintDetect.ts`
   ESLint. Config: `.oxlintrc.json` (JSON with comments and trailing commas), edited key by key in place; `oxlint.config.ts`
   is code, read through the tool only. With no config, adding audits creates `.oxlintrc.json` (`{ "rules": { … } }`).
 - **Vite+** (`vite-plus` declared or installed, or a `vite.config.*` whose export has a `lint` block). Vite+ bundles its
-  own Oxlint and reads the `lint` block of vite.config; its docs advise against a separate `.oxlintrc.json`. So Stacki
+  own Oxlint and reads the `lint` block of vite.config; its docs advise against a separate `.oxlintrc.json`. So Webstudio
   runs `vp lint` (vite-plus's own `vp` bin, with Oxlint's flags after `lint`), installs `vite-plus` (pinned 1.9.0) when it
   is missing, never a second `oxlint`, and edits `lint.rules` in place. **When a Vite+ `lint` block and `.oxlintrc.json`
   both exist, the block wins**; the other file is never touched. With no lint block and no Oxlint config, the first add
@@ -149,7 +149,7 @@ read-only fallback". Code: detection `electron/project/lintAudits/lintDetect.ts`
   trailing-comma style; a removed one takes its line and any comment after it on that line); every other byte stays.
   Anything else (a spread, a variable, a call, a function config, a computed key) is **code**: the rules are read from
   `vp lint --print-config`, the setup row carries `readOnly: 'vite-lint-code'` and an (i) ("The lint block in
-  vite.config.ts is built with code, so Stacki only reads it…"), each rule is locked like any rule set in code, and a
+  vite.config.ts is built with code, so Webstudio only reads it…"), each rule is locked like any rule set in code, and a
   change is `set-in-code`. Nothing else in a code config is ever parsed.
 - **Rules and words from the tool.** `--print-config` gives every rule Oxlint runs, its categories' rules written out
   (`deny`/`warn`/`allow` read as Error/Warning/Off). `--rules --format json` gives each rule's docs link and whether it
@@ -179,7 +179,7 @@ read-only fallback". Code: detection `electron/project/lintAudits/lintDetect.ts`
 
 ## In Settings
 
-Settings → Audits has tabs: **Stacki** (the built-in checks, as before) and one per tool, with the number of audits on.
+Settings → Audits has tabs: **Webstudio** (the built-in checks, as before) and one per tool, with the number of audits on.
 A tool's tab: its setup row, a search, "Show off (N)" (rules that are off are tucked away), Add audit, then its audits by
 category in collapsible groups. A row: icon, title over the rule id, the description behind (i), a Docs link, and how loud
 it is in the severity switcher: Error ("Fails a build or check"), Warning ("Shown, but a build still passes"), Off; its ⋯:
@@ -188,7 +188,7 @@ size of the switcher with a lock where the chevron would be, and a tooltip namin
 Rename… only. A group's heading has no fill at rest; hover and keyboard focus give it a row's fill.
 
 - **Rename** (`set-name`): the person's name for an audit, shown in Settings and the panel in place of any title, with the
-  rule id still under it. It is kept in the tracked `.stacki/audit-names.json`
+  rule id still under it. It is kept in the tracked `.webstudio/audit-names.json`
   (`{ "version": 1, "names": { "<tool>": { "<rule id>": "<name>" } } }`, `lintAuditNames.ts`), so the tool's config is
   never touched. Emptying the field (or typing the original) takes the name back; the last one removes the file. It is the
   one change with no dry run dialog: the name shows at once, and the toast offers Undo (`lintRename.ts`). A file that does
@@ -200,14 +200,14 @@ Rename… only. A group's heading has no fill at rest; hover and keyboard focus 
 - **Add audit → Your own audit**: what to look for (Stylelint: a CSS value, properties or units to avoid; ESLint: an
   import, a browser global or a code pattern to avoid; Lighthouse: a category's lowest score; any tool: any rule by name
   with JSON options), the message people see and how loud. It writes the tool's own rule (`lintCustomRule.ts`); when the
-  project already sets that rule where Stacki may edit it, the entry is added to it (`set-options`), never replacing it.
+  project already sets that rule where Webstudio may edit it, the entry is added to it (`set-options`), never replacing it.
 - Every change but a rename shows its dry run (the plan dialog), then a toast with Undo (then Redo).
 
 ## When the site builds
 
 Setting a rule to Error does not by itself stop a publish: Error only makes the tool exit non-zero **when something runs
 it**. Settings → Audits offers to make the project's own `build` script run the tools, so an audit set to Error fails a
-build wherever the site is built; Warnings are printed and the build goes on. Stacki adds no switch of its own that
+build wherever the site is built; Warnings are printed and the build goes on. Webstudio adds no switch of its own that
 blocks publishing.
 
 Code: decisions `shared/properties/lintAudits/lintBuildGate.ts` (pure), files
@@ -235,7 +235,7 @@ The package manager is the project's own (`packageManager` field, else the lockf
   redirects, a line break, `cross-env`): **Needs manual setup**, with the exact script line to add and what `build`
   must run first. Nothing is guessed.
 - Stylelint's glob is the panel's own (stylesheets and `.astro` `<style>` blocks, parsed by the postcss-html override
-  Stacki writes in `stylelint.stacki.json`); `dist/` is skipped because a build that ran before leaves its CSS there,
+  Webstudio writes in `stylelint.webstudio.json`); `dist/` is skipped because a build that ran before leaves its CSS there,
   and Stylelint skips `node_modules` by itself. If the project's own config lacks the `.astro` override, the build fails
   the way the panel's run does: fix it in the panel first.
 - Lighthouse CI needs a built site, a server and Chrome, which a host's build usually lacks, so it is only offered as a
@@ -248,8 +248,8 @@ installed: a tool that is not installed or has no config is **Not available**: t
 setup row right below it has that step (Install…, Add recommended audits).
 
 **Turning it off** takes out what runs the tool: each segment of `build` that is the tool's own (`eslint .`, or a run of a
-script that is just that), so the rest of `build` is restored exactly, and the scripts Stacki added. Stacki records the
-scripts it added in `.stacki/build-gate.json` (`{ "scripts": { "lint": "eslint ." } }`); a script is removed only while it
+script that is just that), so the rest of `build` is restored exactly, and the scripts Webstudio added. Webstudio records the
+scripts it added in `.webstudio/build-gate.json` (`{ "scripts": { "lint": "eslint ." } }`); a script is removed only while it
 still holds the recorded command and nothing else runs it. One changed since, or still used by another script, is kept
 and the dry run says which and why (`kept`). A record that does not parse names nothing, so nothing is removed on its word.
 
@@ -265,21 +265,21 @@ and the dry run says which and why (`kept`). A record that does not parse names 
 
 ### Where it takes effect
 
-Stacki's Publish runs the project's script through npm, `npm run build` (Settings may name another script, `buildScript`:
+Webstudio's Publish runs the project's script through npm, `npm run build` (Settings may name another script, `buildScript`:
 then the chain must be in that script), in a temporary copy of the committed files with the project's `node_modules`
 (`electron/project/publishSnapshot.ts`, `publishCommands.ts`). npm runs the chain in a shell, so a chain written for
 pnpm, Yarn or Bun needs that manager on the PATH, as it does in a terminal.
 
 | Destination | Who runs `build` | An audit set to Error |
 |---|---|---|
-| Cloudflare Pages, Cloudflare Workers (production and other destinations) | Stacki, locally, then uploads | Stops Stacki's Publish before anything is uploaded |
-| Netlify (with or without a build command in `netlify.toml`), Netlify alias | Stacki, locally | Stops Stacki's Publish |
-| Custom host with a deploy script, a script destination | Stacki, locally, then the script | Stops Stacki's Publish |
-| Vercel production | Stacki runs `npm run build` locally first, then Vercel builds again remotely | Stops Stacki's Publish; Vercel's own build also stops if its build command is the project's `build` |
+| Cloudflare Pages, Cloudflare Workers (production and other destinations) | Webstudio, locally, then uploads | Stops Webstudio's Publish before anything is uploaded |
+| Netlify (with or without a build command in `netlify.toml`), Netlify alias | Webstudio, locally | Stops Webstudio's Publish |
+| Custom host with a deploy script, a script destination | Webstudio, locally, then the script | Stops Webstudio's Publish |
+| Vercel production | Webstudio runs `npm run build` locally first, then Vercel builds again remotely | Stops Webstudio's Publish; Vercel's own build also stops if its build command is the project's `build` |
 | Vercel preview, a host destination on Vercel | Vercel, remotely | Vercel's build log shows it, if its build command is the project's `build` |
 | GitHub only, custom GitHub auto-deploy, a deploy link, a branch destination | The host, after the push (Cloudflare Pages or Netlify Git builds, Vercel, …) | The host's build log shows it, if the host's build command is `npm run build` (the default for Astro); a host set to run `astro build` itself skips the chain |
 
-When Stacki's own build stops, the publish dialog keeps its failure ("npm failed (exit 1)…"; the build's output is not
+When Webstudio's own build stops, the publish dialog keeps its failure ("npm failed (exit 1)…"; the build's output is not
 kept, it may hold credentials). If the project's `build` runs ESLint or Stylelint, the tools run over the project and,
 when they report Errors, one toast says "The build stopped: N audits set to Error are broken", the first three findings
 (rule and `file:line`) and Open Audits; a build that failed for another reason gets no second toast.
@@ -291,12 +291,12 @@ when they report Errors, one toast says "The build stopped: N audits set to Erro
     install plan.
   - `no-config`: installed, no config file.
   - `configured`: installed, with a config the tool reads.
-  - `needs-wiring`: Stacki's include file exists but the config written as code does not read it yet (below).
+  - `needs-wiring`: Webstudio's include file exists but the config written as code does not read it yet (below).
   - `needs-chrome`: Lighthouse CI is set up but no Chrome was found (`CHROME_PATH`, then the usual install places; nothing
     is launched to look). Not a failure.
   - `config-error`: the tool could not read its own config; its words, without the project path.
 - **Every audit the tool runs** (`LintAudit`): rule id, plugin, severity (`error`, `warning`, `off`), options, where the
-  setting is written (a data config, Stacki's include, or code), category, icon, priority, and the tool's own title,
+  setting is written (a data config, Webstudio's include, or code), category, icon, priority, and the tool's own title,
   description and docs link.
 - **Findings** of a run (`LintFinding`): rule, severity, message, file and place, whether the tool can fix it, and for
   Lighthouse the page, the failing element's selector and snippet, and what was measured.
@@ -304,7 +304,7 @@ when they report Errors, one toast says "The build stopped: N audits set to Erro
 
 ## Severity, category, priority: from the tools
 
-There is no catalog of rule descriptions or icons in Stacki: titles, descriptions and links come from the tools.
+There is no catalog of rule descriptions or icons in Webstudio: titles, descriptions and links come from the tools.
 
 | | ESLint | Stylelint | Lighthouse CI |
 |---|---|---|---|
@@ -395,18 +395,18 @@ rules accept either), Stylelint 18.2.0, postcss-html 2.0.1, stylelint-declaratio
   `uses-responsive-images`, `modern-image-formats`, `offscreen-images`, `font-display`, `third-party-summary` (replaced by
   the insight audits above) and has no `viewport` (it is `meta-viewport`). eslint-plugin-astro has no button-content rule;
   `control-has-associated-label` covers it but is noisy, so it is left out. `astro/no-unused-css-selector` is left out: it
-  flags selectors used only through `is:global` and components, which Stacki's projects rely on.
+  flags selectors used only through `is:global` and components, which Webstudio's projects rely on.
 
 ## Built-in checks that moved
 
 Owner's decision (2026-12-06): every built-in check a lint rule or a Lighthouse audit covers in substance is now a
 recommended audit of that tool, and the built-in is gone (its id, finder, row, settings, strings and tests). A project
 that had its findings sees them again once it adds the recommended audits; the "Check your code too" card and Settings →
-Audits → Stacki say where they went, in one line each. No toast. What stayed built in, and why: docs/audits.md, "Checks".
+Audits → Webstudio say where they went, in one line each. No toast. What stayed built in, and why: docs/audits.md, "Checks".
 
 Evidence: real ESLint 10.16.0 (eslint-plugin-astro 3.2.3, eslint-plugin-jsx-a11y-x 0.2.1, @typescript-eslint/parser 8.74.0)
 and Stylelint 18.2.0 (postcss-html 2.0.1, stylelint-declaration-strict-value 1.13.0) runs on probe projects with exactly
-the files Stacki's planner writes; the reports are the fixtures `eslint-moved-checks-report.json`,
+the files Webstudio's planner writes; the reports are the fixtures `eslint-moved-checks-report.json`,
 `eslint-placeholder-report.json`, `eslint-typescript-report.json`, `stylelint-raw-values-report.json` and
 `stylelint-colors-units-report.json`, pinned by `test/shared/properties/lintAudits/lintToolOutput.test.ts`. Lighthouse
 needs Chrome, which no test launches: its audit ids were checked in Lighthouse 13.6.0's default config, not run.
@@ -456,7 +456,7 @@ needs Chrome, which no test launches: its audit ids were checked in Lighthouse 1
 ## Running the tools
 
 - The project's own binaries only: the package's `bin` entry from its own `node_modules` (the workspace root counts),
-  run under the resolved Node with the project as working directory. Never one bundled in Stacki.
+  run under the resolved Node with the project as working directory. Never one bundled in Webstudio.
 - Output is read as it streams and is not capped: every finding is reported (AGENTS.md rule 11). A run has the deadline
   the caller passes (1 s to 30 min, `LINT_AUDITS_LIMITS`), after which its process tree is stopped (`timeout`).
 - Never two runs of one tool at once per project: a new run stops the one before; an answer for a run that is no longer
@@ -471,7 +471,7 @@ needs Chrome, which no test launches: its audit ids were checked in Lighthouse 1
   (`src/pages/index.astro`, `src/scripts/index.js`, `.ts`, `src/styles/global.css`; the tools accept paths that do not
   exist). ESLint's descriptions come from a short script run with the project's Node that asks ESLint's own API
   (`calculateConfigForFile`, each rule's `meta`). A Lighthouse CI config written as code is loaded by the project's Node
-  the way `lhci` loads it. Stacki never parses a config written as code to read rules.
+  the way `lhci` loads it. Webstudio never parses a config written as code to read rules.
 
 ## Changing audits
 
@@ -481,8 +481,8 @@ the wiring and install plans; nothing written), then applied only as the very pl
 the plan's digest and the revision it was made against; `plan-changed` / `changed` otherwise), written as one step
 through the app's text-step machinery (`electron/project/changeSteps/textSteps.ts`, the one Settings > Config, Site and
 Redirects use: each file only while it still holds what was read, read back after, put back on a part failure) and undone
-or redone as one step (`lintAudits:revert { token, direction }`, 32 kept in memory). The CLI's own journal (`stacki undo`)
-is for `.stacki` settings files written by the CLI; these changes are Desktop's, like the Settings screens'.
+or redone as one step (`lintAudits:revert { token, direction }`, 32 kept in memory). The CLI's own journal (`webstudio undo`)
+is for `.webstudio` settings files written by the CLI; these changes are Desktop's, like the Settings screens'.
 
 Where a change goes:
 
@@ -490,13 +490,13 @@ Where a change goes:
   app's span editors (`electron/content/formats/json.ts`, `yaml.ts`): only that rule's value changes; key order,
   indentation, comments and every other key stay byte for byte.
 - A rule set in a config written as code (or a preset it loads) is never rewritten: `set-in-code`.
-- A new rule goes into **Stacki's include file** for ESLint flat configs (`eslint.stacki.json` with its loader
-  `eslint.stacki.mjs`, which imports the plugins the rules name by ESLint's naming convention and spreads
-  `eslint-plugin-astro`'s `configs.base` so `.astro` files parse), for Stylelint (`stylelint.stacki.json`: rules, the
+- A new rule goes into **Webstudio's include file** for ESLint flat configs (`eslint.webstudio.json` with its loader
+  `eslint.webstudio.mjs`, which imports the plugins the rules name by ESLint's naming convention and spreads
+  `eslint-plugin-astro`'s `configs.base` so `.astro` files parse), for Stylelint (`stylelint.webstudio.json`: rules, the
   plugins they need, and a `customSyntax: postcss-html` override for `.astro`/`.html`), and for a Lighthouse CI config
-  written as code (`lighthouserc.stacki.json`). It goes in place for a Lighthouse CI data config and a legacy `.eslintrc`
+  written as code (`lighthouserc.webstudio.json`). It goes in place for a Lighthouse CI data config and a legacy `.eslintrc`
   data config (only rules whose plugin that config already loads; otherwise `unsupported`).
-- No config at all: Stacki creates `eslint.config.mjs` (`export default [...stackiAudits]`), `.stylelintrc.json`
+- No config at all: Webstudio creates `eslint.config.mjs` (`export default [...webstudioAudits]`), `.stylelintrc.json`
   (`extends` the include) or `lighthouserc.json` (the assertions).
 
 ### TypeScript and generated folders
@@ -504,7 +504,7 @@ Where a change goes:
 An ordinary TypeScript Astro project reads without one parse error, and nothing generated is ever linted. Proven with a
 real ESLint 10.16.0 run (fixtures `eslint-typescript-report.json`, `eslint-old-setup-report.json`) on a probe holding an
 .astro frontmatter with `import type`, `interface Props` and `as Props`, a .ts, a .tsx, a `declare module` .d.ts,
-Astro's `.astro/content.d.ts`, a `.stacki/canvas/<uuid>.astro` and `dist/`.
+Astro's `.astro/content.d.ts`, a `.webstudio/canvas/<uuid>.astro` and `dist/`.
 
 - **The TypeScript parser.** Every recommended entry that reads .astro files needs `@typescript-eslint/parser` and
   `typescript`, so they install with it. eslint-plugin-astro finds the parser by itself for .astro frontmatter; the
@@ -512,34 +512,34 @@ Astro's `.astro/content.d.ts`, a `.stacki/canvas/<uuid>.astro` and `dist/`.
   undefined), so a JavaScript-only project, or one set up before the parser was recommended, still loads: there, .ts
   files are simply not linted. Syntax only: no `parserOptions.project`, so no tsconfig is needed.
 - **Generated folders** (`shared/properties/lintAudits/lintGenerated.ts`): `.astro/`, `dist/`, `node_modules/`, all of
-  `.stacki/` (Stacki's own canvas pages, previews and caches), `.vercel/`, `.netlify/`, `.output/`. Kept out three ways:
-  the loader's global `ignores` (ESLint merges it with the project's own), `ignoreFiles` in `stylelint.stacki.json`
+  `.webstudio/` (Webstudio's own canvas pages, previews and caches), `.vercel/`, `.netlify/`, `.output/`. Kept out three ways:
+  the loader's global `ignores` (ESLint merges it with the project's own), `ignoreFiles` in `stylelint.webstudio.json`
   (merged with any globs already there, never replaced) and Stylelint's `--ignore-pattern`, and a report's findings in
   them are dropped when it is read, so a project whose config predates this never shows them either.
 - **A file a tool could not read** (ESLint's fatal parse error, Stylelint's CSS syntax error) is one row, "File couldn't
   be read", with why in the (i) ("ESLint could not read this file. It is usually a syntax mistake, or a language
   feature ESLint is not set up for."), no rule id and no Turn off; each file still opens at its line.
 - **Before this** (the owner's report): `.astro/content.d.ts:1:9` and `.astro` frontmatters at `2:13` were parse errors,
-  and `.stacki/canvas/*.astro` listed accessibility findings. An older setup is used as it is (owner's decision: a
+  and `.webstudio/canvas/*.astro` listed accessibility findings. An older setup is used as it is (owner's decision: a
   project with its own setup is never nagged to update it). Generated folders stay out through `--ignore-pattern` and
-  the report filter above; Stacki's next change to its include rewrites its files as this version writes them. What an
+  the report filter above; Webstudio's next change to its include rewrites its files as this version writes them. What an
   older setup may still miss: an ESLint loader without the TypeScript parser can report `.ts` files as unreadable, and a
   Stylelint include without the `postcss-html` override (or with it but the package not installed) cannot read the
   `<style>` blocks of `.astro`/`.html` files; those show as "File couldn't be read" rows or as the run's error toast.
 
 ### Needs wiring
 
-A config written as code does not read Stacki's include until one or two lines are added. The plan returns them as
+A config written as code does not read Webstudio's include until one or two lines are added. The plan returns them as
 `wiring`: the snippet, the file, and (`mode: 'apply'`) the change as a diff. An apply without `wiring: 'approved'` writes
-only Stacki's own files and leaves the config untouched (state `needs-wiring`); with it, the lines are added in the same
+only Webstudio's own files and leaves the config untouched (state `needs-wiring`); with it, the lines are added in the same
 step:
 
-- ESLint: `import stackiAudits from './eslint.stacki.mjs';` (or `require(…).default` in CommonJS) after the last import,
-  and `...stackiAudits` last in the exported list (`export default [...]`, `defineConfig([...])`, or `stackiAudits` as the
+- ESLint: `import webstudioAudits from './eslint.webstudio.mjs';` (or `require(…).default` in CommonJS) after the last import,
+  and `...webstudioAudits` last in the exported list (`export default [...]`, `defineConfig([...])`, or `webstudioAudits` as the
   last argument of `tseslint.config(...)`).
-- Stylelint: `'./stylelint.stacki.json'` last in `extends`, or `extends: ['./stylelint.stacki.json']` first in the
+- Stylelint: `'./stylelint.webstudio.json'` last in `extends`, or `extends: ['./stylelint.webstudio.json']` first in the
   exported object. A data config gets the same entry by a key edit.
-- Lighthouse CI: an import or require of `lighthouserc.stacki.json` and `...stackiLighthouse.ci.assert.assertions` first
+- Lighthouse CI: an import or require of `lighthouserc.webstudio.json` and `...webstudioLighthouse.ci.assert.assertions` first
   in `ci.assert.assertions`, so the person's own assertions win.
 
 Any other shape (a config built by a function, `extends` as one string) is `mode: 'manual'`: the person adds the lines.
@@ -550,7 +550,7 @@ TypeScript's parser only finds where the lines go; it never reads a rule.
 Never silent. A tool that is not installed reports its plan; `install { recommendedIds }` plans the tool plus the packages
 those entries need, at their pinned exact versions, as dev dependencies, with the command the project's own package
 manager would run. It runs only on apply, through the app's one safe installer (`packageInstaller.ts`: install scripts
-blocked, package.json and lockfiles put back on failure), and Desktop's preview hears it as Stacki's own install.
+blocked, package.json and lockfiles put back on failure), and Desktop's preview hears it as Webstudio's own install.
 
 The tools' marks (ESLint, Stylelint, Lighthouse) are vendored from simple-icons (CC0-1.0) in `LintToolLogo.tsx`: the one
 owner-approved exception to "every icon comes from the Central set", and only for these three. They show beside the
@@ -567,6 +567,6 @@ tool's name in the panel's tool rows, the picker and the review, aria-hidden sin
   `oxlint-rules.json`), and the service was run once against real installs in temporary projects: plain `oxlint` 1.97.0
   (`.oxlintrc.json` with comments; generated folders skipped) and `vp lint` from vite-plus 1.9.0 (a literal `lint` block in
   `vite.config.ts`). Not verified: pnpm or Yarn layouts of vite-plus (only npm's), and Oxlint's type-aware rules.
-- Not verified here: a real Lighthouse CI run (it needs Chrome); that `require()` of `eslint.stacki.mjs`
+- Not verified here: a real Lighthouse CI run (it needs Chrome); that `require()` of `eslint.webstudio.mjs`
   from a CommonJS config works on every Node the project might use (it needs Node 22.12+, which eslint-plugin-astro 3
   requires anyway).

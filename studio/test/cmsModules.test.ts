@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cmsFixture } from './cmsFixture';
 import { record } from '../src/shared/validation';
-import { parseCmsFiles } from '../vendor/stacki/src/features/cms/cmsPanelBridge';
-import { collectionOf, collectionHasContent } from '../vendor/stacki/src/features/cms/cmsSchema';
+import { parseCmsFiles } from '../vendor/webstudio/src/features/cms/cmsPanelBridge';
+import { collectionOf, collectionHasContent } from '../vendor/webstudio/src/features/cms/cmsSchema';
 
 test('CMS discovers general-only modules throughout src and preserves unrelated TypeScript', async () => {
   const source = [

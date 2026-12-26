@@ -1,4 +1,4 @@
-// The official Stacki marketplace: the apps the Stacki owner approved, as one
+// The official Webstudio marketplace: the apps the Webstudio owner approved, as one
 // JSON index served by stacki.build. Developers submit an app through the form
 // at stacki.build/marketplace/submit; the owner reviews and approves it, and
 // each version of it, on stacki.build/marketplace/admin, and only then does the
@@ -25,13 +25,13 @@ import {
   parseAppVersion,
   parseGitHubSource,
   parseSha256,
-  parseStackiRange,
-  parseStackiVersionMin,
+  parseWebstudioRange,
+  parseWebstudioVersionMin,
   type AppGitHubSource,
 } from './apps';
 import { parseGitHubLogin } from './projectRoles';
 
-/** The site that serves the marketplace: Stacki's own, first-party host. */
+/** The site that serves the marketplace: Webstudio's own, first-party host. */
 export const MARKETPLACE_ORIGIN = 'https://stacki.build';
 /** The index itself. Only a development build may read another (electron/project/appMarketplace.ts). */
 export const MARKETPLACE_INDEX_URL = `${MARKETPLACE_ORIGIN}/api/marketplace/index.json`;
@@ -44,11 +44,11 @@ export const MARKETPLACE_ICON_PREFIX = `${MARKETPLACE_ORIGIN}/api/marketplace/ic
 /** The web form for submitting an app; the fallback when the in-app submission cannot reach the API. */
 export const MARKETPLACE_SUBMIT_URL = `${MARKETPLACE_ORIGIN}/marketplace/submit`;
 /**
- * Where Stacki posts a submission: the same Worker the web form posts to. Only a
+ * Where Webstudio posts a submission: the same Worker the web form posts to. Only a
  * development build may post elsewhere (electron/project/appMarketplace.ts).
  */
 export const MARKETPLACE_SUBMISSIONS_URL = `${MARKETPLACE_ORIGIN}/api/marketplace/submissions`;
-/** Where Stacki asks the Worker whether a repository would be accepted, before Submit (`?repository=owner/repo`). */
+/** Where Webstudio asks the Worker whether a repository would be accepted, before Submit (`?repository=owner/repo`). */
 export const MARKETPLACE_CHECK_URL = `${MARKETPLACE_ORIGIN}/api/marketplace/check`;
 /** The one license a marketplace app may carry: every listed app is open source under MIT. */
 export const MARKETPLACE_LICENSE = 'MIT';
@@ -80,8 +80,8 @@ export interface MarketplaceVersion {
   readonly tag: string;
   /** Lowercase hex SHA-256 of the release asset; nothing else installs. */
   readonly sha256: string;
-  /** The oldest Stacki that runs this version, from its manifest's `stacki` range; absent runs on any. */
-  readonly stackiVersionMin: string | undefined;
+  /** The oldest Webstudio that runs this version, from its manifest's `webstudio` range; absent runs on any. */
+  readonly webstudioVersionMin: string | undefined;
 }
 
 export interface MarketplaceApp {
@@ -249,7 +249,7 @@ function parseVersions(input: unknown, id: string): readonly MarketplaceVersion[
       version: parseAppVersion(value['version']),
       tag: boundedText(value['tag'], APP_LIMITS.tagCharsMax, 'Release tag'),
       sha256: parseSha256(value['sha256']),
-      stackiVersionMin: versionStackiMin(value),
+      webstudioVersionMin: versionWebstudioMin(value),
     };
   });
   if (new Set(versions.map((entry) => entry.version)).size !== versions.length) {
@@ -275,17 +275,17 @@ function iconOrParsed(value: Readonly<Record<string, unknown>>): unknown {
   return icon;
 }
 
-// The index file says `"stacki": ">=1.1.0"` (copied from the manifest); a parsed version says `stackiVersionMin`.
-function versionStackiMin(value: Readonly<Record<string, unknown>>): string | undefined {
-  const range = value['stacki'];
-  const parsed = value['stackiVersionMin'];
+// The index file says `"webstudio": ">=1.1.0"` (copied from the manifest); a parsed version says `webstudioVersionMin`.
+function versionWebstudioMin(value: Readonly<Record<string, unknown>>): string | undefined {
+  const range = value['webstudio'];
+  const parsed = value['webstudioVersionMin'];
   if (range !== undefined) {
     if (parsed !== undefined) {
-      throw new Error('Name stacki or stackiVersionMin, not both');
+      throw new Error('Name webstudio or webstudioVersionMin, not both');
     }
-    return parseStackiRange(range);
+    return parseWebstudioRange(range);
   }
-  return parsed === undefined ? undefined : parseStackiVersionMin(parsed);
+  return parsed === undefined ? undefined : parseWebstudioVersionMin(parsed);
 }
 
 function boundedText(input: unknown, charsMax: number, what: string): string {

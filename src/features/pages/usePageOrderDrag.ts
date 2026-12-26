@@ -3,7 +3,7 @@ import { useRef, useState, type DragEvent } from 'react';
 import { useTreeDragCleanup } from '../../ui/TreeDragDrop';
 import { pageOrderKey, pageOrderParent, reorderPageEntries, type PageOrder } from '../../../shared/properties/pageOrder';
 
-const PAGE_ORDER_DRAG_TYPE = 'application/x-stacki-page-order';
+const PAGE_ORDER_DRAG_TYPE = 'application/x-webstudio-page-order';
 interface DropTarget {
   readonly parent: string;
   readonly index: number;

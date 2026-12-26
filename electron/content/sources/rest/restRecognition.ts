@@ -1,7 +1,7 @@
 // A collection as a REST API source: its descriptor when the registry recognises it (loader name, descriptor and the
 // marker in src/loaders/rest-json.ts all agree, loaderRecognition.ts), and the rows the table shows for it. A REST
-// source's rows are never run from the project's code: the table opens on Stacki's cache of its last fetch
-// (`.stacki/preview/sources/<collection>.json`), else the committed snapshot, else none yet ("press Refresh").
+// source's rows are never run from the project's code: the table opens on Webstudio's cache of its last fetch
+// (`.webstudio/preview/sources/<collection>.json`), else the committed snapshot, else none yet ("press Refresh").
 import fs from 'node:fs';
 import path from 'node:path';
 

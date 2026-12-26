@@ -1,4 +1,4 @@
-// A Stacki Apps insert (`node.insert`, src/app/shell/desktopAppHost.ts) as one edit
+// A Webstudio Apps insert (`node.insert`, src/app/shell/desktopAppHost.ts) as one edit
 // gesture: the new node, the node it replaces leaving, and the frontmatter both
 // change, in one undo step and one save. It is built from the same gestures the
 // insert palette, delete and "create component" use (editGestures.ts), so the

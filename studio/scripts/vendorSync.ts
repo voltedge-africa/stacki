@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-// Writing studio/vendor/stacki without a window in which it is half there.
+// Writing studio/vendor/webstudio without a window in which it is half there.
 //
 // The assemble used to delete the whole tree and copy it again. Every agent stop hook, gate and
 // session runs it, often at the same moment, and a type check that read the tree mid-copy failed

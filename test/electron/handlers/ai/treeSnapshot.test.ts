@@ -24,7 +24,7 @@ const files = {
 };
 
 test('a project inside a larger repository sees its own changes, with their text', async (context) => {
-  const repository = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-tree-')));
+  const repository = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-tree-')));
   context.onTestFinished(() => fs.rmSync(repository, { recursive: true, force: true }));
   const project = path.join(repository, 'site');
   const run = (...args: string[]) => execFileSync('git', args, { cwd: repository, stdio: 'pipe' });

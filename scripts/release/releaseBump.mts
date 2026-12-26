@@ -26,7 +26,7 @@ import { SOURCE_REPOSITORY } from './releaseStatus.mts';
 import type { WriteRunner } from './releaseWrite.mts';
 import { RELEASE_BUMP_PATHS, RELEASE_NOTES_FILE } from './versionManifest.mts';
 
-export const BUMP_INPUT_PREFIX = 'stacki-release-bump-';
+export const BUMP_INPUT_PREFIX = 'webstudio-release-bump-';
 
 export interface BumpPlan {
   readonly version: string;

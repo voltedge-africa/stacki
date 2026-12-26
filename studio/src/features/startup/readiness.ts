@@ -2,8 +2,8 @@
 // container waits for its own Astro server before warming it, and the editor waits for the
 // Worker's start report. One bounded poll with exponential backoff serves both, with the
 // clock and the sleep passed in so a test runs it without waiting.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 
 export interface ReadinessLimits {
   readonly attemptsMax: number;

@@ -1,7 +1,7 @@
 // Goal: an undo pressed while the save it undoes is still on its way ends where it started, on disk, in the Navigator and
 // on the canvas. A reorder is the hard case: the canvas moves before the write, and the undo brings the file back to
 // what the canvas was last rendered from.
-// Method: launchStacki, a Navigator drag made of the browser's drag events, and ⌘/Ctrl+Z sent together with the
+// Method: launchWebstudio, a Navigator drag made of the browser's drag events, and ⌘/Ctrl+Z sent together with the
 // drop, so it arrives before the write has been answered; then the same with the canvas's own fetch of the saved
 // page held until the undo is on disk, which is the order a slow render gives. The canvas is read well inside the
 // time after which it gives up on an unconfirmed move by itself, which would hide the fault.
@@ -10,7 +10,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, makeSite, SELECTED_ROWS, selectOnCanvas, type EditorPage } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const PAGE = `<main>
@@ -50,14 +50,14 @@ async function pressUndo({ send }: EditorPage): Promise<void> {
 }
 
 test('an undo pressed while a reorder is being saved leaves disk, Navigator and canvas as they were', async (context) => {
-  const root = longTemporaryFolder('stacki-undo-saving-');
+  const root = longTemporaryFolder('webstudio-undo-saving-');
   const site = makeSite(root, { page: PAGE });
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const fileOrder = (): string => (fs.readFileSync(file, 'utf8').match(/<(h1|p)\b/g) ?? []).join('');
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const editor = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const editor = editorPage(webstudio.page);
   const { page } = editor;
-  const canvas = await selectOnCanvas(stacki, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
+  const canvas = await selectOnCanvas(webstudio, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
 
   await dragLedeFirst(editor);
   await Promise.all([release(editor), pressUndo(editor)]);
@@ -71,17 +71,17 @@ test('an undo pressed while a reorder is being saved leaves disk, Navigator and 
   await canvas.waitUntil('the canvas shows the heading first', `document.querySelector('main > :first-child')?.className.includes('headline') === true`, {
     pollCountMax: CANVAS_POLLS_MAX,
   });
-  await stacki.close();
+  await webstudio.close();
 });
 
 test('an undo pressed before the canvas has the saved page does not leave the reorder on the canvas', async (context) => {
-  const root = longTemporaryFolder('stacki-undo-render-');
+  const root = longTemporaryFolder('webstudio-undo-render-');
   const site = makeSite(root, { page: PAGE });
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const fileOrder = (): string => (fs.readFileSync(file, 'utf8').match(/<(h1|p)\b/g) ?? []).join('');
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const editor = editorPage(stacki.page);
-  const canvas = await selectOnCanvas(stacki, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const editor = editorPage(webstudio.page);
+  const canvas = await selectOnCanvas(webstudio, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
   // Every fetch of the page the canvas makes waits to be let go.
   await canvas.evaluate(
     `(() => { const real = window.fetch.bind(window); window.suiteHeld = []; window.suiteLetGo = () => { window.fetch = real; for (const go of window.suiteHeld.splice(0)) { go(); } }; window.fetch = (...given) => new Promise((resolve, reject) => window.suiteHeld.push(() => real(...given).then(resolve, reject))); return true; })()`,
@@ -96,5 +96,5 @@ test('an undo pressed before the canvas has the saved page does not leave the re
   await canvas.waitUntil('the canvas shows the heading first', `document.querySelector('main > :first-child')?.className.includes('headline') === true`, {
     pollCountMax: CANVAS_POLLS_MAX,
   });
-  await stacki.close();
+  await webstudio.close();
 });

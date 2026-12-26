@@ -1,4 +1,4 @@
-// Goal: `stacki components rename "Accordion Cards"` normalizes exactly like the Rename dialog: AccordionCards in a PascalCase project,
+// Goal: `webstudio components rename "Accordion Cards"` normalizes exactly like the Rename dialog: AccordionCards in a PascalCase project,
 // accordion-cards in a dashed one (the import identifier stays AccordionCards, and the tags and imports are rewritten to it), the plan
 // says the name was normalized, and a name with a character that cannot be kept is refused with the character named and nothing written.
 // Method: generated projects, the real command runner in plan and apply mode, whole-tree comparison for the refusal.

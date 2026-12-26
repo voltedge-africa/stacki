@@ -1,13 +1,13 @@
-// Goal: what Stacki writes for a "Google Sheet or CSV link" source builds with a real Astro, fetching the sheet itself
-// at build time: the built page shows exactly the rows Stacki's table shows; a sheet edited since is fetched again;
+// Goal: what Webstudio writes for a "Google Sheet or CSV link" source builds with a real Astro, fetching the sheet itself
+// at build time: the built page shows exactly the rows Webstudio's table shows; a sheet edited since is fetched again;
 // with the sheet down, a warm build keeps the rows it had (keep last good, with a warning), a clean build (CI: no
 // Astro cache) reads the copy saved in the project, and with neither the build fails naming only the host; a sheet
 // that is not shared fails the same way, in words.
-// Method: a local HTTPS server stands in for Google (export → redirect → download host) under the real names; Stacki
+// Method: a local HTTPS server stands in for Google (export → redirect → download host) under the real names; Webstudio
 // adds the source through its content service (safeFetch test seams), then `astro sync` and `astro build` run in a
 // child Node that trusts the test CA (NODE_EXTRA_CA_CERTS) and whose preload sends those names to the server
 // (test/helpers/sheetServer.ts). Astro 7 is Studio's install (linked); more installs can be named in
-// STACKI_ASTRO_NODE_MODULES (comma-separated node_modules folders, e.g. Astro 5 and 6 copies), each run as its own
+// WEBSTUDIO_ASTRO_NODE_MODULES (comma-separated node_modules folders, e.g. Astro 5 and 6 copies), each run as its own
 // project with its own node_modules folder of links, so no install is written to. No network.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ const STUDIO_MODULES = path.resolve('studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
 // Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
 const realOnly = REAL ? {} : { skip: true };
-const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
+const EXTRA = (process.env['WEBSTUDIO_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
   .filter((folder) => folder !== '' && fs.existsSync(path.join(folder, 'astro', 'package.json')));
@@ -58,7 +58,7 @@ afterAll(() => stopAllServices());
 
 /** A project on one Astro install, with a node_modules folder of its own whose entries link to the install's. */
 function project(context: { onTestFinished: (run: () => void) => void }, modules: string): string {
-  const directory = scratchFolder(context, 'stacki-sheet-build-');
+  const directory = scratchFolder(context, 'webstudio-sheet-build-');
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
     'astro.config.mjs': 'export default {};\n',
@@ -156,7 +156,7 @@ async function runOn(context: { onTestFinished: (run: () => void) => void }, mod
   });
   const projectPath = project(context, modules);
   const major = majorOf(projectPath);
-  const network = childNetwork(scratchFolder(context, 'stacki-sheet-net-'), server.port);
+  const network = childNetwork(scratchFolder(context, 'webstudio-sheet-net-'), server.port);
   const service = astroRemoteService(projectPath, {
     readConfig: async () => parseContentConfig(await readContentConfig(projectPath, { force: true })),
     trash: async () => assert.fail('nothing is trashed'),
@@ -183,7 +183,7 @@ async function runOn(context: { onTestFinished: (run: () => void) => void }, mod
   const sync = await astro(projectPath, 'sync', network);
   assert.equal(sync.status, 0, `astro sync passes on Astro ${major}:\n${sync.log}`);
 
-  // 1. The build fetches the sheet itself and shows the rows Stacki's table shows, typed by the schema.
+  // 1. The build fetches the sheet itself and shows the rows Webstudio's table shows, typed by the schema.
   const fetchedBefore = server.requests.length;
   const first = await builtRows(projectPath, network);
   assert.doesNotMatch(first.log, /Couldn't/, 'the build reached the sheet');
@@ -211,7 +211,7 @@ async function runOn(context: { onTestFinished: (run: () => void) => void }, mod
   assert.match(kept.log, /Couldn't update the sheet from docs\.google\.com: docs\.google\.com answered 503\. Keeping the rows from the last sync\./);
   assert.doesNotMatch(kept.log, new RegExp(ID), 'the log names the host only');
 
-  // 4. A clean build (CI: no Astro cache) with the sheet down reads the copy Stacki saved in the project.
+  // 4. A clean build (CI: no Astro cache) with the sheet down reads the copy Webstudio saved in the project.
   fs.rmSync(path.join(projectPath, 'node_modules/.astro'), { recursive: true, force: true });
   fs.rmSync(path.join(projectPath, '.astro'), { recursive: true, force: true });
   const fromCopy = await builtRows(projectPath, network);
@@ -242,12 +242,12 @@ async function runOn(context: { onTestFinished: (run: () => void) => void }, mod
   console.log(`Astro ${major}: fetch, refetch, keep last good, saved copy, no copy, not shared checked`);
 }
 
-test('Stacki’s sheet source builds on Astro 7 from a local Google stand-in', realOnly, async (context) => {
+test('Webstudio’s sheet source builds on Astro 7 from a local Google stand-in', realOnly, async (context) => {
   await runOn(context, STUDIO_MODULES);
 });
 
 for (const modules of EXTRA) {
-  test(`Stacki’s sheet source builds on the Astro in ${modules}`, realOnly, async (context) => {
+  test(`Webstudio’s sheet source builds on the Astro in ${modules}`, realOnly, async (context) => {
     await runOn(context, modules);
   });
 }

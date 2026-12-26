@@ -1,6 +1,6 @@
 // Which of ESLint, Oxlint, Stylelint and Lighthouse CI a project has (docs/lint-audits.md, "Setup states"): the package
 // installed where the project's package manager put it (installFolders: the project up to its workspace root, never
-// above), the config file each tool would read, in the tool's own order, and Stacki's include file beside it. A config
+// above), the config file each tool would read, in the tool's own order, and Webstudio's include file beside it. A config
 // written as data is read here; a config written as code is never parsed: its rules come from the tool itself. The one
 // exception is a Vite+ `lint` block, read only as far as it is plain values (oxlintLiteralConfig.ts), so it can be edited.
 import * as fs from 'node:fs';
@@ -31,7 +31,7 @@ export interface ToolDetection {
   readonly config: FoundConfig | undefined;
   /** ESLint: which config system the found config belongs to. */
   readonly eslintSystem: 'flat' | 'eslintrc';
-  /** Stacki's include file, when it exists, and whether the project's config names it. */
+  /** Webstudio's include file, when it exists, and whether the project's config names it. */
   readonly managed: { readonly file: string; readonly text: string; readonly referenced: boolean } | undefined;
   /** Oxlint only (absent for the other tools): how it runs in this project, and whether the panel offers it. */
   readonly oxlint?: OxlintDetection;
@@ -41,7 +41,7 @@ export interface ToolDetection {
  * How Oxlint stands in a project. `vitePlus`: Vite+ runs it (`vp lint`, the `lint` block of vite.config). `offered`:
  * a Vite project (owner's decision: Oxlint is offered only there), or one that already has Oxlint installed or
  * configured, whose audits are never hidden. `vitePlusConfig`: the plain vite.config a first `lint` block may go in.
- * `readOnly`: why a config Stacki would edit is only read.
+ * `readOnly`: why a config Webstudio would edit is only read.
  */
 export interface OxlintDetection {
   readonly vitePlus: boolean;
@@ -212,7 +212,7 @@ export function detectTool(root: string, tool: LintTool, homePath: string = os.h
   const eslintSystem = config !== undefined && (config.file.startsWith('.eslintrc') || config.file === 'package.json') ? 'eslintrc' : 'flat';
   const includeName = lintIncludeFile(tool);
   const includeText = includeName === undefined ? undefined : readText(path.join(root, includeName));
-  // The config reads the include when it names it: `import … from './eslint.stacki.mjs'`, an `extends` entry, a require.
+  // The config reads the include when it names it: `import … from './eslint.webstudio.mjs'`, an `extends` entry, a require.
   const referenceName = tool === 'eslint' ? LINT_MANAGED_FILES.eslint.loader : includeName;
   const configText = config === undefined ? undefined : (config.text ?? readText(path.join(root, config.file)));
   const managed =
@@ -259,7 +259,7 @@ function detectOxlint(root: string, homePath: string): ToolDetection {
 }
 
 // A vite.config read as code still has a `lint` block when its text names one at the top level of its export; the literal
-// reader says `code` for both "a lint block built with code" and "an export Stacki cannot read", so the text decides.
+// reader says `code` for both "a lint block built with code" and "an export Webstudio cannot read", so the text decides.
 function hasLintKey(reading: ReturnType<typeof readOxlintLiteral>, text: string): boolean {
   if (reading.kind === 'data') {
     return true;

@@ -7,14 +7,14 @@ export const messages = {
   'site.block.astroMissingHelp': 'Önce projenin paketlerini kurun. O zamana kadar bu ayarlar yalnızca görüntülenebilir.',
   'site.block.astroUntested': 'Bu Astro’da yalnızca görüntüleme',
   'site.block.astroUntestedHelp':
-    'Bu proje Astro {version} kullanıyor. Stacki bu ayarları Astro 7 ile denetledi, bu yüzden burada değiştirmez. Bunları kod olarak düzenleyin.',
+    'Bu proje Astro {version} kullanıyor. Webstudio bu ayarları Astro 7 ile denetledi, bu yüzden burada değiştirmez. Bunları kod olarak düzenleyin.',
   'site.block.configCode': 'Kodla oluşturulan ayarlar',
   'site.block.configCodeHelp':
-    'astro.config dosyanız ayarları kodla oluşturuyor, bu yüzden Stacki bunları güvenle değiştiremez. Dosyayı kod olarak düzenleyin.',
+    'astro.config dosyanız ayarları kodla oluşturuyor, bu yüzden Webstudio bunları güvenle değiştiremez. Dosyayı kod olarak düzenleyin.',
   'site.block.configMissing': 'astro.config yok',
   'site.block.configMissingHelp': 'Bu projede astro.config dosyası yok, bu yüzden Astro’nun varsayılanları geçerli ve burada hiçbir şey değiştirilemez.',
   'site.block.configUnreadable': 'astro.config okunamıyor',
-  'site.block.configUnreadableHelp': 'astro.config dosyanız çok büyük ya da hatalı, bu yüzden Stacki onu değiştirmez. Önce kod olarak düzeltin.',
+  'site.block.configUnreadableHelp': 'astro.config dosyanız çok büyük ya da hatalı, bu yüzden Webstudio onu değiştirmez. Önce kod olarak düzeltin.',
   'site.cancel': 'İptal',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'Her sayfanın kendi klasörü olur',

@@ -144,7 +144,7 @@ export function deployWithTemporaryConfig<Value, Failure>(
 }
 
 function temporaryConfig(filename: string, value: Readonly<Record<string, unknown>>): Effect.Effect<string, WorkerConfigFailure, Scope.Scope> {
-  const temporary = path.join(path.dirname(filename), `.stacki-worker-${randomUUID()}.json`);
+  const temporary = path.join(path.dirname(filename), `.webstudio-worker-${randomUUID()}.json`);
   return Effect.acquireRelease(
     Effect.tryPromise({
       try: () => writeFile(temporary, JSON.stringify(value), { encoding: 'utf8', flag: 'wx', mode: 0o600 }),

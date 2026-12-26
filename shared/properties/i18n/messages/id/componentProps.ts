@@ -141,7 +141,7 @@ export const messages = {
   'componentProps.variants.badValue': 'Gunakan nama pendek tanpa tanda kutip atau garis miring terbalik.',
   'componentProps.variants.booleanOptions': '{name} bernilai true atau false: kedua opsinya tidak dapat ditambah, diganti namanya, atau dihapus.',
   'componentProps.variants.cannotAttach': '{name} tidak dideklarasikan di prop yang dipakai bersama semua opsi, jadi tidak dapat diberi aturan varian di sini.',
-  'componentProps.variants.cannotGroup': 'Props tidak ditulis sebagai tipe yang dapat ditambahi aturan varian oleh Stacki.',
+  'componentProps.variants.cannotGroup': 'Props tidak ditulis sebagai tipe yang dapat ditambahi aturan varian oleh Webstudio.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Bersyarat',
   'componentProps.variants.duplicateOption': 'Sudah ada opsi {value}.',
@@ -154,7 +154,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Tipe runtime komponen tidak dapat menerima properti baru di sini.',
   'componentProps.variants.noType': '{name} tidak memiliki tipe untuk diizinkan. Beri tipe dulu.',
   'componentProps.variants.notAllowedThere': '{name} tidak diizinkan untuk {value}.',
-  'componentProps.variants.optionInCode': 'Kode komponen memakai {value} dengan cara yang tidak dapat diperbarui Stacki. Ubah di sumber.',
+  'componentProps.variants.optionInCode': 'Kode komponen memakai {value} dengan cara yang tidak dapat diperbarui Webstudio. Ubah di sumber.',
   'componentProps.variants.optionPassed': '{file} meneruskan {value} sebagai {name}. Ubah instance itu dulu.',
   'componentProps.variants.optionsLimit': 'Satu properti dapat memiliki maksimal {max} opsi.',
   'componentProps.variants.readOnly': 'Aturan varian yang dikendalikan oleh {name} hanya dapat diubah di sumber.',

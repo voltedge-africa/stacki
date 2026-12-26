@@ -48,7 +48,7 @@ no field for a value, and a test holds that.
 
 The preview frame and every canvas (the page canvas, the breakpoint canvas, the component canvas, preview mode and
 design mode's frames) never draw a skeleton, a spinner or a line of loading text in place of the page. A page-shaped
-placeholder reads as a broken page, and the person's site is the one thing in the window Stacki must not draw for it.
+placeholder reads as a broken page, and the person's site is the one thing in the window Webstudio must not draw for it.
 
 - **A reload, a restart or a switch to another page** keeps the page last drawn on show until the new document has
   painted, then swaps it in at once (`src/features/preview/PreviewFrame.tsx` holds the old document; preview mode's

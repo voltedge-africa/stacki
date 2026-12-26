@@ -165,7 +165,7 @@ test('replacing writeHead keeps it returning the response', () => {
 });
 
 test('a server without the canvas config gets the project config plus the image plugin', async () => {
-  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-image-cache-config-'));
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-image-cache-config-'));
   try {
     const own = "export default { base: '/docs', vite: { server: { fs: {} }, plugins: [{ name: 'own' }] } };\n";
     fs.writeFileSync(path.join(project, 'astro.config.mjs'), own);
@@ -181,7 +181,7 @@ test('a server without the canvas config gets the project config plus the image 
     assert.ok(Array.isArray(plugins), 'the config lists its plugins');
     assert.deepEqual(
       plugins.map((plugin: unknown) => child(plugin, 'name')),
-      ['stacki-preview-image-cache', 'own'],
+      ['webstudio-preview-image-cache', 'own'],
     );
     assert.equal(fs.readFileSync(path.join(project, 'astro.config.mjs'), 'utf8'), own, 'the project config is not written');
   } finally {
@@ -196,7 +196,7 @@ test('a project with no config file gets one with the plugin alone', () => {
 });
 
 test('a project whose folder cannot take the config runs on its own', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-image-cache-none-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-image-cache-none-'));
   try {
     fs.writeFileSync(path.join(folder, 'node_modules'), 'a file, so no folder can be made under it');
     assert.deepEqual(imageCacheConfigArgs(folder), []);

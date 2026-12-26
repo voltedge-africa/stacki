@@ -7,18 +7,18 @@
 // longer than the sampling period shows up as that delay, so an operation meant
 // to yield proves it by keeping `lagMsMax` under a stated bound. Inputs are
 // generated under os.tmpdir by each suite (never committed) and sized by
-// `scaleMegabytes()`: STACKI_SCALE_MB raises it for manual runs.
+// `scaleMegabytes()`: WEBSTUDIO_SCALE_MB raises it for manual runs.
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 
 /** Megabytes of the biggest generated input. Moderate by default so the gate stays fast. */
 export function scaleMegabytes(): number {
-  const raw = process.env['STACKI_SCALE_MB'];
+  const raw = process.env['WEBSTUDIO_SCALE_MB'];
   if (raw === undefined || raw === '') {
     return 24;
   }
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < 1) {
-    throw new Error('STACKI_SCALE_MB must be a number of megabytes, at least 1');
+    throw new Error('WEBSTUDIO_SCALE_MB must be a number of megabytes, at least 1');
   }
   return parsed;
 }
@@ -78,9 +78,9 @@ export function speedFactorFor(calibrationMs: number): number {
 
 let speedFactorCached: number | undefined;
 
-/** Longest event-loop block, in milliseconds, an operation meant to yield may show. STACKI_SCALE_LAG_MS overrides it. */
+/** Longest event-loop block, in milliseconds, an operation meant to yield may show. WEBSTUDIO_SCALE_LAG_MS overrides it. */
 export function lagMsBound(): number {
-  const raw = process.env['STACKI_SCALE_LAG_MS'];
+  const raw = process.env['WEBSTUDIO_SCALE_LAG_MS'];
   if (raw === undefined || raw === '') {
     speedFactorCached ??= measureSpeedFactor();
     const bound = Math.round(LAG_LIMITS.lagMsReference * speedFactorCached);
@@ -89,7 +89,7 @@ export function lagMsBound(): number {
   }
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed < 1) {
-    throw new Error('STACKI_SCALE_LAG_MS must be a number of milliseconds, at least 1');
+    throw new Error('WEBSTUDIO_SCALE_LAG_MS must be a number of milliseconds, at least 1');
   }
   return parsed;
 }

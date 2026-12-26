@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Conectar con Bunny',
   'assets.connect.bunny.choose': 'Zona de almacenamiento',
   'assets.connect.bunny.explain':
-    'Pega la clave de API de tu cuenta: Stacki encuentra tus zonas de almacenamiento con ella y guarda cifrada solo la contraseña de la zona elegida. La clave de la cuenta no se guarda.', // review
+    'Pega la clave de API de tu cuenta: Webstudio encuentra tus zonas de almacenamiento con ella y guarda cifrada solo la contraseña de la zona elegida. La clave de la cuenta no se guarda.', // review
   'assets.connect.bunny.find': 'Buscar zonas de almacenamiento',
   'assets.connect.bunny.keyLabel': 'Clave de API de la cuenta de Bunny',
   'assets.connect.bunny.noZones': 'Esta cuenta aún no tiene zonas de almacenamiento.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Conectar con Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare se abre con un token de lectura y escritura de R2 ya rellenado. Créalo y pégalo aquí: Stacki encuentra tus buckets con él y guarda cifradas solo las claves de ese bucket.', // review
+    'Cloudflare se abre con un token de lectura y escritura de R2 ya rellenado. Créalo y pégalo aquí: Webstudio encuentra tus buckets con él y guarda cifradas solo las claves de ese bucket.', // review
   'assets.connect.r2.find': 'Buscar buckets',
   'assets.connect.r2.keyLabel': 'Token de API de Cloudflare',
   'assets.connect.r2.noBuckets': 'Este token no llega a ningún bucket de R2. Crea un bucket primero o revisa las cuentas del token.',
@@ -246,7 +246,7 @@ export const messages = {
   'assets.sort.type': 'Tipo',
   'assets.source.addConnector': 'Añadir conector',
   'assets.source.project': 'Proyecto',
-  'assets.source.removeBody': 'Stacki olvida este host y sus claves. Los archivos del host no se tocan y los enlaces a ellos siguen funcionando.',
+  'assets.source.removeBody': 'Webstudio olvida este host y sus claves. Los archivos del host no se tocan y los enlaces a ellos siguen funcionando.',
   'assets.source.removeTitle': '¿Quitar {label}?',
   'assets.source.switch': 'Cambiar de origen',
   'assets.tile.clickToEdit': '{path} — clic para editar',

@@ -1,7 +1,7 @@
 // The DOM half of showing an edit: applies a PageChange to a parsed copy of the baked
 // page. The result is a rendering in the same form Astro's would be, and morph.js
 // patches it onto the live page exactly as it does in Studio.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { BAKE_SECTION_ATTRIBUTE } from '../src/features/bake/bakeProtocol';
 import { joinOutput, slotMarker, type TemplateOutput } from '../src/features/bake/componentTemplates';
 import {
@@ -212,7 +212,7 @@ function reorderLoop(document: Document, index: ElementIndex, loop: LoopReorder)
   if (first === undefined) {
     return false;
   }
-  const mark = document.createComment('stacki-loop');
+  const mark = document.createComment('webstudio-loop');
   first.before(mark);
   for (const copy of copies) {
     for (const node of copy) {
@@ -282,9 +282,9 @@ function buildComponent(build: Build, node: CreatedComponent, depth: number): Ch
   const holder = build.document.createElement('template');
   holder.innerHTML = joinOutput(output, slotMarker);
   const content = holder.content;
-  const markers = [...content.querySelectorAll('template[data-stacki-slot]')].slice(0, ELEMENT_WALK_MAX);
+  const markers = [...content.querySelectorAll('template[data-webstudio-slot]')].slice(0, ELEMENT_WALK_MAX);
   for (const marker of markers) {
-    const slot = marker.getAttribute('data-stacki-slot') ?? 'default';
+    const slot = marker.getAttribute('data-webstudio-slot') ?? 'default';
     const children = node.children.filter((child) => child.slot === slot).flatMap((child) => buildNode(build, child.node, depth + 1) ?? []);
     marker.replaceWith(...children);
   }

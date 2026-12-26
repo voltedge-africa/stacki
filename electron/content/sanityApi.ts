@@ -94,7 +94,7 @@ function projectSummary(entry: unknown): { id: string; name: string }[] {
 }
 
 /**
- * A project key with the Editor role: what Stacki keeps instead of the login.
+ * A project key with the Editor role: what Webstudio keeps instead of the login.
  * Editor reads drafts and writes them, and nothing about members or billing.
  */
 export async function createSanityEditorKey(token: string, projectId: string, label: string): Promise<string> {

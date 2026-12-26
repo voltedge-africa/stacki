@@ -60,7 +60,7 @@ function withImports(imports: EditorModel['imports'], needed: readonly PropImpor
  * and the HTMLAttributes import once nothing names it. Undefined, leaving the
  * prop as it is, while anything else reads it: another spread or expression in
  * `markup` (the file's text after the frontmatter), or the frontmatter itself.
- * Stacki cannot tell whether it wrote the prop, so "nothing reads it" is the test.
+ * Webstudio cannot tell whether it wrote the prop, so "nothing reads it" is the test.
  */
 export function releasedRestGesture(model: EditorModel, local: string, markup: string): EditGesture | undefined {
   if (restUsedElsewhere(markup, local)) {

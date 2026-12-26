@@ -2,8 +2,8 @@
 // The document keeps its status as one English identifier (saveStatus.ts); this module holds the reasons behind that one word, so the
 // header can name the single reason, or list several, each with its fix. Pure values in, values out: the document records causes, the
 // header draws them.
-import type { MenuEntry } from '../../../vendor/stacki/src/ui/menuModel';
-import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import type { MenuEntry } from '../../../vendor/webstudio/src/ui/menuModel';
+import type { Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 /** The most causes held at once: one per kind, so this is also the number of kinds. */
 export const ATTENTION_CAUSES_MAX = 5;

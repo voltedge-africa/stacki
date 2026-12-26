@@ -39,7 +39,7 @@ test('with no screens known the window manager chooses', () => {
 });
 
 test('the file holds the state, and a damaged one means the first window', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-window-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-window-'));
   onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   assert.deepEqual(readWindowState(folder), FIRST_WINDOW_STATE);
   const state = { bounds: { x: 1, y: 2, width: 1100, height: 700 }, maximized: false };

@@ -1,5 +1,5 @@
 /* An app's custom frame (AppCustomFrames.tsx): the asset pop-up's surface, sized by
-   the app, under Stacki's own header. */
+   the app, under Webstudio's own header. */
 .app-custom-frame {
   margin: auto;
   inset: 0;

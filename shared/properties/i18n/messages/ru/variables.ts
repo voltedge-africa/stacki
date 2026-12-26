@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Этот заголовок — префикс имени, а не CSS-комментарий.',
   'variables.error.rename': 'Не удалось переименовать.',
   'variables.error.renamedTwice': '{name} переименовывается дважды за один раз.',
-  'variables.error.restart': 'Чтобы использовать это, перезапустите Stacki.',
+  'variables.error.restart': 'Чтобы использовать это, перезапустите Webstudio.',
   'variables.error.restoreRename': 'Не удалось отменить переименование.',
   'variables.error.restoreStylesheet': 'Не удалось восстановить эту таблицу стилей.',
   'variables.error.ruleGone': '{selector} больше нет в {file}.',

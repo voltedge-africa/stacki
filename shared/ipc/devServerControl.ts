@@ -1,8 +1,8 @@
 // The preview's dev server, restarted when the project changes in a way a running server never loads
 // (docs/preview-restart.md), and restarted by the person from the menu or the server status dot.
 //
-// `dev:projectChange` (main to renderer) says what changed: files that need a restart (`trigger`), Stacki's own
-// package install starting or ending (`install`), or the packages folder moving under an install Stacki did not
+// `dev:projectChange` (main to renderer) says what changed: files that need a restart (`trigger`), Webstudio's own
+// package install starting or ending (`install`), or the packages folder moving under an install Webstudio did not
 // start (`activity`). The renderer's scheduler (src/features/preview/server/restartScheduler.ts) decides when.
 //
 // `dev:restartServer` (renderer to main) asks for the restart. `auto` carries when the change was seen, so main can

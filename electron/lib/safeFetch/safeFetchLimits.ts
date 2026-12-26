@@ -1,7 +1,7 @@
 // Every bound safeFetch enforces, in one place beside the code that enforces it (AGENTS.md §10). Why each number is
 // what it is: docs/safe-fetch.md, "Limits". A caller may ask for less (a smaller body, a shorter deadline), never more.
 export const SAFE_FETCH_LIMITS = {
-  /** Decoded bytes of one reply, after gzip/deflate/br: the largest data file Stacki reads (matches the CMS sources). */
+  /** Decoded bytes of one reply, after gzip/deflate/br: the largest data file Webstudio reads (matches the CMS sources). */
   bodyBytesMax: 8 * 1024 * 1024,
   /** Bytes of a POST's JSON body: the advisory question for a large site's few thousand installed versions. */
   postBodyBytesMax: 1024 * 1024,

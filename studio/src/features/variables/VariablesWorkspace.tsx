@@ -1,8 +1,8 @@
 import { isMobileEditor } from '../../app/mobileEditor';
 import { useCallback } from 'react';
-import VariablesView from '../../../vendor/stacki/src/features/variables/VariablesView';
-import VariablesPanel from '../../../vendor/stacki/src/features/variables/VariablesPanel';
-import type { VariableUndo } from '../../../vendor/stacki/src/features/variables/variableHistory';
+import VariablesView from '../../../vendor/webstudio/src/features/variables/VariablesView';
+import VariablesPanel from '../../../vendor/webstudio/src/features/variables/VariablesPanel';
+import type { VariableUndo } from '../../../vendor/webstudio/src/features/variables/variableHistory';
 import type { SharedDocument } from '../collaboration/useDocument';
 import type { EditorProps } from '../../app/Editor';
 

@@ -112,7 +112,7 @@ const EARLIER_LOADERS: ReadonlySet<string> = new Set([
   '59eca83f6e66380dc486d87dc76362115d41eb6ef65837a19cf9df9023631669', // rss-feed v1
 ]);
 
-/** Whether a loader file's text is exactly what an earlier release of Stacki wrote. */
+/** Whether a loader file's text is exactly what an earlier release of Webstudio wrote. */
 export function isEarlierLoader(text: string): boolean {
   return EARLIER_LOADERS.has(createHash('sha256').update(text).digest('hex'));
 }

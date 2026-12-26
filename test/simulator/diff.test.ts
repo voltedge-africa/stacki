@@ -1,7 +1,7 @@
 // Goal: shared/engine/diff.ts computes exact edit distances and a valid minimum edit
 // script, and, when a budget runs out, degrades to a typed `coarse` outcome:
 // the byte blocks proven equal and aligned, never an approximate script and
-// never a refusal, because Stacki has no size limit (plan §10, §14).
+// never a refusal, because Webstudio has no size limit (plan §10, §14).
 // Method: (1) seeded random byte strings over tiny alphabets, where repeats and
 // tied scripts are the norm, checked against the brute-force full tables in
 // referenceDiff.ts: the total distance, the prefix and suffix distance at

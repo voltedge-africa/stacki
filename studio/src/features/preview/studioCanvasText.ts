@@ -1,19 +1,19 @@
-import type { Translator } from '../../../vendor/stacki/src/lib/i18n/localeContext';
-import { canvasContentEdits } from '../../../vendor/stacki/src/app/model/canvasTextContent';
+import type { Translator } from '../../../vendor/webstudio/src/lib/i18n/localeContext';
+import { canvasContentEdits } from '../../../vendor/webstudio/src/app/model/canvasTextContent';
 import {
   boundListCounter,
   boundPropReader,
   canvasBoundEdits,
   type BoundTextHost,
   type BoundTextWords,
-} from '../../../vendor/stacki/src/app/model/canvasBoundText';
-import { canvasPropEdits, type ComponentSource } from '../../../vendor/stacki/src/app/model/canvasPropText';
-import { canvasTextFormatter } from '../../../vendor/stacki/src/app/model/canvasTextFormat';
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
-import type { ScanComponent } from '../../../vendor/stacki/shared/properties/projectScan';
-import type { Attr } from '../../../vendor/stacki/shared/page/pageNode';
-import type { CanvasTextDocument } from '../../../vendor/stacki/src/features/preview/useCanvasText';
-import { reportErrorToast } from '../../../vendor/stacki/src/ui/errorNotices';
+} from '../../../vendor/webstudio/src/app/model/canvasBoundText';
+import { canvasPropEdits, type ComponentSource } from '../../../vendor/webstudio/src/app/model/canvasPropText';
+import { canvasTextFormatter } from '../../../vendor/webstudio/src/app/model/canvasTextFormat';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
+import type { ScanComponent } from '../../../vendor/webstudio/shared/properties/projectScan';
+import type { Attr } from '../../../vendor/webstudio/shared/page/pageNode';
+import type { CanvasTextDocument } from '../../../vendor/webstudio/src/features/preview/useCanvasText';
+import { reportErrorToast } from '../../../vendor/webstudio/src/ui/errorNotices';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { applyEdits, parsePage, type ParserNode } from '../source/source';
 import { pathFor } from '../project/previewSelection';
@@ -21,7 +21,7 @@ import { request, type Component } from '../project/projectClient';
 import { record, string } from '../../shared/validation';
 import { inlineContentEdit, setAttributes } from '../settings/settingsEdits';
 import { writeAttributes } from '../settings/attributeEdit';
-import type { AttributePlacement } from '../../../vendor/stacki/shared/engine/intent';
+import type { AttributePlacement } from '../../../vendor/webstudio/shared/engine/intent';
 
 // Data beside the page is Desktop's to write: Studio follows and writes the page's own frontmatter only.
 const PAGE_ONLY: BoundTextHost = { readModule: async () => undefined, readFile: async () => undefined };

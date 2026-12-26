@@ -9,7 +9,7 @@ export const VOICE_LIMITS = {
   utteranceWordsMax: 800,
   /** Words after a self-correction marker that count as its replacement (the clause being corrected is cut to the same length). */
   correctionWordsMax: 8,
-  /** Entries in the dictionary a phrase is matched against: the project's names plus Stacki's own terms. */
+  /** Entries in the dictionary a phrase is matched against: the project's names plus Webstudio's own terms. */
   dictionaryEntriesMax: 600,
   /** Words in the spoken form of one dictionary entry. */
   dictionarySpokenWordsMax: 6,

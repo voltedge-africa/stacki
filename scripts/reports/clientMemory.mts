@@ -11,7 +11,7 @@
 // proportional memory comes from /proc (Linux only). Chromium is not the system webview: read these numbers as
 // before and after, never as the webview's own.
 //
-// Chromium comes from STACKI_CHROMIUM, or from Playwright's download (studio's `npx playwright install chromium`). The
+// Chromium comes from WEBSTUDIO_CHROMIUM, or from Playwright's download (studio's `npx playwright install chromium`). The
 // protocol is spoken directly over Node's own WebSocket, so the root package needs no browser library for this.
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
@@ -39,7 +39,7 @@ type Screen = 'start' | 'project';
 
 // The page's side of the stand-in. Text, because it runs in the page before its first script.
 function standIn(screen: Screen): string {
-  const projectPath = '/tmp/stacki-measured-site';
+  const projectPath = '/tmp/webstudio-measured-site';
   const page = (name: string) => ({ name, path: `${projectPath}/src/pages/${name}.astro`, route: name === 'index' ? '/' : `/${name}` });
   const snapshot = {
     version: 1,
@@ -63,7 +63,7 @@ function standIn(screen: Screen): string {
         };
       },
     });
-    window.stackiBoot = { seed: ${JSON.stringify(seed)}, save: () => undefined, firstFrame: () => { window.__firstFrameMs = performance.now(); } };
+    window.webstudioBoot = { seed: ${JSON.stringify(seed)}, save: () => undefined, firstFrame: () => { window.__firstFrameMs = performance.now(); } };
   })();`;
 }
 
@@ -90,7 +90,7 @@ function serve(folder: string): Promise<{ readonly url: string; readonly close: 
 
 /** Chromium's binary: named by the environment, or the newest one Playwright downloaded. */
 function chromiumBinary(): string {
-  const named = process.env['STACKI_CHROMIUM'];
+  const named = process.env['WEBSTUDIO_CHROMIUM'];
   if (named !== undefined) {
     return named;
   }
@@ -98,7 +98,7 @@ function chromiumBinary(): string {
   const folders = fs.existsSync(cache) ? fs.readdirSync(cache).filter((name) => /^chromium-\d+$/.test(name)) : [];
   const newest = folders.sort((left, right) => Number(left.split('-')[1]) - Number(right.split('-')[1])).at(-1);
   const binary = ['chrome-linux64/chrome', 'chrome-linux/chrome'].map((inner) => path.join(cache, newest ?? '', inner)).find((file) => fs.existsSync(file));
-  assert(binary !== undefined, 'clientMemory: a Chromium is needed: set STACKI_CHROMIUM, or run `npx playwright install chromium` in studio/');
+  assert(binary !== undefined, 'clientMemory: a Chromium is needed: set WEBSTUDIO_CHROMIUM, or run `npx playwright install chromium` in studio/');
   return binary;
 }
 
@@ -198,7 +198,7 @@ async function stop(browser: ChildProcess): Promise<void> {
 }
 
 async function measure(screen: Screen, url: string, shot: string | undefined): Promise<Measured> {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-client-memory-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-client-memory-'));
   const browser = spawn(
     chromiumBinary(),
     // Unsandboxed so /proc lets this process read the web process's memory; the page is this repository's own build.

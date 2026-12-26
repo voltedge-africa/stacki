@@ -19,7 +19,7 @@ export const messages = {
   'configServer.islandBodySize': 'Richiesta di server island più grande',
   'configServer.islandBodySizeHelp': 'Il massimo di dati, in byte, che una server island può restituire. Il valore predefinito è 1 MB.',
   'configServer.open': 'Apri una scheda del browser',
-  'configServer.openHelp': 'Apre il browser quando parte il server di Astro. L’anteprima di Stacki non ne ha bisogno.',
+  'configServer.openHelp': 'Apre il browser quando parte il server di Astro. L’anteprima di Webstudio non ne ha bisogno.',
   'configServer.toolbarPlacement': 'Posizione della barra degli strumenti',
   'configServer.toolbarPlacement.center': 'In basso al centro',
   'configServer.toolbarPlacement.left': 'In basso a sinistra',

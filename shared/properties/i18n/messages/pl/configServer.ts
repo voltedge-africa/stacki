@@ -18,7 +18,7 @@ export const messages = {
   'configServer.islandBodySize': 'Największe żądanie server island',
   'configServer.islandBodySizeHelp': 'Najwięcej danych, w bajtach, jakie server island może odesłać. Domyślnie 1 MB.',
   'configServer.open': 'Otwórz kartę przeglądarki',
-  'configServer.openHelp': 'Otwiera przeglądarkę, gdy startuje własny serwer Astro. Podgląd Stacki tego nie potrzebuje.',
+  'configServer.openHelp': 'Otwiera przeglądarkę, gdy startuje własny serwer Astro. Podgląd Webstudio tego nie potrzebuje.',
   'configServer.toolbarPlacement': 'Położenie paska narzędzi',
   'configServer.toolbarPlacement.center': 'Na dole pośrodku',
   'configServer.toolbarPlacement.left': 'Na dole po lewej',

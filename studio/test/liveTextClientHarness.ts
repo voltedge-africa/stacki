@@ -2,7 +2,7 @@
 // Method: exercise the real client with authoritative snapshots and fresh DOM nodes,
 // including stripped slot comments and ambiguous/nested content that must stay intact.
 import { receiveLiveText, applyLiveText } from '../src/features/preview/liveTextClient';
-import { collectRegions } from '../vendor/stacki/electron/preload/frameRegions';
+import { collectRegions } from '../vendor/webstudio/electron/preload/frameRegions';
 
 export function checkLiveText() {
   const render = (text: string) => `<h1 data-avb-p="0">${text}</h1>`;

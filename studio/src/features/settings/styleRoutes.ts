@@ -1,10 +1,10 @@
 import { stat } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { walk, safePath, readListedSource, supportedPath } from '../project/projectServer';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 import type { createRooms } from '../collaboration/rooms';
-import { projectFoldersFor } from '../../../vendor/stacki/electron/lib/projectFolders';
-import { folderHolding } from '../../../vendor/stacki/shared/properties/projectFolders';
+import { projectFoldersFor } from '../../../vendor/webstudio/electron/lib/projectFolders';
+import { folderHolding } from '../../../vendor/webstudio/shared/properties/projectFolders';
 import { record, sourcePath, string } from '../../shared/validation';
 import { requestRole } from '../roles/serverAccess';
 import { assertStyleSave } from '../roles/writeRules';
@@ -17,7 +17,7 @@ export async function styleFiles(root: string, astro: boolean) {
     if (!(astro ? /\.astro$/i.test(file) : /\.(css|scss|sass|less)$/i.test(file)) || !supportedPath(file)) {
       continue;
     }
-    // Stylesheets come from the project's style folders (.stacki/folders.json), as on Desktop.
+    // Stylesheets come from the project's style folders (.webstudio/folders.json), as on Desktop.
     if (!astro && folderHolding(folders, file) === undefined) {
       continue;
     }

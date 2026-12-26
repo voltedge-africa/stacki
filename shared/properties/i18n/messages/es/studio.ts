@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Chat del cursor (/)',
   'studio.account.cursorChatUnavailable': 'Disponible en la vista de edición de páginas',
   'studio.account.github': 'Cuenta de GitHub',
-  'studio.account.label': 'Cuenta de Stacki',
+  'studio.account.label': 'Cuenta de Webstudio',
   'studio.account.loading': 'Cargando cuenta…',
   'studio.account.local': 'Desarrollo local · no requiere iniciar sesión',
-  'studio.account.menu': 'Menú de la cuenta de Stacki',
+  'studio.account.menu': 'Menú de la cuenta de Webstudio',
   'studio.account.signOut': 'Cerrar sesión',
   'studio.account.signOutTitle': 'Cerrar sesión en este estudio',
   'studio.account.signOutWait': 'Espera a que terminen de guardarse tus ediciones',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.boot.checkingSession': 'Comprobando tu sesión…',
   'studio.attention.draftFailed.action': 'Reintentar guardado',
   'studio.attention.draftFailed.text': 'El servidor no pudo almacenar tu borrador. Tus cambios se conservan en este navegador.',
@@ -96,7 +96,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'El inicio de sesión no está disponible temporalmente. Inténtalo de nuevo abajo. Si continúa, contacta con el propietario del sitio.',
   'studio.login.problem.access': 'Tu cuenta de GitHub necesita acceso de escritura a este repositorio. Acepta su invitación y vuelve a iniciar sesión.',
-  'studio.login.problem.cancelled': 'Se canceló la autorización de GitHub. Inténtalo de nuevo y autoriza Stacki Studio.',
+  'studio.login.problem.cancelled': 'Se canceló la autorización de GitHub. Inténtalo de nuevo y autoriza Webstudio Studio.',
   'studio.login.problem.configuration':
     'El acceso con GitHub necesita la atención del propietario del sitio. Pídele que revise las credenciales de la GitHub App y la URL de retorno.',
   'studio.login.problem.email':
@@ -108,7 +108,7 @@ export const messages = {
   'studio.login.prompt': 'Inicia sesión para editar y publicar tu sitio web.',
   'studio.login.ready': 'Ya puedes volver a intentar iniciar sesión abajo.',
   'studio.login.reference': 'Referencia: {reference}',
-  'studio.login.title': 'Iniciar sesión · Stacki Studio',
+  'studio.login.title': 'Iniciar sesión · Webstudio Studio',
   'studio.login.tryAgainIn': 'Reintentar en {time}',
   'studio.login.welcomeHeading': 'Te damos la bienvenida a tu estudio',
   'studio.panel.close': 'Cerrar panel',

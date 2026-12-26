@@ -1,12 +1,12 @@
 {
-  "name": "stacki",
-  "productName": "Stacki",
+  "name": "webstudio",
+  "productName": "Webstudio",
   "version": "1.4.34",
-  "description": "Stacki — a visual Astro builder with live preview and publishing.",
+  "description": "Webstudio — a visual Astro builder with live preview and publishing.",
   "homepage": "https://github.com/flowtricks/stacki",
   "main": "dist/electron/main.js",
   "bin": {
-    "stacki": "dist/cli/stacki.cjs"
+    "webstudio": "dist/cli/webstudio.cjs"
   },
   "imports": {
     "#dist/*": "./dist/*"
@@ -32,8 +32,8 @@
     "roundtrip:report": "bun run build:runtime && bun dist/scripts/reports/roundtripReport.js",
     "fixtures:large": "bun run build:runtime && bun dist/scripts/reports/largeFixtures.js --write",
     "spike:editor-core": "bun run build:runtime && bun test/simulator/spike.bench.ts",
-    "build:cli": "bun run build:scripts && bun dist/scripts/build/bundleStackiCli.js",
-    "stacki": "bun dist/electron/handlers/stackiCli.js",
+    "build:cli": "bun run build:scripts && bun dist/scripts/build/bundleWebstudioCli.js",
+    "webstudio": "bun dist/electron/handlers/webstudioCli.js",
     "release": "bun run build:scripts && bun dist/scripts/release/release.js",
     "release:preflight": "bun scripts/release/releasePreflight.mts",
     "release:ship": "bun scripts/release/releaseShip.mts",
@@ -79,8 +79,8 @@
     "studio:dev": "npm --prefix studio run dev",
     "studio:verify": "npm --prefix studio run verify",
     "studio:release": "npm --prefix studio run release:bundle",
-    "create-stacki:build": "bun dist/scripts/createStacki/build.js",
-    "precreate-stacki:build": "bun run build:scripts && bun run studio:release"
+    "create-webstudio:build": "bun dist/scripts/createWebstudio/build.js",
+    "precreate-webstudio:build": "bun run build:scripts && bun run studio:release"
   },
   "dependencies": {
     "@astrojs/compiler": "^4.0.0",
@@ -154,13 +154,13 @@
     "protobufjs"
   ],
   "build": {
-    "appId": "com.stacki.editor",
-    "productName": "Stacki",
+    "appId": "com.webstudio.editor",
+    "productName": "Webstudio",
     "protocols": [
       {
-        "name": "Stacki project link",
+        "name": "Webstudio project link",
         "schemes": [
-          "stacki"
+          "webstudio"
         ]
       }
     ],
@@ -199,7 +199,7 @@
     "publish": {
       "provider": "github",
       "owner": "flowtricks",
-      "repo": "stacki-releases",
+      "repo": "webstudio-releases",
       "releaseType": "release"
     },
     "mac": {
@@ -230,7 +230,7 @@
       "notarize": true,
       "minimumSystemVersion": "13.0.0",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Stacki uses the microphone only when you press the microphone button to dictate a message to the AI panel.",
+        "NSMicrophoneUsageDescription": "Webstudio uses the microphone only when you press the microphone button to dictate a message to the AI panel.",
         "CFBundleDocumentTypes": [
           {
             "CFBundleTypeName": "Folder",
@@ -258,7 +258,7 @@
     "linux": {
       "category": "Development",
       "icon": "resources/icon.png",
-      "executableName": "stacki",
+      "executableName": "webstudio",
       "executableArgs": [
         "--enable-sandbox"
       ],

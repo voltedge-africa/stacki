@@ -18,7 +18,7 @@ import { readAppSettings, secretVaultFile } from '#dist/electron/project/appSett
 import { parseAppManifest } from '#dist/shared/properties/apps.js';
 import { makeSite } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 
 function sealCbc(prefix: 'v10' | 'v11', password: string, text: string, platform: 'linux' | 'darwin' = 'linux'): Buffer {
   const cipher = createCipheriv('aes-128-cbc', deriveElectronKey(password, platform), Buffer.alloc(16, ' '));
@@ -27,11 +27,11 @@ function sealCbc(prefix: 'v10' | 'v11', password: string, text: string, platform
 
 const noKeyring: RunCommand = async () => ({ ok: false, error: { kind: 'not-started', code: 'ENOENT' } });
 const printed = (stdout: string): Awaited<ReturnType<RunCommand>> => ({ ok: true, value: { exitCode: 0, stdout, stderr: '' } });
-/** `secret-tool` holding one password for the application Stacki. */
+/** `secret-tool` holding one password for the application Webstudio. */
 const fakeKeyring =
   (password: string): RunCommand =>
   async ({ command, args }) =>
-    command === 'secret-tool' && args.at(-1) === 'Stacki' ? printed(password) : { ok: true, value: { exitCode: 1, stdout: '', stderr: '' } };
+    command === 'secret-tool' && args.at(-1) === 'Webstudio' ? printed(password) : { ok: true, value: { exitCode: 1, stdout: '', stderr: '' } };
 
 const CMS_ID = '5b0f5a52-3c4e-4f7a-9a5c-0f4a1a2b3c4d';
 const MANIFEST = parseAppManifest({
@@ -73,7 +73,7 @@ function tokenOf(file: string, open: (sealed: Buffer) => string): string {
 }
 
 test.runIf(process.platform === 'linux')('the server started on a 1.4.x profile reads its CMS key, app password and sign-in token', async (context) => {
-  const root = longTemporaryFolder('stacki-secrets-');
+  const root = longTemporaryFolder('webstudio-secrets-');
   const site = fs.realpathSync(makeSite(root));
   const userData = path.join(root, 'data');
   const files = profile(userData, site, (text) => sealCbc('v10', 'peanuts', text));
@@ -107,13 +107,13 @@ test.runIf(process.platform === 'linux')('the server started on a 1.4.x profile 
 });
 
 test.runIf(process.platform === 'linux')('what the keyring sealed is said once when there is no keyring, and opened when it is back', async (context) => {
-  const root = longTemporaryFolder('stacki-secrets-locked-');
+  const root = longTemporaryFolder('webstudio-secrets-locked-');
   const site = fs.realpathSync(makeSite(root));
   const userData = path.join(root, 'data');
   const files = profile(userData, site, (text) => sealCbc('v11', 'keyring-password', text));
   const before = fs.readFileSync(files.cms, 'utf8');
 
-  const first = await launchStacki(context, { project: site, userData });
+  const first = await launchWebstudio(context, { project: site, userData });
   await first.page.waitUntil('the window is drawn', `document.querySelector('.app') !== null`, { pollCountMax: 400 });
   for (let poll = 0; poll < 400 && first.calls().notices.length === 0; poll += 1) {
     await first.page.evaluate('new Promise((resolve) => requestAnimationFrame(() => resolve(true)))');
@@ -131,19 +131,19 @@ test.runIf(process.platform === 'linux')('what the keyring sealed is said once w
   assert.deepEqual(unlocked.untold, []);
   assert.equal(new CmsConnectionStore(secrets, () => userData).secret(site, CMS_ID), 'cms-key');
   assert.equal(tokenOf(files.tokens, secrets.decrypt), '{"accessToken":"sign-in-token"}');
-  assert.equal(sealedFormat(fs.readFileSync(files.vault, 'utf8').split('"password":"')[1]?.split('"')[0] ?? ''), 'stacki');
+  assert.equal(sealedFormat(fs.readFileSync(files.vault, 'utf8').split('"password":"')[1]?.split('"')[0] ?? ''), 'webstudio');
 });
 
 test('a macOS value opens with the keychain item’s password', async () => {
   const run: RunCommand = async ({ args }) =>
-    args.includes('Stacki Safe Storage') ? printed('mac-password\n') : { ok: true, value: { exitCode: 44, stdout: '', stderr: '' } };
+    args.includes('Webstudio Safe Storage') ? printed('mac-password\n') : { ok: true, value: { exitCode: 44, stdout: '', stderr: '' } };
   const open = await electronSecretOpener('/unused', { platform: 'darwin', run });
   assert.equal(open(sealCbc('v10', 'mac-password', 'secret', 'darwin')), 'secret');
   assert.equal(open(sealCbc('v10', 'another', 'secret', 'darwin')), undefined);
 });
 
 test('a Windows value opens with the key Local State holds for this account', async () => {
-  const userData = longTemporaryFolder('stacki-secrets-windows-');
+  const userData = longTemporaryFolder('webstudio-secrets-windows-');
   const key = randomBytes(32);
   const wrapped = Buffer.concat([Buffer.from('DPAPI'), Buffer.from('wrapped')]).toString('base64');
   fs.writeFileSync(path.join(userData, 'Local State'), JSON.stringify({ os_crypt: { encrypted_key: wrapped } }));

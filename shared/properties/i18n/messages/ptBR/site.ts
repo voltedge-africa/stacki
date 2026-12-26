@@ -7,14 +7,14 @@ export const messages = {
   'site.block.astroMissingHelp': 'Instale primeiro os pacotes do projeto. Até lá, estas configurações só podem ser vistas.',
   'site.block.astroUntested': 'Só visualização neste Astro',
   'site.block.astroUntestedHelp':
-    'Este projeto usa o Astro {version}. O Stacki verificou estas configurações com o Astro 7, então não as altera aqui. Edite-as como código.',
+    'Este projeto usa o Astro {version}. O Webstudio verificou estas configurações com o Astro 7, então não as altera aqui. Edite-as como código.',
   'site.block.configCode': 'Configurações feitas por código',
   'site.block.configCodeHelp':
-    'O seu astro.config monta as configurações com código, então o Stacki não consegue alterá-las com segurança. Edite-o como código.',
+    'O seu astro.config monta as configurações com código, então o Webstudio não consegue alterá-las com segurança. Edite-o como código.',
   'site.block.configMissing': 'Sem astro.config',
   'site.block.configMissingHelp': 'Este projeto não tem um arquivo astro.config, então valem os padrões do Astro e nada pode ser alterado aqui.',
   'site.block.configUnreadable': 'Não foi possível ler o astro.config',
-  'site.block.configUnreadableHelp': 'O seu astro.config é grande demais ou tem um erro, então o Stacki não vai alterá-lo. Corrija-o primeiro como código.',
+  'site.block.configUnreadableHelp': 'O seu astro.config é grande demais ou tem um erro, então o Webstudio não vai alterá-lo. Corrija-o primeiro como código.',
   'site.cancel': 'Cancelar',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'Cada página ganha sua própria pasta',

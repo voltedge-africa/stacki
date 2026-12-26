@@ -1,5 +1,5 @@
 // Goal: "Invite member" for the Roles panel, as pure functions: which identifier a site's sign-in method needs, how it is
-// normalised into the qualified identity written to `.stacki/roles.json`, how it is added (duplicates, other roles, the
+// normalised into the qualified identity written to `.webstudio/roles.json`, how it is added (duplicates, other roles, the
 // member bound, an admin before anyone else) and removed (never the last admin while others are members), and the audit sentence for the Git commit of that change.
 // One form per provider, chosen by the site's AUTH_PROVIDER and never offering a method the site is not configured for:
 //   github   a username   -> the bare login (every existing file's form, so older Studio versions and avatars keep working)
@@ -8,7 +8,7 @@
 //   oidc     an email     -> oidc:<email>        (a sub-based member is written by editing the file)
 //   passkey  a handle     -> passkey:<handle>    (the one-time invite link comes from the passkey admin route)
 //   custom   an identifier, shaped by the provider's own `parseInviteIdentifier`, -> <id>:<subject>
-// No email is sent: Stacki has no email sender. The result is the sign-in link and the instruction to use that account.
+// No email is sent: Webstudio has no email sender. The result is the sign-in link and the instruction to use that account.
 import { err, ok, type Result } from '../../../shared/core/result';
 import { described, type Described } from '../../../shared/properties/i18n/messageRef';
 import { IDENTITY_LIMITS, identityKey, parseProviderId, parseQualifiedIdentity } from '../../../shared/properties/memberIdentity';

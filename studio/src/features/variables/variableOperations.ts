@@ -1,6 +1,6 @@
-import type { MessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
-import * as css from '../../../vendor/stacki/electron/project/cssVars';
-import { parseIpcPayload } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
+import type { MessageRef } from '../../../vendor/webstudio/shared/core/i18n/messageReference';
+import * as css from '../../../vendor/webstudio/electron/project/cssVars';
+import { parseIpcPayload } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
 import { VARIABLE_ROOT } from './variableWorkspace';
 import { restoreVariableOperation } from './variableRestore';
 

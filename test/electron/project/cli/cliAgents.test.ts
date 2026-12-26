@@ -1,6 +1,6 @@
-// Goal: `stacki agents list|show|create|sync|delete` changes the paired agents of Settings > Agents with the panel's own rules
+// Goal: `webstudio agents list|show|create|sync|delete` changes the paired agents of Settings > Agents with the panel's own rules
 // and generator: the same names refused, the same bytes written, an edited generated file never overwritten without --force,
-// and every write a dry run until --apply, journalled so `stacki undo` puts it back.
+// and every write a dry run until --apply, journalled so `webstudio undo` puts it back.
 // Method: generated temporary projects only (never a real one). The command line is driven through `main()` exactly as a shell
 // passes it, and its JSON envelope is read back by the boundary parsers below (unknown in, checked shape out), so a change to
 // the output shape fails here. Negative space first (missing and bad names, huge instructions, unknown flags, a file outside
@@ -12,13 +12,13 @@ import path from 'node:path';
 import { afterEach, test } from 'vite-plus/test';
 import { saveAgent } from '#dist/electron/project/agentFiles.js';
 import { main } from '#dist/electron/project/cli/cliMain.js';
-import { parseLine } from '#dist/shared/properties/cli/stackiArgs.js';
+import { parseLine } from '#dist/shared/properties/cli/webstudioArgs.js';
 import { dig } from '../../../helpers/cliJson.ts';
 import { makeProject, readText, removeProjects } from '../../../helpers/cliProject.ts';
 
 afterEach(removeProjects);
 
-const FILES = ['.stacki/agents/code-reviewer.json', '.claude/agents/code-reviewer.md', '.codex/agents/code-reviewer.toml'] as const;
+const FILES = ['.webstudio/agents/code-reviewer.json', '.claude/agents/code-reviewer.md', '.codex/agents/code-reviewer.toml'] as const;
 const CREATE = ['agents', 'create', 'code-reviewer', '--description', 'Reviews changes.', '--instructions', 'Read the diff and report bugs.'] as const;
 const STATES = ['in-sync', 'edited', 'missing'] as const;
 const DRIFTS = ['in-sync', 'edited', 'missing', 'unreadable'] as const;
@@ -162,7 +162,7 @@ test('a bad name, empty fields and a file outside the project are refused, and n
     assert.equal(ran.envelope.errorCode, each.code, `${each.argv.slice(0, 4).join(' ')}: ${ran.envelope.message}`);
     assert.equal(ran.code, each.code === 'usage' || each.code === 'bad-path' ? 2 : 1);
   }
-  assert.equal(fs.existsSync(path.join(root, '.stacki/agents')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/agents')), false);
   assert.equal(fs.existsSync(path.join(root, '.claude')), false);
   const fromFile = await run(root, ['agents', 'create', 'a', '--description', 'x', '--instructions-file', 'notes.md', '--apply']);
   assert.ok(fromFile.envelope.ok, fromFile.envelope.message);
@@ -207,7 +207,7 @@ test('list and show report each pair, its providers and its drift in a stable JS
     paired: [
       {
         name: 'code-reviewer',
-        source: '.stacki/agents/code-reviewer.json',
+        source: '.webstudio/agents/code-reviewer.json',
         providers: ['claude', 'codex'],
         files: { claude: 'in-sync', codex: 'in-sync' },
         drift: 'in-sync',
@@ -304,7 +304,7 @@ test('a role needs cli:config and the access the panel asks (instructions:edit, 
       { id: 'viewer', name: 'Viewer', members: [], access: ['cli:read'] },
     ],
   })}\n`;
-  const root = makeProject({ '.stacki/roles.json': roles });
+  const root = makeProject({ '.webstudio/roles.json': roles });
   assert.equal((await run(root, [...CREATE, '--as-role', 'viewer'])).envelope.errorCode, 'role-denied');
   assert.equal((await run(root, [...CREATE, '--as-role', 'configurer'])).envelope.errorCode, 'role-denied');
   assert.ok((await run(root, [...CREATE, '--as-role', 'writer', '--apply'])).envelope.ok);
@@ -313,9 +313,9 @@ test('a role needs cli:config and the access the panel asks (instructions:edit, 
 
 test('config cannot write the agents folder: it names the agents commands instead', async () => {
   const root = makeProject();
-  const ran = await run(root, ['config', 'set', '.stacki/agents/code-reviewer.json', 'name', 'x']);
+  const ran = await run(root, ['config', 'set', '.webstudio/agents/code-reviewer.json', 'name', 'x']);
   assert.equal(ran.envelope.errorCode, 'unsupported-file');
-  assert.match(ran.envelope.message, /stacki agents create/);
+  assert.match(ran.envelope.message, /webstudio agents create/);
 });
 
 // ----- One generator -----

@@ -1,4 +1,4 @@
-/* Studio also runs on phones; retain Stacki's desktop sheet above this width. */
+/* Studio also runs on phones; retain Webstudio's desktop sheet above this width. */
 @media (max-width: 700px) {
   .studio-editor-content > .cms-view:not(.vars-view) {
     flex-direction: column;

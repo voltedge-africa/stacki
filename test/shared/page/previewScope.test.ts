@@ -14,12 +14,12 @@ test('sampled values under identifier names pass as they are', () => {
   const answer = {
     stats: [
       { id: 'untitled', data: { Number: '61.4%' } },
-      { __stacki: 'more', count: 3 },
+      { __webstudio: 'more', count: 3 },
     ],
     $count: 2,
   };
   assert.deepEqual(parseScopeSamples(answer), answer);
-  assert.equal(SCOPE_STORE_KEY, 'stacki.scope');
+  assert.equal(SCOPE_STORE_KEY, 'webstudio.scope');
 });
 
 test('anything that is not an answer is no answer', () => {

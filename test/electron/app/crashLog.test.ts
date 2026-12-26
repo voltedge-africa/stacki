@@ -77,7 +77,7 @@ test('describing the log lists the newest first', () => {
 });
 
 test('the log is written to and read from a directory, and an unwritable place does not throw', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-crash-log-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-crash-log-'));
   try {
     assert.deepEqual(readCrashLog(directory), []);
     assert.equal(writeCrashLog(directory, [record(1)]), true);

@@ -4,6 +4,6 @@ import assert from 'node:assert/strict';
 
 // Desktop's merge engine writes only into the validated, isolated merge checkout.
 export function writeProjectText(file: string, source: string): void {
-  assert(file.split(path.sep).join('/').includes('/.stacki/studio/state/merge-'), 'Merge writes stay in their isolated checkout');
+  assert(file.split(path.sep).join('/').includes('/.webstudio/studio/state/merge-'), 'Merge writes stay in their isolated checkout');
   writeFileSync(file, source, 'utf8');
 }

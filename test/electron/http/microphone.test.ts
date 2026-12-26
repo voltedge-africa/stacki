@@ -41,7 +41,7 @@ setInterval(() => undefined, 1000);
 }
 
 async function world(context: TestContext, client: 'tab' | 'shell', programs: 'recorder' | 'none') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-microphone-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-microphone-'));
   const { environment, stopped } = recorderIn(root);
   const searched = programs === 'recorder' ? environment : { ...environment, PATH: path.join(root, 'nothing') };
   const server = http.createServer((_request, response) => void sendMicrophone(response, { client, record: () => recordMicrophone(searched) }));

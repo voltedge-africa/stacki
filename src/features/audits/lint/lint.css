@@ -208,7 +208,7 @@ button.lint-docs-link {
   gap: 4px;
   padding-inline: 0;
 }
-/* The dot takes the 16px column an element's icon takes, so lint and Stacki findings start their words alike. */
+/* The dot takes the 16px column an element's icon takes, so lint and Webstudio findings start their words alike. */
 .lint-severity-dot {
   flex: none;
   width: 6px;
@@ -794,7 +794,7 @@ button.more-menu-button.lint-add-button.is-open {
   flex: none;
   width: 104px;
 }
-/* A rule Stacki may not change: its tag, read-only, drawn the size of the switcher so the column lines up, with a
+/* A rule Webstudio may not change: its tag, read-only, drawn the size of the switcher so the column lines up, with a
    lock where the chevron would be when the rule is set in code. */
 .lint-readonly {
   position: relative;

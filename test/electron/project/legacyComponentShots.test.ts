@@ -11,7 +11,7 @@ import { test } from 'vite-plus/test';
 import { LEGACY_SHOTS_DIRECTORY, removeLegacyComponentShots } from '#dist/electron/project/legacyComponentShots.js';
 
 function userData(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-legacy-shots-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-legacy-shots-'));
 }
 
 test('the old cache goes: photographs, meta and temporaries, each project folder and the cache folder itself', async () => {

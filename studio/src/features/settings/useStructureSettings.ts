@@ -6,12 +6,12 @@
 // else branch, and a text connected to data. Each write goes through
 // settingsGestures.ts, which builds Desktop's gesture and plans it as Desktop does.
 import { useMemo } from 'react';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import type { PropsPanelProps } from '../../../vendor/stacki/src/features/props/propsPanelTypes';
-import type { NewPropHost } from '../../../vendor/stacki/src/features/props/newPropModel';
-import { componentsOfferedTo } from '../../../vendor/stacki/src/features/palette/componentVisibility';
-import { useListProps } from '../../../vendor/stacki/src/app/state/useListProps';
-import { editLoopProperty } from '../../../vendor/stacki/src/app/state/loopPropertyEdit';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import type { PropsPanelProps } from '../../../vendor/webstudio/src/features/props/propsPanelTypes';
+import type { NewPropHost } from '../../../vendor/webstudio/src/features/props/newPropModel';
+import { componentsOfferedTo } from '../../../vendor/webstudio/src/features/palette/componentVisibility';
+import { useListProps } from '../../../vendor/webstudio/src/app/state/useListProps';
+import { editLoopProperty } from '../../../vendor/webstudio/src/app/state/loopPropertyEdit';
 import { useStudioRole } from '../roles/useEditorRole';
 import type { SharedDocument } from '../collaboration/useDocument';
 import type { Component, Project } from '../project/projectClient';

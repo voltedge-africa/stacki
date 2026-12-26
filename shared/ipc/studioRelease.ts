@@ -33,7 +33,7 @@ export interface ReleaseFile {
 export function releaseVersion(value: unknown): string {
   const version = string(value, 40);
   if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
-    throw new Error('Expected an exact stable Stacki version');
+    throw new Error('Expected an exact stable Webstudio version');
   }
   return version;
 }
@@ -98,7 +98,7 @@ export function parseRelease(input: unknown): StudioRelease {
     }
     return { path: name, content };
   });
-  for (const required of ['package.json', 'package-lock.json', 'Dockerfile', 'scripts/build.ts', 'src/shared/release.json', 'vendor/stacki/LICENSE']) {
+  for (const required of ['package.json', 'package-lock.json', 'Dockerfile', 'scripts/build.ts', 'src/shared/release.json', 'vendor/webstudio/LICENSE']) {
     if (!names.has(required.toLowerCase())) {
       throw new Error('Incomplete Studio release');
     }

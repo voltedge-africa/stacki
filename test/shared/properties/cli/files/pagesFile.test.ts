@@ -1,11 +1,11 @@
-// Goal: the registry of `.stacki/pages.json` accepts the order the Pages panel writes and refuses what the parser rejects.
+// Goal: the registry of `.webstudio/pages.json` accepts the order the Pages panel writes and refuses what the parser rejects.
 // Method: a realistic order (files and trailing-slash folders) passes the registry and the app parser; known-bad documents
 // (unknown key, wrong type, duplicate entry, backslash path, missing required) are refused by the registry.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { PAGES_FILE } from '#dist/shared/properties/cli/files/pagesFile.js';
-import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const registryRefusal = (document: unknown): string | undefined => checkValue({ kind: 'object', fields: PAGES_FILE.fields }, document, 'pages');
 

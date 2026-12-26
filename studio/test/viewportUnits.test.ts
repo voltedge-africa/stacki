@@ -3,7 +3,7 @@
 // and invalid values at the parent-message boundary. Browser tests cover layout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { freezeViewportValue, parseViewportHeight } from '../vendor/stacki/electron/preload/frameViewportUnits';
+import { freezeViewportValue, parseViewportHeight } from '../vendor/webstudio/electron/preload/frameViewportUnits';
 
 test('viewport dimensions become fixed calculations and stay idempotent', () => {
   for (const unit of ['vh', 'svh', 'lvh', 'dvh', 'VH']) {

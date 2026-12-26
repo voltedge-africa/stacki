@@ -6,11 +6,11 @@
 // a list of the array's own indexes. Anything the query cannot say exactly — custom
 // code, a random order, a hand-picked selection, a list read from anywhere but a
 // literal constant — has no order here, and the edit keeps its refusal.
-import { assert } from '../vendor/stacki/shared/core/assert';
-import { escapeRegExp } from '../vendor/stacki/shared/core/regExpText';
-import { readLoop } from '../vendor/stacki/src/editor/loopQueryRead';
-import { splitMapHead } from '../vendor/stacki/src/editor/loopBindings';
-import { ITEM_FIELD, type LoopCondition, type LoopLiteral, type LoopQuery, type LoopSort } from '../vendor/stacki/src/editor/loopQuery';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import { escapeRegExp } from '../vendor/webstudio/shared/core/regExpText';
+import { readLoop } from '../vendor/webstudio/src/editor/loopQueryRead';
+import { splitMapHead } from '../vendor/webstudio/src/editor/loopBindings';
+import { ITEM_FIELD, type LoopCondition, type LoopLiteral, type LoopQuery, type LoopSort } from '../vendor/webstudio/src/editor/loopQuery';
 
 export const LOOP_ORDER_LIMITS = {
   /** A literal array a person writes in a page: past this it is data, not markup. */

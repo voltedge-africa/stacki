@@ -1,6 +1,6 @@
 // Who may start a request now: at most `inFlightMax` at once overall and `inFlightPerHostMax` per host, a bounded
 // queue for the rest, and a per-host rate window, so a runaway refresh loop or a table full of links can neither
-// flood one website nor pile up unbounded work in Stacki (AGENTS.md §10). One Admission per safeFetch instance.
+// flood one website nor pile up unbounded work in Webstudio (AGENTS.md §10). One Admission per safeFetch instance.
 import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { SAFE_FETCH_LIMITS } from './safeFetchLimits';

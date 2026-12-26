@@ -66,7 +66,7 @@ interface ComponentFileArgs {
   readonly imports?: readonly ComponentImport[];
   readonly props?: readonly unknown[];
   readonly frontmatter?: MovedFrontmatter;
-  /** The project's component folders (.stacki/folders.json), read by the caller; the new file goes in the first. */
+  /** The project's component folders (.webstudio/folders.json), read by the caller; the new file goes in the first. */
   readonly componentFolders?: readonly string[];
   /** The folder below the first component folder, already parsed at the boundary (componentNaming.ts); `''` or absent is that folder. */
   readonly folder?: string | undefined;
@@ -101,7 +101,7 @@ function componentFile({
     throw new Error('Nothing to make a component from.');
   }
 
-  // A new component goes in the first component folder the project lists (.stacki/folders.json).
+  // A new component goes in the first component folder the project lists (.webstudio/folders.json).
   const componentFolder = componentFolders[0];
   if (componentFolder === undefined) {
     throw new Error('This project lists no component folders. Add one in Settings → Folders.');

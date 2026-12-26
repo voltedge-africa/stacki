@@ -3,9 +3,9 @@
 // parsed: its run between its anchor comments is the template's old output with the
 // slot content in between, so the slot content is lifted out as written and put back
 // into the new output untouched. Everything else on the page stays as baked.
-import { assert } from '../vendor/stacki/shared/core/assert';
-import { withoutHtmlComments } from '../vendor/stacki/shared/core/markupStrip';
-import type { Attr } from '../vendor/stacki/shared/page/pageNodeTypes';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import { withoutHtmlComments } from '../vendor/webstudio/shared/core/markupStrip';
+import type { Attr } from '../vendor/webstudio/shared/page/pageNodeTypes';
 import { BAKE_HEAD_INSERTION } from '../src/features/bake/bakeHtml';
 import {
   entryInstancesKey,

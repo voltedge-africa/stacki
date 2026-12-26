@@ -7,7 +7,7 @@
  *
  * Whether a panel is expanded is remembered per project, so a project reopens the way it was left. It is a
  * way of looking at the project, not part of the site, so it lives in this app's local storage (projectPreference.ts),
- * never in a tracked `.stacki/` file. The left panel and the cover read one in-memory copy through a subscription,
+ * never in a tracked `.webstudio/` file. The left panel and the cover read one in-memory copy through a subscription,
  * so both agree in the same frame; storage is read once per panel and project, and written on each change.
  */
 import { useSyncExternalStore } from 'react';
@@ -32,7 +32,7 @@ const EXPANSION_MEMORY_MAX = EXPANDABLE_PANELS.length * PANEL_EXPANSION_PROJECTS
 
 function specFor(panel: ExpandablePanel): ProjectPreferenceSpec<boolean> {
   return {
-    storageKey: `stacki.panelExpansion.${panel}`,
+    storageKey: `webstudio.panelExpansion.${panel}`,
     projectsMax: PANEL_EXPANSION_PROJECTS_MAX,
     parseValue: (stored) => (stored === true ? true : undefined),
   };

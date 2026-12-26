@@ -1,7 +1,7 @@
 // The link field's Page tab lists a template's entries (`/posts/[slug]` becomes one row per post).
 // Studio answers with the same page-entries read the title bar's entry picker makes, so both lists
 // come from one source. The read is a GET: it never writes the project.
-import { linkEntriesFromAnswer, type LinkEntryLoader } from '../../../vendor/stacki/src/features/props/linkEntries';
+import { linkEntriesFromAnswer, type LinkEntryLoader } from '../../../vendor/webstudio/src/features/props/linkEntries';
 import { request } from '../project/projectClient';
 import { parseTemplateEntries } from '../pages/templateRoutes';
 import type { Project } from '../project/projectClient';

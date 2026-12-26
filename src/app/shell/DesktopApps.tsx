@@ -1,4 +1,4 @@
-// Stacki Apps in Desktop's shell: the host that lives as
+// Webstudio Apps in Desktop's shell: the host that lives as
 // long as the editor (events, update checks, floating windows), and the canvas
 // overlay layer with the paths it needs measured. The shared pieces are in
 // src/features/apps; this file supplies Desktop's commands and role. The Apps

@@ -3,7 +3,7 @@
 // the page missed handed to it; a copy
 // the browser refuses is made on the press the page then asks for; a picture dropped on the chat shows its preview; a
 // link of the site's that asks for the whole window does not get it.
-// Method: launchStacki, which is the server in this process and this computer's Chromium. Before the page's own scripts run, its `WebSocket` is wrapped
+// Method: launchWebstudio, which is the server in this process and this computer's Chromium. Before the page's own scripts run, its `WebSocket` is wrapped
 // so the test can cut the line and keep it cut, and its clipboard so that it takes a write only during a click, as
 // WebKit's does.
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, HEADLINE_SELECTED, makeSite, PROJECT_OPEN, selectOnCanvas, SELECTED_ROWS } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const WRAPPED = `(() => {
@@ -55,13 +55,13 @@ const railButton = (name: string): string =>
   `[...document.querySelectorAll('.rail button')].find((button) => (button.getAttribute('aria-label') ?? '').startsWith(${JSON.stringify(name)}))`;
 
 test('a dropped connection comes back, a refused copy is made on a press, and the chat shows a dropped picture', async (context) => {
-  const root = longTemporaryFolder('stacki-away-');
+  const root = longTemporaryFolder('webstudio-away-');
   const site = makeSite(root, { page: PAGE });
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: WRAPPED });
-  const { page, until, send } = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: WRAPPED });
+  const { page, until, send } = editorPage(webstudio.page);
   await until('the project is open', PROJECT_OPEN);
   // The site is up, so nothing the page asked for is on its way when the line goes.
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
 
   await page.evaluate(`(window.suiteLine = 'cut', window.suiteSockets.at(-1).close(), true)`);
   await until('the lost connection is said', `${NOTICE} !== null`);
@@ -73,7 +73,7 @@ test('a dropped connection comes back, a refused copy is made on a press, and th
   await until('the notice is gone', `${NOTICE} === null`);
   // The same page, still in its project, and its calls and events go through again.
   assert.equal(await page.evaluate(PROJECT_OPEN), true);
-  await selectOnCanvas(stacki, 'a', `!${HEADLINE_SELECTED} && ${SELECTED_ROWS}.length > 0`);
+  await selectOnCanvas(webstudio, 'a', `!${HEADLINE_SELECTED} && ${SELECTED_ROWS}.length > 0`);
   assert.equal(
     await page.evaluate(`window.avb.listFolder({ folder: ${JSON.stringify(site)}, show: 'everything', hidden: 'left-out' }).then((page) => page.ok)`),
     true,
@@ -112,7 +112,7 @@ test('a dropped connection comes back, a refused copy is made on a press, and th
   );
   assert.ok(typeof link === 'object' && link !== null);
   await page.evaluate(`(window.suiteStillHere = true)`);
-  const shown = await page.frame(`http://127.0.0.1:${String(stacki.server.previewPort())}`);
+  const shown = await page.frame(`http://127.0.0.1:${String(webstudio.server.previewPort())}`);
   // The frame's document may still be loading, so it is clicked until it says a click arrived.
   await waitFor({
     what: 'the link is clicked',
@@ -130,5 +130,5 @@ test('a dropped connection comes back, a refused copy is made on a press, and th
   await page.evaluate(`fetch(${elsewhere}, { mode: 'no-cors' }).then(() => fetch(${elsewhere}, { mode: 'no-cors' })).then(() => true)`);
   assert.equal(await page.evaluate('window.suiteStillHere'), true, 'the editor is still in the tab');
   // What was asked while the line was cut failed, and the editor says so in the log.
-  await stacki.close({ expectedErrors: [/lost its connection to this page/] });
+  await webstudio.close({ expectedErrors: [/lost its connection to this page/] });
 });

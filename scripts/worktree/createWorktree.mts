@@ -29,8 +29,8 @@
 // remove it by hand: a half-made install is easier to finish than to rebuild.
 //
 // The default target is a folder beside the repository's main checkout, named after
-// it, holding one folder per branch: for a main checkout at `~/code/stacki` and the
-// branch `agent/fix-menu`, `~/code/stacki-worktrees/agent-fix-menu`.
+// it, holding one folder per branch: for a main checkout at `~/code/webstudio` and the
+// branch `agent/fix-menu`, `~/code/webstudio-worktrees/agent-fix-menu`.
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

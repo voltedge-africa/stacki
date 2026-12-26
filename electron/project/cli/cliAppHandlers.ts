@@ -9,12 +9,12 @@
 // registry's value check, so an app can touch only what it declared, and a bad value is refused before any file changes.
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toRecord } from '../../../shared/core/record';
-import { parseConfigPath } from '../../../shared/properties/cli/stackiConfigPath';
-import type { ConfigOperation } from '../../../shared/properties/cli/stackiConfigEdit';
-import { APP_CLI_LIMITS, ownsPath, type AppCliCommand, type AppCliOperation } from '../../../shared/properties/cli/stackiAppCli';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { checkValue } from '../../../shared/properties/cli/stackiSchema';
-import { fileSchemaById } from '../../../shared/properties/cli/stackiFiles';
+import { parseConfigPath } from '../../../shared/properties/cli/webstudioConfigPath';
+import type { ConfigOperation } from '../../../shared/properties/cli/webstudioConfigEdit';
+import { APP_CLI_LIMITS, ownsPath, type AppCliCommand, type AppCliOperation } from '../../../shared/properties/cli/webstudioAppCli';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import { checkValue } from '../../../shared/properties/cli/webstudioSchema';
+import { fileSchemaById } from '../../../shared/properties/cli/webstudioFiles';
 import type { CommandContext, Handler, Outcome } from './cliCommands';
 import { documentOf, readFileState } from './cliFiles';
 import { configEdit, type Edit } from './cliPlan';
@@ -57,7 +57,7 @@ function moduleHandler(app: LoadedApp, command: AppCliCommand): Handler {
     }
     if (app.section?.network === true && app.record?.network !== true) {
       return refused(
-        `The ${app.id} app declares network use and its admin has not approved it: run "stacki apps enable ${app.id} --network" to accept it. Module handlers cannot be stopped from using the network.`,
+        `The ${app.id} app declares network use and its admin has not approved it: run "webstudio apps enable ${app.id} --network" to accept it. Module handlers cannot be stopped from using the network.`,
         'app-untrusted',
       );
     }

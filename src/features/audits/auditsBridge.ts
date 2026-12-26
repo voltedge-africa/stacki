@@ -1,4 +1,4 @@
-// The Audits panel's transport: `.stacki/audits.json` through the project
+// The Audits panel's transport: `.webstudio/audits.json` through the project
 // metadata read and write every settings file uses (writes are checked against
 // the bytes read), and a rendered page fetched by main from the dev server.
 // Both answers are parsed here before the panel sees them.

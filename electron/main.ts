@@ -3,8 +3,8 @@ import './lib/compileCache';
 // editor's services (electron/core/appServices.ts), which hold every store, watcher and handler and know nothing
 // of Electron. The same services run headless behind electron/serve.ts (docs/plans/thin-client.md, step 2).
 //
-// What is here is what only Electron has: one window and its health, a native menu, `stacki-asset:`,
-// `stacki-app:` and `stacki-model:`, the single-instance lock, the updater, and the order a desktop app starts
+// What is here is what only Electron has: one window and its health, a native menu, `webstudio-asset:`,
+// `webstudio-app:` and `webstudio-model:`, the single-instance lock, the updater, and the order a desktop app starts
 // and quits in. Everything a handler answers is in the services.
 import { APP_SCHEME, APP_SCHEME_PRIVILEGES, serveAppRequest } from './handlers/appsHandlers';
 import { keepAppFramesHome } from './app/appFrameNavigation';
@@ -64,11 +64,11 @@ const fromAppWindow = (event: Parameters<typeof isAppWindowSender>[0]) =>
   isAppWindowSender(event, mainWindow === undefined || mainWindow.isDestroyed() ? undefined : mainWindow.webContents);
 const appIpc = guardIpcSenders(nativeIpcMain, fromAppWindow);
 
-// One Stacki per person, packaged: a second launch (a folder dropped on the program or a shortcut on
-// Windows and Linux, `stacki <folder>` in a terminal, a `stacki://` link on Windows and Linux) hands its
+// One Webstudio per person, packaged: a second launch (a folder dropped on the program or a shortcut on
+// Windows and Linux, `webstudio <folder>` in a terminal, a `webstudio://` link on Windows and Linux) hands its
 // arguments to this one (`second-instance` below) and quits. Development runs skip the lock, so a dev window
-// and an installed Stacki can run side by side; the arguments of the dev launch itself are still read. A
-// development run that registered itself for `stacki://` links (STACKI_DEV_PROTOCOL=1, docs/deep-links.md)
+// and an installed Webstudio can run side by side; the arguments of the dev launch itself are still read. A
+// development run that registered itself for `webstudio://` links (WEBSTUDIO_DEV_PROTOCOL=1, docs/deep-links.md)
 // takes the lock too, or every link would start another development window.
 const deepLinkRun: DeepLinkRun = {
   packaged: app.isPackaged,
@@ -199,7 +199,7 @@ const updates = autoUpdates;
 // extension badge. Serving them over our own scheme behaves the same in both.
 // ---------------------------------------------------------------------------
 
-const ASSET_SCHEME = 'stacki-asset';
+const ASSET_SCHEME = 'webstudio-asset';
 
 // Must run before the app is ready.
 protocol.registerSchemesAsPrivileged([
@@ -210,8 +210,8 @@ protocol.registerSchemesAsPrivileged([
     privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true },
   },
   {
-    // Stacki Apps: one origin per installed app (stacki-app://<id>/), served
-    // from the open project's .stacki/apps only. Each document arrives with a
+    // Webstudio Apps: one origin per installed app (webstudio-app://<id>/), served
+    // from the open project's .webstudio/apps only. Each document arrives with a
     // sandboxing content security policy (handlers/appsHandlers.ts). corsEnabled lets
     // an app's opaque-origin frame fetch its own files (`fetch('config.json')`);
     // serveAppRequest answers them with Access-Control-Allow-Origin: *.
@@ -234,7 +234,7 @@ function registerAssetProtocol() {
     } catch {
       return new Response(undefined, { status: 400 });
     }
-    // The URL's path is stacki-asset://local/Users/… on POSIX, /C:/… for a
+    // The URL's path is webstudio-asset://local/Users/… on POSIX, /C:/… for a
     // Windows drive, and ///server/share/… for a Windows UNC path.
     if (isWin) {
       abs = abs.replace(/^\//, '');
@@ -338,7 +338,7 @@ function createWindow() {
     minWidth: WIDTH_PX_MIN,
     minHeight: HEIGHT_PX_MIN,
     ...(restored?.fullScreen === true ? { fullscreen: true } : {}),
-    title: 'Stacki', // i18n-ignore: the product name.
+    title: 'Voltedge Webstudio', // i18n-ignore: the product name.
     // The app's panel surface (--bg-panel), so the window is never white or another black before the page paints.
     backgroundColor: '#232323',
     // Shown on its first painted frame (windowReveal.ts), which is the skeleton in index.html.
@@ -552,7 +552,7 @@ function buildMenu() {
 }
 
 // ⌘R and ⇧⌘R refresh the site, the same function as the toolbar's refresh button (the renderer owns it), wherever focus is and
-// only while a project is open. ⇧⌘R clears the HTTP cache first. The View menu's "Reload Stacki" reloads Stacki itself: a relaunch in
+// only while a project is open. ⇧⌘R clears the HTTP cache first. The View menu's "Reload Webstudio" reloads Webstudio itself: a relaunch in
 // dev, where the main side is bound in at require time and a window reload would keep running old code, and a window reload in a
 // packaged build. electron/app/reloadRouting.ts holds the refresh decision.
 function runReload(command: ReloadCommand): void {
@@ -571,7 +571,7 @@ function runReload(command: ReloadCommand): void {
       }
       return;
     }
-    case 'reloadStacki':
+    case 'reloadWebstudio':
       if (isDev) {
         relaunchApp();
       } else {
@@ -706,7 +706,7 @@ app.on('second-instance', (_event, argv, workingDirectory) => {
   for (const folder of launchFolderArguments(argv, { skip: 1, workingDirectory })) {
     services.receiveFolder(folder);
   }
-  // A `stacki://` link on Windows and Linux arrives as an argument of the launch it started (deepLinkInstall.ts).
+  // A `webstudio://` link on Windows and Linux arrives as an argument of the launch it started (deepLinkInstall.ts).
   for (const link of deepLinkArguments(argv, 1)) {
     services.receiveDeepLink(link);
   }

@@ -8,7 +8,7 @@ import { macUpdateMetadata } from '#dist/scripts/release/macUpdateMetadata.js';
 
 const files = ['arm64', 'x64'].flatMap((architecture) =>
   ['zip', 'dmg'].map((extension) => ({
-    url: `Stacki-0.1.88-${architecture}.${extension}`,
+    url: `Webstudio-0.1.88-${architecture}.${extension}`,
     sha512: Buffer.alloc(64).toString('base64'),
     size: 12345,
   })),

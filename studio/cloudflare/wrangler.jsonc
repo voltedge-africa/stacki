@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "stacki-studio",
+  "name": "webstudio-studio",
   "main": "../src/cloudflare/worker.ts",
   "compatibility_date": "2026-10-16",
   // enable_request_signal: a request whose browser left aborts its signal, so the container can release it and
@@ -23,7 +23,7 @@
   ],
   "durable_objects": { "bindings": [{ "name": "PREVIEW", "class_name": "PreviewContainer" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PreviewContainer"] }],
-  "r2_buckets": [{ "binding": "DRAFTS", "bucket_name": "stacki-studio-drafts" }],
+  "r2_buckets": [{ "binding": "DRAFTS", "bucket_name": "webstudio-studio-drafts" }],
   "vars": {
     "STUDIO_ORIGIN": "https://studio.example.com",
     "PREVIEW_ORIGIN": "https://preview.example.com",

@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Dove pubblichi',
-  'siteHosting.adapterOther': 'Questo adattatore non è tra quelli che Stacki installa, quindi viene lasciato com’è scritto. Modificalo nel codice.',
+  'siteHosting.adapterOther': 'Questo adattatore non è tra quelli che Webstudio installa, quindi viene lasciato com’è scritto. Modificalo nel codice.',
   'siteHosting.done.adapter': 'Adattatore di hosting impostato su {adapter}.',
   'siteHosting.done.adapterServer': '{adapter} aggiunto. Ora le pagine vengono create a ogni visita, salvo diversa indicazione.',
   'siteHosting.done.mode': 'Modalità di hosting impostata su {mode}.',
   'siteHosting.done.noAdapter': 'Adattatore di hosting rimosso.',
-  'siteHosting.error.adapterOther': 'L’adattatore di questo sito non è tra quelli che Stacki installa. Modificalo nel codice.',
+  'siteHosting.error.adapterOther': 'L’adattatore di questo sito non è tra quelli che Webstudio installa. Modificalo nel codice.',
   'siteHosting.error.changed': 'astro.config è cambiato da questa revisione. Scegli di nuovo per vedere l’ultima versione.',
-  'siteHosting.error.configCode': '{file} è scritto in un modo che Stacki non può modificare in sicurezza. Modifica l’hosting nel codice.',
+  'siteHosting.error.configCode': '{file} è scritto in un modo che Webstudio non può modificare in sicurezza. Modifica l’hosting nel codice.',
   'siteHosting.error.install': 'Non è stato possibile installare il pacchetto {package}, quindi non è cambiato nulla.',
   'siteHosting.error.noConfig': 'Questo sito non ha nessun file astro.config da modificare.',
   'siteHosting.error.remove': 'Non è stato possibile rimuovere il pacchetto {package}, quindi è ancora installato. Rimuovilo in Pacchetti.',
@@ -30,7 +30,7 @@ export const messages = {
   'siteHosting.review.undo': 'Annulla rimette a posto astro.config.',
   'siteHosting.review.undoInstalled': 'Annulla rimette a posto astro.config. Il pacchetto resta installato.',
   'siteHosting.review.undoRemoved': 'Annulla rimette a posto astro.config, ma non il pacchetto rimosso: aggiungilo di nuovo in Pacchetti.',
-  'siteHosting.unavailable': 'L’hosting si modifica in Stacki Desktop.',
+  'siteHosting.unavailable': 'L’hosting si modifica in Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Cambia adattatore di hosting',
   'siteHosting.undo.mode': 'Cambia modalità di hosting',
 } as const satisfies CatalogOf<MessageKey>;

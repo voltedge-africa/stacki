@@ -1,7 +1,7 @@
 // Keeps the address bar and the page on the canvas in step, for a demo that stands at
 // the site's own addresses: stacki.build/studio/ is the Studio page open in the editor.
 //
-// The page that serves the demo says which page it stands for (`stacki-demo-page`); a
+// The page that serves the demo says which page it stands for (`webstudio-demo-page`); a
 // page without that tag, like the standalone demo, keeps one address and installs
 // nothing. Opening a page pushes its address, so reload, back, forward and a shared link
 // all land on it; back and forward open the page they return to. A template page's entries
@@ -10,16 +10,16 @@
 // route that is no page (a docs entry, a download) takes the visitor to that address,
 // where the site serves it as it is. The client's half is
 // `src/features/project/pageAddress.ts`.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import type { BakePage } from '../src/features/bake/bakeSnapshot';
 import { PAGE_ADDRESS_GLOBAL, type PageAddressHost } from '../src/features/project/pageAddress';
 
-export const DEMO_PAGE_META = 'stacki-demo-page';
+export const DEMO_PAGE_META = 'webstudio-demo-page';
 
 /** Longer than any page title a visitor reads in a tab. */
 const TITLE_LENGTH_MAX = 300;
 /** The history entry's own record of its page, which outlives an address that names none (the 404 page). */
-const STATE_ROUTE = 'stackiDemoRoute';
+const STATE_ROUTE = 'webstudioDemoRoute';
 
 /** The parts of `window` this needs, so the rules run in a test without a browser. */
 export interface AddressWindow {

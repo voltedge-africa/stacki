@@ -10,15 +10,15 @@
 
 import { useMemo } from 'react';
 import { askImportSource } from './bindContext';
-import { remoteCollections } from '../../../vendor/stacki/src/ipc/remoteSource';
+import { remoteCollections } from '../../../vendor/webstudio/src/ipc/remoteSource';
 import { listCmsConnections } from '../cms/cmsConnectionsClient';
-import { readCmsCatalog } from '../../../vendor/stacki/src/features/cms/cmsCatalog';
-import { ASTRO_CONTENT_ID, ASTRO_CONTENT_SOURCE } from '../../../vendor/stacki/shared/properties/astroContent';
-import { resolveDataHome } from '../../../vendor/stacki/src/editor/dataHome/resolveDataHome';
-import { isProjectFile } from '../../../vendor/stacki/src/editor/dataHome/dataHomePaths';
-import type { DataHome, KnownCollections, ModuleReader } from '../../../vendor/stacki/src/editor/dataHome/dataHomeTypes';
-import type { DataHomeHost, OpenableDataHome } from '../../../vendor/stacki/src/features/props/dataHome/dataHomeHost';
-import { dataHomeRoute, type DataFileCatalog } from '../../../vendor/stacki/src/features/props/dataHome/dataHomeRoute';
+import { readCmsCatalog } from '../../../vendor/webstudio/src/features/cms/cmsCatalog';
+import { ASTRO_CONTENT_ID, ASTRO_CONTENT_SOURCE } from '../../../vendor/webstudio/shared/properties/astroContent';
+import { resolveDataHome } from '../../../vendor/webstudio/src/editor/dataHome/resolveDataHome';
+import { isProjectFile } from '../../../vendor/webstudio/src/editor/dataHome/dataHomePaths';
+import type { DataHome, KnownCollections, ModuleReader } from '../../../vendor/webstudio/src/editor/dataHome/dataHomeTypes';
+import type { DataHomeHost, OpenableDataHome } from '../../../vendor/webstudio/src/features/props/dataHome/dataHomeHost';
+import { dataHomeRoute, type DataFileCatalog } from '../../../vendor/webstudio/src/features/props/dataHome/dataHomeRoute';
 import type { CmsSelection } from '../cms/CmsWorkspace';
 import type { Panel } from '../../app/EditorRail';
 

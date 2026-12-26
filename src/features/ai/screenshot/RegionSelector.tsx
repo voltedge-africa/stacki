@@ -1,5 +1,5 @@
 // The crosshair region selector: a layer over the whole window, so a region can cover the canvas or any
-// Stacki panel. Drag to pick, release to take it, Escape or a right click cancels. It unmounts before
+// Webstudio panel. Drag to pick, release to take it, Escape or a right click cancels. It unmounts before
 // the capture, so it never appears in the picture. The size of the region shows at its corner while dragging.
 // Recording uses this same selector: nothing records until the drag is released.
 import { useEffect, useRef, useState } from 'react';

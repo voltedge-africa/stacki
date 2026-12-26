@@ -110,7 +110,7 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
             showToast(translate('shell.navigation.watchFailedHint'), 'error');
           }
           // Once main knows the open project: its packages are checked, and installed when missing or out of date.
-          // Every open asks, View › Reload Stacki included (features/dependencies).
+          // Every open asks, View › Reload Webstudio included (features/dependencies).
           void checkProjectDependencies(projectPath).catch((error: unknown) => showToast(failureText(error), 'error'));
         })
         .catch((error: unknown) => {
@@ -120,12 +120,12 @@ export function useSelectPage(lifecycle: ReturnType<typeof useLifecycle>, coreSt
       // Main owns dependency installation and reports the final startup failure.
       void startPreview(projectPath);
       const result = await rescan(projectPath);
-      markRenderer('stacki:project-ready');
+      markRenderer('webstudio:project-ready');
       // A "Move styles" this project left part way is offered to finish or undo before anything else is edited.
       void offerStyleMoveRecovery(projectPath, { translate, showToast, rescan });
 
       const last = opening.kind === 'resume' ? bootSnapshotFor(projectPath) : undefined;
-      // A `stacki://` link may name the page to land on (features/deepLink/landingPage.ts); one it names that is not here is said.
+      // A `webstudio://` link may name the page to land on (features/deepLink/landingPage.ts); one it names that is not here is said.
       const landing = takeLandingPage(projectPath);
       const linked = landing === undefined ? undefined : findLandingPage(result.pages, landing);
       if (landing !== undefined && linked === undefined) {
@@ -369,7 +369,7 @@ export function useOpenComponent(coreState: ReturnType<typeof useCoreState>, lif
       // page's own import first, and fall back to matching by filename.
       const { currentPage: host, pageState: state } = pageStateRef.current;
       // The defaults canvas edits its instance in place; the component canvas's page opens its instances as any page does.
-      if (host?.path?.includes('/.stacki/canvas/') && !isComponentCanvasPage(host.path)) {
+      if (host?.path?.includes('/.webstudio/canvas/') && !isComponentCanvasPage(host.path)) {
         showToast(translate('shell.navigation.editDefaults'), 'info');
         return;
       }

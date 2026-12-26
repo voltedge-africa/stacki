@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Connetti con Bunny',
   'assets.connect.bunny.choose': 'Storage zone', // same
   'assets.connect.bunny.explain':
-    'Incolla la chiave API del tuo account: Stacki la usa per trovare le tue storage zone, poi conserva, cifrata, solo la password di storage della zona scelta. La chiave dell’account non viene conservata.',
+    'Incolla la chiave API del tuo account: Webstudio la usa per trovare le tue storage zone, poi conserva, cifrata, solo la password di storage della zona scelta. La chiave dell’account non viene conservata.',
   'assets.connect.bunny.find': 'Trova storage zone',
   'assets.connect.bunny.keyLabel': 'Chiave API dell’account Bunny',
   'assets.connect.bunny.noZones': 'Questo account non ha ancora storage zone.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Connetti con Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare si apre con un token di lettura e scrittura R2 già compilato. Crealo, poi incollalo qui: Stacki lo usa per trovare i tuoi bucket e conserva, cifrate, solo le chiavi di quel bucket.',
+    'Cloudflare si apre con un token di lettura e scrittura R2 già compilato. Crealo, poi incollalo qui: Webstudio lo usa per trovare i tuoi bucket e conserva, cifrate, solo le chiavi di quel bucket.',
   'assets.connect.r2.find': 'Trova bucket',
   'assets.connect.r2.keyLabel': 'Token API di Cloudflare',
   'assets.connect.r2.noBuckets': 'Questo token non raggiunge alcun bucket R2. Crea prima un bucket oppure controlla gli account del token.',
@@ -248,7 +248,7 @@ export const messages = {
   'assets.source.addConnector': 'Aggiungi connettore',
   'assets.source.project': 'Progetto',
   'assets.source.removeBody':
-    'Stacki dimentica questo host e le sue chiavi. I file sull’host non vengono toccati e i link che li riguardano continuano a funzionare.',
+    'Webstudio dimentica questo host e le sue chiavi. I file sull’host non vengono toccati e i link che li riguardano continuano a funzionare.',
   'assets.source.removeTitle': 'Rimuovere {label}?',
   'assets.source.switch': 'Cambia sorgente',
   'assets.tile.clickToEdit': '{path} — clicca per modificare',

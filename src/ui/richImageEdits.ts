@@ -33,7 +33,7 @@ export function setImageTitle(image: HTMLImageElement, title: string): void {
   if (text === '') {
     image.removeAttribute('title');
   } else {
-    image.setAttribute('title', text); // eslint-disable-line stacki/no-native-title -- the content's own Markdown title, not a tooltip of the app
+    image.setAttribute('title', text); // eslint-disable-line webstudio/no-native-title -- the content's own Markdown title, not a tooltip of the app
   }
   assert((image.getAttribute('title') ?? '') === text, 'setImageTitle: the title is set');
 }

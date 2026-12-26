@@ -5,7 +5,7 @@
 //
 // Unified, not split: the panel docks at about 330px, where two columns of code would each be
 // 150px (a dozen characters of a line). A line that is wider than the panel scrolls sideways.
-// The rows are colored by the history diff's own classes (`history-diff-*`), as Stacki's other
+// The rows are colored by the history diff's own classes (`history-diff-*`), as Webstudio's other
 // diffs are; the diff.css beside this file only lays them out for the narrow panel.
 import { useMemo, useState } from 'react';
 import type { Translator } from '../../../lib/i18n/localeContext';

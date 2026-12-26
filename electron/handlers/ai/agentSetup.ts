@@ -22,14 +22,14 @@
 //   ~/.opencode/bin, which lib/shellEnvironment.ts also searches). Status: `opencode auth list --format json`, the
 //   providers it holds a credential for (names and kinds, never a secret); none is signed out. Sign in: `opencode auth
 //   login` asks which provider and may ask for that provider's key, which only OpenCode's own prompt may take, so it
-//   runs in Stacki's visible terminal (agentIds.ts, `signInPlace`) and the card's "Check again" reads the status anew.
+//   runs in Webstudio's visible terminal (agentIds.ts, `signInPlace`) and the card's "Check again" reads the status anew.
 //   Sign out: per provider, from its own prompt (`opencode auth logout`), so the account menu offers none.
 //
 // Sign-in runs in a hidden pseudo-terminal, as the CLI expects. The first sign-in page it prints
 // (an https address on the provider's own hosts) is opened in the person's browser, only once it is known to be
 // whole (signInLink.ts says how, and why: issue 123); when the CLI
 // asks for a code to be pasted back, the panel shows a field and the code is typed into the CLI.
-// The CLI stores the credentials itself: Stacki never sees or keeps them, and only reads what the
+// The CLI stores the credentials itself: Webstudio never sees or keeps them, and only reads what the
 // status command prints (the account's email and plan, and which kind of sign-in is in use).
 //
 // Claude runs here on a Claude subscription only. Its commands go without the other routes
@@ -118,7 +118,7 @@ export const CLAUDE_TOKEN_CHECK_ARGS: readonly string[] = [
   '--no-session-persistence',
 ];
 
-const CLAUDE_TOKEN_CHECK_INPUT = `${JSON.stringify({ type: 'control_request', request_id: 'stacki', request: { subtype: 'initialize' } })}\n`;
+const CLAUDE_TOKEN_CHECK_INPUT = `${JSON.stringify({ type: 'control_request', request_id: 'webstudio', request: { subtype: 'initialize' } })}\n`;
 
 export const SETUP_LIMITS = {
   outputCharsMax: SETUP_DETAILS_CHARS_MAX,
@@ -167,7 +167,7 @@ export type SignInRoute =
   | { readonly kind: 'acp'; readonly args: readonly string[]; readonly methodId: string }
   /**
    * The CLI's sign-in asks questions only its own prompt may take (which provider, a key typed into the CLI), so the
-   * person runs it in Stacki's terminal (`signInCommand`) and nothing runs here: a sign-in request reads the status anew.
+   * person runs it in Webstudio's terminal (`signInCommand`) and nothing runs here: a sign-in request reads the status anew.
    */
   | { readonly kind: 'own-terminal' };
 
@@ -238,7 +238,7 @@ export const AGENT_SETUP: Readonly<Record<AgentId, AgentSetupCommands>> = {
     signIn: { kind: 'acp', args: ['--acp'], methodId: GEMINI_SIGN_IN_METHOD },
     signOut: { kind: 'remove-files', files: geminiSignOutFiles },
     update: undefined,
-    // Only shown, never opened by Stacki: the CLI opens its own page (localSignIn.ts).
+    // Only shown, never opened by Webstudio: the CLI opens its own page (localSignIn.ts).
     signInHosts: ['accounts.google.com'],
   },
   antigravity: {
@@ -261,7 +261,7 @@ export const AGENT_SETUP: Readonly<Record<AgentId, AgentSetupCommands>> = {
     signIn: { kind: 'own-terminal' },
     signOut: { kind: 'none' },
     update: undefined,
-    // No page is opened by Stacki: the sign-in runs in the person's view, in the terminal.
+    // No page is opened by Webstudio: the sign-in runs in the person's view, in the terminal.
     signInHosts: [],
   },
 };
@@ -297,7 +297,7 @@ export interface SetupDeps {
    * sign-in nothing local can show (`StatusSource` `local`): that answer is the only sign-out it gives. Absent: never.
    */
   readonly sessionNeedsSignIn?: (agent: AgentId) => boolean;
-  /** Stacki's version, named to an agent signed in through ACP. */
+  /** Webstudio's version, named to an agent signed in through ACP. */
   readonly clientVersion?: string;
   /** Removes one file; tests give a fake one. Absent: the disk's. */
   readonly removeFile?: (file: string) => void;
@@ -325,11 +325,11 @@ export interface SetupDeps {
   readonly cliFileSystem?: CliFileSystem;
   /** Where Windows shims are looked up; tests give a fake one. */
   readonly fileSystem?: CommandFileSystem;
-  /** Stacki's own binary, the Node of last resort for a Windows shim. */
+  /** Webstudio's own binary, the Node of last resort for a Windows shim. */
   readonly execPath?: string;
 }
 
-/** What a running sign-in has printed so far, and what Stacki did about it. */
+/** What a running sign-in has printed so far, and what Webstudio did about it. */
 interface SignInWatch {
   /** Everything printed, escape codes included: they are stripped over the whole text, not per chunk, because a chunk can end inside one. */
   raw: string;
@@ -983,7 +983,7 @@ export class AgentSetup {
 
   /**
    * Signs in through ACP's `authenticate` (localSignIn.ts): the CLI opens the sign-in page itself, so the card waits
-   * with a Cancel button and offers the page the CLI printed (Stacki never opens it a second time). It ends with the
+   * with a Cancel button and offers the page the CLI printed (Webstudio never opens it a second time). It ends with the
    * answer to `authenticate`, the process's exit, or SETUP_LIMITS.signInMsMax.
    */
   private signInThroughAcp(
@@ -1337,7 +1337,7 @@ export function readClaudeTokenCheck(output: string): StatusReading | undefined 
       continue;
     }
     const envelope = toRecord(toRecord(message)?.['response']);
-    if (toRecord(message)?.['type'] !== 'control_response' || envelope?.['request_id'] !== 'stacki') {
+    if (toRecord(message)?.['type'] !== 'control_response' || envelope?.['request_id'] !== 'webstudio') {
       continue;
     }
     const account = toRecord(toRecord(envelope['response'])?.['account']);
@@ -1478,7 +1478,7 @@ function installFailureText(agent: AgentId, command: SetupCommand, output: strin
     return described('ai.setupError.needsNode', { agent: label });
   }
   if (/EINVAL/.test(output)) {
-    // Windows refused to start a script directly. Stacki starts npm's JavaScript itself, so this means no way to do that was found.
+    // Windows refused to start a script directly. Webstudio starts npm's JavaScript itself, so this means no way to do that was found.
     return described('ai.setupError.installerStart', { agent: label });
   }
   if (/EACCES|permission denied|password/i.test(output)) {

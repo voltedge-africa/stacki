@@ -6,7 +6,7 @@
 // Method: fixture projects under the OS temp directory whose node_modules link Astro from studio/node_modules
 // (Astro 7, as Studio installs it), built with the real `astro build` and served by the real `astro dev` on a free
 // loopback port. @astrojs/sitemap and astro-robots-txt are not dependencies of this repository: their cases run
-// when STACKI_SEO_FIXTURE_MODULES names a node_modules folder holding them (an offline `npm install` of
+// when WEBSTUDIO_SEO_FIXTURE_MODULES names a node_modules folder holding them (an offline `npm install` of
 // @astrojs/sitemap@3.7.6 and astro-robots-txt@1.0.0) and say they skipped otherwise. No network is used.
 // Cleanup runs last-registered first (`onCleanup`): the dev server is stopped, and waited for, before the folder it
 // serves is removed. Why: node:test, the runner until December 2026, ran `after` hooks in the order they were added, so the fixture's removal used to
@@ -32,7 +32,7 @@ import { pollUntil, waitFor } from '../../../helpers/waitFor.mts';
 
 const STUDIO_MODULES = path.resolve('studio/node_modules');
 const ASTRO_BIN = path.join(STUDIO_MODULES, 'astro/bin/astro.mjs');
-const EXTRA_MODULES = process.env['STACKI_SEO_FIXTURE_MODULES'];
+const EXTRA_MODULES = process.env['WEBSTUDIO_SEO_FIXTURE_MODULES'];
 // A build of these small sites takes seconds; the bounds only stop a hung one.
 const BUILD_TIMEOUT_MS = 180_000;
 const DEV_READY_MS_MAX = 90_000;
@@ -104,7 +104,7 @@ function onCleanup(context: TestContext, run: () => void | Promise<void>): void 
 }
 
 function fixture(context: TestContext, files: Readonly<Record<string, string>>, extra?: string): string {
-  const root = longTemporaryFolder('stacki-seo-astro-');
+  const root = longTemporaryFolder('webstudio-seo-astro-');
   onCleanup(context, () => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries({ 'package.json': '{ "name": "seo-fixture", "type": "module", "dependencies": { "astro": "^7" } }\n', ...files })) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -121,7 +121,7 @@ function build(root: string): void {
 
 // The seams Desktop uses (electron/handlers/seoHandlers.ts), with Studio's Astro as the project's own.
 function realBuild(): SeoBuildSeams & { readonly temporary: string } {
-  const temporary = longTemporaryFolder('stacki-seo-astro-builds-');
+  const temporary = longTemporaryFolder('webstudio-seo-astro-builds-');
   return {
     temporary,
     temporaryRoot: () => temporary,
@@ -281,7 +281,7 @@ const SITE_PAGES = {
 
 test('@astrojs/sitemap: the worked-out list is the list the build writes', async (context) => {
   if (!fs.existsSync(ASTRO_BIN) || EXTRA_MODULES === undefined) {
-    context.skip('needs Astro in studio/node_modules and STACKI_SEO_FIXTURE_MODULES with @astrojs/sitemap');
+    context.skip('needs Astro in studio/node_modules and WEBSTUDIO_SEO_FIXTURE_MODULES with @astrojs/sitemap');
     return;
   }
   const cases: readonly (readonly [string, string])[] = [
@@ -306,7 +306,7 @@ test('@astrojs/sitemap: the worked-out list is the list the build writes', async
 
 test('@astrojs/sitemap: pages made from content are the ones their route matches; the list is marked an estimate', async (context) => {
   if (!fs.existsSync(ASTRO_BIN) || EXTRA_MODULES === undefined) {
-    context.skip('needs Astro in studio/node_modules and STACKI_SEO_FIXTURE_MODULES with @astrojs/sitemap');
+    context.skip('needs Astro in studio/node_modules and WEBSTUDIO_SEO_FIXTURE_MODULES with @astrojs/sitemap');
     return;
   }
   const root = fixture(
@@ -350,7 +350,7 @@ test('@astrojs/sitemap: pages made from content are the ones their route matches
 
 test('astro-robots-txt: the preview from its options is the file the build writes', async (context) => {
   if (!fs.existsSync(ASTRO_BIN) || EXTRA_MODULES === undefined) {
-    context.skip('needs Astro in studio/node_modules and STACKI_SEO_FIXTURE_MODULES with astro-robots-txt');
+    context.skip('needs Astro in studio/node_modules and WEBSTUDIO_SEO_FIXTURE_MODULES with astro-robots-txt');
     return;
   }
   const root = fixture(

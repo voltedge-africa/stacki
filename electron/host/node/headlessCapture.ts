@@ -127,7 +127,7 @@ async function takePicture(page: HeadlessPage, request: PictureRequest, times: C
 }
 
 /** Where the observers keep their sums. Not enumerable, so a page that lists its globals does not meet it. */
-const PAINT_PROPERTY = '__stackiPaint';
+const PAINT_PROPERTY = '__webstudioPaint';
 
 const OBSERVE_PAINT = `(() => {
   const seen = { cls: 0, blockingMs: 0 };

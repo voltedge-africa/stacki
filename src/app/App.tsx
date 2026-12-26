@@ -39,7 +39,7 @@ export default function App() {
   const [shown, setShown] = useState(shownFirst);
   const show = useCallback((opening: ProjectOpening, ProjectApp: ComponentType<ProjectAppProps>) => setShown({ kind: 'project', opening, ProjectApp }), []);
   return (
-    <PanelBoundary name="Stacki" resetKey={shown.kind === 'project' ? shown.opening.project.path : undefined}>
+    <PanelBoundary name="Webstudio" resetKey={shown.kind === 'project' ? shown.opening.project.path : undefined}>
       {shown.kind === 'project' ? <shown.ProjectApp opening={shown.opening} toasts={toasts} /> : <Start toasts={toasts} show={show} />}
     </PanelBoundary>
   );

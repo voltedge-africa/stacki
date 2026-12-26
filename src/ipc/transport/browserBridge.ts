@@ -47,7 +47,7 @@ const preferenceChanges = object({ changes: list(parsePreferenceChange) });
 /** What a browser's page gets in place of the preload's two globals. */
 export interface BrowserBridge {
   readonly avb: PreloadBridge;
-  readonly stackiBoot: BootBridge;
+  readonly webstudioBoot: BootBridge;
 }
 
 /**
@@ -99,7 +99,7 @@ export function browserBridge(page: Window): BrowserBridge | undefined {
   bindMenuKeys(page, { platform: client, edits, raise: (command) => transport.deliver(`menu:${command}`, undefined) });
   return {
     avb: buildBridge(transport, { platform: boot.platform, getFilePath: () => undefined }),
-    stackiBoot: {
+    webstudioBoot: {
       seed: boot.seed,
       save: (text) => transport.report('boot:save', text),
       firstFrame: () => transport.report('boot:first-frame', undefined),

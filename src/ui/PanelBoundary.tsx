@@ -35,10 +35,10 @@ export default class PanelBoundary extends React.Component<PanelBoundaryProps, P
 
   // React's contract is a state object or null, never undefined: undefined logs a warning on every
   // render of every panel, so "no change" is null here, the one place the platform requires it.
-  // eslint-disable-next-line stacki/no-null -- React's getDerivedStateFromProps answers null for "no change".
+  // eslint-disable-next-line webstudio/no-null -- React's getDerivedStateFromProps answers null for "no change".
   static getDerivedStateFromProps(props: PanelBoundaryProps, state: PanelBoundaryState): PanelBoundaryState | null {
     if (state.failure === undefined) {
-      // eslint-disable-next-line stacki/no-null -- see above.
+      // eslint-disable-next-line webstudio/no-null -- see above.
       return null;
     }
     // The failure remembers the key it happened under; a new key is a new
@@ -49,7 +49,7 @@ export default class PanelBoundary extends React.Component<PanelBoundaryProps, P
     if (state.failure.resetKey !== (props.resetKey ?? '')) {
       return { failure: undefined };
     }
-    // eslint-disable-next-line stacki/no-null -- see above.
+    // eslint-disable-next-line webstudio/no-null -- see above.
     return null;
   }
 

@@ -1,6 +1,6 @@
 // Builds an Astro project tree in a temporary folder from a declarative description.
 //
-// Why: Stacki must open sites however they are structured, and the structures that break
+// Why: Webstudio must open sites however they are structured, and the structures that break
 // it are rare ones (a symlink loop, a BOM, a read-only page, a config written as a function).
 // A description is one object a reader can see whole, so each hostile shape is a few lines
 // beside the assertion about it, and none of them needs a real project, a download or an install.
@@ -42,7 +42,7 @@ export const ASTRO_BIN_NAME = process.platform === 'win32' ? 'astro.cmd' : 'astr
 const PROJECT_FOLDERS_MAX = 100000;
 
 /** Writes `files` under a new folder in the OS temp directory and returns it. */
-export function buildProject(files: FixtureFiles, prefix = 'stacki-shape-'): BuiltProject {
+export function buildProject(files: FixtureFiles, prefix = 'webstudio-shape-'): BuiltProject {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   buildProjectAt(root, files);
   return { root };
@@ -124,7 +124,7 @@ function restoreAccess(root: string): void {
 
 /** Whether the temp volume treats `Foo` and `foo` as one name (macOS and Windows default). */
 export function volumeIsCaseInsensitive(): boolean {
-  const probe = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-case-'));
+  const probe = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-case-'));
   try {
     fs.writeFileSync(path.join(probe, 'Probe'), '');
     return fs.existsSync(path.join(probe, 'probe'));

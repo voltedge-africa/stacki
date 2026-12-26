@@ -120,7 +120,7 @@ function subtractedOrder(left: SortValue | undefined, right: SortValue | undefin
 
 // Peels the conversions a comparator wraps a field in: String(), Number(),
 // unary +, `?? 0`, new Date(), Date.parse(), .valueOf(), .getTime(), and a
-// switch's `=== true` (Stacki's own `Number(a.x === true) - …`).
+// switch's `=== true` (Webstudio's own `Number(a.x === true) - …`).
 function sortValue(node: Js): SortValue | undefined {
   let current = node;
   let kind: SortValue['kind'] = 'number';

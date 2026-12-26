@@ -1,5 +1,5 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 
 export const loginAttemptsMax = 128;
 export const loginLifetimeMs = 600_000;

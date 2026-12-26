@@ -2,8 +2,8 @@
 // sent. It keeps a refused edit off the canvas; only the server's check holds
 // (documentAccess.ts). It reads what the browser has without waiting: it does not
 // follow components, so where only the server can tell, it lets the edit through.
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { limitsEditing, readOnlyEditor } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { limitsEditing, readOnlyEditor } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { frontmatterRange } from '../source/frontmatter';
 import type { TreeAction } from '../source/source';
 import { studioTranslate } from '../../shared/studioTranslate';

@@ -35,7 +35,7 @@ export const NO_PERSISTENCE: SnapshotPersistence = {
   remove: () => Promise.resolve(),
 };
 
-const DATABASE_NAME = 'stacki-preview-snapshots';
+const DATABASE_NAME = 'webstudio-preview-snapshots';
 const DATABASE_VERSION = 1;
 const SNAPSHOTS = 'snapshots';
 const META = 'meta';

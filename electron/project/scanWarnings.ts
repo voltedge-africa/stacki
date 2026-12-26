@@ -70,7 +70,7 @@ export function walkWarnings(projectPath: string, problems: readonly WalkProblem
   return warnings;
 }
 
-/** What the astro.config says that Stacki could not use: unreadable, computed, or moved source folders. */
+/** What the astro.config says that Webstudio could not use: unreadable, computed, or moved source folders. */
 export function configWarnings(pages: AstroPages): readonly ScanWarning[] {
   const { configFile } = pages;
   if (configFile === undefined) {
@@ -90,7 +90,7 @@ export function configWarnings(pages: AstroPages): readonly ScanWarning[] {
       code: 'config-computed',
       file: configFile,
       detail: setting,
-      message: `${configFile} computes ${setting} in code, which Stacki does not run; Astro's default is assumed.`,
+      message: `${configFile} computes ${setting} in code, which Webstudio does not run; Astro's default is assumed.`,
     });
   }
   const sourceFolder = pages.literals.srcDir;

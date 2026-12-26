@@ -29,7 +29,7 @@ test('a suite without Vitest is a program', () => {
 });
 
 test('a program suite passes and fails by its exit code, and a failure carries its own output', async (context) => {
-  const folder = path.join('node_modules', '.stacki-test', 'program-suite');
+  const folder = path.join('node_modules', '.webstudio-test', 'program-suite');
   fs.mkdirSync(folder, { recursive: true });
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const program = (name: string, source: string): string => {

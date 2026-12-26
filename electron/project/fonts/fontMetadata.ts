@@ -22,7 +22,7 @@ export interface FontMetadata {
   readonly license: string | undefined;
   /** Feature tags of its GSUB and GPOS tables, sorted, each once. */
   readonly features: readonly string[];
-  /** The characters its character map covers, as merged runs; empty when it has no map Stacki reads. */
+  /** The characters its character map covers, as merged runs; empty when it has no map Webstudio reads. */
   readonly characters: readonly CharacterSpan[];
 }
 

@@ -11,7 +11,7 @@
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
 const MESSAGE =
-  'Use the custom dropdown, src/ui/Dropdown.tsx (Studio: vendor/stacki/src/ui/Dropdown.tsx), never a native <select>: ' +
+  'Use the custom dropdown, src/ui/Dropdown.tsx (Studio: vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>: ' +
   'it cannot be styled or themed, so it looks and behaves unlike every other menu (AGENTS.md "Dropdowns").';
 
 export const noNativeSelect: TSESLint.RuleModule<'nativeSelect'> = {

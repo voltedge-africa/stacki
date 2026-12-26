@@ -12,7 +12,7 @@ import { addProperties, applied, quoted, removeProperty, styleOf, type TextEdit 
 import { innermost } from '../astroConfig/configPaths';
 import { addAdapter, readProjectRendering } from './renderingConfig';
 
-/** The adapter the config switches on, when it is one Stacki installs: `adapter: vercel()` with `vercel` imported. */
+/** The adapter the config switches on, when it is one Webstudio installs: `adapter: vercel()` with `vercel` imported. */
 export interface WrittenAdapter {
   readonly adapter: RenderingAdapter;
   readonly binding: string;
@@ -20,7 +20,7 @@ export interface WrittenAdapter {
   readonly declaration: ts.ImportDeclaration;
 }
 
-/** The config's adapter as one Stacki can take out or switch; undefined when none is set, or it is not one of them. */
+/** The config's adapter as one Webstudio can take out or switch; undefined when none is set, or it is not one of them. */
 export function writtenAdapter(tree: ConfigTree): WrittenAdapter | undefined {
   const options = tree.options;
   if (options === undefined) {

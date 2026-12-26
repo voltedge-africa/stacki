@@ -1,8 +1,8 @@
-// Stacki's settings file: `stacki.toml` in the user data folder (`~/.config/Stacki` on Linux), which a person edits.
+// Webstudio's settings file: `webstudio.toml` in the user data folder (`~/.config/Webstudio` on Linux), which a person edits.
 //
 // It says where the server with no window listens and by what name other computers open it, which project a server
 // opens when a launch names none, and which server the desktop app shows when that is not one it starts itself. Every
-// setting has a default, so no file at all is a valid one; `stacki settings` writes the file with every setting listed.
+// setting has a default, so no file at all is a valid one; `webstudio settings` writes the file with every setting listed.
 //
 // The server reads it once when it starts and the launcher once per launch. What the command line says wins over it.
 
@@ -12,14 +12,14 @@ import * as path from 'node:path';
 import { parse } from 'smol-toml';
 import { failure, isRecord, success } from './shellResult.ts';
 
-const SETTINGS_FILE = 'stacki.toml';
+const SETTINGS_FILE = 'webstudio.toml';
 
 /** The port the interface is served on unless another program has it: unassigned by IANA, and no development tool's default. */
 const DEFAULT_PORT = 47_610;
 const LOOPBACK_ADDRESS = '127.0.0.1';
 const PORT_MAX = 65_535;
 
-export interface StackiSettings {
+export interface WebstudioSettings {
   /** The address the server with no window listens on: `127.0.0.1` for this computer only, `0.0.0.0` for every address it has. */
   readonly host: string;
   readonly port: number;
@@ -34,11 +34,11 @@ export interface StackiSettings {
   readonly project: string | undefined;
   /** The desktop app's server when it is not one the app starts itself: `http://<name>:<port>`. */
   readonly server: string | undefined;
-  /** What the desktop app proves itself to `server` with: that server's `stacki connect` prints it. */
+  /** What the desktop app proves itself to `server` with: that server's `webstudio connect` prints it. */
   readonly key: string | undefined;
 }
 
-export const DEFAULT_SETTINGS: StackiSettings = {
+export const DEFAULT_SETTINGS: WebstudioSettings = {
   host: LOOPBACK_ADDRESS,
   port: DEFAULT_PORT,
   name: undefined,
@@ -48,7 +48,7 @@ export const DEFAULT_SETTINGS: StackiSettings = {
   key: undefined,
 };
 
-export type SettingsResult = { readonly ok: true; readonly value: StackiSettings } | { readonly ok: false; readonly error: string };
+export type SettingsResult = { readonly ok: true; readonly value: WebstudioSettings } | { readonly ok: false; readonly error: string };
 
 export function settingsFileIn(dataFolder: string): string {
   return path.join(dataFolder, SETTINGS_FILE);
@@ -173,8 +173,8 @@ export function ensureClientKey(dataFolder: string): string {
   return key;
 }
 
-const FIRST_SETTINGS = `# Stacki's settings. Every setting is listed here. One that is commented out is at the default shown.
-# After a change, start Stacki again: systemctl --user restart stacki, or close the desktop app and open it.
+const FIRST_SETTINGS = `# Webstudio's settings. Every setting is listed here. One that is commented out is at the default shown.
+# After a change, start Webstudio again: systemctl --user restart webstudio, or close the desktop app and open it.
 
 # The address the server with no window listens on. 127.0.0.1 is this computer only; 0.0.0.0 lets other computers
 # reach it. Whoever signs in can read and change your projects and run programs as you: open it only to a network
@@ -188,7 +188,7 @@ const FIRST_SETTINGS = `# Stacki's settings. Every setting is listed here. One t
 # this computer's name otherwise.
 # name = ""
 
-# A browser gives a page from another computer all it needs only over HTTPS. Stacki serves plain HTTP: put
+# A browser gives a page from another computer all it needs only over HTTPS. Webstudio serves plain HTTP: put
 # something in front that adds HTTPS under the same port numbers, and say so here. With Tailscale, keep host at
 # 127.0.0.1, set name to this computer's Tailscale name, and run once (the second is for the site's preview):
 #   tailscale serve --bg --https=${String(DEFAULT_PORT)} http://127.0.0.1:${String(DEFAULT_PORT)}
@@ -199,7 +199,7 @@ const FIRST_SETTINGS = `# Stacki's settings. Every setting is listed here. One t
 # project = ""
 
 # The server the desktop app shows. Empty: the app starts its own, on this computer. To use another computer's, run
-# 'stacki connect' there and copy the two lines it prints to here.
+# 'webstudio connect' there and copy the two lines it prints to here.
 # server = ""
 # key = ""
 `;

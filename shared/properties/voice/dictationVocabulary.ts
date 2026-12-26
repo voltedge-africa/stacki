@@ -5,10 +5,10 @@
 //
 // Biasing Whisper itself with the vocabulary (an initial prompt) is not possible here: the Transformers.js
 // Whisper pipeline (4.3) does not take prompt ids. The words are corrected after decoding instead:
-//   - an explicit pair ("stack ee" → "Stacki") is replaced as a whole phrase, ignoring case and punctuation;
+//   - an explicit pair ("stack ee" → "Webstudio") is replaced as a whole phrase, ignoring case and punctuation;
 //   - otherwise a word of five letters or more within one edit (two for nine letters or more) of a
 //     vocabulary word, with the same first and last letter (a plural "s" aside), becomes that word; numbers, addresses and words with digits are never touched.
-// The vocabulary word is written as the person wrote it ("Stacki", "iOS"); only an all-lowercase entry
+// The vocabulary word is written as the person wrote it ("Webstudio", "iOS"); only an all-lowercase entry
 // takes the capital the heard word had at the start of a sentence.
 import { assert } from '../../core/assert';
 import { record, text } from '../../core/boundary';
@@ -30,7 +30,7 @@ export const VOCABULARY_LIMITS = {
 export interface VocabularyEntry {
   /** The word as it is written. */
   readonly word: string;
-  /** What Whisper tends to hear instead, when the person told Stacki; replaced as a whole phrase. */
+  /** What Whisper tends to hear instead, when the person told Webstudio; replaced as a whole phrase. */
   readonly misheard?: string;
 }
 
@@ -280,13 +280,13 @@ export function correctedWord(dictated: string, current: string): { readonly hea
 }
 
 /**
- * Stacki's own names, as Whisper large-v3 turbo mishears them in the benchmark (docs/voice-engine.md):
- * "Stacki" as "Stacky" or "Stachy", "Lumos" as "Loomis". Applied before the person's own vocabulary.
+ * Webstudio's own names, as Whisper large-v3 turbo mishears them in the benchmark (docs/voice-engine.md):
+ * "Webstudio" as "Stacky" or "Stachy", "Lumos" as "Loomis". Applied before the person's own vocabulary.
  */
 export const BUILT_IN_VOCABULARY: readonly VocabularyEntry[] = [
-  { word: 'Stacki', misheard: 'stacky' },
-  { word: 'Stacki', misheard: 'stachy' },
-  { word: 'Stacki', misheard: 'stack ee' },
+  { word: 'Webstudio', misheard: 'stacky' },
+  { word: 'Webstudio', misheard: 'stachy' },
+  { word: 'Webstudio', misheard: 'stack ee' },
   { word: 'Lumos', misheard: 'loomis' },
   { word: 'Lumos', misheard: 'loomus' },
 ];

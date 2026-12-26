@@ -4,8 +4,8 @@
 //
 // Why a worker: one decode of the base model holds a CPU core for about two seconds; on the page's
 // own thread the composer would freeze while you speak. Why nothing remote: `allowRemoteModels` is
-// off and the model is read from `stacki-model://` (served from the app data folder by the main
-// process), and the runtime's WebAssembly comes from Stacki's own bundle (`wasmPaths`), so the worker
+// off and the model is read from `webstudio-model://` (served from the app data folder by the main
+// process), and the runtime's WebAssembly comes from Webstudio's own bundle (`wasmPaths`), so the worker
 // never fetches from the network.
 //
 // Language detection and the decode itself are shared with the server's recogniser
@@ -21,7 +21,7 @@ import {
   type WhisperDevice,
 } from '../../../../shared/properties/voice/whisperWorkerProtocol';
 import { localModelFolder, modelRootOf, parseWhisperModelId, WHISPER_MODELS } from '../../../../shared/properties/voice/whisperModels';
-// The ONNX Runtime build Transformers.js uses (WebAssembly with WebGPU), shipped in Stacki's bundle. Without
+// The ONNX Runtime build Transformers.js uses (WebAssembly with WebGPU), shipped in Webstudio's bundle. Without
 // these, Transformers.js would fetch the same files from a CDN.
 import ortModuleURL from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortBinaryURL from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';

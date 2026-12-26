@@ -1,4 +1,4 @@
-// What main and the renderer say to each other about a `stacki://` link (shared/ipc/deepLink.ts has the link itself).
+// What main and the renderer say to each other about a `webstudio://` link (shared/ipc/deepLink.ts has the link itself).
 // Main reads the link, decides what opening it would mean and hands the renderer an offer: the facts the confirmation
 // dialog names, under an id main made. The renderer can only answer that id with Open or Cancel; it never names a
 // remote, a folder or a command, so a page in the window cannot use these channels to clone or open anything else.
@@ -216,8 +216,8 @@ export function parseProjectOpenLink(input: unknown): ProjectOpenLink {
   }
   if (fields['kind'] === 'link') {
     const link = text(fields['link']);
-    if (!link.startsWith('stacki://open?')) {
-      throw new Error('ProjectOpenLink.link: expected a stacki://open link');
+    if (!link.startsWith('webstudio://open?')) {
+      throw new Error('ProjectOpenLink.link: expected a webstudio://open link');
     }
     return { kind: 'link', link };
   }

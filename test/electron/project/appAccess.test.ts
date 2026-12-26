@@ -31,7 +31,7 @@ const APP = 'analytics';
 const BROKER = 'https://broker.example.test';
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-access-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-access-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src/pages/index.astro'), '<h1>Home</h1>\n');
@@ -62,18 +62,18 @@ test('app file paths refuse traversal, absolute paths and protected folders, and
     'node_modules/react/index.js',
     '.env',
     '.env.production',
-    '.stacki/apps/apps.json',
-    '.stacki/apps/settings.json',
-    '.stacki/apps/other-app/index.html',
-    '.stacki/app-data/other-app.json',
+    '.webstudio/apps/apps.json',
+    '.webstudio/apps/settings.json',
+    '.webstudio/apps/other-app/index.html',
+    '.webstudio/app-data/other-app.json',
     'a\\b.txt',
     'x'.repeat(APP_FILE_LIMITS.pathCharsMax + 1),
   ];
   for (const candidate of refused) {
     assert.throws(() => parseAppFilePath(candidate, APP, { allowRoot: false }), /./, candidate);
   }
-  assert.equal(parseAppFilePath(`.stacki/apps/${APP}/cache.json`, APP, { allowRoot: false }), `.stacki/apps/${APP}/cache.json`);
-  assert.equal(parseAppFilePath(`.stacki/app-data/${APP}.json`, APP, { allowRoot: false }), `.stacki/app-data/${APP}.json`);
+  assert.equal(parseAppFilePath(`.webstudio/apps/${APP}/cache.json`, APP, { allowRoot: false }), `.webstudio/apps/${APP}/cache.json`);
+  assert.equal(parseAppFilePath(`.webstudio/app-data/${APP}.json`, APP, { allowRoot: false }), `.webstudio/app-data/${APP}.json`);
   assert.equal(parseAppFilePath('./src/pages/about.astro', APP, { allowRoot: false }), 'src/pages/about.astro');
   assert.equal(parseAppFilePath('', APP, { allowRoot: true }), '');
   assert.throws(() => parseAppFilePath('', APP, { allowRoot: false }), /names a file/);
@@ -119,9 +119,9 @@ test('apps read files that run code but never change them, however the path is s
     '.envrc',
     '.github/workflows/deploy.yml',
     '.GitHub/Workflows/deploy.yml',
-    '.stacki/cli.json',
-    '.stacki/preview/astro.config.mjs',
-    '.stacki/canvas/c.astro',
+    '.webstudio/cli.json',
+    '.webstudio/preview/astro.config.mjs',
+    '.webstudio/canvas/c.astro',
   ];
   for (const candidate of runsCode) {
     // Named for a read, the path is a project file like any other.
@@ -149,9 +149,9 @@ test('apps read files that run code but never change them, however the path is s
     'tsconfig.json',
     'README.md',
     '.github/ISSUE_TEMPLATE/bug.md',
-    '.stacki/components.json',
-    `.stacki/apps/${APP}/package.json`,
-    `.stacki/app-data/${APP}.json`,
+    '.webstudio/components.json',
+    `.webstudio/apps/${APP}/package.json`,
+    `.webstudio/app-data/${APP}.json`,
   ];
   for (const candidate of ordinary) {
     assert.equal(parseAppFileOperation({ kind: 'write', path: candidate, content: 'x' }, APP).kind, 'write', candidate);
@@ -166,9 +166,9 @@ test('refused folders are refused in any letter case, and under the names Window
     '.GIT/config',
     '.git./config',
     '.Env.local',
-    '.Stacki/apps/other-app/index.html',
-    '.stacki/APPS/other-app/index.html',
-    '.Stacki/App-Data/other-app.json',
+    '.Webstudio/apps/other-app/index.html',
+    '.webstudio/APPS/other-app/index.html',
+    '.Webstudio/App-Data/other-app.json',
     '.. /outside.txt',
     'src/. ./x',
   ];
@@ -266,7 +266,7 @@ test('a file change answers before and after states, and restoring them undoes a
 
 test('a symbolic link cannot lead an app out of the project or into a refused folder', () => {
   const root = project();
-  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-outside-')));
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-outside-')));
   fs.writeFileSync(path.join(outside, 'secret.txt'), 'outside');
   fs.symlinkSync(outside, path.join(root, 'linked'));
   fs.mkdirSync(path.join(root, '.git'));
@@ -333,7 +333,7 @@ const MANIFEST_INPUT = {
 };
 
 function vault() {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-vault-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-vault-')));
   return {
     directory: () => directory,
     seal: {

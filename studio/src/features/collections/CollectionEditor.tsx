@@ -1,9 +1,9 @@
-import CodeEditor from '../../../vendor/stacki/src/ui/CodeEditor';
-import { codeIndentStyleFor } from '../../../vendor/stacki/src/ui/codeEditorIndent';
-import { languageFor } from '../../../vendor/stacki/src/ui/codeLines';
-import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import type { Translator } from '../../../vendor/stacki/src/lib/i18n/localeContext';
+import CodeEditor from '../../../vendor/webstudio/src/ui/CodeEditor';
+import { codeIndentStyleFor } from '../../../vendor/webstudio/src/ui/codeEditorIndent';
+import { languageFor } from '../../../vendor/webstudio/src/ui/codeLines';
+import { ErrorToast } from '../../../vendor/webstudio/src/ui/ErrorToast';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import type { Translator } from '../../../vendor/webstudio/src/lib/i18n/localeContext';
 import { useState } from 'react';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { ValueFields } from '../../shared/ui/ValueFields';

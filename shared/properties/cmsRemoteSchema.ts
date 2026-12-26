@@ -40,7 +40,7 @@ export type RemoteType =
       readonly options: readonly RemoteOption[];
       /** A string that names a project file of this kind: an Astro `image()` path. */
       readonly asset?: 'image';
-      /** A link to a video its field uploads to a Bunny Stream library: `z.string().meta({ stackiVideo: true })`. */
+      /** A link to a video its field uploads to a Bunny Stream library: `z.string().meta({ webstudioVideo: true })`. */
       readonly video?: RemoteVideo;
       /** Text written in this language: a Markdown entry's body is edited as formatted text. */
       readonly format?: 'markdown';
@@ -86,7 +86,7 @@ export interface RemoteSchemaField {
   readonly name: string;
   readonly title: string;
   readonly description: string;
-  /** Set on a field Stacki itself adds (an entry's Body): says `title` and `description` in the language on screen. */
+  /** Set on a field Webstudio itself adds (an entry's Body): says `title` and `description` in the language on screen. */
   readonly titleRef?: MessageRef | undefined;
   readonly descriptionRef?: MessageRef | undefined;
   /** The Studio refuses to publish without it (`validation: (rule) => rule.required()`). */

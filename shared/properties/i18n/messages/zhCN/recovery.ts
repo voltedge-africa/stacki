@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': '你现在的更改不会保存。Stacki 恢复响应后会自动继续。',
-  'recovery.connection.title': 'Stacki 没有响应',
+  'recovery.connection.body': '你现在的更改不会保存。Webstudio 恢复响应后会自动继续。',
+  'recovery.connection.title': 'Webstudio 没有响应',
   'recovery.pane.canvas': '画布',
   'recovery.pane.codeView': '代码视图',
   'recovery.pane.leftPanel': '此面板',
   'recovery.pane.rightPanel': '此面板',
   'recovery.reason.loadFailed': '应用窗口无法加载（{description}，代码 {code}）。',
-  'recovery.reason.loopGuard': '已重新加载 {count} 次仍然失败，Stacki 已停止尝试。',
+  'recovery.reason.loopGuard': '已重新加载 {count} 次仍然失败，Webstudio 已停止尝试。',
   'recovery.reason.renderError': '界面在绘制时崩溃：{message}',
   'recovery.reason.rendererGone': '应用窗口意外停止（{reason}）。',
   'recovery.screen.copied': '已复制',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': '磁盘上的项目文件未被更改。',
   'recovery.screen.openProject': '打开其他项目',
   'recovery.screen.reload': '重新加载',
-  'recovery.screen.title': 'Stacki 需要恢复',
+  'recovery.screen.title': 'Webstudio 需要恢复',
 } as const satisfies CatalogOf<MessageKey>;

@@ -3,7 +3,7 @@
 //   server → launcher   the ready line, on the server's standard output, once it can answer requests
 //   launcher → server   the shell address, on the server's standard input, once the window has been started
 //   launcher → server   `POST /shell/open`, for the folder or link of this launch and of every later one
-//   launcher → server   `POST /shell/link`, for `stacki connect`: answered with a sign-in link for one more browser
+//   launcher → server   `POST /shell/link`, for `webstudio connect`: answered with a sign-in link for one more browser
 //
 // The launcher ends after the second and third, so nothing here is a conversation.
 
@@ -17,9 +17,9 @@ export const HAND_OFF_ROUTE = '/shell/open';
 /** The server's route that answers `{"url":…}`, a sign-in link that works once; the same proof as `HAND_OFF_ROUTE`. */
 export const LINK_ROUTE = '/shell/link';
 
-const READY_TYPE = 'stacki-ready';
-const FIRST_FRAME_TYPE = 'stacki-first-frame';
-const SHELL_TYPE = 'stacki-shell';
+const READY_TYPE = 'webstudio-ready';
+const FIRST_FRAME_TYPE = 'webstudio-first-frame';
+const SHELL_TYPE = 'webstudio-shell';
 
 export interface ServerReady {
   /** Where the window goes, with the one-time token the server's cookie sign-in takes. */
@@ -35,13 +35,13 @@ export interface ShellAddress {
   /** The user data folder, which holds the lock file and the window's state. */
   readonly dataFolder: string;
   readonly window: WindowState;
-  /** The command that launches Stacki, for "restart to update". */
+  /** The command that launches Webstudio, for "restart to update". */
   readonly launcher: readonly string[];
 }
 
 /** What a launch was asked to open. The server decides what a link means; the launcher only carries it. */
 export type LaunchRequest =
-  /** Stacki was started with nothing to open: bring the window to the front. */
+  /** Webstudio was started with nothing to open: bring the window to the front. */
   { readonly kind: 'focus' } | { readonly kind: 'folder'; readonly folder: string } | { readonly kind: 'link'; readonly link: string };
 
 export function formatReadyLine(ready: ServerReady): string {

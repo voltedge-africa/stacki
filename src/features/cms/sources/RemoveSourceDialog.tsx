@@ -1,5 +1,5 @@
 // Removing a CSV source from the CMS: the files it changes, as highlighted code, before anything is written (the
-// collection out of the content config, and the loader file when nothing else uses it and it is still as Stacki wrote
+// collection out of the content config, and the loader file when nothing else uses it and it is still as Webstudio wrote
 // it). The person's spreadsheet file is never deleted, and the tooltip on the title says so. One undo step.
 import { useEffect, useState } from 'react';
 import type { SourcePlan } from '../../../../shared/properties/cmsSources/csvSourceContract';

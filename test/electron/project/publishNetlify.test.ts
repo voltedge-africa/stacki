@@ -44,8 +44,8 @@ function write(root: string, file: string, source: string): void {
 
 // A built static site with the fake CLI installed, and a tools folder that is never the person's own.
 function site(context: TestContext, scenario: FakeNetlifyChanges = {}) {
-  const root = temporary(context, 'stacki-netlify-site-');
-  setAppToolsDirectory(temporary(context, 'stacki-netlify-tools-'));
+  const root = temporary(context, 'webstudio-netlify-site-');
+  setAppToolsDirectory(temporary(context, 'webstudio-netlify-tools-'));
   context.onTestFinished(() => setAppToolsDirectory(undefined));
   write(root, 'package.json', '{"name":"site","dependencies":{"astro":"^5.0.0"}}');
   write(root, 'dist/index.html', '<h1>Built</h1>');
@@ -84,7 +84,7 @@ test('sign-in asks for a ticket, offers its page, then checks until approved', a
   assert.equal(new URL(browser.url).origin, 'https://app.netlify.com');
   await until(account, root, 'complete');
   const calls = cli.calls();
-  assert.deepEqual(calls[0]?.argv, ['login', '--request', 'Stacki', '--json']);
+  assert.deepEqual(calls[0]?.argv, ['login', '--request', 'Webstudio', '--json']);
   assert.deepEqual(calls[1]?.argv, ['login', '--check', 'ticket123', '--json']);
   assert.equal(calls.length, 4);
   for (const call of calls) {
@@ -128,7 +128,7 @@ test('a refused, unreachable, hanging or cancelled sign-in ends without CLI outp
   assert.equal(await waitForSteady({ what: 'no check after cancel', read: checks, until: () => true, steadyPollCount: 12 }), count);
 });
 
-test('only a Netlify page for the ticket Stacki checks is accepted', () => {
+test('only a Netlify page for the ticket Webstudio checks is accepted', () => {
   const url = 'https://app.netlify.com/authorize?response_type=ticket&ticket=abc';
   assert.equal(parseSignInURL(url), url);
   assert.deepEqual(netlifySignInTicket(JSON.stringify({ ticket_id: 'abc', url })), { ticket: 'abc', url });
@@ -145,8 +145,8 @@ test('only a Netlify page for the ticket Stacki checks is accepted', () => {
   assert.deepEqual(netlifySignInArguments({ kind: 'checking', ticket: 'abc' }), ['login', '--check', 'abc', '--json']);
 });
 
-test('the Netlify CLI installs pinned, into Stacki’s own folder, and only the pinned bytes are used', (context) => {
-  const tools = temporary(context, 'stacki-netlify-install-');
+test('the Netlify CLI installs pinned, into Webstudio’s own folder, and only the pinned bytes are used', (context) => {
+  const tools = temporary(context, 'webstudio-netlify-install-');
   const plan = toolInstallPlan(tools, NETLIFY_PIN, 'nonce');
   assert.equal(plan.target, path.join(tools, 'netlify-cli', NETLIFY_PIN.version));
   assert.ok(plan.arguments.includes('--ignore-scripts'));
@@ -164,15 +164,15 @@ test('the Netlify CLI installs pinned, into Stacki’s own folder, and only the 
   assert.deepEqual(finishToolInstall(stage('sha512-other')), { ok: false, error: 'verify' });
   setAppToolsDirectory(tools);
   context.onTestFinished(() => setAppToolsDirectory(undefined));
-  const empty = temporary(context, 'stacki-netlify-empty-');
+  const empty = temporary(context, 'webstudio-netlify-empty-');
   assert.equal(netlifyAvailableWithoutPATH(empty), false);
   assert.ok(finishToolInstall(stage(NETLIFY_PIN.integrity)).ok);
   assert.equal(netlifyAvailableWithoutPATH(empty), true);
 });
 
 test('a missing CLI makes sign-in install the pinned one first', (context) => {
-  const root = temporary(context, 'stacki-netlify-bare-');
-  setAppToolsDirectory(temporary(context, 'stacki-netlify-tools-'));
+  const root = temporary(context, 'webstudio-netlify-bare-');
+  setAppToolsDirectory(temporary(context, 'webstudio-netlify-tools-'));
   context.onTestFinished(() => setAppToolsDirectory(undefined));
   const steps: string[] = [];
   const account = new PublishingAccount((_root, _provider, step) => {
@@ -210,7 +210,7 @@ test('discovery says why it cannot connect, never what the CLI printed', async (
     assert.equal(result.reason, reason);
     assert.equal(JSON.stringify(result).includes(FAKE_SECRET), false);
   }
-  const bare = temporary(context, 'stacki-netlify-none-');
+  const bare = temporary(context, 'webstudio-netlify-none-');
   const previous = process.env['PATH'];
   process.env['PATH'] = bare;
   try {
@@ -281,7 +281,7 @@ test('Add site refuses names and teams that are not names', () => {
   assert.throws(() => parseNetlifySiteResult({ kind: 'failed', message: '' }));
 });
 
-test('without a netlify.toml build command, Stacki’s own build is uploaded', async (context) => {
+test('without a netlify.toml build command, Webstudio’s own build is uploaded', async (context) => {
   const { root, cli } = site(context);
   await deployHosting(root, config);
   const calls = cli.calls();

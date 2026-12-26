@@ -1,4 +1,4 @@
-// Handing work to the coding agent built into Stacki. Any panel asks with
+// Handing work to the coding agent built into Webstudio. Any panel asks with
 // `requestAgentTask(task)`; handlers registered here answer, highest priority
 // first, and the first that takes the task wins. Today the terminal dock's agent
 // (Claude Code or Codex, src/features/terminal/terminalAgent.ts) registers one;

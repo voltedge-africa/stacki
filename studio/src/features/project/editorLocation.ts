@@ -2,7 +2,7 @@
 // untrusted input: every value is checked for shape and length here, once, and anything
 // malformed is dropped so the editor falls back to its ordinary place. Whether a named
 // file exists is only known once the project is read (`resolveLocation`).
-import { isCanvasPage, isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage, isDefaultsCanvas } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import type { Panel } from '../../app/EditorRail';
 
 export const HOME_FILE = 'src/pages/index.astro';

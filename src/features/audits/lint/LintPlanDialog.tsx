@@ -1,8 +1,8 @@
 // The dry run of a change to a project's lint audits, in the app's own dialog, before anything is written: what will be
 // installed (the packages, at their exact versions, and the command behind "Show command"), the files and the lines that change (highlighted,
 // the shared "Review changes" view), the rules left alone because the project already sets them, and the one or two
-// lines a config written as code needs to read Stacki's file. Those lines are written only when the person approves
-// them; "Not now" writes Stacki's own files and leaves their config as it is.
+// lines a config written as code needs to read Webstudio's file. Those lines are written only when the person approves
+// them; "Not now" writes Webstudio's own files and leaves their config as it is.
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { LintPlan } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -33,7 +33,7 @@ export function LintPlanDialog(props: {
   }, [props.danger]);
   const { plan } = props;
   const wiring = plan.wiring;
-  // Only the wiring is left to do (a config that does not read Stacki's file yet): Approve or Not now.
+  // Only the wiring is left to do (a config that does not read Webstudio's file yet): Approve or Not now.
   const wiringOnly = wiring !== undefined && plan.changes.length === 0 && plan.install === undefined;
   return (
     <Popup className="modal lint-plan-dialog" label={props.title} onClose={() => props.onAnswer({ kind: 'cancel' })}>

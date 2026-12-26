@@ -14,7 +14,7 @@ import path from 'node:path';
 import { readLengthUnit } from '#dist/electron/project/lengthUnitMarkers.js';
 
 function project(context: { onTestFinished: (fn: () => void) => void }, files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-length-unit-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-length-unit-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });

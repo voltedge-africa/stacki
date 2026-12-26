@@ -1,4 +1,4 @@
-/* The `stacki://` confirmation (DeepLinkDialog.tsx): the app's confirm dialog, with the title's tip beside it and
+/* The `webstudio://` confirmation (DeepLinkDialog.tsx): the app's confirm dialog, with the title's tip beside it and
    the branch and site folder as filled rows (fills, never borders). */
 .deep-link-dialog .deep-link-title {
   display: flex;

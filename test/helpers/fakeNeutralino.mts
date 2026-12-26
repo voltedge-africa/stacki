@@ -4,7 +4,7 @@
 //
 // Suites run it inside themselves (`startFakeNeutralino`), or as a program in the place of the real one: then it reads its
 // port from the bundle the launcher wrote, as the real one does, and SIGUSR2 is the person clicking the close button. As a
-// program it writes each call it took as a line of the file `STACKI_FAKE_SHELL_CALLS` names, for a suite whose server
+// program it writes each call it took as a line of the file `WEBSTUDIO_FAKE_SHELL_CALLS` names, for a suite whose server
 // is not the stub and so does not log them itself.
 
 import { createHash, randomBytes } from 'node:crypto';
@@ -65,7 +65,7 @@ export async function startFakeNeutralino(options: FakeOptions = {}): Promise<Fa
   });
   server.on('upgrade', (request, socket) => {
     const query = new URL(request.url ?? '/', 'http://127.0.0.1').searchParams;
-    if (query.get('extensionId') !== 'stackiServer' || query.get('connectToken') !== token.split('.')[1]) {
+    if (query.get('extensionId') !== 'webstudioServer' || query.get('connectToken') !== token.split('.')[1]) {
       socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
       return;
     }
@@ -192,7 +192,7 @@ function windowAnswer(call: NativeCall): unknown {
 async function runAsProgram(): Promise<void> {
   const folder = process.argv.find((entry) => entry.startsWith('--path='))?.slice('--path='.length);
   const config: unknown = JSON.parse(readBundled(fs.readFileSync(path.join(String(folder), 'resources.neu')), 'neutralino.config.json').toString('utf8'));
-  const callsFile = process.env['STACKI_FAKE_SHELL_CALLS'];
+  const callsFile = process.env['WEBSTUDIO_FAKE_SHELL_CALLS'];
   const answer = (call: NativeCall): unknown => {
     if (callsFile !== undefined) {
       fs.appendFileSync(callsFile, `${call.method}\n`);
@@ -203,6 +203,6 @@ async function runAsProgram(): Promise<void> {
   process.on('SIGUSR2', () => fake.emit('windowClose'));
 }
 
-if (import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1] ?? '.')).href || process.env['STACKI_FAKE_SHELL'] === 'run') {
+if (import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1] ?? '.')).href || process.env['WEBSTUDIO_FAKE_SHELL'] === 'run') {
   await runAsProgram();
 }

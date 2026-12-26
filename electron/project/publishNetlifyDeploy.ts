@@ -3,7 +3,7 @@
 // Two ways, chosen by the site:
 // - netlify.toml names a build command: the CLI runs Netlify's build (that command, its plugins and headers), which
 //   first clears .netlify/v1, so the command must produce the output again.
-// - otherwise: Stacki's build, already run in the publish snapshot, is uploaded with --no-build. A Netlify build with
+// - otherwise: Webstudio's build, already run in the publish snapshot, is uploaded with --no-build. A Netlify build with
 //   no command would clear the adapter's functions in .netlify/v1 and rebuild nothing.
 // --dir is always passed unless netlify.toml names the publish folder of its own build: with no folder named, the CLI
 // would upload the whole project.

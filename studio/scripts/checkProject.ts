@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { checkAuthProvider } from './checkAuth';
 import { loadInsertionDefaults } from '../src/features/settings/loadDefaults';
 import { readMetadataSource } from '../src/features/settings/projectMetadata';
-import { defaultsIssues } from '../vendor/stacki/shared/properties/componentDefaults';
-import { defaultAssetUses } from '../vendor/stacki/shared/properties/componentDefaultValues';
-import { validateMetadata } from '../vendor/stacki/shared/properties/projectMetadata';
-import { canvasAssetUses, canvasIssues, parseComponentCanvasSource } from '../vendor/stacki/shared/properties/componentCanvas';
-import { EMPTY_KEEP_LIST, parseStyleKeepList } from '../vendor/stacki/shared/properties/styleKeepList';
-import { checkSelectorUsage } from '../vendor/stacki/electron/properties/selectorUsageFiles';
-import { configOf, foldersFor, readProjectFoldersSource } from '../vendor/stacki/shared/properties/projectFolders';
+import { defaultsIssues } from '../vendor/webstudio/shared/properties/componentDefaults';
+import { defaultAssetUses } from '../vendor/webstudio/shared/properties/componentDefaultValues';
+import { validateMetadata } from '../vendor/webstudio/shared/properties/projectMetadata';
+import { canvasAssetUses, canvasIssues, parseComponentCanvasSource } from '../vendor/webstudio/shared/properties/componentCanvas';
+import { EMPTY_KEEP_LIST, parseStyleKeepList } from '../vendor/webstudio/shared/properties/styleKeepList';
+import { checkSelectorUsage } from '../vendor/webstudio/electron/properties/selectorUsageFiles';
+import { configOf, foldersFor, readProjectFoldersSource } from '../vendor/webstudio/shared/properties/projectFolders';
 
 export async function checkProject(root: string): Promise<void> {
   const sources = await readMetadataSource(root, 'componentSources');
@@ -23,7 +23,7 @@ export async function checkProject(root: string): Promise<void> {
     ...defaultsIssues(settings.config, settings.catalog),
     ...defaultAssetUses(settings.config)
       .filter((use) => gone.has(use.file))
-      .map((use) => `.stacki/components.json: ${use.owner} default ${use.prop} imports ${use.file}, which is not in the project.`),
+      .map((use) => `.webstudio/components.json: ${use.owner} default ${use.prop} imports ${use.file}, which is not in the project.`),
   ];
   const guide = await readMetadataSource(root, 'guide');
   if (guide.source !== undefined) {
@@ -50,7 +50,7 @@ export async function checkProject(root: string): Promise<void> {
   if (canvas.source !== undefined) {
     const parsed = parseComponentCanvasSource(canvas.source);
     if (!parsed.ok) {
-      throw new Error(`.stacki/component-canvas.json: ${parsed.error.message}`);
+      throw new Error(`.webstudio/component-canvas.json: ${parsed.error.message}`);
     }
     canvasProblems.push(
       ...canvasIssues(
@@ -60,7 +60,7 @@ export async function checkProject(root: string): Promise<void> {
     );
     for (const use of canvasAssetUses(parsed.value)) {
       if (!existsSync(join(root, use.file))) {
-        canvasProblems.push(`.stacki/component-canvas.json: ${use.owner} preview value ${use.prop} imports ${use.file}, which is not in the project.`);
+        canvasProblems.push(`.webstudio/component-canvas.json: ${use.owner} preview value ${use.prop} imports ${use.file}, which is not in the project.`);
       }
     }
   }
@@ -89,5 +89,5 @@ async function reportUnusedSelectors(root: string, keepSource: string | undefine
     console.log(`  not checked  ${note.rel}: ${note.message}`);
   }
   const unknownText = unknown === 0 ? '' : `; ${unknown} could not be proven either way`;
-  console.log(`Style selectors: ${unused.length} unused of ${report.entries.length}${unknownText}. Lock names to keep in .stacki/styles.json.`);
+  console.log(`Style selectors: ${unused.length} unused of ${report.entries.length}${unknownText}. Lock names to keep in .webstudio/styles.json.`);
 }

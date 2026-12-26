@@ -1,6 +1,6 @@
 // The words the lint audits show, worked out from the contract's values. Tools are named by their own brand names in
 // every language; everything else is a catalog key, looked up where it is drawn. A rule's title and description are the
-// tool's own words (docs/lint-audits.md): a recommended rule shows Stacki's plain title for it, any other rule the title
+// tool's own words (docs/lint-audits.md): a recommended rule shows Webstudio's plain title for it, any other rule the title
 // its tool gives, and Lighthouse's markdown links read as their words.
 import type {
   LintAudit,
@@ -117,7 +117,7 @@ export function auditTitle(audit: Pick<LintAudit, 'name' | 'title' | 'recommende
   return audit.name ?? originalAuditTitle(audit, recommended);
 }
 
-/** A rule's title before any renaming: Stacki's plain words for a recommended rule, the tool's own title for any other. */
+/** A rule's title before any renaming: Webstudio's plain words for a recommended rule, the tool's own title for any other. */
 export function originalAuditTitle(audit: Pick<LintAudit, 'title' | 'recommendedId'>, recommended: readonly LintRecommendedState[]): string {
   const entry = audit.recommendedId === undefined ? undefined : recommended.find((candidate) => candidate.id === audit.recommendedId);
   return entry?.title ?? plainDescription(audit.title);

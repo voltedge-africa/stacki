@@ -1,4 +1,4 @@
-// The lock file: one Stacki per user data folder, and how a second launch reaches the first.
+// The lock file: one Webstudio per user data folder, and how a second launch reaches the first.
 //
 // It is `instance.json` in the user data folder, readable by its owner only because it holds a token. The launcher
 // makes it (`desktop/launcher/instanceLock.mts` holds the rules for taking it) and the server removes it when it stops
@@ -65,7 +65,7 @@ export function releaseLock(dataFolder: string, serverPid: number): void {
 
 /**
  * A server that runs with no window (`electron/serve.ts` without `--shell`, the systemd service): where it answers and
- * the token `stacki connect` asks it for a sign-in link with. One file per port, since several may run on one data folder.
+ * the token `webstudio connect` asks it for a sign-in link with. One file per port, since several may run on one data folder.
  */
 export interface ServerRecord {
   readonly server: ProcessReference;

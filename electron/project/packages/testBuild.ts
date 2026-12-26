@@ -35,7 +35,7 @@ export async function testBuild(root: string, build: TestBuild, signal: AbortSig
   if (bin === undefined) {
     throw new Error('Astro is not installed, so the site cannot be built.');
   }
-  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-build-'));
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-test-build-'));
   try {
     const [program, args] = build.cli(bin, ['build', '--outDir', target]);
     onLog(`\n> astro build\n\n`);

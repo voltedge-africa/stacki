@@ -101,7 +101,7 @@ export function renamePageLink(value: string, context: LinkRenameContext): strin
     return value;
   }
   const route = pageURLPath(context.file.slice('src/pages/'.length));
-  const resolved = new URL(value, 'https://stacki.invalid' + route);
+  const resolved = new URL(value, 'https://webstudio.invalid' + route);
   const before = resolved.pathname + resolved.search + resolved.hash;
   const after = renameURLPath(before, context.change);
   // Root-relative links remain stable when the referring page itself also moves.

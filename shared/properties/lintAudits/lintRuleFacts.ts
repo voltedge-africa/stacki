@@ -1,4 +1,4 @@
-// What Stacki derives about a rule from the tool and the rule's own name, never from a list of rules: its plugin, its
+// What Webstudio derives about a rule from the tool and the rule's own name, never from a list of rules: its plugin, its
 // category, its priority, and each tool's spelling of a severity. docs/lint-audits.md says how each is chosen.
 import { data, type Data } from '../../core/boundary';
 import { toRecord } from '../../core/record';

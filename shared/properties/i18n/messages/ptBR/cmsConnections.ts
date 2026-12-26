@@ -17,7 +17,7 @@ export const messages = {
   'cmsConnections.form.dataset': 'Dataset', // same
   'cmsConnections.form.draftEndpoint': 'Endpoint de rascunhos',
   'cmsConnections.form.hint.custom':
-    'O Stacki envia cada edição da tela como JSON {{document, field, value, draft: true}} para este endereço com o cabeçalho acima.',
+    'O Webstudio envia cada edição da tela como JSON {{document, field, value, draft: true}} para este endereço com o cabeçalho acima.',
   'cmsConnections.form.hint.sanity': 'Crie uma em sanity.io/manage → seu projeto → API → Tokens, com a função Editor. Ela lê rascunhos e os grava.',
   'cmsConnections.form.keyHeader': 'Cabeçalho da chave',
   'cmsConnections.form.projectId': 'ID do projeto',
@@ -44,10 +44,10 @@ export const messages = {
   'cmsConnections.input.secret.paste': 'Cole a chave de API.',
   'cmsConnections.input.secret.printable': 'Uma chave de API são caracteres imprimíveis em uma única linha.',
   'cmsConnections.kind.custom': 'CMS personalizado',
-  'cmsConnections.list.noEncryption': 'Este computador não consegue criptografar chaves, então o Stacki não salvará nenhuma.',
-  'cmsConnections.sanityDetected': 'Este site usa o Sanity. Conecte-o para editar o conteúdo dele no Stacki.', // review
+  'cmsConnections.list.noEncryption': 'Este computador não consegue criptografar chaves, então o Webstudio não salvará nenhuma.',
+  'cmsConnections.sanityDetected': 'Este site usa o Sanity. Conecte-o para editar o conteúdo dele no Webstudio.', // review
   'cmsConnections.signIn.browser':
-    'Entre na página do Sanity no seu navegador e volte aqui. O Stacki cria uma chave de Editor para o projeto deste site e guarda somente essa chave.',
+    'Entre na página do Sanity no seu navegador e volte aqui. O Webstudio cria uma chave de Editor para o projeto deste site e guarda somente essa chave.',
   'cmsConnections.signIn.cancelled': 'Login cancelado.',
   'cmsConnections.signIn.complete': 'Conectado.',
   'cmsConnections.signIn.connect': 'Conectar',
@@ -66,7 +66,8 @@ export const messages = {
     other: '{count} campos',
   },
   'cmsConnections.site.fieldsInCodeAll': 'Campos criados no código',
-  'cmsConnections.site.fieldsInCodeHint': 'O esquema cria esses campos com código, que o Stacki não executa. Eles aparecem quando o Sanity estiver conectado.',
+  'cmsConnections.site.fieldsInCodeHint':
+    'O esquema cria esses campos com código, que o Webstudio não executa. Eles aparecem quando o Sanity estiver conectado.',
   'cmsConnections.site.fieldsInCodeSome': {
     one: 'Mais {count} campo criado no código',
     other: 'Mais {count} campos criados no código',
@@ -78,13 +79,13 @@ export const messages = {
   'cmsConnections.site.projectDataset': 'Projeto {projectId}, dataset {dataset}',
   'cmsConnections.site.rowHint': 'Lido do esquema do Sanity deste site, sem login. Abra para ver suas coleções.',
   'cmsConnections.site.unread': 'Não lido',
-  'cmsConnections.site.unreadNoDefineType': 'Este arquivo declara um tipo de documento sem defineType (estilo Sanity v2), que o Stacki ainda não lê.',
+  'cmsConnections.site.unreadNoDefineType': 'Este arquivo declara um tipo de documento sem defineType (estilo Sanity v2), que o Webstudio ainda não lê.',
   'cmsConnections.site.unreadTypeWithoutName': {
-    one: 'Um tipo neste arquivo é nomeado por código, então o Stacki não consegue lê-lo sem executar o código.',
-    other: '{count} tipos neste arquivo são nomeados por código, então o Stacki não consegue lê-los sem executar o código.',
+    one: 'Um tipo neste arquivo é nomeado por código, então o Webstudio não consegue lê-lo sem executar o código.',
+    other: '{count} tipos neste arquivo são nomeados por código, então o Webstudio não consegue lê-los sem executar o código.',
   },
   'cmsConnections.studio.pasteKey': 'Cole uma chave do Sanity para conectar pelo Studio.',
-  'cmsConnections.studio.payloadUnavailable': 'Testar uma conexão do Payload ainda não está disponível no Stacki Studio. Use o Stacki Desktop.',
+  'cmsConnections.studio.payloadUnavailable': 'Testar uma conexão do Payload ainda não está disponível no Webstudio Studio. Use o Webstudio Desktop.',
   'cmsConnections.studio.requestFailed': 'A solicitação ao CMS falhou.',
   'cmsConnections.studio.saveFailed': 'Não foi possível salvar a conexão.',
   'cmsConnections.title': 'Conexões de CMS',

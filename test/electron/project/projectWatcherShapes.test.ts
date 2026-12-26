@@ -3,7 +3,7 @@
 // rest is still watched; a watcher that fails while running (its folder removed, handles run
 // out) is closed, not thrown as an uncaught `error` event; a project whose astro.config moves
 // `srcDir` is watched where its pages really are. A lint tool's config at the root, or
-// `.stacki/audits.json`, edited outside Stacki is announced by name so the Audits panel follows
+// `.webstudio/audits.json`, edited outside Webstudio is announced by name so the Audits panel follows
 // it without a restart; other root files and the app's own writes are not.
 // Method: `watchProject` runs with an injected `watch` that records what it was asked to watch
 // and can throw on creation or emit `error` afterwards, over generated projects in a temporary folder.
@@ -26,7 +26,7 @@ class FakeWatcher extends EventEmitter {
 function watching(root: string, failures: Readonly<Record<string, string>> = {}) {
   const asked: string[] = [];
   const watchers: FakeWatcher[] = [];
-  // eslint-disable-next-line stacki/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
+  // eslint-disable-next-line webstudio/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
   const watch = ((directory: string) => {
     asked.push(path.relative(root, directory).split(path.sep).join('/'));
     const code = failures[path.relative(root, directory)];
@@ -51,11 +51,11 @@ function watching(root: string, failures: Readonly<Record<string, string>> = {})
 }
 
 test('src, public and the folder settings are watched', (context) => {
-  const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'public/a.png': '', '.stacki/folders.json': '{}' });
+  const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'public/a.png': '', '.webstudio/folders.json': '{}' });
   context.onTestFinished(() => removeProject(built.root));
   const { handle, asked } = watching(built.root);
   context.onTestFinished(() => handle.close());
-  assert.deepEqual(asked.filter((entry) => !entry.startsWith('.stacki/apps')).slice(0, 3), ['src', 'public', '.stacki']);
+  assert.deepEqual(asked.filter((entry) => !entry.startsWith('.webstudio/apps')).slice(0, 3), ['src', 'public', '.webstudio']);
   assert.deepEqual(handle.degraded, []);
 });
 
@@ -107,10 +107,10 @@ test('a literal srcDir in astro.config is the folder that is watched', (context)
 
 // Every listener the watcher armed, by folder relative to the root ('' is the root), and what it sent.
 function listening(root: string, selfWrites: ReadonlySet<string> = new Set()) {
-  // A folder can be watched twice (`.stacki` for its settings and for its apps): every listener hears the event.
+  // A folder can be watched twice (`.webstudio` for its settings and for its apps): every listener hears the event.
   const listeners = new Map<string, ((event: string, filename: string) => void)[]>();
   const sent: { readonly channel: string; readonly payload: unknown }[] = [];
-  // eslint-disable-next-line stacki/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
+  // eslint-disable-next-line webstudio/no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
   const watch = ((directory: string, _options: unknown, listener: (event: string, filename: string) => void) => {
     const folder = path.relative(root, directory).split(path.sep).join('/');
     listeners.set(folder, [...(listeners.get(folder) ?? []), listener]);
@@ -146,7 +146,7 @@ function listening(root: string, selfWrites: ReadonlySet<string> = new Set()) {
   return { handle, fire, sent, announced };
 }
 
-test('a lint config at the root edited outside Stacki is announced by name; other root files are not', async (context) => {
+test('a lint config at the root edited outside Webstudio is announced by name; other root files are not', async (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', 'eslint.config.mjs': 'export default [];' });
   context.onTestFinished(() => removeProject(built.root));
   const { handle, fire, sent, announced } = listening(built.root);
@@ -162,23 +162,23 @@ test('a lint config at the root edited outside Stacki is announced by name; othe
 test('the app\u2019s own write of a lint config is not announced again', async (context) => {
   const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '' });
   context.onTestFinished(() => removeProject(built.root));
-  const { handle, fire, announced } = listening(built.root, new Set(['stylelint.stacki.json']));
+  const { handle, fire, announced } = listening(built.root, new Set(['stylelint.webstudio.json']));
   context.onTestFinished(() => handle.close());
-  fire('', 'stylelint.stacki.json');
+  fire('', 'stylelint.webstudio.json');
   fire('', 'package.json');
   assert.deepEqual(await announced(), ['package.json']);
 });
 
-test('.stacki/audits.json edited outside Stacki is announced by name; the app\u2019s own save is not', async (context) => {
-  const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', '.stacki/audits.json': '{}' });
+test('.webstudio/audits.json edited outside Webstudio is announced by name; the app\u2019s own save is not', async (context) => {
+  const built = buildProject({ 'package.json': '{}', 'src/pages/index.astro': '', '.webstudio/audits.json': '{}' });
   context.onTestFinished(() => removeProject(built.root));
   const outside = listening(built.root);
   context.onTestFinished(() => outside.handle.close());
-  outside.fire('.stacki', 'audits.json');
-  assert.deepEqual(await outside.announced(), ['.stacki/audits.json']);
-  const own = listening(built.root, new Set(['.stacki/audits.json']));
+  outside.fire('.webstudio', 'audits.json');
+  assert.deepEqual(await outside.announced(), ['.webstudio/audits.json']);
+  const own = listening(built.root, new Set(['.webstudio/audits.json']));
   context.onTestFinished(() => own.handle.close());
-  own.fire('.stacki', 'audits.json');
+  own.fire('.webstudio', 'audits.json');
   own.fire('', 'eslint.config.js');
   assert.deepEqual(await own.announced(), ['eslint.config.js'], 'only the outside edit is announced');
 });

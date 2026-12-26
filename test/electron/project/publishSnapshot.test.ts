@@ -11,7 +11,7 @@ import { createPublishSnapshot, publishTree } from '#dist/electron/project/publi
 setToolPathHome(homedir());
 
 test('snapshot excludes ignored files and detects concurrent edits', async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-test-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-test-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'node_modules'));
   await git(root, ['init', '--initial-branch=main']);

@@ -305,7 +305,7 @@ test('a paste holds at most imagesMax images and fetches no more than fetchesAtO
 });
 
 function project(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-paste-images-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-paste-images-'));
   fs.mkdirSync(path.join(root, 'src', 'assets'), { recursive: true });
   fs.mkdirSync(path.join(root, 'public'));
   return root;
@@ -346,7 +346,7 @@ test('raw HTML images go to public/; a folder that links out of the project take
   const root = project();
   const served = await projectPasteImageStore(root, 'served', () => undefined).save(['a.png'], PNG);
   assert.equal(served, 'public/a.png');
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-paste-outside-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-paste-outside-'));
   fs.rmSync(path.join(root, 'src/assets'), { recursive: true });
   fs.symlinkSync(outside, path.join(root, 'src/assets'), 'junction');
   await assert.rejects(projectPasteImageStore(root, 'optimized', () => undefined).save(['a.png'], PNG));

@@ -54,7 +54,7 @@ export interface CanvasTextTarget {
    */
   readonly literal?: true;
   /**
-   * What Enter types in this text, from its component's editing settings (.stacki/components.json): `line` a line
+   * What Enter types in this text, from its component's editing settings (.webstudio/components.json): `line` a line
    * break, `rich` a new paragraph. Absent: Enter finishes editing, as in a frame older than these settings.
    */
   readonly breaks?: CanvasTextBreaks;

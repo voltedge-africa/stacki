@@ -52,7 +52,7 @@ fs.renameSync(path.join(__dirname, 'pids.tmp'), path.join(__dirname, 'pids'));
 
 /** A program that blocks until released, and the ways to run it from a hook or a package script. */
 function blocker(context: TestContext, source = BLOCKER) {
-  const directory = longTemporaryFolder('stacki-stop-block-');
+  const directory = longTemporaryFolder('webstudio-stop-block-');
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const program = path.join(directory, 'block.cjs');
   fs.writeFileSync(program, source);
@@ -136,7 +136,7 @@ function isolated(
   options: ConstructorParameters<typeof DesktopPublisher>[1] = {},
   remove: (directory: string) => Promise<void> = PUBLISH_TEMPORARY_SEAMS.remove,
 ) {
-  const temporary = longTemporaryFolder('stacki-stop-temporary-');
+  const temporary = longTemporaryFolder('webstudio-stop-temporary-');
   context.onTestFinished(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const publisher = new DesktopPublisher({ ...PUBLISH_TEMPORARY_SEAMS, remove, temporaryRoot: () => temporary, log: () => undefined }, options);
   return { publisher, left: () => fs.readdirSync(temporary) };
@@ -359,7 +359,7 @@ test('stop during an after-publish script keeps the deploy and its record', asyn
   const stopped = { kind: 'stopped', ownCode: 'started', github: true, hosting: true, interrupted: 'afterScripts', handoff: 'script' };
   assert.deepEqual(await finished(publisher, site.root), stopped);
   await gone(processIds);
-  assert.equal(fs.existsSync(path.join(site.root, '.git', 'stacki-deployment.json')), true);
+  assert.equal(fs.existsSync(path.join(site.root, '.git', 'webstudio-deployment.json')), true);
 });
 
 // Its exit code confirms nothing: what it left running may be the upload. Stop ends it where it can reach it: macOS and

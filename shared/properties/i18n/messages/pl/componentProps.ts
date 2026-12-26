@@ -160,7 +160,7 @@ export const messages = {
   'componentProps.variants.booleanOptions': '{name} ma wartość true lub false: jego dwóch opcji nie można dodać, zmienić ani usunąć.',
   'componentProps.variants.cannotAttach':
     '{name} nie jest zadeklarowane we właściwościach wspólnych dla wszystkich opcji, więc nie można tu dodać reguł wariantów.',
-  'componentProps.variants.cannotGroup': 'Props nie jest zapisane jako typ, do którego Stacki może dodawać reguły wariantów.',
+  'componentProps.variants.cannotGroup': 'Props nie jest zapisane jako typ, do którego Webstudio może dodawać reguły wariantów.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Warunkowe',
   'componentProps.variants.duplicateOption': 'Opcja {value} już istnieje.',
@@ -173,7 +173,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Typ uruchomieniowy komponentu nie może tu przyjąć nowej właściwości.',
   'componentProps.variants.noType': '{name} nie ma typu do zezwolenia. Najpierw nadaj mu typ.',
   'componentProps.variants.notAllowedThere': '{name} nie jest dozwolone dla {value}.',
-  'componentProps.variants.optionInCode': 'Kod komponentu używa {value} w sposób, którego Stacki nie może zaktualizować. Zmień to w kodzie źródłowym.',
+  'componentProps.variants.optionInCode': 'Kod komponentu używa {value} w sposób, którego Webstudio nie może zaktualizować. Zmień to w kodzie źródłowym.',
   'componentProps.variants.optionPassed': '{file} przekazuje {value} jako {name}. Najpierw zmień tę instancję.',
   'componentProps.variants.optionsLimit': 'Właściwość może mieć co najwyżej {max} opcji.',
   'componentProps.variants.readOnly': 'Reguły wariantów sterowane przez {name} można zmienić tylko w kodzie źródłowym.',

@@ -209,11 +209,11 @@
 }
 /* Markdown the editor cannot model (a table, an HTML block, an MDX import), shown as
    its own source and written back as it is unless it is edited here. */
-.html-content pre.stacki-markdown-kept {
+.html-content pre.webstudio-markdown-kept {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-dim);
 }
-.html-content pre.stacki-markdown-kept::before {
+.html-content pre.webstudio-markdown-kept::before {
   content: 'Kept as written: Markdown the editor cannot show';
   display: block;
   margin-bottom: 6px;
@@ -247,7 +247,7 @@
   object-fit: contain;
 }
 /* A body's image still being found shimmers; one no project file answers to is a filled box holding its alt text. */
-.html-content img[data-stacki-image] {
+.html-content img[data-webstudio-image] {
   display: inline-block;
   min-width: 160px;
   min-height: 90px;
@@ -258,7 +258,7 @@
   font-size: 12px;
   vertical-align: bottom;
 }
-.html-content img[data-stacki-image='loading'] {
+.html-content img[data-webstudio-image='loading'] {
   animation: html-image-loading 1.2s ease-in-out infinite alternate;
 }
 @keyframes html-image-loading {
@@ -267,7 +267,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .html-content img[data-stacki-image='loading'],
+  .html-content img[data-webstudio-image='loading'],
   .html-content img[data-avb-paste-state='pending'] {
     animation: none;
   }
@@ -539,7 +539,7 @@ button.html-block-plus[aria-expanded='true']:not(:disabled) {
   pointer-events: auto;
 }
 /* A code block leaves its first line clear for the language picker in its corner. */
-.html-content pre:not(.stacki-markdown-kept) {
+.html-content pre:not(.webstudio-markdown-kept) {
   padding-top: 32px;
 }
 .rich-code-language {
@@ -558,7 +558,7 @@ button.html-block-plus[aria-expanded='true']:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
 }
 /* An HTML block is code while the caret is in it and its rendering while it is not; a press on the rendering edits it. */
-.html-content pre.stacki-markdown-html {
+.html-content pre.webstudio-markdown-html {
   padding-top: 10px;
 }
 .rich-html-preview {
@@ -610,7 +610,7 @@ button.html-block-plus[aria-expanded='true']:not(:disabled) {
 
 /* An MDX component block, while the caret is elsewhere: its name and a field per prop, in the props panel's look, drawn
    over its source (MdxComponentCard.tsx). One fill, the field's own tint on the panel, so it is never a card in a card. */
-.html-content pre.stacki-mdx-component {
+.html-content pre.webstudio-mdx-component {
   padding-top: 10px;
 }
 .rich-mdx-card {
@@ -655,7 +655,7 @@ button.html-block-plus[aria-expanded='true']:not(:disabled) {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);
 }
-.html-content pre.stacki-mdx-imports {
+.html-content pre.webstudio-mdx-imports {
   padding-top: 10px;
 }
 .rich-mdx-card-head {
@@ -697,14 +697,14 @@ button.html-block-plus[aria-expanded='true']:not(:disabled) {
   color: var(--text-faint);
 }
 /* An MDX expression in text: its code, colored, on a quiet chip. */
-.html-content .stacki-mdx-expression,
-.html-content .stacki-mdx-inline {
+.html-content .webstudio-mdx-expression,
+.html-content .webstudio-mdx-inline {
   padding: 1px 4px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
   font: 0.9em/1.4 var(--mono);
 }
 /* An inline component opens its props on a press. */
-.html-content .stacki-mdx-inline {
+.html-content .webstudio-mdx-inline {
   cursor: pointer;
 }

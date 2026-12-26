@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} 不是訂閱源。',
   'cmsFeed.pageWithoutFeed': '該頁面沒有指明訂閱源。請改為貼上訂閱源本身的網址。',
   'cmsFeed.problem.badCharacter': '此訂閱源含有訂閱源中不允許的字元（第 {line} 行，第 {column} 欄）。',
-  'cmsFeed.problem.declarations': '此訂閱源宣告了自己的實體，基於安全考量 Stacki 不會讀取。',
+  'cmsFeed.problem.declarations': '此訂閱源宣告了自己的實體，基於安全考量 Webstudio 不會讀取。',
   'cmsFeed.problem.malformed': '此訂閱源的標記有錯誤（第 {line} 行，第 {column} 欄）。',
   'cmsFeed.problem.notFeed': '該連結開啟的是一個檔案，但不是 RSS 或 Atom 訂閱源。',
   'cmsFeed.problem.notUtf8': '此訂閱源不是有效的 UTF-8 文字。',

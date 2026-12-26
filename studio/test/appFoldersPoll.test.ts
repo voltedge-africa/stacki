@@ -1,4 +1,4 @@
-// Goal: Studio's editor, which polls `.stacki/apps/` stamps in place of a file
+// Goal: Studio's editor, which polls `.webstudio/apps/` stamps in place of a file
 // watcher, announces a change only once the folder settled, as Desktop's watcher
 // does: an agent writing an app across several polls makes one notice naming
 // every folder that moved, never one per poll mid-write, and a folder that moved

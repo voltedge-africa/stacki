@@ -255,19 +255,19 @@ test('a line break inside a quoted word is data, but a server cannot hold it', (
 });
 
 test('the parser never evaluates: the environment and globals stay out of the result', () => {
-  process.env['STACKI_PASTE_PROBE'] = 'leaked';
-  const value = parsed('claude mcp add a -e K=$STACKI_PASTE_PROBE -e J=${STACKI_PASTE_PROBE} -- x $STACKI_PASTE_PROBE');
+  process.env['WEBSTUDIO_PASTE_PROBE'] = 'leaked';
+  const value = parsed('claude mcp add a -e K=$WEBSTUDIO_PASTE_PROBE -e J=${WEBSTUDIO_PASTE_PROBE} -- x $WEBSTUDIO_PASTE_PROBE');
   assert.deepEqual(value.config, {
     transport: 'stdio',
     command: 'x',
-    args: ['$STACKI_PASTE_PROBE'],
+    args: ['$WEBSTUDIO_PASTE_PROBE'],
     env: [
-      { name: 'K', value: '$STACKI_PASTE_PROBE' },
-      { name: 'J', value: '${STACKI_PASTE_PROBE}' },
+      { name: 'K', value: '$WEBSTUDIO_PASTE_PROBE' },
+      { name: 'J', value: '${WEBSTUDIO_PASTE_PROBE}' },
     ],
   });
   assert.ok(!JSON.stringify(value).includes('leaked'));
-  delete process.env['STACKI_PASTE_PROBE'];
+  delete process.env['WEBSTUDIO_PASTE_PROBE'];
 });
 
 test('bounds: a pasted line is bounded, since it comes from outside the project', () => {

@@ -14,7 +14,7 @@ const REGRESSIONS: readonly { readonly id: string; readonly job: string; readonl
   {
     id: 'windows-ebusy-rmdir',
     job: 'build-windows',
-    hit: "Error: EBUSY: resource busy or locked, rmdir 'D:\\a\\stacki\\studio\\.studio\\demo'\n",
+    hit: "Error: EBUSY: resource busy or locked, rmdir 'D:\\a\\webstudio\\studio\\.studio\\demo'\n",
     miss: "Error: EBUSY: resource busy or locked, open 'D:\\a\\file'\n",
   },
   {
@@ -33,7 +33,7 @@ const REGRESSIONS: readonly { readonly id: string; readonly job: string; readonl
     id: 'apt-archive-fetch',
     job: 'build-linux',
     hit: 'E: Failed to fetch http://azure.archive.ubuntu.com/ubuntu/pool/main/x.deb  404  Not Found [IP: 1.2.3.4 80]\n',
-    miss: 'E: Unable to locate package stacki\n',
+    miss: 'E: Unable to locate package webstudio\n',
   },
   {
     id: 'runner-lost',

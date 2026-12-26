@@ -2,7 +2,7 @@
 // paths. One field searches the repositories of the account signed in for
 // publishing (the publish flow's own account and sign-in, never a new one) and
 // takes a pasted public repository (owner/repo or a github.com address) as well;
-// repositories tagged with the `stacki-app` topic are listed first. Then the
+// repositories tagged with the `webstudio-app` topic are listed first. Then the
 // chosen repository's releases (newest first, pre-releases marked), then the app
 // bundle among the release's assets: the one `.zip` when there is one, or a
 // choice. "Check release" downloads and checks the bundle and shows its icon,
@@ -34,7 +34,7 @@ import { AppsIcon, ClockIcon, GitHubIcon, RefreshIcon, SearchIcon, WarningTriang
 import { CodeInline } from '../../ui/CodeBlock';
 import { useScrollEdges } from '../../ui/useScrollEdges';
 import { AppTile } from './AppTile';
-import { chooserPickables, chooserRows, hasStackiApps, moveChooserActive, type ChooserPickable, type ChooserRow } from './repositoryChooser';
+import { chooserPickables, chooserRows, hasWebstudioApps, moveChooserActive, type ChooserPickable, type ChooserRow } from './repositoryChooser';
 
 export type Load<T> =
   | { readonly kind: 'idle' }
@@ -59,8 +59,8 @@ interface Pick {
   readonly account: string | undefined;
 }
 
-/** Where the docs say how to add the `stacki-app` topic to a repository. */
-export const STACKI_APP_TOPIC_HELP_URL = 'https://stacki.build/docs/apps#publishing-through-github-releases';
+/** Where the docs say how to add the `webstudio-app` topic to a repository. */
+export const WEBSTUDIO_APP_TOPIC_HELP_URL = 'https://stacki.build/docs/apps#publishing-through-github-releases';
 
 /** "3 days ago", "yesterday": how long since an ISO time, for the lists, in the language on screen. */
 export function sinceLabel(iso: string, nowMs: number, formatRelativeTime: Formatters['formatRelativeTime']): string {
@@ -399,18 +399,18 @@ export function ChooserListState(props: { readonly list: ChooserList }) {
   const translateDescribed = useTranslateDescribed();
   switch (list.kind) {
     case 'ready':
-      return hasStackiApps(list.repositories) ? undefined : (
+      return hasWebstudioApps(list.repositories) ? undefined : (
         <ChooserEmpty
           icon={<AppsIcon size={20} />}
           title={translate('apps.connect.noApps', { account: list.account })}
           action={
-            <a className="apps-connect-empty-link" href={STACKI_APP_TOPIC_HELP_URL} target="_blank" rel="noreferrer">
+            <a className="apps-connect-empty-link" href={WEBSTUDIO_APP_TOPIC_HELP_URL} target="_blank" rel="noreferrer">
               {translate('apps.connect.howToAdd')}
             </a>
           }
           hint={translate('apps.connect.orPaste')}
         >
-          {translateRich('apps.connect.addTopic', { topic: <CodeInline text="stacki-app" /> })}
+          {translateRich('apps.connect.addTopic', { topic: <CodeInline text="webstudio-app" /> })}
         </ChooserEmpty>
       );
     case 'loading':

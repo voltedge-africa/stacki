@@ -251,14 +251,14 @@ export function dataPathSegments(path: string): Result<readonly string[], string
   const segments = path.split('.');
   assert(segments.length > 0, 'dataPathSegments: a non-empty path has a step');
   const wrong = segments.find((segment) => !/^[A-Za-z_$][\w$-]*$/.test(segment));
-  return wrong === undefined ? ok(segments) : err(`“${wrong}” is not a field name Stacki can read.`);
+  return wrong === undefined ? ok(segments) : err(`“${wrong}” is not a field name Webstudio can read.`);
 }
 
 // Query parameters that carry a credential. A URL is written into the page's
 // source, so one of these would publish the credential with the site.
 const SECRET_PARAMETER = /key|token|secret|password|passwd|auth|signature|credential/i;
 
-/** An address Stacki may fetch and write into a page, or why it may not. */
+/** An address Webstudio may fetch and write into a page, or why it may not. */
 export function parseSourceURL(input: string): Result<string, string> {
   const address = input.trim();
   if (address.length === 0) {

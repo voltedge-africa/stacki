@@ -3,7 +3,7 @@
 // actions), then a column of CMS fields — one per frontmatter key, then the body
 // in the CMS's rich text field. The form itself comes from the app layer
 // (`Form`), because the CMS field components belong to the CMS feature and a
-// feature does not reach into another (eslint `stacki/source-layers`).
+// feature does not reach into another (eslint `webstudio/source-layers`).
 //
 // Fidelity is the editor's own (markdownBlocks.ts, markdownWrite.ts): every block
 // the person did not touch is written back byte for byte, so opening a file and

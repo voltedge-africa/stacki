@@ -18,7 +18,7 @@ import { adapterEnvironment } from '#dist/electron/handlers/ai/agentHost.js';
 const posix = { skip: process.platform === 'win32' };
 
 function fakeShell(context: { onTestFinished: (run: () => void) => void }, startup: string, run = 'eval "$2"') {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-login-shell-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-login-shell-'));
   context.onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
   const log = path.join(home, 'started');
   fs.writeFileSync(path.join(home, '.fakerc'), `${startup}\n`);
@@ -43,7 +43,7 @@ const claudeOf = (base: Readonly<Record<string, string>>) => ({ ...base, ANTHROP
 
 const STARTUP = [
   "echo 'Welcome! ANTHROPIC_API_KEY=not-this-one'",
-  "printf '__STACKI_guess__ANTHROPIC_AUTH_TOKEN=nor-this\\000__STACKI_guess__\\n'",
+  "printf '__WEBSTUDIO_guess__ANTHROPIC_AUTH_TOKEN=nor-this\\000__WEBSTUDIO_guess__\\n'",
   "echo 'a warning' >&2",
   "export ANTHROPIC_API_KEY='fake-claude-key'",
   'export ANTHROPIC_CUSTOM_HEADERS="X-One: 1\nX-Two: a=b"',
@@ -99,7 +99,7 @@ test('nothing that changes how Claude is billed is taken, whatever the startup f
 });
 
 test('the parser keeps listed names between the two marks and nothing else', () => {
-  const mark = '__STACKI_0123456789abcdef__';
+  const mark = '__WEBSTUDIO_0123456789abcdef__';
   const block = ['CLAUDE_CODE_OAUTH_TOKEN=a=b', 'HOME=/h', 'NODE_OPTIONS=--require /x', 'CODEX_HOME=', '=odd', 'junk', ''].join('\0');
   assert.deepEqual([...(parseShellEnvironment(`noise${mark}${block}${mark}more`, mark) ?? [])], [['CLAUDE_CODE_OAUTH_TOKEN', 'a=b']]);
   assert.equal(parseShellEnvironment(`${mark}CLAUDE_CODE_OAUTH_TOKEN=a\0`, mark), undefined, 'a block that never closed');

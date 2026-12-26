@@ -38,7 +38,7 @@ test('only a change confined to styles is style-only', () => {
   assert.ok(isStyleOnlyChange(PAGE, page('0px'), page('12px')));
   assert.equal(isStyleOnlyChange(PAGE, page('0px'), page('0px', 'Changed')), false, 'Markup needs a rendering');
   assert.ok(isStyleOnlyChange(SITE, 'a{}', 'b{}'), 'A stylesheet is styles alone');
-  assert.equal(isStyleOnlyChange('.stacki/components.json', '{}', '{"a":1}'), false, 'Settings are not styles');
+  assert.equal(isStyleOnlyChange('.webstudio/components.json', '{}', '{"a":1}'), false, 'Settings are not styles');
 });
 
 test('a scrub on one rule sends that section alone, once per frame, and never renders', () => {

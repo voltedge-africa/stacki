@@ -30,7 +30,7 @@ function defaultAppFolder(): string {
   const manifest: unknown = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const version: unknown = typeof manifest === 'object' && manifest !== null ? Reflect.get(manifest, 'version') : undefined;
   assert.ok(typeof version === 'string', 'package.json names a version');
-  return path.join(root, 'release', 'desktop', `stacki-${version}-${process.platform}-${process.arch}`);
+  return path.join(root, 'release', 'desktop', `webstudio-${version}-${process.platform}-${process.arch}`);
 }
 
 /** A port nothing listens on now, for the webview's inspector. */
@@ -65,7 +65,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({ options: { app: { type: 'string' }, display: { type: 'string', default: 'private' } } });
   const startedAtMs = performance.now();
   const app = requireAppFolder(values.app ?? defaultAppFolder());
-  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-apps-'));
+  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-shell-apps-'));
   let display: PrivateDisplay | undefined = undefined;
   let running: RunningApp | undefined = undefined;
   let page: InspectedPage | undefined = undefined;

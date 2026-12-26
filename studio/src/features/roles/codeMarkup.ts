@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // Where an Astro page holds code, read with Astro's own compiler so this sees what the preview server will run:
 // the frontmatter, every `{…}` expression with the callback names in scope around it, every attribute expression,
 // and the browser code an attribute or a `<script>` carries. An MDX file is read for the same things (codeGuard.ts).

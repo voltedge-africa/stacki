@@ -3,7 +3,7 @@
 // restart forgets it, which only loosens a limit for a moment. The map has a ceiling, and an attacker who fills it with
 // distinct keys only makes the limiter start over, never grow.
 // The key is the connecting address Cloudflare sets (`CF-Connecting-IP`); a client cannot choose it at the edge.
-import { assert } from '../../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../../vendor/webstudio/shared/core/assert';
 
 export const RATE_LIMITS = {
   /** Sign-in starts and callbacks per address per window. A person needs a handful; a script needs more. */

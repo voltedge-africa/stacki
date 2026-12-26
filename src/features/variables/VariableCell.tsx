@@ -37,7 +37,7 @@ let closeOpenCurve: (() => void) | undefined;
 // The sheet reports a refused write itself (a toast, then a reload from the
 // file); what reaches here is a write that could not be attempted at all.
 function reportSaveFailure(error: unknown): void {
-  console.error('[stacki] variable save failed:', error);
+  console.error('[webstudio] variable save failed:', error);
   reportFailureToast(error);
 }
 

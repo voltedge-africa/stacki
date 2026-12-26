@@ -23,7 +23,7 @@ export const PREVIEW_SNAPSHOT_LIMITS = {
 
 /**
  * The order a page tries to render a component in; the first that renders wins. `authored` is the project's insertion
- * recipe (.stacki/components.json): the preview shows what inserting the component writes. `instance` is the first
+ * recipe (.webstudio/components.json): the preview shows what inserting the component writes. `instance` is the first
  * real use on a page, when there is no recipe. `defaults` is the component with nothing set, so its own prop defaults
  * draw it. Each is given the required props nothing else gives, sampled (a collection entry is the project's own).
  * The `sample` attempts are the ones "Try with sample data" draws.
@@ -70,7 +70,7 @@ export interface SnapshotKeyParts {
   readonly source: string;
   /** The sources of the files it imports (components, types, data), in a stable order. */
   readonly dependencies: readonly string[];
-  /** The project's global styles and page context: what `virtual:stacki-component-preview-context` carries. */
+  /** The project's global styles and page context: what `virtual:webstudio-component-preview-context` carries. */
   readonly styles: string;
   /** The insertion recipe and the instance the preview samples, serialised. */
   readonly inputs: string;

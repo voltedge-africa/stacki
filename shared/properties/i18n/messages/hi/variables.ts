@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'यह हेडिंग नाम का उपसर्ग है, CSS कमेंट नहीं।',
   'variables.error.rename': 'इसका नाम बदला नहीं जा सका।',
   'variables.error.renamedTwice': '{name} का नाम एक ही बार में दो बार बदला जा रहा है।',
-  'variables.error.restart': 'इसका उपयोग करने से पहले Stacki को रीस्टार्ट करना होगा।',
+  'variables.error.restart': 'इसका उपयोग करने से पहले Webstudio को रीस्टार्ट करना होगा।',
   'variables.error.restoreRename': 'नाम बदलना वापस नहीं किया जा सका।',
   'variables.error.restoreStylesheet': 'वह स्टाइलशीट वापस नहीं लाई जा सकी।',
   'variables.error.ruleGone': '{selector} अब {file} में नहीं है।',

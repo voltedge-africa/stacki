@@ -20,7 +20,7 @@ import { identifierMentionSource } from '../../shared/page/identifierMention';
 
 // Source files, and the folders that hold none of the project's own.
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|mts)$/;
-const SKIPPED = new Set(['node_modules', 'dist', '.astro', '.git', '.stacki', 'public']);
+const SKIPPED = new Set(['node_modules', 'dist', '.astro', '.git', '.webstudio', 'public']);
 
 /** Collection names in the order the Studio's structure names them. */
 export function sanityStructureOrder(projectRoot: string, types: readonly string[]): string[] {

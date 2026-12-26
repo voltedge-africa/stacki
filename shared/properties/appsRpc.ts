@@ -1,5 +1,5 @@
-// The Stacki Apps RPC: what an app's sandboxed frame may say to Stacki, and what
-// Stacki says back (docs/apps.md, "API reference"). Every message is a plain
+// The Webstudio Apps RPC: what an app's sandboxed frame may say to Webstudio, and what
+// Webstudio says back (docs/apps.md, "API reference"). Every message is a plain
 // structured-clone object; this module parses each one at the boundary, names
 // every method and event an app may use, and bounds every list, string and
 // overlay description. Desktop and Studio host the same protocol, so an app sees
@@ -80,7 +80,7 @@ export const APP_RPC_LIMITS = {
   indexBytesReadMax: 32 * 1024 * 1024,
   /** Matches `page.findByAttribute` answers with at most, and its default `limit`. */
   attributeMatchesMax: 500,
-  /** A durable node key (`node.key`): `k` and 12 lowercase letters or digits as Stacki mints them. */
+  /** A durable node key (`node.key`): `k` and 12 lowercase letters or digits as Webstudio mints them. */
   nodeKeyCharsMax: 32,
   /**
    * Layers one canvas click names (`layers`), and steps one node ref holds: each is a component
@@ -119,9 +119,9 @@ export const APP_RPC_LIMITS = {
   insertAttributesMax: 32,
   /** A canvas coordinate, in CSS pixels. */
   coordinatePxMax: 1_000_000,
-  /** How long Stacki waits on an override: a person is choosing in the app's picker. Past it, Stacki's own picker opens. */
+  /** How long Webstudio waits on an override: a person is choosing in the app's picker. Past it, Webstudio's own picker opens. */
   overrideTimeoutMs: 5 * 60_000,
-  /** Override requests one app may have unanswered at once; past it, Stacki's own picker answers. */
+  /** Override requests one app may have unanswered at once; past it, Webstudio's own picker answers. */
   overrideCallsMax: 4,
   /** Registrations one override point may queue: one per app frame at most (appsRuntime.ts FRAMES_MAX). */
   overrideQueueMax: 64,
@@ -192,7 +192,7 @@ export const APP_CHANGE_SOURCES = ['page', 'styles', 'cms', 'assets', 'files'] a
 export type AppChangeSource = (typeof APP_CHANGE_SOURCES)[number];
 
 /**
- * The Stacki actions an app may answer instead of Stacki's own UI while it runs
+ * The Webstudio actions an app may answer instead of Webstudio's own UI while it runs
  * (docs/apps.md, "Overrides"). `assets.pick` is every "Choose image…" button;
  * `cms.bind` is the data picker a field's dot and a loop's Source open.
  */
@@ -219,14 +219,14 @@ export interface AppOverrideContexts {
     readonly purpose: 'field' | 'loop-source';
     /** The path bound now, when there is one. */
     readonly current: string | undefined;
-    /** The paths Stacki's own picker offers, breadth first, up to APP_RPC_LIMITS.overridePathsMax. */
+    /** The paths Webstudio's own picker offers, breadth first, up to APP_RPC_LIMITS.overridePathsMax. */
     readonly paths: readonly string[];
     /** The selected element: the one the Settings and Properties panels edit. */
     readonly selection: string | undefined;
   };
 }
 
-/** Stacki opens its own picker, or nothing happens. */
+/** Webstudio opens its own picker, or nothing happens. */
 export type AppOverrideFallback = { readonly kind: 'default' } | { readonly kind: 'cancel' };
 
 /** What an app may answer at each point. */
@@ -235,12 +235,12 @@ export interface AppOverrideResults {
   readonly 'cms.bind': { readonly kind: 'picked'; readonly path: string } | AppOverrideFallback;
 }
 
-/** A request at one point, as Stacki asks it. */
+/** A request at one point, as Webstudio asks it. */
 export type AppOverrideRequest = { readonly [P in AppOverridePoint]: { readonly point: P; readonly context: AppOverrideContexts[P] } }[AppOverridePoint];
 /** An answer at one point. */
 export type AppOverrideAnswer = { readonly [P in AppOverridePoint]: { readonly point: P; readonly result: AppOverrideResults[P] } }[AppOverridePoint];
 
-/** The answer that opens Stacki's own picker, at any point. */
+/** The answer that opens Webstudio's own picker, at any point. */
 export function defaultAnswer(point: AppOverridePoint): AppOverrideAnswer {
   return fallbackAnswer(point, { kind: 'default' });
 }
@@ -583,7 +583,7 @@ export type AppCanvasCursorRequest = AppCanvasCursorName | { readonly image: str
 
 /**
  * The cursor the canvas shows while an app captures its clicks: a named one, or
- * the app's image after Stacki read it from the bundle and checked it, as a data
+ * the app's image after Webstudio read it from the bundle and checked it, as a data
  * URL (src/features/apps/appCursorImage.ts).
  */
 export type AppCanvasCursor = AppCanvasCursorName | { readonly url: string; readonly hotspot: AppCursorHotspot };
@@ -752,7 +752,7 @@ export type AppOverlayItem =
       readonly label: string | undefined;
       readonly dashed: boolean;
       readonly interactive: boolean;
-      /** Whether pressing and moving it sends `overlay.drag`; Stacki does not move it, the app redraws it. */
+      /** Whether pressing and moving it sends `overlay.drag`; Webstudio does not move it, the app redraws it. */
       readonly draggable: boolean;
     }
   | {
@@ -917,7 +917,7 @@ export const APP_METHODS = {
   'history.undo': { params: nothing },
   'history.redo': { params: nothing },
   /**
-   * Opens one undo step for the app (`stacki.history.step`, docs/apps.md "Undo steps"): every file
+   * Opens one undo step for the app (`webstudio.history.step`, docs/apps.md "Undo steps"): every file
    * change and project-scope storage write until `history.end` is one step, and all of it or none
    * of it stays. The SDK's `history.step` sends both; an app calls them directly only without it.
    */
@@ -984,7 +984,7 @@ export const APP_METHODS = {
   'storage.keys': { params: (input: unknown) => ({ scope: parseAppStorageScope(input === undefined ? undefined : record(input)['scope']) }) },
   /**
    * Project files (shared/properties/appFiles.ts): paths are checked here for what holds for every app,
-   * and again with the app's id (its own folder in .stacki/apps/) before the host's store runs.
+   * and again with the app's id (its own folder in .webstudio/apps/) before the host's store runs.
    */
   'files.list': { params: (input: unknown) => ({ dir: parseFilePathShape(input === undefined ? '' : (record(input)['dir'] ?? ''), { allowRoot: true }) }) },
   'files.read': { params: (input: unknown) => ({ path: parseFilePathShape(record(input)['path'], { allowRoot: false }) }) },
@@ -1017,7 +1017,7 @@ export const APP_METHODS = {
   'auth.status': { params: nothing },
   /** A request the host makes to a declared host (shared/properties/appNet.ts), signed with a sign-in when `auth` names one. */
   'net.fetch': { params: parseAppNetRequest },
-  /** A body on its way, a chunk at a time, either way; `stacki.net` does it for the app. */
+  /** A body on its way, a chunk at a time, either way; `webstudio.net` does it for the app. */
   'net.upload': { params: parseAppNetUpload },
   'net.read': { params: parseAppNetRead },
   'net.cancel': { params: parseAppNetCancel },
@@ -1065,7 +1065,7 @@ export interface AppEventData {
   readonly 'panels.change': { readonly left: AppLeftPanel | undefined; readonly right: AppRightPanel };
   readonly 'page.change': { readonly path: string | undefined };
   /**
-   * Something under `source` changed. `paths` names the project files when Stacki
+   * Something under `source` changed. `paths` names the project files when Webstudio
    * knows them and they are at most APP_RPC_LIMITS.changePathsMax; absent means
    * unknown or many. `origin` is `self` for the change this app's own edit made.
    */
@@ -1076,9 +1076,9 @@ export interface AppEventData {
   readonly 'shortcut.press': { readonly shortcut: string };
   /** One of the app's commands ran: its shortcut, the palette, or another app's frame forwarding the key. */
   readonly 'command.run': { readonly id: string; readonly panel: string | undefined; readonly shortcut: AppReservedShortcut | undefined };
-  /** Stacki asks the app that owns a point to answer it; reply with `overrides.resolve`. */
+  /** Webstudio asks the app that owns a point to answer it; reply with `overrides.resolve`. */
   readonly 'override.request': { readonly call: number } & AppOverrideRequest;
-  /** Stacki stopped waiting (the time limit, or the person closed the field): close the app's picker. */
+  /** Webstudio stopped waiting (the time limit, or the person closed the field): close the app's picker. */
   readonly 'override.cancel': { readonly call: number };
   /** A custom frame closed, with what it closed with. */
   readonly 'frame.close': { readonly frameId: string; readonly result: string | undefined };
@@ -1142,15 +1142,15 @@ export interface AppRequest {
 export type AppErrorCode = 'bad-request' | 'unsupported-version' | 'unknown-method' | 'role-denied' | 'bad-params' | 'busy' | 'failed';
 
 export type AppHostMessage =
-  | { readonly stacki: 'host'; readonly v: 1; readonly id: number; readonly ok: true; readonly value: unknown }
+  | { readonly webstudio: 'host'; readonly v: 1; readonly id: number; readonly ok: true; readonly value: unknown }
   | {
-      readonly stacki: 'host';
+      readonly webstudio: 'host';
       readonly v: 1;
       readonly id: number;
       readonly ok: false;
       readonly error: { readonly code: AppErrorCode; readonly message: string };
     }
-  | { readonly stacki: 'host'; readonly v: 1; readonly event: AppEventName; readonly data: unknown };
+  | { readonly webstudio: 'host'; readonly v: 1; readonly event: AppEventName; readonly data: unknown };
 
 /**
  * Reads a message from an app frame. Undefined when it is not an app message at
@@ -1162,7 +1162,7 @@ export function parseAppRequest(input: unknown): AppRequest | undefined {
     return undefined;
   }
   const value = record(input);
-  if (value['stacki'] !== 'app') {
+  if (value['webstudio'] !== 'app') {
     return undefined;
   }
   const id = value['id'];
@@ -1184,7 +1184,7 @@ export class UnsupportedVersionError extends Error {
   public readonly requestId: number;
 
   public constructor(requestId: number) {
-    super(`This Stacki speaks app API version ${APP_API_VERSION}`);
+    super(`This Webstudio speaks app API version ${APP_API_VERSION}`);
     this.requestId = requestId;
   }
 }
@@ -1200,18 +1200,18 @@ export function requestIdOf(input: unknown): number | undefined {
 
 export function okMessage(id: number, value: unknown): AppHostMessage {
   assert(id > 0, 'A response answers a request id');
-  return { stacki: 'host', v: 1, id, ok: true, value };
+  return { webstudio: 'host', v: 1, id, ok: true, value };
 }
 
 export function errorMessage(id: number, code: AppErrorCode, message: string): AppHostMessage {
   assert(id > 0, 'A response answers a request id');
   assert(message.length > 0, 'An error says why');
-  return { stacki: 'host', v: 1, id, ok: false, error: { code, message: message.slice(0, 500) } };
+  return { webstudio: 'host', v: 1, id, ok: false, error: { code, message: message.slice(0, 500) } };
 }
 
 export function eventMessage<E extends AppEventName>(event: E, data: AppEventData[E]): AppHostMessage {
   assert(isAppEvent(event), 'An event message names a known event');
-  return { stacki: 'host', v: 1, event, data };
+  return { webstudio: 'host', v: 1, event, data };
 }
 
 // ---------------------------------------------------------------------------
@@ -1737,7 +1737,7 @@ function parseEventList(input: unknown): { readonly events: readonly AppEventNam
 
 function parseCall(input: unknown): number {
   if (typeof input !== 'number' || !Number.isSafeInteger(input) || input <= 0) {
-    throw new Error('call is the positive id Stacki sent with the request');
+    throw new Error('call is the positive id Webstudio sent with the request');
   }
   return input;
 }

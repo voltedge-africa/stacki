@@ -3,7 +3,7 @@
 //
 //   bun run serve -- [project-folder] [--port=<n>] [--user-data=<folder>] [--secret-key=file] [--shell]
 //
-// What the command line leaves unsaid comes from the settings file, `stacki.toml` in the user data folder
+// What the command line leaves unsaid comes from the settings file, `webstudio.toml` in the user data folder
 // (desktop/bridge/settingsFile.ts): the port, the project, and for a server with no window the address it listens on
 // and the name other computers open it by.
 //
@@ -13,7 +13,7 @@
 // (http/localAccess.ts). It listens on loopback only, unless the settings file names another address.
 //
 // For the desktop shell (desktop/README.md, "What the server must do") it also prints one line of JSON once it
-// answers, `{"type":"stacki-ready","url":…,"handOffToken":…}`, takes a later launch's folder or link at
+// answers, `{"type":"webstudio-ready","url":…,"handOffToken":…}`, takes a later launch's folder or link at
 // POST /shell/open, keeps to one port from launch to launch, and stops in order on SIGTERM and SIGINT with
 // everything it started. With `--shell` it is the desktop app's server: the launcher (desktop/launcher) starts it,
 // writes the window's address on its standard input, and the window and the server then end together
@@ -32,7 +32,7 @@ import { formatFirstFrameLine, formatReadyLine } from '../desktop/bridge/launchP
 import { defaultDataFolder } from '../desktop/bridge/appFolder';
 import { OPERATING_SYSTEM } from '../desktop/bridge/operatingSystem';
 import { referenceTo } from '../desktop/bridge/processes';
-import { ensureClientKey, isLoopbackHost, readSettings, type StackiSettings } from '../desktop/bridge/settingsFile';
+import { ensureClientKey, isLoopbackHost, readSettings, type WebstudioSettings } from '../desktop/bridge/settingsFile';
 import { forgetAllocatorVariables } from '../desktop/bridge/serverAllocator';
 import { isBrowserLink } from './app/windowSecurity';
 import { createAppServices, type AppServices } from './core/appServices';
@@ -81,7 +81,7 @@ function parseArguments(argv: readonly string[]): Arguments {
   let userData: string | undefined = undefined;
   // The environment says it too, for a server whose command line is not the caller's to write: the desktop app's is
   // in its manifest, and a measurement or a suite must not write to the person's keyring.
-  let secretKey: Arguments['secretKey'] = process.env['STACKI_SECRET_KEY'] === 'file' ? 'file' : 'keyring';
+  let secretKey: Arguments['secretKey'] = process.env['WEBSTUDIO_SECRET_KEY'] === 'file' ? 'file' : 'keyring';
   let window: Arguments['window'] = 'none';
   let appFolder: string | undefined = undefined;
   for (const argument of argv) {
@@ -111,7 +111,7 @@ function parseArguments(argv: readonly string[]): Arguments {
   return { folder, port, userData, secretKey, window, appFolder };
 }
 
-/** A server to start: what the command line says, and the seams a suite starts the same server through (test/helpers/stacki.ts). */
+/** A server to start: what the command line says, and the seams a suite starts the same server through (test/helpers/webstudio.ts). */
 export interface ServeOptions {
   readonly folder: string | undefined;
   /** 0: any free port. */
@@ -419,7 +419,7 @@ async function serve(argv: readonly string[]): Promise<void> {
     onFirstFrame: () => process.stdout.write(formatFirstFrameLine()),
   });
   const { server, link, close } = served;
-  // With no window there is no launcher and so no lock file: this is how `stacki connect` finds the server and proves
+  // With no window there is no launcher and so no lock file: this is how `webstudio connect` finds the server and proves
   // itself to it (desktop/launcher/connect.mts). The window's server is found by the lock file its launcher keeps.
   const userData = served.platform.paths.userData();
   // Asked on loopback, which a server on every address answers too: the record is this computer's own way in.
@@ -454,7 +454,7 @@ async function serve(argv: readonly string[]): Promise<void> {
   shell?.start();
   if (process.stdout.isTTY) {
     console.log(
-      `\n  Stacki is serving${folder === undefined ? '' : ` ${folder}`}.\n  Open this link in a browser${publicName === undefined ? ' on this computer' : ''} (it works once):\n\n    ${link()}\n\n  For another browser: stacki connect\n`,
+      `\n  Webstudio is serving${folder === undefined ? '' : ` ${folder}`}.\n  Open this link in a browser${publicName === undefined ? ' on this computer' : ''} (it works once):\n\n    ${link()}\n\n  For another browser: webstudio connect\n`,
     );
   }
 }
@@ -463,7 +463,7 @@ async function serve(argv: readonly string[]): Promise<void> {
  * The name other computers open this server by: the one the settings give, else the one address it listens on or this
  * computer's name. Undefined for a server on loopback with no name: it is this computer's alone.
  */
-function publicNameOf(settings: StackiSettings): string | undefined {
+function publicNameOf(settings: WebstudioSettings): string | undefined {
   if (settings.name !== undefined) {
     return settings.name;
   }
@@ -482,7 +482,7 @@ function openAtStart(services: AppServices, folder: string): void {
   }
 }
 
-/** A later launch's request. Whatever it asks, the person started Stacki: its window comes to the front (a tab cannot). */
+/** A later launch's request. Whatever it asks, the person started Webstudio: its window comes to the front (a tab cannot). */
 function takeHandOff(services: AppServices, request: HandOff, page: PlatformPage): void {
   page.bringForward();
   if (request.kind === 'folder') {

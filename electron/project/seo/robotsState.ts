@@ -28,7 +28,7 @@ export interface RobotsDescription {
   readonly setups: readonly SeoSetup[];
   /** Project files the code view may show, the active source first. */
   readonly codeFiles: readonly string[];
-  /** The file a visual change writes: a plain robots.txt, or an endpoint whose code Stacki can edit. */
+  /** The file a visual change writes: a plain robots.txt, or an endpoint whose code Webstudio can edit. */
   readonly dataFile: string | undefined;
   /** The file a visual change writes is code (a recognised endpoint): writing it needs code permission. */
   readonly dataIsCode: boolean;

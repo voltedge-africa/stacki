@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Je pagina’s verschijnen hier zodra de build klaar is.',
   'sitemapPanel.empty.buildingTitle': 'Je sitemap wordt gebouwd',
   'sitemapPanel.empty.desktop': 'Je sitemap wordt gemaakt wanneer je site wordt gebouwd.',
-  'sitemapPanel.empty.desktopNote': 'Bouwen in Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Bouwen in Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'Je sitemap verschijnt zodra je site is gebouwd of de preview draait.',
   'sitemapPanel.empty.preview': 'Je eigen code maakt deze sitemap. Start de preview om hem te zien.',
   'sitemapPanel.empty.title': 'Nog geen sitemap',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': '{name} bekijken',
   'sitemapPanel.help.current': 'Actueel: deze build komt overeen met je pagina’s en instellingen van nu.',
   'sitemapPanel.help.desktop':
-    'Bouwen gebeurt op je computer en is dus beschikbaar in Stacki Desktop. Open dit project daar om het te bouwen en de sitemap te zien.',
+    'Bouwen gebeurt op je computer en is dus beschikbaar in Webstudio Desktop. Open dit project daar om het te bouwen en de sitemap te zien.',
   'sitemapPanel.help.earlier':
     'Eerdere build: de sitemap die je laatste build naliet. Hij komt mogelijk niet meer overeen met je pagina’s; bouw opnieuw om zeker te zijn.',
   'sitemapPanel.help.extra': 'Handmatig toegevoegde adressen: vermeld in je sitemap, hoewel geen enkele pagina van dit project ze maakt.',

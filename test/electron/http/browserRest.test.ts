@@ -2,7 +2,7 @@
 // leave undo and redo doing to the file and the canvas what they would have done; the page, selection, panels and
 // breakpoint are where they were; what a new page could not restore keeps the editor awake; and a second launch while
 // resting opens its project.
-// Method: launchStacki (test/helpers/stacki.ts) signed in as the desktop shell's window, whose host has no fresh page
+// Method: launchWebstudio (test/helpers/webstudio.ts) signed in as the desktop shell's window, whose host has no fresh page
 // process, so the page goes to its resting page itself, on two small sites with a real Astro. The idle time is turned,
 // not waited for (test/helpers/idleClock.ts). The resting page is left by moving the pointer over it, as a person
 // does. Edits are the Navigator's Duplicate key, which writes the page; every wait polls the state it is about.
@@ -22,7 +22,7 @@ import {
 } from '../../helpers/editorInBrowser.ts';
 import { CLOCK, PAST_IDLE_MS } from '../../helpers/idleClock.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki, type Stacki } from '../../helpers/stacki.ts';
+import { launchWebstudio, type Webstudio } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const COMMAND = process.platform === 'darwin' ? ({ meta: true } as const) : ({ ctrl: true } as const);
@@ -51,13 +51,13 @@ async function wake(editor: EditorPage, returned: string = RETURNED): Promise<vo
   await editor.until('the editor is back and restored', returned);
 }
 
-async function headlinesOnCanvas(stacki: Stacki, count: number): Promise<void> {
-  const canvas = await stacki.frame();
+async function headlinesOnCanvas(webstudio: Webstudio, count: number): Promise<void> {
+  const canvas = await webstudio.frame();
   await canvas.waitUntil(`the canvas shows ${String(count)} headlines`, `document.querySelectorAll('h1').length === ${String(count)}`, { pollCountMax: 1200 });
 }
 
 test('a rested editor comes back where it was, with its undo history', async (context) => {
-  const root = longTemporaryFolder('stacki-rest-');
+  const root = longTemporaryFolder('webstudio-rest-');
   const site = makeSite(root);
   // Its one heading tells it apart from the first project's page.
   const other = makeSite(root, { folder: 'other', page: '<html lang="en"><head><title>Other</title></head><body><h1>Other project</h1></body></html>\n' });
@@ -70,27 +70,27 @@ test('a rested editor comes back where it was, with its undo history', async (co
       until: (source) => source.split('class="headline"').length - 1 === count,
       pollCountMax: 400,
     });
-  const stacki = await launchStacki(context, {
+  const webstudio = await launchWebstudio(context, {
     project: site,
     userData: path.join(root, 'data'),
     viewport: EDITOR_VIEWPORT,
     runAtStart: CLOCK,
     client: 'shell',
   });
-  const editor = editorPage(stacki.page);
-  const { page } = stacki;
+  const editor = editorPage(webstudio.page);
+  const { page } = webstudio;
   await editor.until('the project is open', PROJECT_OPEN);
-  await headlinesOnCanvas(stacki, 1);
+  await headlinesOnCanvas(webstudio, 1);
 
   // Two edits.
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
   await page.press({ key: 'd', ...COMMAND });
   await written(2);
   await page.press({ key: 'd', ...COMMAND });
   await written(3);
-  await headlinesOnCanvas(stacki, 3);
+  await headlinesOnCanvas(webstudio, 3);
   // Picked again: where the selection goes after two duplicates is the editor's own rule, and not what this is about.
-  await selectOnCanvas(stacki, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
+  await selectOnCanvas(webstudio, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
   const selected = await page.evaluate(`JSON.stringify(${SELECTED_ROWS})`);
 
   // What a person arranged: a breakpoint and the right panel's tab.
@@ -102,7 +102,7 @@ test('a rested editor comes back where it was, with its undo history', async (co
   const arranged = await page.evaluate(`JSON.stringify(${ARRANGED})`);
 
   await rest(editor);
-  const kept = stacki.services.rest.peek(String(await page.evaluate(`new URLSearchParams(location.search).get('id')`)));
+  const kept = webstudio.services.rest.peek(String(await page.evaluate(`new URLSearchParams(location.search).get('id')`)));
   assert.deepEqual([kept?.view.rightTab, kept?.view.device !== 'desktop', kept?.history.past.length], ['settings', true, 2], 'the record says where it stood');
   assert.equal(await page.evaluate(`document.querySelectorAll('.structure-node').length`), 0, 'the resting page holds no editor');
   await wake(editor);
@@ -110,17 +110,17 @@ test('a rested editor comes back where it was, with its undo history', async (co
   await editor
     .until('the panels and breakpoint are as they were', `JSON.stringify(${ARRANGED}) === ${JSON.stringify(arranged)}`)
     .catch(async () => assert.equal(await page.evaluate(`JSON.stringify(${ARRANGED})`), arranged));
-  await headlinesOnCanvas(stacki, 3);
+  await headlinesOnCanvas(webstudio, 3);
 
   // Undo twice, redo once: the file and the canvas do what they would have done.
   await page.press({ key: 'z', ...COMMAND });
   await written(2);
   await page.press({ key: 'z', ...COMMAND });
   await written(1);
-  await headlinesOnCanvas(stacki, 1);
+  await headlinesOnCanvas(webstudio, 1);
   await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...COMMAND });
   await written(2);
-  await headlinesOnCanvas(stacki, 2);
+  await headlinesOnCanvas(webstudio, 2);
 
   // A step recorded as a command, not as page writes: a file renamed in the Files panel crosses the rest as data.
   const [notes, renamed] = [path.join(site, 'notes.txt'), path.join(site, 'renamed.txt')];
@@ -148,7 +148,7 @@ test('a rested editor comes back where it was, with its undo history', async (co
     read: async () => {
       await rest(editor);
       const id = String(await page.evaluate(`new URLSearchParams(location.search).get('id')`));
-      step = stacki.services.rest.peek(id)?.history.past.at(-1)?.kind;
+      step = webstudio.services.rest.peek(id)?.history.past.at(-1)?.kind;
       return step;
     },
     until: (kind) => kind !== undefined,
@@ -248,13 +248,13 @@ test('a rested editor comes back where it was, with its undo history', async (co
   }
 
   // A second launch names another project while the editor rests.
-  stacki.services.receiveFolder(other);
-  stacki.services.rest.wake();
+  webstudio.services.receiveFolder(other);
+  webstudio.services.rest.wake();
   await waitFor({
     what: 'the other project is on the canvas',
     // The window starts over for another project, so the frame may be gone between two looks.
     read: () =>
-      stacki
+      webstudio
         .frame()
         .then((canvas) => canvas.evaluate(`document.querySelector('h1')?.textContent`))
         .catch(() => undefined),
@@ -262,22 +262,22 @@ test('a rested editor comes back where it was, with its undo history', async (co
     pollCountMax: 1200,
   });
 
-  await stacki.close();
+  await webstudio.close();
 });
 
 test('a running app is loaded again after the editor rests', async (context) => {
-  const root = longTemporaryFolder('stacki-rest-app-');
+  const root = longTemporaryFolder('webstudio-rest-app-');
   const site = makeSite(root);
-  fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.stacki', 'apps', 'api-tour'), { recursive: true });
-  const stacki = await launchStacki(context, {
+  fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.webstudio', 'apps', 'api-tour'), { recursive: true });
+  const webstudio = await launchWebstudio(context, {
     project: site,
     userData: path.join(root, 'data'),
     viewport: EDITOR_VIEWPORT,
     runAtStart: CLOCK,
     client: 'shell',
   });
-  const editor = editorPage(stacki.page);
-  const { page } = stacki;
+  const editor = editorPage(webstudio.page);
+  const { page } = webstudio;
   const running = `document.querySelector('iframe.apps-frame') !== null`;
   await editor.until('the project is open', PROJECT_OPEN);
   await page.evaluate(

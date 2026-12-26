@@ -1,5 +1,5 @@
 // Settings → Instructions: the paths and patterns the Instructions panel leaves
-// out, stored in the project's tracked `.stacki/instructions.json`
+// out, stored in the project's tracked `.webstudio/instructions.json`
 // (shared/properties/instructions.ts). The panel's "Hide file" and "Hide folder"
 // write the same list. A pattern is anchored at the project root; `**/` reaches
 // any depth. Each change saves at once, against the text it was read from.

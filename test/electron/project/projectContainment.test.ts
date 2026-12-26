@@ -23,7 +23,7 @@ import { OFFLINE } from '../../helpers/fontServiceHost.ts';
 const SYSTEM = { realpath: (target: string) => fs.realpathSync(target) };
 
 function layout(): { readonly real: string; readonly link: string; readonly outside: string } {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-containment-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-containment-'));
   const real = path.join(base, 'real-site');
   const outside = path.join(base, 'outside');
   const files: Readonly<Record<string, string>> = {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { StackiLogo } from '../shared/ui/StackiLogo';
-import { useTranslate } from '../../vendor/stacki/src/lib/i18n/useTranslate';
+import { WebstudioLogo } from '../shared/ui/WebstudioLogo';
+import { useTranslate } from '../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { STARTUP_LIMITS, type StartupView } from '../features/startup/startupStages';
 import { STARTUP_STAGE_KEYS, startupFractionHeld, startupRow, startupStep } from '../features/startup/startupText';
 
@@ -41,7 +41,7 @@ export function BootScreen({
   return (
     <div className="boot" aria-busy={!failure}>
       <div className="studio-brand">
-        <StackiLogo />
+        <WebstudioLogo />
       </div>
       {!failure && <h1 className="boot-title">{translate('studio.boot.opening')}</h1>}
       {!failure && (

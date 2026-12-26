@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': '添加到 {option}',
   'siteIntegrations.addItemPlaceholder': '添加…',
-  'siteIntegrations.codeHelp': '由代码计算得出，因此 Stacki 只显示、不更改。请以代码方式打开来编辑。',
+  'siteIntegrations.codeHelp': '由代码计算得出，因此 Webstudio 只显示、不更改。请以代码方式打开来编辑。',
   'siteIntegrations.done.option': '附加组件选项已保存。',
   'siteIntegrations.done.remove': '附加组件已从 astro.config 中移除。',
-  'siteIntegrations.error.code': '此附加组件的写法 Stacki 无法安全更改。请以代码方式更改。',
+  'siteIntegrations.error.code': '此附加组件的写法 Webstudio 无法安全更改。请以代码方式更改。',
   'siteIntegrations.error.undo': '无法撤销该附加组件的更改。astro.config 可能在此之后已发生变化。',
   'siteIntegrations.invalidNumber': '{option} 需要填写数字。',
   'siteIntegrations.notDirect': '此附加组件由代码添加（位于条件之后，或在由代码生成的列表中），因此这里只显示、不更改。',

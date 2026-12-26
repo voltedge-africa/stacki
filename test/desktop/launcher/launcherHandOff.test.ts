@@ -25,33 +25,33 @@ posix('a second launch gives its folder or link to the first, and starts nothing
   const desktop = new DesktopRun();
   await desktop.launch();
   const first = desktop.running();
-  assert.equal(await desktop.launch('stacki://open?folder=%2Fhome%2Fme'), 0);
+  assert.equal(await desktop.launch('webstudio://open?folder=%2Fhome%2Fme'), 0);
   assert.equal(await desktop.launch(desktop.app), 0);
   assert.equal(await desktop.launch(), 0);
   assert.deepEqual(desktop.running(), first);
   const log = desktop.log();
-  assert.ok(log.includes(JSON.stringify({ stub: 'asked', detail: { kind: 'link', link: 'stacki://open?folder=%2Fhome%2Fme' } })), log);
+  assert.ok(log.includes(JSON.stringify({ stub: 'asked', detail: { kind: 'link', link: 'webstudio://open?folder=%2Fhome%2Fme' } })), log);
   assert.ok(log.includes(JSON.stringify({ stub: 'asked', detail: { kind: 'folder', folder: desktop.app } })), log);
   assert.ok(log.includes(JSON.stringify({ stub: 'asked', detail: { kind: 'focus' } })), log);
 });
 
 posix('the first launch’s own link reaches the server it started', async () => {
   const desktop = new DesktopRun();
-  await desktop.launch('stacki://open?folder=%2Fsite');
+  await desktop.launch('webstudio://open?folder=%2Fsite');
   assert.match(desktop.log(), /"asked","detail":\{"kind":"link"/);
 });
 
 posix('two launches at the same moment make one instance', async () => {
   const desktop = new DesktopRun();
   assert.deepEqual(await Promise.all([desktop.launch(desktop.app), desktop.launch(desktop.folder), desktop.launch()]), [0, 0, 0]);
-  assert.equal(desktop.log().split('stacki-ready').length, 2, 'one server became ready');
+  assert.equal(desktop.log().split('webstudio-ready').length, 2, 'one server became ready');
   assert.equal(desktop.log().split('"kind":"folder"').length, 3, 'and got both folders');
 });
 
 posix('a launch that finds a downloaded version puts it in place and starts it', async () => {
   const desktop = new DesktopRun();
   desktop.writeApp(path.join(`${desktop.app}.update`, 'ready'), '1.0.1');
-  assert.equal(await desktop.launch('stacki://open?folder=%2Fsite'), 0);
+  assert.equal(await desktop.launch('webstudio://open?folder=%2Fsite'), 0);
   const log = await desktop.logged('the new version to be asked', (text) => text.includes('"asked"'));
   assert.match(log, /"kind":"link"/, 'what the launch was asked to open is not lost');
   await untilState({ what: 'the old version to go', read: () => fs.existsSync(`${desktop.app}.previous`), until: (there) => !there, every: 'interval' });
@@ -63,7 +63,7 @@ posix('a new version that does not start is taken out again, and the previous on
   const desktop = new DesktopRun();
   // A server that ends at once: the version is complete on disk and cannot be started.
   desktop.writeApp(path.join(`${desktop.app}.update`, 'ready'), '1.0.1', [process.execPath, '-e', 'process.exit(3)']);
-  assert.equal(await desktop.launch('stacki://open?folder=%2Fsite'), 0);
+  assert.equal(await desktop.launch('webstudio://open?folder=%2Fsite'), 0);
   assert.match(fs.readFileSync(path.join(desktop.app, 'app.json'), 'utf8'), /"version":"1\.0\.0"/);
   assert.equal(fs.readFileSync(`${desktop.app}.rejected`, 'utf8').trim(), '1.0.1');
   assert.deepEqual([fs.existsSync(`${desktop.app}.previous`), fs.existsSync(`${desktop.app}.update`)], [false, false]);
@@ -92,7 +92,7 @@ posix('a server that is there and does not answer is replaced, not joined by a s
   await desktop.launch();
   const { server, shell } = desktop.running();
   process.kill(server.pid, 'SIGSTOP');
-  assert.equal(await desktop.launch('stacki://open?folder=%2Fsite'), 0);
+  assert.equal(await desktop.launch('webstudio://open?folder=%2Fsite'), 0);
   assert.notEqual(desktop.running().server.pid, server.pid);
   assert.deepEqual([alive(server.pid), alive(shell.pid)], [false, false]);
   assert.match(desktop.log(), /"kind":"link"/);

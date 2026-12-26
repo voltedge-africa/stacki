@@ -2,7 +2,7 @@
 //
 // - not installed: Install…, which first shows the packages, their versions and the command, then installs;
 // - installed with no config: Add recommended audits (the picker, every row ticked: one click for the default set);
-// - a config written as code that does not read Stacki's file yet: Finish setup…, the exact lines as a diff, Approve or
+// - a config written as code that does not read Webstudio's file yet: Finish setup…, the exact lines as a diff, Approve or
 //   Not now (Not now writes nothing and says what is still missing);
 // - a config the tool cannot read: the tool's own words, and Open config;
 // - Lighthouse CI without Chrome: what it needs, in plain words; nothing is wrong with the project;
@@ -10,7 +10,7 @@
 //
 // Oxlint is listed only where main offers it (a Vite project, or one that already has it). Its name carries an (i):
 // it reads the scripts of .astro files, not their markup, so markup and accessibility rules need ESLint with
-// eslint-plugin-astro; and when its Vite+ lint block is built with code, a second (i) says Stacki only reads it.
+// eslint-plugin-astro; and when its Vite+ lint block is built with code, a second (i) says Webstudio only reads it.
 //
 // In the panel a row opens its tool in Settings → Audits, in every setup state: that tab shows the same next step and
 // the tool's audits. The name is the row's button for the keyboard; the row takes the click anywhere else, and its other
@@ -87,8 +87,8 @@ export function LintToolsSection(props: {
     );
   }
   const finishSetup = (status: LintToolStatus): void => {
-    // A rule already in Stacki's file, set again as it is: the plan writes nothing but the lines the config needs.
-    const managed = status.audits.find((audit) => audit.source.kind === 'stacki');
+    // A rule already in Webstudio's file, set again as it is: the plan writes nothing but the lines the config needs.
+    const managed = status.audits.find((audit) => audit.source.kind === 'webstudio');
     if (managed === undefined) {
       setPicking([status.tool]);
       return;
@@ -247,7 +247,7 @@ function ToolAction(props: {
   }
 }
 
-/** Oxlint's (i): what it cannot check in .astro files, after why Stacki only reads a Vite+ lint block built with code. */
+/** Oxlint's (i): what it cannot check in .astro files, after why Webstudio only reads a Vite+ lint block built with code. */
 function oxlintInfo(status: LintToolStatus, translate: ReturnType<typeof useTranslate>): string {
   const setup = status.setup;
   const astro = translate('auditsUi.lint.oxlint.astroInfo');

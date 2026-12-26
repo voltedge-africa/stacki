@@ -1,4 +1,4 @@
-import { setSoundEnabled, soundEnabled } from '../../../vendor/stacki/src/ui/sound';
+import { setSoundEnabled, soundEnabled } from '../../../vendor/webstudio/src/ui/sound';
 
 const storageKey = 'studio-sound-effects';
 const listeners = new Set<() => void>();

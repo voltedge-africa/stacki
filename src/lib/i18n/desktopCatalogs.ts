@@ -1,7 +1,7 @@
 // The Desktop window's languages, in parts (catalogParts.ts). Its build also reads this file's English wherever the
 // code says `messages/en/index` (scripts/build/messageCatalogs.mts), so nothing in the window holds the whole English
 // catalog but the parts loaded here.
-import { importers, startEnglish } from 'virtual:stacki-messages';
+import { importers, startEnglish } from 'virtual:webstudio-messages';
 import { resolveLocale } from '../../../shared/core/i18n/parseLocale';
 import { createCatalogStore, type CatalogStore } from './catalogParts';
 import { readLocalePreference, systemLanguageTags } from './localeStore';

@@ -196,7 +196,7 @@ export function importSpecFor(target: string, from: string, style: ImportStyle):
 /**
  * The data file in `files` an import specifier names from `from`, or
  * undefined for a package, an unknown alias or a file not in the list.
- * Relative paths and `@/` (the alias Stacki writes) are followed, with the
+ * Relative paths and `@/` (the alias Webstudio writes) are followed, with the
  * extension and `/index` guessing a bundler does.
  */
 export function moduleFileOf(spec: string, from: string, files: ReadonlySet<string>): string | undefined {
@@ -261,7 +261,7 @@ function boundedLists(value: unknown, depth: number): unknown {
   if (Array.isArray(value)) {
     const kept = value.slice(0, PROJECT_LIST_ITEMS_MAX).map((item: unknown) => boundedLists(item, depth + 1));
     const rest = value.length - kept.length;
-    const out = rest > 0 ? [...kept, { __stacki: 'more', count: rest }] : kept;
+    const out = rest > 0 ? [...kept, { __webstudio: 'more', count: rest }] : kept;
     assert(out.length <= PROJECT_LIST_ITEMS_MAX + 1, 'boundedLists: the cut list is bounded');
     return out;
   }

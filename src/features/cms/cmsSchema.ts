@@ -38,7 +38,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}|$)/;
 /**
  * A CSS color written out: a hex value, or a color function such as
  * `rgba(0, 0, 0, 0.5)` or `hsl(210 50% 40%)`. Names like `red` are left out, as
- * a word is as likely to be plain text. Stacki's color picker reads them all.
+ * a word is as likely to be plain text. Webstudio's color picker reads them all.
  */
 const HEX_COLOR = '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})';
 const COLOR_FUNCTION = '(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\([^()]*\\)';

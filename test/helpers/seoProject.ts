@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 export function seoProject(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-seo-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-seo-')));
   for (const [file, text] of Object.entries({ 'package.json': '{ "dependencies": { "astro": "^7" } }\n', ...files })) {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });

@@ -72,7 +72,7 @@ export type RobotsReadOnly = (typeof ROBOTS_READ_ONLY)[number];
 export type RobotsView =
   /**
    * Edited visually. `plain`: a file in the public folder, line for line. `route`: an endpoint in src/pages whose
-   * shape Stacki recognises (electron/project/seo/robotsRoute.ts); `text` is exactly what it serves for the site's
+   * shape Webstudio recognises (electron/project/seo/robotsRoute.ts); `text` is exactly what it serves for the site's
    * address and `line` (1-based) is where its list of lines starts, for opening the code there.
    */
   | {
@@ -84,7 +84,7 @@ export type RobotsView =
     }
   /**
    * Made by code: shown read-only, from plain settings (`config`) or the last build, or not at all. `readOnly`
-   * says why: an endpoint whose code is not one Stacki can edit, an integration, EmDash, or something else.
+   * says why: an endpoint whose code is not one Webstudio can edit, an integration, EmDash, or something else.
    */
   | {
       readonly kind: 'generated';
@@ -130,8 +130,8 @@ export interface SitemapHiding {
 export interface IntegrationView {
   readonly kind: 'integration';
   /**
-   * How a page is hidden from the sitemap. `ready`: rules in Stacki's settings file. `connectable`: no filter yet; the
-   * first hide adds Stacki's filter to astro.config. `list`: the filter reads a list of paths the site keeps in its own
+   * How a page is hidden from the sitemap. `ready`: rules in Webstudio's settings file. `connectable`: no filter yet; the
+   * first hide adds Webstudio's filter to astro.config. `list`: the filter reads a list of paths the site keeps in its own
    * code, edited one entry at a time. `custom`: the site's own code decides, and nothing here changes it.
    */
   readonly exclude: SitemapExclude;

@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Чат у курсора (/)',
   'studio.account.cursorChatUnavailable': 'Доступно в предпросмотре редактирования страницы',
   'studio.account.github': 'Аккаунт GitHub',
-  'studio.account.label': 'Аккаунт Stacki',
+  'studio.account.label': 'Аккаунт Webstudio',
   'studio.account.loading': 'Загрузка аккаунта…',
   'studio.account.local': 'Локальная разработка · вход не требуется',
-  'studio.account.menu': 'Меню аккаунта Stacki',
+  'studio.account.menu': 'Меню аккаунта Webstudio',
   'studio.account.signOut': 'Выйти',
   'studio.account.signOutTitle': 'Выйти из Studio',
   'studio.account.signOutWait': 'Дождитесь сохранения правок',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Повторить сохранение',
   'studio.attention.draftFailed.text': 'Серверу не удалось сохранить черновик. Ваши правки сохранены в этом браузере.',
   'studio.attention.draftFailed.title': 'Черновик не сохранён',
@@ -95,7 +95,7 @@ export const messages = {
   'studio.login.neutral.rateLimit': 'Вход временно ограничен. Подождите, прежде чем повторить попытку.',
   'studio.login.neutral.unavailable': 'Вход временно недоступен. Повторите попытку ниже. Если проблема не исчезнет, обратитесь к владельцу сайта.',
   'studio.login.problem.access': 'Вашему аккаунту GitHub нужно право Write для этого репозитория. Примите приглашение и войдите снова.',
-  'studio.login.problem.cancelled': 'Авторизация в GitHub отменена. Повторите попытку и авторизуйте Stacki Studio.',
+  'studio.login.problem.cancelled': 'Авторизация в GitHub отменена. Повторите попытку и авторизуйте Webstudio Studio.',
   'studio.login.problem.configuration':
     'Вход через GitHub требует внимания владельца сайта. Попросите его проверить учётные данные GitHub App и URL обратного вызова.',
   'studio.login.problem.email':
@@ -106,7 +106,7 @@ export const messages = {
   'studio.login.prompt': 'Войдите, чтобы редактировать и публиковать свой сайт.',
   'studio.login.ready': 'Можно снова попробовать войти ниже.',
   'studio.login.reference': 'Код обращения: {reference}',
-  'studio.login.title': 'Вход · Stacki Studio',
+  'studio.login.title': 'Вход · Webstudio Studio',
   'studio.login.tryAgainIn': 'Повторить через {time}',
   'studio.login.welcomeHeading': 'Добро пожаловать в Studio',
   'studio.panel.close': 'Закрыть панель',

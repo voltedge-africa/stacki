@@ -2,13 +2,13 @@
 // read the same: one slim box with the "+" menu, the chip input, dictation and send/stop, and under it the status
 // line with the model chip. What Desktop adds on top (effort and mode menus, the context ring, queue and steer) needs
 // a long-lived agent session; Studio sends one request per message, so those controls are absent, not disabled.
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { Button } from '../../../vendor/stacki/src/ui/Button';
-import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
-import { FileIcon, PaperclipIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
-import Menu, { useMenuTrigger } from '../../../vendor/stacki/src/ui/Menu';
-import { StatusChip } from '../../../vendor/stacki/src/features/ai/composer/StatusChip';
-import '../../../vendor/stacki/src/features/ai/composer/composer.css';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { Button } from '../../../vendor/webstudio/src/ui/Button';
+import { ErrorToast } from '../../../vendor/webstudio/src/ui/ErrorToast';
+import { FileIcon, PaperclipIcon, PlusIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import Menu, { useMenuTrigger } from '../../../vendor/webstudio/src/ui/Menu';
+import { StatusChip } from '../../../vendor/webstudio/src/features/ai/composer/StatusChip';
+import '../../../vendor/webstudio/src/features/ai/composer/composer.css';
 import { useEffect, useRef, useState } from 'react';
 import { ChatIcon } from './ChatIcon';
 import { useChatAttachments } from './useChatAttachments';

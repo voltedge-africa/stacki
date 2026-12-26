@@ -9,14 +9,14 @@ import { assert } from '../../shared/core/assert';
 import type { MicrophoneSystem } from '../host/platformHost';
 import { MICROPHONE_SETTINGS_URL, MICROPHONE_STATUSES, type MicrophoneReport, type MicrophoneStatus } from '../../shared/properties/microphone';
 
-/** What the system said, narrowed to a status Stacki knows; anything else is 'unknown'. */
+/** What the system said, narrowed to a status Webstudio knows; anything else is 'unknown'. */
 export function narrowStatus(text: string): MicrophoneStatus {
   return MICROPHONE_STATUSES.find((candidate) => candidate === text) ?? 'unknown';
 }
 
 export function microphoneStatus(system: MicrophoneSystem): MicrophoneReport {
   assert(system.appName.length > 0, 'microphoneStatus: the application has a name');
-  // Only macOS keeps a per-application microphone permission Stacki can read and send people to.
+  // Only macOS keeps a per-application microphone permission Webstudio can read and send people to.
   if (system.platform !== 'darwin') {
     return { status: 'unknown', appName: system.appName, settingsAvailable: false };
   }

@@ -5,7 +5,7 @@
 // Routes and permissions are in src/cloudflare/cmsConnectionRoutes.ts.
 
 import { CMS_CONNECTION_HEADER, CMS_TARGET_HEADER, parseStoredConnections, sanityTarget, type StoredConnection } from './cmsConnectionBook';
-import { parseConnectionId } from '../../../vendor/stacki/shared/properties/cmsConnections';
+import { parseConnectionId } from '../../../vendor/webstudio/shared/properties/cmsConnections';
 
 /** Where the list is kept: R2 in a deployment. */
 export interface VaultStore {
@@ -89,7 +89,7 @@ async function sealingKey(sessionSecret: string): Promise<CryptoKey> {
     {
       name: 'HKDF',
       hash: 'SHA-256',
-      salt: encoder.encode('stacki-cms-connections'),
+      salt: encoder.encode('webstudio-cms-connections'),
       info: encoder.encode('cms connection keys v1'),
     },
     base,

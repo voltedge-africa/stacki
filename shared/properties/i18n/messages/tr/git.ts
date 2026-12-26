@@ -168,16 +168,17 @@ export const messages = {
   'git.error.mergeSelf': '"{branch}", üzerinde bulunduğunuz dal — birleştirilecek bir şey yok.',
   'git.error.messageTooLong': 'Bu mesaj çok uzun. Kısaltıp yeniden deneyin.',
   'git.error.noRemote': 'Bu projeye henüz bir GitHub deposu bağlı değil. Önce yayınlayın.',
-  'git.error.notInstalled': 'Git yüklü değil veya Stacki onu bulamıyor. Git’i yükleyin, ardından projeyi yeniden açın.',
+  'git.error.notInstalled': 'Git yüklü değil veya Webstudio onu bulamıyor. Git’i yükleyin, ardından projeyi yeniden açın.',
   'git.error.nothingToCommit': 'Kaydedilecek yeni bir şey yok.',
   'git.error.offline': 'GitHub’a ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin.',
   'git.error.operationInProgress':
     'Bu projede bitmemiş bir {operation} işlemi var. Önce bitirin veya iptal edin (örneğin “git {operation} --abort” ile), ardından yeniden deneyin.',
   'git.error.originExists': 'Bu projenin zaten bir origin uzak deposu var. Değiştirilmedi.',
   'git.error.outputTooLarge':
-    'Bu projede Stacki’nin listeleyebileceğinden fazla değişen dosya var. Oluşturulan klasörleri (node_modules gibi) .gitignore’a ekleyin.',
+    'Bu projede Webstudio’nin listeleyebileceğinden fazla değişen dosya var. Oluşturulan klasörleri (node_modules gibi) .gitignore’a ekleyin.',
   'git.error.pullBranchChanged': 'Geçerli dal değişti. Git’i yenileyin ve yeniden çekmeyi deneyin.',
-  'git.error.pushRejected': 'GitHub’da bu projede henüz olmayan değişiklikler var. Önce çekin, ardından yeniden gönderin; Stacki bunların üzerine asla yazmaz.',
+  'git.error.pushRejected':
+    'GitHub’da bu projede henüz olmayan değişiklikler var. Önce çekin, ardından yeniden gönderin; Webstudio bunların üzerine asla yazmaz.',
   'git.error.refInvalid': 'Bu sürüm bulunamadı.',
   'git.error.restoreMissing': 'O sürümde bu dosya yok — sonradan eklendi.',
   'git.error.restoreUnsaved': 'Burada kaydedilmemiş değişiklikler var. Önce kaydedin — geri dönmek onların üzerine yazar.',

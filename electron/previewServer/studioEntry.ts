@@ -11,7 +11,7 @@ interface PreviewServer {
 
 export function studioEntryPlugin(project: string) {
   return {
-    name: 'stacki-local-studio',
+    name: 'webstudio-local-studio',
     configureServer(server: PreviewServer): void {
       const studio = createLocalStudio(project, (text) => server.config.logger.info(text));
       server.httpServer?.once('close', studio.close);
@@ -66,8 +66,8 @@ export function studioEntryHTML(origin: string): string {
     throw new Error('Studio entry requires a local HTTP origin');
   }
   return `<!doctype html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Stacki Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Webstudio Studio</title>
 <style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}
 html{background:#1b1b1b}body{position:fixed;inset:0}</style></head>
-<body><iframe title="Stacki Studio" src="${url.origin}/studio"></iframe></body></html>`;
+<body><iframe title="Webstudio Studio" src="${url.origin}/studio"></iframe></body></html>`;
 }

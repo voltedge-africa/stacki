@@ -11,7 +11,7 @@ import * as path from 'node:path';
 import { listAssetEntries } from '#dist/electron/project/assetFiles.js';
 
 test('listed files carry their whole-millisecond modified time; folders carry none', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-asset-times-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-asset-times-'));
   try {
     const stamps = [
       { rel: path.join('public', 'images', 'old.png'), seconds: 1_600_000_000 },

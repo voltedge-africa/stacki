@@ -1,8 +1,8 @@
 // Goal: a page is pictured and measured in a browser found on this computer, everything that can go wrong is a value,
 // and however the work ends no browser process and no profile folder is left.
 // Method: finding is tested on made-up folders. The rest starts a real browser on pages this suite serves; it is
-// skipped where there is none (set STACKI_BROWSER to a Chromium-family program to choose one), and fails instead under
-// STACKI_REQUIRE_BROWSER=1. What is left behind is
+// skipped where there is none (set WEBSTUDIO_BROWSER to a Chromium-family program to choose one), and fails instead under
+// WEBSTUDIO_REQUIRE_BROWSER=1. What is left behind is
 // looked for among the system's processes, by the profile folder's name, which every process of the browser is given.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -22,7 +22,7 @@ import { waitFor } from '../../../helpers/waitFor.mts';
 const posix = process.platform !== 'win32';
 const here: BrowserHost = { platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() };
 const installed = findBrowser(here);
-/** A test that needs the browser: skipped with the reason where there is none, failed instead under STACKI_REQUIRE_BROWSER=1. */
+/** A test that needs the browser: skipped with the reason where there is none, failed instead under WEBSTUDIO_REQUIRE_BROWSER=1. */
 function browserTest(name: string, body: (context: TestContext) => Promise<void>): void {
   test(name, async (context) => {
     requireBrowser(context);
@@ -32,7 +32,7 @@ function browserTest(name: string, body: (context: TestContext) => Promise<void>
 const TIMES: CaptureTimes = { loadMs: 10_000, pictureSettleMs: 50, measureSettleMs: 300, totalMs: 25_000 };
 
 function temporary(context: TestContext): string {
-  const folder = longTemporaryFolder('stacki-capture-');
+  const folder = longTemporaryFolder('webstudio-capture-');
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
@@ -66,7 +66,7 @@ async function serve(
 
 /** What is left of the browsers a process started: their processes, and their profiles. */
 function leftBy(processId: number): readonly string[] {
-  const mark = `stacki-browser-${processId}-`;
+  const mark = `webstudio-browser-${processId}-`;
   const listed = posix ? execFileSync('ps', ['-axww', '-o', 'pid=,args='], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) : '';
   const processes = listed.split('\n').filter((line) => line.includes(mark));
   const profiles = installed.ok ? fs.readdirSync(installed.value.profileParent).filter((name) => name.startsWith(mark)) : [];
@@ -75,7 +75,7 @@ function leftBy(processId: number): readonly string[] {
 
 // ───────────────────────────── Finding ─────────────────────────────
 
-test.runIf(posix)('the browser named by STACKI_BROWSER is used and no other, else the first one found', (context) => {
+test.runIf(posix)('the browser named by WEBSTUDIO_BROWSER is used and no other, else the first one found', (context) => {
   const home = temporary(context);
   const program = (...parts: readonly string[]): string => {
     const file = path.join(home, ...parts);
@@ -88,14 +88,14 @@ test.runIf(posix)('the browser named by STACKI_BROWSER is used and no other, els
   const brave = program('bin/brave');
   const chromium = program('bin/chromium');
   const bin = path.join(home, 'bin');
-  assert.deepEqual(find({ PATH: bin, STACKI_BROWSER: brave }), { ok: true, value: { program: brave, profileParent: '/somewhere' } });
-  assert.deepEqual(find({ PATH: '/nowhere', STACKI_BROWSER: '/missing' }), { ok: false, error: { looked: ['/missing'] } });
-  const found = find({ PATH: `relative:${bin}`, STACKI_BROWSER: '' });
+  assert.deepEqual(find({ PATH: bin, WEBSTUDIO_BROWSER: brave }), { ok: true, value: { program: brave, profileParent: '/somewhere' } });
+  assert.deepEqual(find({ PATH: '/nowhere', WEBSTUDIO_BROWSER: '/missing' }), { ok: false, error: { looked: ['/missing'] } });
+  const found = find({ PATH: `relative:${bin}`, WEBSTUDIO_BROWSER: '' });
   // One of this computer's own may come first by name; of the two made here, Chromium does.
   assert.equal(found.ok && found.value.program !== brave, true);
   assert.equal(found.ok && (found.value.program === chromium || !found.value.program.startsWith(home)), true);
   const flatpak = program('.local/share/flatpak/exports/bin/com.google.Chrome');
-  assert.deepEqual(find({ STACKI_BROWSER: flatpak }), {
+  assert.deepEqual(find({ WEBSTUDIO_BROWSER: flatpak }), {
     ok: true,
     value: { program: flatpak, profileParent: path.join(home, '.var/app/com.google.Chrome/cache') },
   });
@@ -113,7 +113,7 @@ test('on macOS and Windows the usual places are looked in, and are told when the
 });
 
 test('without a browser the answer is that there is none', async () => {
-  const capture = createHeadlessCapture({ host: { ...here, environment: { STACKI_BROWSER: '/missing' } } });
+  const capture = createHeadlessCapture({ host: { ...here, environment: { WEBSTUDIO_BROWSER: '/missing' } } });
   const nothing = { ok: false, error: { kind: 'no-browser', looked: ['/missing'] } };
   assert.deepEqual(await capture.picture({ url: 'http://127.0.0.1:1/', imageWidth: 720 }), nothing);
   assert.deepEqual(await capture.measure({ url: 'http://127.0.0.1:1/', report: '1' }), nothing);
@@ -219,7 +219,7 @@ test.runIf(posix)('a program that is no browser, or never answers, is a value an
     return file;
   };
   const kind = async (program: string): Promise<string> => {
-    const host = { ...here, environment: { STACKI_BROWSER: program }, temporaryDirectory: folder };
+    const host = { ...here, environment: { WEBSTUDIO_BROWSER: program }, temporaryDirectory: folder };
     const picture = await createHeadlessCapture({ host, times: { ...TIMES, totalMs: 2_000 } }).picture({ url: 'http://127.0.0.1:1/', imageWidth: 72 });
     return picture.ok ? '' : `${picture.error.kind}: ${picture.error.kind === 'no-browser' ? '' : picture.error.detail}`;
   };
@@ -261,7 +261,7 @@ for (const signal of ['SIGTERM', 'SIGKILL'] as const) {
     const left = await waitFor({
       what: 'every process of the browser to end',
       read: () => leftBy(processId),
-      until: (found) => found.every((line) => line.startsWith('stacki-browser-')),
+      until: (found) => found.every((line) => line.startsWith('webstudio-browser-')),
     });
     // Nothing can be done after SIGKILL: that profile is removed by the next browser started, once it is old enough.
     assert.equal(left.length, signal === 'SIGTERM' ? 0 : 1, left.join('\n'));

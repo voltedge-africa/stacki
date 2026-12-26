@@ -1,8 +1,8 @@
 import path from 'node:path';
-import { aliasMap } from '../../../vendor/stacki/electron/content/cmsRefs';
-import { resolvePageTitles, scanPageTitleSource } from '../../../vendor/stacki/electron/properties/pageTitles';
-import { hasStaticPaths, pageRenderingOf } from '../../../vendor/stacki/electron/project/rendering/pagePrerender';
-import type { PageRendering, ProjectRendering } from '../../../vendor/stacki/shared/properties/pageRendering';
+import { aliasMap } from '../../../vendor/webstudio/electron/content/cmsRefs';
+import { resolvePageTitles, scanPageTitleSource } from '../../../vendor/webstudio/electron/properties/pageTitles';
+import { hasStaticPaths, pageRenderingOf } from '../../../vendor/webstudio/electron/project/rendering/pagePrerender';
+import type { PageRendering, ProjectRendering } from '../../../vendor/webstudio/shared/properties/pageRendering';
 import { batchedRead } from '../../shared/batchedRead';
 import { readScanSource } from './projectServer';
 

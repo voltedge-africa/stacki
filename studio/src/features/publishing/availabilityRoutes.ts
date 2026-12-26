@@ -3,8 +3,8 @@ import { readGitWorkspace } from '../history/gitWorkspaceStorage';
 import { gitWorkspaceAvailability } from '../history/gitWorkspaceAvailability';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { NativeRepository } from '../github/nativeRepository';
-import type { PublishAvailability } from '../../../vendor/stacki/shared/properties/publishState';
-import { deploysFromStacki, parsePublishSource } from '../../../vendor/stacki/shared/properties/publishConfig';
+import type { PublishAvailability } from '../../../vendor/webstudio/shared/properties/publishState';
+import { deploysFromWebstudio, parsePublishSource } from '../../../vendor/webstudio/shared/properties/publishConfig';
 import { readMetadataSource } from '../settings/projectMetadata';
 import { Effect } from 'effect';
 import { publishedStatusTree, deployedStatusRevision, type PublishedStatusTree } from './publishStatusRemote';
@@ -82,7 +82,7 @@ const readAvailability = Effect.fnUntraced(function* (
         Effect.map((sha) => (!changed && sha === remote.sha ? ('current' as const) : ('pending' as const))),
         Effect.orElseSucceed(() => 'unknown' as const),
       )
-    : !deploysFromStacki(config)
+    : !deploysFromWebstudio(config)
       ? ('unconfigured' as const)
       : ('unknown' as const);
   return {

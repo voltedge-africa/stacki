@@ -6,7 +6,7 @@
 // copy, Refresh (rows, saved copy, dev server asked by loader name, the 30 s rate limit, the stale state after a failed
 // attempt), replacing the link (same columns only), removing the source (the saved copy kept), and Studio's rules.
 // Method: throwaway projects whose node_modules link Studio's real astro and rolldown (an Astro 7 install), read by
-// Stacki's real content config reader. A local HTTPS server stands in for Google and a CSV host under their real
+// Webstudio's real content config reader. A local HTTPS server stands in for Google and a CSV host under their real
 // names (test/helpers/sheetServer.ts), reached through safeFetch's test seams. No network. Without Studio's
 // dependencies the suite skips and says why.
 import assert from 'node:assert/strict';
@@ -49,7 +49,7 @@ export const collections = { posts };
 afterAll(() => stopAllServices());
 
 function project(context: { onTestFinished: (run: () => void) => void }): string {
-  const directory = scratchFolder(context, 'stacki-sheet-source-');
+  const directory = scratchFolder(context, 'webstudio-sheet-source-');
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
     'astro.config.mjs': 'export default {};\n',
@@ -236,7 +236,7 @@ test('a public Google sheet: preview, review, add, the read-only table, refresh,
   const refreshed = parseSheetRefreshed(await service.sheetEdit({ kind: 'refresh', collection: 'locations' }));
   assert.equal(refreshed.rowCount, 3);
   assert.equal(read(projectPath, 'src/data/locations.snapshot.csv'), rows);
-  assert.deepEqual(devRefreshes, [['stacki-sheet']]);
+  assert.deepEqual(devRefreshes, [['webstudio-sheet']]);
   assert.deepEqual(
     parseRemoteDocumentList(await service.documents('locations')).documents.map((document) => document.title),
     ['london', 'paris', 'rome'],
@@ -245,7 +245,7 @@ test('a public Google sheet: preview, review, add, the read-only table, refresh,
   assert.match(await refusal(() => service.sheetEdit({ kind: 'refresh', collection: 'locations' })), /Try again in \d+ s/);
 
   // The add's undo step is refused now: the refresh rewrote the saved copy it wrote (a later change wins).
-  await assert.rejects(service.sourceRevert(step.undo, 'undo'), /changed outside Stacki/);
+  await assert.rejects(service.sourceRevert(step.undo, 'undo'), /changed outside Webstudio/);
 
   // Remove: the collection and both unused loader files go; the saved copy stays.
   const removal = parseSourcePlan(await service.sourcePlan({ kind: 'remove', collection: 'locations' }));
@@ -360,7 +360,7 @@ test('every way a fetch is refused, in the person’s words', realOnly, async (c
   assert.equal(
     server.requests.some((request) => request.host.startsWith('accounts.')),
     false,
-    'Stacki never follows a sheet to Google’s sign-in',
+    'Webstudio never follows a sheet to Google’s sign-in',
   );
   assert.equal(await refusal(() => preview(sheet('signin'))), 'This sheet isn’t shared. Set it to ‘Anyone with the link can view’.');
   assert.equal(await refusal(() => preview(sheet('missing'))), 'Google Sheets can’t find this sheet. Check the link.');
@@ -368,7 +368,10 @@ test('every way a fetch is refused, in the person’s words', realOnly, async (c
   assert.match(await refusal(() => preview('https://sheet.example.com/big.csv')), /larger than 8 MB/);
   assert.match(await refusal(() => preview('https://sheet.example.com/json.csv')), /kind of data/);
   assert.equal(await refusal(() => preview('https://sheet.example.com/page')), 'That link opens a web page, not a CSV file.');
-  assert.equal(await refusal(() => preview('https://sheet.example.com/elsewhere.csv')), 'That link sends Stacki to another site, so Stacki doesn’t follow it.');
+  assert.equal(
+    await refusal(() => preview('https://sheet.example.com/elsewhere.csv')),
+    'That link sends Webstudio to another site, so Webstudio doesn’t follow it.',
+  );
   assert.match(await refusal(() => preview('https://sheet.example.com/nothing.csv')), /404/);
   // Links refused before anything is fetched.
   const fetched = server.requests.length;
@@ -406,7 +409,7 @@ test('a failed refresh keeps the rows and marks them stale; Studio shows the sav
   assert.equal(parseRemoteDocumentList(await desktop.documents('locations')).documents.length, 2, 'the rows shown stay');
 
   // Studio: no fetcher. It lists the saved copy (its cache folder is this computer's own, so it is removed here).
-  fs.rmSync(path.join(projectPath, '.stacki'), { recursive: true, force: true });
+  fs.rmSync(path.join(projectPath, '.webstudio'), { recursive: true, force: true });
   const studio = serviceOf(projectPath, undefined);
   assert.deepEqual(
     parseRemoteDocumentList(await studio.documents('locations')).documents.map((document) => document.title),
@@ -415,9 +418,9 @@ test('a failed refresh keeps the rows and marks them stale; Studio shows the sav
   const studioStatus = parseSheetStatus(await studio.sheetRead({ kind: 'status', collection: 'locations' }));
   assert.equal(studioStatus.refresh, 'desktop');
   assert.equal(studioStatus.fetchedAtMs, undefined);
-  assert.match(await refusal(() => studio.sheetEdit({ kind: 'refresh', collection: 'locations' })), /Stacki Desktop/);
+  assert.match(await refusal(() => studio.sheetEdit({ kind: 'refresh', collection: 'locations' })), /Webstudio Desktop/);
   assert.match(
     await refusal(() => studio.sheetRead({ kind: 'preview', preview: { link: spec.link, fetch: 'again', delimiter: 'detect', header: 'first-row' } })),
-    /Stacki Desktop/,
+    /Webstudio Desktop/,
   );
 });

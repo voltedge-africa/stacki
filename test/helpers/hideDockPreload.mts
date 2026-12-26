@@ -76,7 +76,7 @@ function isolateProfile(): void {
   if (app.commandLine.hasSwitch('user-data-dir') || !untouched) {
     return;
   }
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-profile-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-test-profile-'));
   app.setPath('userData', directory);
   process.once('exit', () => {
     try {
@@ -97,7 +97,7 @@ function removeDefaultMenu(): void {
   if (typeof setApplicationMenu !== 'function') {
     throw new Error('hideDockPreload: the electron built-in is not installed one turn after startup');
   }
-  // eslint-disable-next-line stacki/no-null -- Electron spells "no menu" as null.
+  // eslint-disable-next-line webstudio/no-null -- Electron spells "no menu" as null.
   Reflect.apply(setApplicationMenu, menu, [null]);
 }
 

@@ -79,7 +79,7 @@ export function useDesktopGit(app: DesktopGitSource, componentCanvas: ComponentC
   return { session, incoming: app.gitIncoming, access, shortcut: pullShortcutLabel(currentDesktopPlatform()) };
 }
 
-// Component defaults and the component canvas edit a scratch page under .stacki/ that a reload from disk would leave,
+// Component defaults and the component canvas edit a scratch page under .webstudio/ that a reload from disk would leave,
 // and a property save is a rewrite of several files still under way.
 function pullAccessOf(app: DesktopGitSource, componentCanvas: ComponentCanvasControl): 'allowed' | 'blocked' {
   if (app.defaultsCanvas.state.kind !== 'idle') {

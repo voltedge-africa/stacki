@@ -4,7 +4,7 @@
 // against the project's real location, so a symbolic link cannot carry a read or a write out of it:
 //
 //   read      the path's real location (every link followed) must lie inside the project's real location;
-//   folder    the same, it must be a folder, and it must not be `.git` or `.stacki/io` (a create or a move lands there);
+//   folder    the same, it must be a folder, and it must not be `.git` or `.webstudio/io` (a create or a move lands there);
 //   entry     the entry itself, never followed (a rename, move, copy source or trash acts on a link, not what it points
 //             at): its parent must pass `folder`, and the entry must not be protected or the project root.
 //

@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'توجد مجموعة باسم «{name}» بالفعل.',
   'cmsBackend.config.collectionsNotClosed': 'تصدير collections في إعدادات المحتوى غير مغلق.',
   'cmsBackend.config.nameUsed': '«{name}» مستخدم بالفعل في إعدادات المحتوى.',
-  'cmsBackend.config.noCollections': 'تعذّر على Stacki العثور على `export const collections = {{ … }}` في إعدادات المحتوى.',
+  'cmsBackend.config.noCollections': 'تعذّر على Webstudio العثور على `export const collections = {{ … }}` في إعدادات المحتوى.',
   'cmsBackend.config.notListed': '{collection} غير موجودة ضمن collections في إعدادات المحتوى.',
   'cmsBackend.config.tooLarge': 'إعدادات المحتوى كبيرة جدًا بحيث لا يمكن تعديلها هنا.',
   'cmsBackend.connection.cannotTest': 'لا يمكن اختبار هذا الاتصال.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'تعذّرت قراءة مجموعة المحتوى.',
   'cmsBackend.data.parseFailed': 'تعذّر تحليل {file} — {detail}',
   'cmsBackend.data.readFailed': 'تعذّرت قراءة {file} — {detail}',
-  'cmsBackend.data.unreadableFormat': 'لا يستطيع Stacki قراءة ملفات بيانات {extension} حتى الآن.',
+  'cmsBackend.data.unreadableFormat': 'لا يستطيع Webstudio قراءة ملفات بيانات {extension} حتى الآن.',
   'cmsBackend.entries.customLoader':
     'تُبنى {collection} بواسطة محمّل في هذا المشروع ولا تُخزَّن في ملف. تُعاد بناء مدخلاتها من الصفر عند كل مزامنة، لذا سيُستبدل أي شيء يُكتب هنا.',
   'cmsBackend.entries.idsGenerated':

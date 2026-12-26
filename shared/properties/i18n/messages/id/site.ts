@@ -7,13 +7,14 @@ export const messages = {
   'site.block.astroMissingHelp': 'Pasang dulu paket proyek. Sampai saat itu, pengaturan ini hanya dapat dilihat.',
   'site.block.astroUntested': 'Hanya lihat di Astro ini',
   'site.block.astroUntestedHelp':
-    'Proyek ini memakai Astro {version}. Stacki memeriksa pengaturan ini dengan Astro 7, jadi tidak mengubahnya di sini. Edit sebagai kode.',
+    'Proyek ini memakai Astro {version}. Webstudio memeriksa pengaturan ini dengan Astro 7, jadi tidak mengubahnya di sini. Edit sebagai kode.',
   'site.block.configCode': 'Pengaturan dibuat lewat kode',
-  'site.block.configCodeHelp': 'astro.config Anda membuat pengaturannya dengan kode, jadi Stacki tidak dapat mengubahnya dengan aman. Edit sebagai kode.',
+  'site.block.configCodeHelp': 'astro.config Anda membuat pengaturannya dengan kode, jadi Webstudio tidak dapat mengubahnya dengan aman. Edit sebagai kode.',
   'site.block.configMissing': 'Tidak ada astro.config',
   'site.block.configMissingHelp': 'Proyek ini tidak punya file astro.config, jadi default Astro berlaku dan tidak ada yang dapat diubah di sini.',
   'site.block.configUnreadable': 'astro.config tidak dapat dibaca',
-  'site.block.configUnreadableHelp': 'astro.config Anda terlalu besar atau berisi kesalahan, jadi Stacki tidak akan mengubahnya. Perbaiki dulu sebagai kode.',
+  'site.block.configUnreadableHelp':
+    'astro.config Anda terlalu besar atau berisi kesalahan, jadi Webstudio tidak akan mengubahnya. Perbaiki dulu sebagai kode.',
   'site.cancel': 'Batal',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'Setiap halaman punya foldernya sendiri',

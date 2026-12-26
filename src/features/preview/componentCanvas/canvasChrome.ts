@@ -87,10 +87,10 @@ const SUBHEADING_FONT = `500 13px/${String(CHROME_LIMITS.headingHeightPx)}px`;
  * The cascade layer the canvas's own rules are in (chromeStyles). Declared first, so for normal declarations it is the
  * weakest: a value the canvas gives there is a default any rule of the site's overrides (canvasContextMarkup.ts).
  */
-export const CHROME_LAYER = 'stacki-canvas';
+export const CHROME_LAYER = 'webstudio-canvas';
 
 /** The message the page and the editor exchange; `canvas` names the page, so a stale page's messages are ignored. */
-export const CANVAS_MESSAGE = 'stacki:component-canvas';
+export const CANVAS_MESSAGE = 'webstudio:component-canvas';
 
 /**
  * The page's own styles. `surface` is the project's canvas background (shared/properties/componentCanvas.ts): the canvas
@@ -114,25 +114,25 @@ export function chromeStyles(theme: 'light' | 'dark', surface?: string): string 
   // In a cascade layer of its own, declared before any of the project's: for !important declarations the first layer
   // wins, over every later layer and over unlayered rules, so a project that imports its CSS into layers (Lumos does)
   // and marks a rule !important still cannot reach the scaffolding.
-  const scaffold = 'html[data-stacki-ready] > body stacki-frame[data-frame]';
-  const group = 'html[data-stacki-ready] > body stacki-group';
+  const scaffold = 'html[data-webstudio-ready] > body webstudio-frame[data-frame]';
+  const group = 'html[data-webstudio-ready] > body webstudio-group';
   // Every box is square, paints nothing and has a quiet blue outline at rest; hover and selection are the editor's own
   // outlines, as on any element. The widths here are for 100%; the page's script rewrites them for the zoom, so an
   // outline is as thin on screen at every zoom (frameSizes).
   const reset = `inset: auto !important; transform: none !important; box-sizing: border-box !important; max-height: none !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 1px solid ${BOX_OUTLINE} !important; outline-offset: -1px !important; background: transparent !important; box-shadow: none !important; filter: none !important; opacity: 1 !important; visibility: visible !important; float: none !important; overflow: visible !important;`;
   const type = `display: block !important; position: absolute !important; left: 0 !important; right: auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; letter-spacing: 0 !important; word-spacing: 0 !important; text-transform: none !important; text-decoration: none !important; text-shadow: none !important; text-align: left !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; opacity: 1 !important; transform: none !important; filter: none !important; width: auto !important; min-width: 0 !important; float: none !important; user-select: none !important; cursor: default !important; visibility: visible !important;`;
   const css = `@layer ${CHROME_LAYER} {
-html[data-stacki-ready] { height: 100% !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; border: 0 !important; touch-action: none; }
-${surface === undefined ? '' : `html[data-stacki-ready][data-stacki-surface] { background: ${withFallback(surface, grey)} !important; }`}
-html[data-stacki-ready] > body { position: absolute !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; margin: 0 !important; padding: 64px !important; border: 0 !important; box-sizing: content-box !important; display: flex !important; flex-flow: row nowrap !important; gap: ${String(CHROME_LIMITS.frameGapPx)}px !important; align-items: flex-start !important; justify-content: flex-start !important; transform-origin: 0 0 !important; width: max-content !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; overflow: visible !important; background: transparent !important; box-shadow: none !important; filter: none !important; opacity: 1 !important; float: none !important; }
-html[data-stacki-ready] > body[data-flow="column"] { flex-direction: column !important; gap: ${String(CHROME_LIMITS.groupGapPx)}px !important; }
+html[data-webstudio-ready] { height: 100% !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; border: 0 !important; touch-action: none; }
+${surface === undefined ? '' : `html[data-webstudio-ready][data-webstudio-surface] { background: ${withFallback(surface, grey)} !important; }`}
+html[data-webstudio-ready] > body { position: absolute !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; margin: 0 !important; padding: 64px !important; border: 0 !important; box-sizing: content-box !important; display: flex !important; flex-flow: row nowrap !important; gap: ${String(CHROME_LIMITS.frameGapPx)}px !important; align-items: flex-start !important; justify-content: flex-start !important; transform-origin: 0 0 !important; width: max-content !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; overflow: visible !important; background: transparent !important; box-shadow: none !important; filter: none !important; opacity: 1 !important; float: none !important; }
+html[data-webstudio-ready] > body[data-flow="column"] { flex-direction: column !important; gap: ${String(CHROME_LIMITS.groupGapPx)}px !important; }
 ${arrangementRules()}
-html[data-stacki-panning], html[data-stacki-panning] * { cursor: grabbing !important; }
-html[data-stacki-resize="x"], html[data-stacki-resize="x"] * { cursor: ew-resize !important; }
-html[data-stacki-resize="y"], html[data-stacki-resize="y"] * { cursor: ns-resize !important; }
-html[data-stacki-resize="xy"], html[data-stacki-resize="xy"] * { cursor: nwse-resize !important; }
+html[data-webstudio-panning], html[data-webstudio-panning] * { cursor: grabbing !important; }
+html[data-webstudio-resize="x"], html[data-webstudio-resize="x"] * { cursor: ew-resize !important; }
+html[data-webstudio-resize="y"], html[data-webstudio-resize="y"] * { cursor: ns-resize !important; }
+html[data-webstudio-resize="xy"], html[data-webstudio-resize="xy"] * { cursor: nwse-resize !important; }
 ${group} { display: flex !important; flex-flow: row nowrap !important; align-items: flex-start !important; justify-content: flex-start !important; gap: ${String(CHROME_LIMITS.frameGapPx)}px !important; flex: 0 0 auto !important; position: relative !important; width: max-content !important; height: auto !important; max-width: none !important; min-width: 0 !important; padding: ${String(GROUP_PADDING_TOP_PX)}px ${String(CHROME_LIMITS.groupPaddingPx)}px ${String(CHROME_LIMITS.groupPaddingPx)}px !important; ${reset} }
-${group}:has(> stacki-group) { gap: ${String(CHROME_LIMITS.subgroupGapPx)}px !important; }
+${group}:has(> webstudio-group) { gap: ${String(CHROME_LIMITS.subgroupGapPx)}px !important; }
 ${group}::before { content: attr(data-label) !important; ${type} top: ${String(CHROME_LIMITS.groupPaddingPx)}px !important; left: ${String(CHROME_LIMITS.groupPaddingPx)}px !important; bottom: auto !important; margin: 0 !important; max-width: calc(100% - ${String(CHROME_LIMITS.groupPaddingPx * 2)}px) !important; height: ${String(CHROME_LIMITS.headingHeightPx)}px !important; font: ${HEADING_FONT} ${FONT_STACK} !important; color: ${TYPE_COLORS[theme].heading} !important; }
 ${group}:not([data-depth="0"])::before { font: ${SUBHEADING_FONT} ${FONT_STACK} !important; color: ${TYPE_COLORS[theme].subheading} !important; }
 ${group}::after { content: none !important; }
@@ -143,7 +143,7 @@ ${scaffold}[data-captionless]::before { visibility: hidden !important; }
 ${scaffold}[data-captionless] { margin-top: 0 !important; }
 ${typeColorRules('light')}
 ${typeColorRules('dark')}
-html[data-stacki-ready] > body stacki-frame[data-frame][data-selected]::before { color: #2f80ff !important; }
+html[data-webstudio-ready] > body webstudio-frame[data-frame][data-selected]::before { color: #2f80ff !important; }
 ${scaffold}[data-target] { outline-color: #2f80ff !important; }
 ${scaffold}[data-under-tag]::before, ${group}[data-group][data-under-tag]::before, ${scaffold}[data-crowded]::before, ${group}[data-group][data-crowded]::before { visibility: hidden !important; }
 ${scaffold}[data-fixed-width] { max-width: none !important; container-type: inline-size !important; clip-path: ${CLIP_SIDES} !important; }
@@ -169,7 +169,7 @@ ${fillRules(scaffold, group)}
 // and across it they stretch to its inside, past the canvas's width where the box is wider. A frame never shrinks below
 // its own size (its flex-shrink stays 0).
 function fillRules(scaffold: string, group: string): string {
-  const frame = 'stacki-frame[data-frame]';
+  const frame = 'webstudio-frame[data-frame]';
   const wide = `${group}[data-fixed-width]`;
   const tall = `${group}[data-fixed-height]`;
   return [
@@ -179,7 +179,7 @@ function fillRules(scaffold: string, group: string): string {
     // frames fill that line.
     `${wide}:not([data-arrange]) > ${frame}:not([data-fixed-width]) { flex: 1 1 0 !important; min-width: min-content !important; }`,
     `${wide}[data-arrange="wrap"] > ${frame}:not([data-fixed-width]) { flex: 1 1 auto !important; min-width: min-content !important; }`,
-    `${wide}[data-arrange="column"] > :is(${frame}, stacki-group[data-group]):not([data-fixed-width]) { align-self: stretch !important; width: auto !important; }`,
+    `${wide}[data-arrange="column"] > :is(${frame}, webstudio-group[data-group]):not([data-fixed-width]) { align-self: stretch !important; width: auto !important; }`,
     `${tall}:not([data-arrange="column"]) > ${frame}:not([data-fixed-height]) { align-self: stretch !important; }`,
     `${tall}[data-arrange="column"] > ${frame}:not([data-fixed-height]) { flex-grow: 1 !important; }`,
     // A component that draws nothing in flow keeps its window-like width as its frame's least.
@@ -188,11 +188,11 @@ function fillRules(scaffold: string, group: string): string {
 }
 
 // Each level's arrangement (canvasPage.ts), on the one element that holds that level's direct children, so no level
-// reaches another's: the canvas's own on the root (data-stacki-arrange, over the page's flow), a group's on the group
+// reaches another's: the canvas's own on the root (data-webstudio-arrange, over the page's flow), a group's on the group
 // (data-arrange; none is side by side). Stacked puts what sits there in a column; wrap breaks its row at the wrap width.
 function arrangementRules(): string {
-  const root = (value: string): string => `html[data-stacki-ready][data-stacki-arrange="${value}"] > body`;
-  const group = (value: string): string => `html[data-stacki-ready] > body stacki-group[data-arrange="${value}"]`;
+  const root = (value: string): string => `html[data-webstudio-ready][data-webstudio-arrange="${value}"] > body`;
+  const group = (value: string): string => `html[data-webstudio-ready] > body webstudio-group[data-arrange="${value}"]`;
   const groupPadding = CHROME_LIMITS.groupPaddingPx * 2;
   return [
     `${root('row')}, ${root('wrap')} { flex-direction: row !important; }`,
@@ -206,11 +206,11 @@ function arrangementRules(): string {
 // The type's colors over a light or a dark canvas, whatever the app's theme: the script says which it drew on.
 function typeColorRules(on: 'light' | 'dark'): string {
   const colors = TYPE_COLORS[on];
-  const within = `html[data-stacki-${on}] > body`;
+  const within = `html[data-webstudio-${on}] > body`;
   return [
-    `${within} stacki-group[data-depth]::before { color: ${colors.subheading} !important; }`,
-    `${within} stacki-group[data-depth="0"]::before { color: ${colors.heading} !important; }`,
-    `${within} stacki-frame[data-frame]::before { color: ${colors.caption} !important; }`,
+    `${within} webstudio-group[data-depth]::before { color: ${colors.subheading} !important; }`,
+    `${within} webstudio-group[data-depth="0"]::before { color: ${colors.heading} !important; }`,
+    `${within} webstudio-frame[data-frame]::before { color: ${colors.caption} !important; }`,
   ].join('\n');
 }
 
@@ -236,7 +236,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   var root = document.documentElement;
   var world = document.body;
   if (!world) return;
-  var KEY = 'stacki-canvas-view:' + ID;
+  var KEY = 'webstudio-canvas-view:' + ID;
   var view = null;
   var restoredMoved = false;
   // What the editor has selected (useDesktopComponentCanvas.ts selectionOf) and the size of its tag on screen.
@@ -268,9 +268,9 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   // at its box's width (the editor's tag over a hovered box still names it in full). The editor's tag over the selection
   // can reach over captions and headings nearby: those it covers are hidden while it does (hideUnderTag).
   var sizes = document.createElement('style');
-  sizes.setAttribute('data-stacki-chrome', '');
+  sizes.setAttribute('data-webstudio-chrome', '');
   (document.head || root).appendChild(sizes);
-  var SCAFFOLD = 'html[data-stacki-ready] > body stacki-frame[data-frame]', GROUP = 'html[data-stacki-ready] > body stacki-group';
+  var SCAFFOLD = 'html[data-webstudio-ready] > body webstudio-frame[data-frame]', GROUP = 'html[data-webstudio-ready] > body webstudio-group';
   var LABEL_ZOOM = ${String(CHROME_LIMITS.labelZoomMin)}, FIXED_ZOOM = ${String(CHROME_LIMITS.labelZoomFixedMin)};
   // The canvas's pixels to one of a label's on screen at this zoom; zoomed out past naming anything, as at 100%.
   function unitAt(scale) { return scale >= LABEL_ZOOM ? 1 / scale : 1; }
@@ -299,7 +299,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     // The frames a scope choice would change, while it is pointed at: twice as strong.
     rule += ' ' + SCAFFOLD + '[data-target] { outline-width: ' + thin * 2 + 'px !important; outline-offset: ' + -thin * 2 + 'px !important; }';
     var held = GROUP + '[data-fixed-height]';
-    return rule + ' ' + labelRules(SCAFFOLD, GROUP, unit) + ' ' + labelRules(held + ' stacki-frame[data-frame]', held + ' stacki-group', 1) + ' ' + labelRules(held + ' > stacki-frame[data-frame]', held, 1) + ' }';
+    return rule + ' ' + labelRules(SCAFFOLD, GROUP, unit) + ' ' + labelRules(held + ' webstudio-frame[data-frame]', held + ' webstudio-group', 1) + ' ' + labelRules(held + ' > webstudio-frame[data-frame]', held, 1) + ' }';
   }
   function frameSizes(scale) {
     var rule = sheet(scale, unitAt(scale));
@@ -311,7 +311,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   }
   // The element the editor's tag sits on: the selected frame's component, its box, or a group's box.
   function tagged() {
-    if (target === 'group') return document.querySelector('stacki-group[data-group="' + selectedGroup + '"]');
+    if (target === 'group') return document.querySelector('webstudio-group[data-group="' + selectedGroup + '"]');
     var all = frames();
     for (var i = 0; i < all.length; i++) {
       if (all[i].getAttribute('data-frame') !== selected) continue;
@@ -319,7 +319,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     }
     return null;
   }
-  function held(box) { return !!box.closest('stacki-group[data-fixed-height]'); }
+  function held(box) { return !!box.closest('webstudio-group[data-fixed-height]'); }
   // Where a box's caption or heading is on screen, cut short at the box's width: a frame's above it, a group's inside
   // its padding at the top.
   function labelRect(box, scale) {
@@ -337,7 +337,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   // A box too small on screen to name hides its label rather than cut it to a letter or two, and gives up the label's
   // room. Side by side, boxes give it up only together, so their top edges stay on one line.
   function crowd(scale) {
-    var all = [].slice.call(document.querySelectorAll('stacki-frame, stacki-group'));
+    var all = [].slice.call(document.querySelectorAll('webstudio-frame, webstudio-group'));
     all.forEach(function (box) {
       var least = held(box) ? FIXED_ZOOM : LABEL_ZOOM;
       flag(box, 'data-crowded', scale < least || box.getBoundingClientRect().width < ${String(CHROME_LIMITS.labelBoxScreenPxMin)});
@@ -357,7 +357,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
       var top = tag.inside ? at.top : at.top - tag.height;
       cover = { left: at.left - 1, top: top - 1, right: at.left + tag.width + 1, bottom: top + tag.height + 1 };
     }
-    var all = document.querySelectorAll('stacki-frame, stacki-group');
+    var all = document.querySelectorAll('webstudio-frame, webstudio-group');
     for (var i = 0; i < all.length; i++) {
       var label = cover ? labelRect(all[i], view.scale) : null;
       flag(all[i], 'data-under-tag', !!label && label.left < cover.right && cover.left < label.right && label.top < cover.bottom && cover.top < label.bottom);
@@ -415,7 +415,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     var children = world.children;
     for (var i = 0; i < children.length; i++) {
       var child = children[i];
-      if (child.tagName !== 'STACKI-FRAME' && child.tagName !== 'STACKI-GROUP') continue;
+      if (child.tagName !== 'WEBSTUDIO-FRAME' && child.tagName !== 'WEBSTUDIO-GROUP') continue;
       if (!child.offsetWidth && !child.offsetHeight) continue;
       var style = getComputedStyle(child);
       left = Math.min(left, child.offsetLeft);
@@ -450,9 +450,9 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     }
     return best;
   }
-  function boxOf(node) { return node && node.closest ? node.closest('stacki-frame, stacki-group') : null; }
-  function frames() { return document.querySelectorAll('stacki-frame'); }
-  function groups() { return document.querySelectorAll('stacki-group'); }
+  function boxOf(node) { return node && node.closest ? node.closest('webstudio-frame, webstudio-group') : null; }
+  function frames() { return document.querySelectorAll('webstudio-frame'); }
+  function groups() { return document.querySelectorAll('webstudio-group'); }
   var measure = document.createElement('canvas').getContext('2d');
   // Measured once per label and font: the labels' fit is weighed many times over at each zoom.
   var measured = {};
@@ -551,17 +551,17 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   // class on the root changes them, so it is read again as they settle. Written as a rule of the canvas's own, never as
   // a custom property the editor's variable picker would list, nor on the root's own style.
   var paint = document.createElement('style');
-  paint.setAttribute('data-stacki-chrome', '');
+  paint.setAttribute('data-webstudio-chrome', '');
   (document.head || root).appendChild(paint);
   function sitePage() {
-    root.removeAttribute('data-stacki-ready');
+    root.removeAttribute('data-webstudio-ready');
     var html = getComputedStyle(root).backgroundColor, body = getComputedStyle(world).backgroundColor;
-    root.setAttribute('data-stacki-ready', '');
+    root.setAttribute('data-webstudio-ready', '');
     return !clear(html) ? html : !clear(body) ? body : ${JSON.stringify(grey)};
   }
-  root.setAttribute('data-stacki-ready', '');
+  root.setAttribute('data-webstudio-ready', '');
   function pageBackground() {
-    var rule = root.hasAttribute('data-stacki-surface') ? '' : '@layer ${CHROME_LAYER} { html[data-stacki-ready] { background: ' + sitePage() + ' !important; } }';
+    var rule = root.hasAttribute('data-webstudio-surface') ? '' : '@layer ${CHROME_LAYER} { html[data-webstudio-ready] { background: ' + sitePage() + ' !important; } }';
     if (paint.textContent !== rule) paint.textContent = rule;
   }
   // Captions stay legible on any canvas color: dark on a light canvas, light on a dark one.
@@ -570,8 +570,8 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     var parts = match ? match[1].split(',').map(parseFloat) : [30, 30, 30, 1];
     var alpha = parts.length > 3 ? parts[3] : 1;
     var light = alpha > 0.5 && (0.299 * parts[0] + 0.587 * parts[1] + 0.114 * parts[2]) > 150;
-    flag(root, 'data-stacki-light', light);
-    flag(root, 'data-stacki-dark', !light);
+    flag(root, 'data-webstudio-light', light);
+    flag(root, 'data-webstudio-dark', !light);
   }
   // Every image on the canvas loads now. A component's lazy image (Lumos's Img is lazy unless told otherwise) waits
   // for the browser to judge it near the viewport, and the canvas is a panned, zoomed world inside a root that never
@@ -605,7 +605,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   if (document.head) new MutationObserver(queue).observe(document.head, { childList: true });
   // An edit of the canvas root's classes changes <html> alone, in place: the page's background follows its theme. Only
   // what a theme can hang on is watched, never the attributes this script sets on the root.
-  new MutationObserver(queue).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-stacki-surface', 'data-stacki-arrange'] });
+  new MutationObserver(queue).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-webstudio-surface', 'data-webstudio-arrange'] });
   window.addEventListener('load', queue);
   window.addEventListener('wheel', function (event) {
     event.preventDefault();
@@ -635,7 +635,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   var reach = { kind: 'frame', width: [], height: [] };
   function reachOf(list) { return Array.isArray(list) ? list.filter(function (key) { return typeof key === 'string'; }) : []; }
   // A box's kind and key: a frame by its data-frame, a group by its data-group (a group's key can be a frame's too).
-  function boxKind(box) { return box.tagName.toLowerCase() === 'stacki-group' ? 'group' : 'frame'; }
+  function boxKind(box) { return box.tagName.toLowerCase() === 'webstudio-group' ? 'group' : 'frame'; }
   function boxKey(box) { return box.getAttribute(boxKind(box) === 'group' ? 'data-group' : 'data-frame'); }
   function followers(box, side) {
     var kind = boxKind(box), key = boxKey(box);
@@ -670,7 +670,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     if (ARRANGEMENTS.indexOf(value) < 0) return;
     if (level === ${JSON.stringify(CANVAS_LEVEL)}) {
       var flow = world.getAttribute('data-flow') === 'column' ? 'column' : ${JSON.stringify(DEFAULT_ARRANGEMENT)};
-      if (value === flow) root.removeAttribute('data-stacki-arrange'); else root.setAttribute('data-stacki-arrange', value);
+      if (value === flow) root.removeAttribute('data-webstudio-arrange'); else root.setAttribute('data-webstudio-arrange', value);
       return;
     }
     var all = groups();
@@ -703,7 +703,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
       tellResize('end');
     }
     resizing = null;
-    root.removeAttribute('data-stacki-resize');
+    root.removeAttribute('data-webstudio-resize');
     window.removeEventListener('pointermove', onResizeMove, true);
     window.removeEventListener('pointerup', onResizeUp, true);
     window.removeEventListener('pointercancel', onResizeCancel, true);
@@ -727,7 +727,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
   window.addEventListener('pointermove', function (event) {
     if (resizing || event.buttons !== 0) return;
     var edge = edgeAt(event.clientX, event.clientY);
-    if (edge) root.setAttribute('data-stacki-resize', edge.side); else if (root.hasAttribute('data-stacki-resize')) root.removeAttribute('data-stacki-resize');
+    if (edge) root.setAttribute('data-webstudio-resize', edge.side); else if (root.hasAttribute('data-webstudio-resize')) root.removeAttribute('data-webstudio-resize');
   }, true);
   window.addEventListener('keydown', function (event) { if (event.key === 'Escape' && resizing) { event.preventDefault(); endResize('cancel'); } }, true);
   window.addEventListener('pointerdown', function (event) {
@@ -738,7 +738,7 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
       resizing = { frame: frame, key: boxKey(frame), kind: boxKind(frame), side: edge.side, x: event.clientX, y: event.clientY, start: sizeOf(frame), style: frame.getAttribute('style') || '',
         fixed: { width: frame.hasAttribute('data-fixed-width'), height: frame.hasAttribute('data-fixed-height') },
         hugged: { width: !frame.hasAttribute('data-fixed-width'), height: !frame.hasAttribute('data-fixed-height') }, others: followers(frame, edge.side) };
-      root.setAttribute('data-stacki-resize', edge.side);
+      root.setAttribute('data-webstudio-resize', edge.side);
       try { frame.setPointerCapture(event.pointerId); } catch (e) {}
       window.addEventListener('pointermove', onResizeMove, true);
       window.addEventListener('pointerup', onResizeUp, true);
@@ -749,9 +749,9 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
     if (!view || !(event.button === 1 || (event.button === 0 && (space || background)))) return;
     event.preventDefault();
     var startX = event.clientX, startY = event.clientY, from = view;
-    root.setAttribute('data-stacki-panning', '');
+    root.setAttribute('data-webstudio-panning', '');
     var move = function (next) { moved = true; set({ scale: from.scale, x: from.x + next.clientX - startX, y: from.y + next.clientY - startY }); };
-    var end = function () { root.removeAttribute('data-stacki-panning'); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', end, true); window.removeEventListener('pointercancel', end, true); };
+    var end = function () { root.removeAttribute('data-webstudio-panning'); window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', end, true); window.removeEventListener('pointercancel', end, true); };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', end, true);
     window.addEventListener('pointercancel', end, true);
@@ -778,13 +778,13 @@ export function chromeScript(id: string, theme: 'light' | 'dark' = 'dark'): stri
       var painted = data.root === true ? [root] : [].filter.call(frames(), function (frame) { return data.frames.indexOf(frame.getAttribute('data-frame')) >= 0; });
       for (var p = 0; p < painted.length; p++) {
         var element = painted[p];
-        if (!element.hasAttribute('data-stacki-paint')) element.setAttribute('data-stacki-paint', element.style.getPropertyValue('background'));
+        if (!element.hasAttribute('data-webstudio-paint')) element.setAttribute('data-webstudio-paint', element.style.getPropertyValue('background'));
         if (color === undefined) {
-          var before = element.getAttribute('data-stacki-paint');
+          var before = element.getAttribute('data-webstudio-paint');
           if (data.restore === true) {
             if (before) element.style.setProperty('background', before, 'important'); else element.style.removeProperty('background');
           }
-          element.removeAttribute('data-stacki-paint');
+          element.removeAttribute('data-webstudio-paint');
         } else {
           element.style.setProperty('background', color, 'important');
         }

@@ -12,7 +12,7 @@
       "usedDeprecatedRules": []
     },
     {
-      "filePath": "<root>/eslint.stacki.mjs",
+      "filePath": "<root>/eslint.webstudio.mjs",
       "messages": [],
       "suppressedMessages": [],
       "errorCount": 0,

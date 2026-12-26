@@ -68,7 +68,7 @@ try {
   await mkdir('test-results', { recursive: true });
   await page.screenshot({ path: 'test-results/style-selectors.png' });
   assert.deepEqual(errors, []);
-  console.log('Selector loading recovers after interrupted inventories; Stacki chip selection, global filters, element switching, and reopening pass.');
+  console.log('Selector loading recovers after interrupted inventories; Webstudio chip selection, global filters, element switching, and reopening pass.');
 } finally {
   await browser.close();
   await fixture.stop();

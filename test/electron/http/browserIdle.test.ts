@@ -3,7 +3,7 @@
 // is gone and a still picture stands in its place, with the selection kept; a pointer that moves brings the page back
 // at the same scroll with the same selection; a click on the still picture brings the page back and is answered by
 // it, as a click on what the picture showed at that point.
-// Method: launchStacki (test/helpers/stacki.ts) on a small site with a real Astro, in this computer's Chromium. The
+// Method: launchWebstudio (test/helpers/webstudio.ts) on a small site with a real Astro, in this computer's Chromium. The
 // idle time is not waited for: before the page's own scripts run, its clock (`Date.now`) and its long timers are
 // wrapped so that the suite turns the clock forward and the timers that came due run at once. Every wait polls the
 // state it is about; the moves and the click are the browser's own input events.
@@ -13,7 +13,7 @@ import { test } from 'vite-plus/test';
 import { CANVAS, editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN, selectOnCanvas, SELECTED_ROWS } from '../../helpers/editorInBrowser.ts';
 import { CLOCK, LIVE_AGAIN, PAST_IDLE_MS, RELEASED, STILL } from '../../helpers/idleClock.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki, type BrowserDocument, type BrowserPage } from '../../helpers/stacki.ts';
+import { launchWebstudio, type BrowserDocument, type BrowserPage } from '../../helpers/webstudio.ts';
 
 // Taller than the canvas, so that where it is scrolled to is something to lose.
 const PAGE = `<html lang="en">
@@ -54,15 +54,15 @@ async function pointOnCanvas(page: BrowserPage, canvas: BrowserDocument, selecto
 }
 
 test('an idle editor lets its canvas go, and a move or a click brings it back as it was', async (context) => {
-  const root = longTemporaryFolder('stacki-idle-');
+  const root = longTemporaryFolder('webstudio-idle-');
   const site = makeSite(root, { page: PAGE });
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: CLOCK });
-  const editor = editorPage(stacki.page);
-  const { page } = stacki;
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, runAtStart: CLOCK });
+  const editor = editorPage(webstudio.page);
+  const { page } = webstudio;
   await editor.until('the project is open', PROJECT_OPEN);
 
   // A selection, and a place on the page: what a person would lose.
-  const first = await selectOnCanvas(stacki, '.lede', selected('.lede'));
+  const first = await selectOnCanvas(webstudio, '.lede', selected('.lede'));
   await first.evaluate(`(scrollTo(0, ${String(SCROLLED_TO)}), true)`);
   await first.waitUntil('the canvas is scrolled', `Math.round(scrollY) === ${String(SCROLLED_TO)}`);
   const aside = await pointOnCanvas(page, first, '.aside');
@@ -77,7 +77,7 @@ test('an idle editor lets its canvas go, and a move or a click brings it back as
   // A pointer that moves, anywhere in the editor: the page loads behind its picture and is shown where it was.
   await page.mouseMove(chrome.x, chrome.y);
   await editor.until('the canvas is live again', LIVE_AGAIN);
-  const second = await stacki.frame();
+  const second = await webstudio.frame();
   await second.waitUntil('the page is scrolled to where it was', `Math.round(scrollY) === ${String(SCROLLED_TO)}`);
   assert.equal(await page.evaluate(selected('.lede')), true, 'the same element is selected');
 
@@ -89,8 +89,8 @@ test('an idle editor lets its canvas go, and a move or a click brings it back as
   await editor.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: aside.x, y: aside.y, button: 'left', buttons: 0, clickCount: 1 });
   await editor.until('the canvas is live after the click', LIVE_AGAIN);
   await editor.until('the click selected what the picture showed there', selected('.aside'));
-  const third = await stacki.frame();
+  const third = await webstudio.frame();
   await third.waitUntil('the page is still where it was', `Math.round(scrollY) === ${String(SCROLLED_TO)}`);
 
-  await stacki.close();
+  await webstudio.close();
 });

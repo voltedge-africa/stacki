@@ -1,5 +1,5 @@
 // Whether the element menu offers "Set component defaults". It writes the project's insertion defaults
-// (.stacki/components.json), so a mode that must not change project settings takes the row away
+// (.webstudio/components.json), so a mode that must not change project settings takes the row away
 // (src/app/designMode, an experimental and removable feature).
 
 import { createStore, useStoreValue } from '../../ui/createStore';

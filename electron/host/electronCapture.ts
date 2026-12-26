@@ -184,7 +184,7 @@ export async function measurePage(Window: typeof BrowserWindow, request: Measure
     width: MEASURE_VIEWPORT.width,
     height: MEASURE_VIEWPORT.height,
     useContentSize: true,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, partition: 'stacki-audit-measure' },
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, partition: 'webstudio-audit-measure' },
   });
   const timer = setTimeout(() => window.destroy(), MEASUREMENT_LIMITS.pageMsMax);
   try {

@@ -1,4 +1,4 @@
-// Goal: a designer without the Vercel CLI can install it and sign in from Stacki alone: a missing
+// Goal: a designer without the Vercel CLI can install it and sign in from Webstudio alone: a missing
 // CLI installs first (globally under ~/.local, no sudo), then `vercel login` runs in the same
 // session, and only Vercel's own device page is offered to open.
 // Method: drive the real session manager with a fake CLI (a Node child that prints what the CLI

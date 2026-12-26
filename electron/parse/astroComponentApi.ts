@@ -413,7 +413,7 @@ export function defaultSlotInline(source: string): boolean {
 // so the UI can offer that element's built-in attributes (type, disabled, …)
 // and check an instance's attribute names against it. HTMLAttributes may sit
 // anywhere in the extends list (`extends Base, HTMLAttributes<"img">`, as
-// Stacki's attributes prop writes it), or anywhere in a `type Props` alias's
+// Webstudio's attributes prop writes it), or anywhere in a `type Props` alias's
 // intersection. The tag-less `astroHTML.JSX.HTMLAttributes` names no tag.
 export function parseExtendsTag(source: string): string | undefined {
   const frontmatter = frontmatterOf(source)?.code ?? '';

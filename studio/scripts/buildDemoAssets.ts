@@ -13,7 +13,7 @@ import { DEMO_ASSETS, DEMO_FILE_BYTES_MAX, DEMO_MANIFEST_ASSET, demoAssetName } 
 import { demoSharedYjs } from '../demo/sharedYjsPlugin';
 import { demoSharedTypeScript } from '../demo/sharedTypeScriptPlugin';
 import { studioClientOptions } from './studioClientBuild';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { BAKE_PROTOCOL } from '../src/features/bake/bakeProtocol';
 import { record, string } from '../src/shared/validation';
 
@@ -78,7 +78,7 @@ await build({
   bundle: true,
   outfile: path.join(target, 'bake.mjs'),
   // The content reader's workers travel inside the bake tool, which ships alone.
-  define: { __STACKI_CONTENT_WORKERS__: await contentWorkersDefine() },
+  define: { __WEBSTUDIO_CONTENT_WORKERS__: await contentWorkersDefine() },
   platform: 'node',
   format: 'esm',
   // Astro comes from the project being baked; everything else travels in this file.

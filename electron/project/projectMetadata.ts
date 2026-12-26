@@ -79,7 +79,7 @@ export function writeProjectMetadata(
 function metadataPath(root: string, kind: MetadataKind): Result<string> {
   try {
     const canonical = fs.realpathSync(root);
-    const directory = path.join(canonical, '.stacki');
+    const directory = path.join(canonical, '.webstudio');
     const target = path.join(canonical, METADATA_FILES[kind]);
     for (const candidate of [directory, target]) {
       if (fs.existsSync(candidate)) {

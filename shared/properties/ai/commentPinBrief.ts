@@ -29,7 +29,7 @@ export const PIN_LIMITS = {
   sendImagesMax: PINS_MAX * IMAGES_PER_PIN_MAX,
   /**
    * Subagents Claude may have running in one session: a full board, and 20 more (the CLI's own default) for what the
-   * chat itself has running. Why Stacki sets it: Claude Code 2.1.332 refuses the 21st subagent running at once
+   * chat itself has running. Why Webstudio sets it: Claude Code 2.1.332 refuses the 21st subagent running at once
    * ("Concurrent subagent limit reached… Do not retry"), so pins past 20 would be dropped (agentHost.ts).
    */
   subagentsAtOnceMax: PINS_MAX + 20,
@@ -70,7 +70,7 @@ export const SUBAGENT_MODELS = ['opus', 'sonnet', 'haiku', 'fable'] as const;
 export const PIN_SEND_MODES = ['subagents', 'single'] as const;
 /**
  * How a send reaches the agent. `subagents`: one message for all the pins, the agent starting one subagent per
- * pin (Claude). `single`: one message per pin, sent one after another by Stacki (agents whose subagents the
+ * pin (Claude). `single`: one message per pin, sent one after another by Webstudio (agents whose subagents the
  * panel cannot follow, Codex).
  */
 export type PinSendMode = (typeof PIN_SEND_MODES)[number];
@@ -266,7 +266,7 @@ const CHOICE_LINE = /^\s*(?:[-*•]|\d{1,2}[.)])\s+(.+)$/u;
 
 /**
  * The questions a message asks about pins, in the order asked. Pin replies use a written form because this
- * lets Stacki associate each question with a specific pin across adapters. A line "Question for pin 2: …" asks; the list lines right
+ * lets Webstudio associate each question with a specific pin across adapters. A line "Question for pin 2: …" asks; the list lines right
  * under it are the choices. Words without that line are not read as a question. Total and bounded: it reads the last
  * `questionScanCharsMax` characters and returns at most `questionsPerTextMax` questions.
  */

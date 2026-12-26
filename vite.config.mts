@@ -14,7 +14,7 @@ import { lintConfig } from './scripts/policy/lintConfig.mts';
 // The main window's Content Security Policy, in the built page only (scripts/build/rendererCsp.mts says what it allows
 // and why): `vp dev` serves Vite's own inline scripts, which it would refuse.
 const rendererContentSecurityPolicy: Plugin = {
-  name: 'stacki-renderer-csp',
+  name: 'webstudio-renderer-csp',
   apply: 'build',
   transformIndexHtml: { order: 'post', handler: (html) => withContentSecurityPolicy(html) },
 };

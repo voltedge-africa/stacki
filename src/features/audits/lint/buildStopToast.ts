@@ -1,4 +1,4 @@
-// Why a build Stacki ran stopped, when an audit set to Error stopped it (docs/lint-audits.md, "When the site builds").
+// Why a build Webstudio ran stopped, when an audit set to Error stopped it (docs/lint-audits.md, "When the site builds").
 // Publish keeps no build output (it may hold credentials, electron/project/publishCommands.ts), so the reason is found
 // the way the Audits panel finds it: when a publish fails with the build's npm exit and the project runs ESLint or
 // Stylelint in its build, those tools run over the project; if they report Errors, one toast says so, with the first

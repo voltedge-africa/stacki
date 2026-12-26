@@ -38,7 +38,7 @@ export interface DocumentTelemetry {
  * in one log, too few to be worth brute-forcing beyond a guessed path. */
 const PATH_HASH_CHARS = 16;
 /** The event name every line starts with, for grepping a log. */
-export const TELEMETRY_EVENT = 'stacki.document';
+export const TELEMETRY_EVENT = 'webstudio.document';
 
 export function createDocumentTelemetry(log: (line: string) => void): DocumentTelemetry {
   // The one mutable state of this module: counts owned by this closure.

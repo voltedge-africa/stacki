@@ -2,7 +2,7 @@
 // dropdowns, each change reviewed before it is written on its own (HostingReview.tsx), never drafted with the
 // section's other edits, because it may install or remove a package. The mode reads in Page settings' words ("Build once (SSG)",
 // "Build on each visit (SSR)"), with the same tips; choosing "each visit" in a site with no adapter opens the same
-// "Add a server adapter" dialog the Pages panel does. The adapter lists the adapters Stacki installs with their
+// "Add a server adapter" dialog the Pages panel does. The adapter lists the adapters Webstudio installs with their
 // brand marks (the one logo tile, src/ui/brandLogos), the one for the host the site publishes to first and marked,
 // and None. A row that cannot be changed here is disabled with the reason as its tip, never silently read-only; one
 // whose value is written by code is the screen's usual "Set in code" value with `{}` to the file.
@@ -78,7 +78,7 @@ export function modeOf(output: ReadOnlySetting): RenderingMode | undefined {
   }
 }
 
-/** The adapter as the dropdown lists it; `other` for one Stacki does not install, `code` when code decides it. */
+/** The adapter as the dropdown lists it; `other` for one Webstudio does not install, `code` when code decides it. */
 export function adapterChoiceOf(adapter: ReadOnlySetting): AdapterChoice | 'other' | 'code' {
   switch (adapter.kind) {
     case 'unset':
@@ -182,7 +182,7 @@ function Locked({ reason, children }: { readonly reason: string | undefined; rea
   );
 }
 
-// An adapter Stacki does not install (a community one, or a function of the project's own): shown as written.
+// An adapter Webstudio does not install (a community one, or a function of the project's own): shown as written.
 function OtherAdapter({ state }: { readonly state: HostingSettings }) {
   const translate = useTranslate();
   const name = state.adapter.kind === 'value' ? state.adapter.value : '';
@@ -224,7 +224,7 @@ function modeOptions(translate: Translator, adapter: AdapterChoice | 'other' | '
   };
   return [
     { value: 'static', label: translate('pages.rendering.static'), title: translate('pages.rendering.static.tip'), icon: renderingModeIcon('static', 13) },
-    // With an adapter set by code Stacki cannot tell whether one is there: "each visit" is listed, with the reason.
+    // With an adapter set by code Webstudio cannot tell whether one is there: "each visit" is listed, with the reason.
     adapter === 'code' ? { ...server, disabled: true, description: translate('pages.rendering.adapterCode') } : server,
   ];
 }

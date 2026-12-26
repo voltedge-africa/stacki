@@ -4,7 +4,7 @@
 
 import type { FormatterId } from './formatterRegistry';
 
-/** Formatters Stacki does not run but recognises, so it never reformats their projects with another tool. */
+/** Formatters Webstudio does not run but recognises, so it never reformats their projects with another tool. */
 export const OTHER_FORMATTERS = ['dprint', 'deno'] as const;
 export type OtherFormatter = (typeof OTHER_FORMATTERS)[number];
 

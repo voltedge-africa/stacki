@@ -1,4 +1,4 @@
-// The cursor a canvas frame shows while a Stacki app captures canvas clicks
+// The cursor a canvas frame shows while a Webstudio app captures canvas clicks
 // (src/features/apps/useCanvasCapture.ts): a crosshair says the next click
 // places something rather than selects. The editor says so with
 // `{ type: 'avb:app-cursor', cursor }`, where `cursor` is `'crosshair'`,

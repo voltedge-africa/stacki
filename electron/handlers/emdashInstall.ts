@@ -293,7 +293,7 @@ type InstallStep =
   | { readonly kind: 'done'; readonly keyGenerated: boolean; readonly databaseReady: boolean; readonly config: EmDashConfigOutcome; readonly onDemand: boolean }
   | { readonly kind: 'stopped'; readonly result: EmDashInstallResult };
 
-// The package manager command, then the two files Stacki writes itself (never over a file that exists), then EmDash's own
+// The package manager command, then the two files Webstudio writes itself (never over a file that exists), then EmDash's own
 // key command when the project has no .env yet. A failure or a cancel stops here with the files that changed, reverting none.
 async function install(
   root: string,
@@ -383,7 +383,7 @@ function registerInAstroConfig(root: string, verifyConfig: (text: string) => boo
 }
 
 function writeAtomically(target: string, text: string): void {
-  const temporary = `${target}.stacki-${process.pid}.tmp`;
+  const temporary = `${target}.webstudio-${process.pid}.tmp`;
   fs.writeFileSync(temporary, text, { flag: 'wx' });
   fs.renameSync(temporary, target);
 }

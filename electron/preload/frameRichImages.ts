@@ -15,7 +15,7 @@ import { parseRichImageReply } from '../../shared/properties/canvasText';
 const ANSWER_MS_MAX = 60_000;
 
 /** Marks a placeholder in HTML read while its image is still on the way, to be filled when it arrives. */
-export const HELD_IMAGE_ATTRIBUTE = 'data-stacki-pending';
+export const HELD_IMAGE_ATTRIBUTE = 'data-webstudio-pending';
 
 // One entry an image the frame's pastes set aside and the host has not answered: those pastes bound it, and each entry
 // leaves when answered or timed out.

@@ -37,7 +37,7 @@ test('demo release assets can never be taken for an installer', () => {
   const names = [DEMO_MANIFEST_ASSET, ...DEMO_ASSETS.map(demoAssetName)];
   assert.ok(names.length <= 12, 'A release stays far under the 100-asset limit');
   for (const name of names) {
-    assert.match(name, /^stacki-demo-/);
+    assert.match(name, /^webstudio-demo-/);
     assert.doesNotMatch(name, /\.(dmg|exe|zip|deb|AppImage|yml|blockmap)$/, 'The site and the updater select installers by suffix');
   }
 });

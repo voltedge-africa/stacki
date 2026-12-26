@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': '“{name}” adında bir koleksiyon zaten var.',
   'cmsBackend.config.collectionsNotClosed': 'İçerik yapılandırmasındaki collections dışa aktarımı kapatılmamış.',
   'cmsBackend.config.nameUsed': '“{name}” içerik yapılandırmasında zaten kullanılıyor.',
-  'cmsBackend.config.noCollections': 'Stacki, içerik yapılandırmasında `export const collections = {{ … }}` ifadesini bulamadı.',
+  'cmsBackend.config.noCollections': 'Webstudio, içerik yapılandırmasında `export const collections = {{ … }}` ifadesini bulamadı.',
   'cmsBackend.config.notListed': '{collection}, içerik yapılandırmasının koleksiyonları arasında değil.',
   'cmsBackend.config.tooLarge': 'İçerik yapılandırması burada düzenlenemeyecek kadar büyük.',
   'cmsBackend.connection.cannotTest': 'Bu bağlantı test edilemez.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'İçerik koleksiyonu okunamadı.',
   'cmsBackend.data.parseFailed': '{file} ayrıştırılamadı — {detail}',
   'cmsBackend.data.readFailed': '{file} okunamadı — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki henüz {extension} veri dosyalarını okuyamıyor.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio henüz {extension} veri dosyalarını okuyamıyor.',
   'cmsBackend.entries.customLoader':
     '{collection}, bir dosyada saklanmaz; bu projedeki bir loader ile oluşturulur. Girdileri her eşitlemede sıfırdan yeniden oluşturulur, bu yüzden buraya yazılan her şey üzerine yazılır.',
   'cmsBackend.entries.idsGenerated':

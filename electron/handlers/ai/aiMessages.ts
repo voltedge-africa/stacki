@@ -6,7 +6,7 @@ import { described, type MessageKey } from '../../../shared/properties/i18n/mess
 
 export { described };
 
-/** A chat event's `text` and `textRef` for a notice Stacki itself words (not the agent's own text). */
+/** A chat event's `text` and `textRef` for a notice Webstudio itself words (not the agent's own text). */
 export function noticeText(key: MessageKey, params?: MessageParams): { readonly text: string; readonly textRef: ReturnType<typeof described>['messageRef'] } {
   const { message, messageRef } = described(key, params);
   return { text: message, textRef: messageRef };

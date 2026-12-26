@@ -47,9 +47,9 @@ test('the Linux package probe sends a valid measured terminal startup', async ()
     },
     terminalInput: (id: string, command: string) => {
       assert.ok(started, 'Native input must follow accepted startup');
-      assert.equal(command, "printf 'stacki-%s' 'linux-pty-ok'\n");
+      assert.equal(command, "printf 'webstudio-%s' 'linux-pty-ok'\n");
       assert.ok(receive, 'The probe must subscribe before writing input');
-      receive({ id, data: 'stacki-linux-pty-ok' });
+      receive({ id, data: 'webstudio-linux-pty-ok' });
     },
     closeTerminal: (input: unknown) => {
       assert.equal(parseIpcPayload('terminal:close', input).id, 'linux-smoke');

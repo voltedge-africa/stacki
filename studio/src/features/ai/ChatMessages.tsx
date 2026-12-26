@@ -4,16 +4,16 @@
 // tasks) never reaches Studio: its model answers with one proposal, so the running line says it is working and how
 // long, and the finished reply says how long it took.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFormat, useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
-import { ImageViewer } from '../../../vendor/stacki/src/ui/ImageViewer';
-import { ChevronDownIcon, ChevronRightIcon } from '../../../vendor/stacki/src/ui/Icons';
-import { LoaderDots } from '../../../vendor/stacki/src/ui/LoaderDots';
-import { DiffView } from '../../../vendor/stacki/src/features/ai/transcript/DiffView';
-import { buildFileDiff, countsLabel, countsOf, type ChangeCounts } from '../../../vendor/stacki/src/features/ai/transcript/diffModel';
-import { useNow } from '../../../vendor/stacki/src/features/ai/transcript/ticker';
-import '../../../vendor/stacki/src/features/ai/transcript/transcript.css';
-import '../../../vendor/stacki/src/features/ai/transcript/diff.css';
+import { useFormat, useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { ErrorToast } from '../../../vendor/webstudio/src/ui/ErrorToast';
+import { ImageViewer } from '../../../vendor/webstudio/src/ui/ImageViewer';
+import { ChevronDownIcon, ChevronRightIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import { LoaderDots } from '../../../vendor/webstudio/src/ui/LoaderDots';
+import { DiffView } from '../../../vendor/webstudio/src/features/ai/transcript/DiffView';
+import { buildFileDiff, countsLabel, countsOf, type ChangeCounts } from '../../../vendor/webstudio/src/features/ai/transcript/diffModel';
+import { useNow } from '../../../vendor/webstudio/src/features/ai/transcript/ticker';
+import '../../../vendor/webstudio/src/features/ai/transcript/transcript.css';
+import '../../../vendor/webstudio/src/features/ai/transcript/diff.css';
 import { ChatText } from './ChatText';
 import { applyProposal, discardProposal } from './chatActions';
 import { formatDuration } from './chatClock';

@@ -1,4 +1,4 @@
-// The app UI kit's `<stacki-menu>`: a ⋯ button that opens a short menu of
+// The app UI kit's `<webstudio-menu>`: a ⋯ button that opens a short menu of
 // actions. It is the editor's menu as its dropdowns draw it (Dropdown.tsx's
 // popup and rows, dropdown.css), opened from a button the way MoreMenu.tsx opens
 // its menu: anchored to the button, above it when there is no room below, closed
@@ -83,7 +83,7 @@ export function KitMenu(props: {
         ref={buttonRef}
         type="button"
         variant="ghost"
-        className="stacki-kit-menu-button"
+        className="webstudio-kit-menu-button"
         data-tooltip={props.label}
         aria-label={props.label}
         aria-haspopup="menu"
@@ -100,7 +100,7 @@ export function KitMenu(props: {
           anchor={buttonRef.current ?? undefined}
           onClose={close}
           ref={menuRef}
-          className="dd-popup stacki-kit-menu"
+          className="dd-popup webstudio-kit-menu"
           role="menu"
           label={props.label}
           style={box}

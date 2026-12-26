@@ -59,7 +59,7 @@ test('slot and member fields reject malformed values', () => {
 
 test('slot arrays and source fields are bounded by the platform and source offsets', () => {
   assert.throws(() => parseImportSlots({}), /expected array/);
-  // Imports, members and source text are bounded only by the platform: a longer array or string cannot be built, and Stacki has no product size limit.
+  // Imports, members and source text are bounded only by the platform: a longer array or string cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.importsMax, PLATFORM_LIMITS.arrayLengthMax);
   assert.equal(LIMITS.nodeValueCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   assert.equal(parseImportSlots(Array.from({ length: 10_000 }, () => slot)).length, 10_000);

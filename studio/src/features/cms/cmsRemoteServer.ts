@@ -7,7 +7,7 @@
 //             each call (cmsConnectionRoutes.ts); it is trusted only on a
 //             request carrying the container token, so nothing else can name one.
 //   Local     there is no Worker: this server keeps the project's connections in
-//             the user's home folder (~/.stacki/studio-cms/<project>.json), private
+//             the user's home folder (~/.webstudio/studio-cms/<project>.json), private
 //             to them (0600) and outside every repository, so a key can never be
 //             committed with the site; it answers the connection routes itself.
 
@@ -16,13 +16,13 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import os from 'node:os';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { cmsFailureProblem, cmsRemoteService, type CmsRemoteService } from '../../../vendor/stacki/electron/content/cmsRemoteService';
-import { fetchLinkPreview } from '../../../vendor/stacki/electron/content/linkPreview';
-import { wireRemoteDocument } from '../../../vendor/stacki/shared/properties/cmsRemoteTypeWire';
-import { parseVideoLinkURL } from '../../../vendor/stacki/shared/properties/linkPreview';
-import { SANITY_UPLOAD_BYTES_MAX } from '../../../vendor/stacki/electron/content/sanityUpload';
-import { CmsInputError, parseCmsConnectionDraft, parseConnectionId } from '../../../vendor/stacki/shared/properties/cmsConnections';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { cmsFailureProblem, cmsRemoteService, type CmsRemoteService } from '../../../vendor/webstudio/electron/content/cmsRemoteService';
+import { fetchLinkPreview } from '../../../vendor/webstudio/electron/content/linkPreview';
+import { wireRemoteDocument } from '../../../vendor/webstudio/shared/properties/cmsRemoteTypeWire';
+import { parseVideoLinkURL } from '../../../vendor/webstudio/shared/properties/linkPreview';
+import { SANITY_UPLOAD_BYTES_MAX } from '../../../vendor/webstudio/electron/content/sanityUpload';
+import { CmsInputError, parseCmsConnectionDraft, parseConnectionId } from '../../../vendor/webstudio/shared/properties/cmsConnections';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import {
   parseRemoteAssetKind,
   parseRemoteCollectionName,
@@ -34,7 +34,7 @@ import {
   parseRemoteRevisionId,
   parseRemoteTypes,
   parseRemoteWrite,
-} from '../../../vendor/stacki/shared/properties/cmsRemote';
+} from '../../../vendor/webstudio/shared/properties/cmsRemote';
 import {
   CMS_CONNECTION_HEADER,
   CMS_TARGET_HEADER,
@@ -153,7 +153,7 @@ class LocalConnections {
 
   constructor(root: string, home = os.homedir()) {
     const project = createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 24);
-    this.file = path.join(home, '.stacki', 'studio-cms', `${project}.json`);
+    this.file = path.join(home, '.webstudio', 'studio-cms', `${project}.json`);
   }
 
   async route(request: IncomingMessage, pathname: string, readBody: () => Promise<string>) {

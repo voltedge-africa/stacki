@@ -15,7 +15,7 @@ import { deleteAgent, listAgents, readClaudeAgentMeta, saveAgent } from '#dist/e
 import { concerns } from '#dist/electron/project/instructionsWatcher.js';
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-agents-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-agents-')));
   for (const [relative, text] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -78,12 +78,12 @@ test('a paired agent is a source and two files; a collision with any agent is re
   const created = saveAgent(root, { fields: FIELDS, mode: 'create', overwrite: [] });
   assert.deepEqual(created, {
     ok: true,
-    value: { written: ['.stacki/agents/code-reviewer.json', '.claude/agents/code-reviewer.md', '.codex/agents/code-reviewer.toml'] },
+    value: { written: ['.webstudio/agents/code-reviewer.json', '.claude/agents/code-reviewer.md', '.codex/agents/code-reviewer.toml'] },
   });
   const listing = listAgents(root);
   assert.deepEqual(listing.paired[0]?.files, { claude: 'in-sync', codex: 'in-sync' });
   assert.ok(listing.agents.every((agent) => agent.problems.length === 0));
-  assert.equal(listing.agents.find((agent) => agent.provider === 'claude')?.pairedSource, '.stacki/agents/code-reviewer.json');
+  assert.equal(listing.agents.find((agent) => agent.provider === 'claude')?.pairedSource, '.webstudio/agents/code-reviewer.json');
   assert.equal(saveAgent(root, { fields: FIELDS, mode: 'create', overwrite: [] }).ok, false);
   const collision = saveAgent(root, { fields: { ...FIELDS, name: 'taken' }, mode: 'create', overwrite: [] });
   assert.deepEqual(collision.ok ? undefined : collision.error.code, 'exists');
@@ -129,7 +129,7 @@ test('deleting moves a definition, or a pair and its source, to the Trash', asyn
   assert.equal((await deleteAgent(root, { kind: 'paired', name: 'code-reviewer' }, trash)).ok, true);
   assert.deepEqual(trashed, [
     '.claude/agents/solo.md',
-    '.stacki/agents/code-reviewer.json',
+    '.webstudio/agents/code-reviewer.json',
     '.claude/agents/code-reviewer.md',
     '.codex/agents/code-reviewer.toml',
   ]);
@@ -140,7 +140,7 @@ test('deleting moves a definition, or a pair and its source, to the Trash', asyn
 
 test('the watcher hears Codex definitions and paired sources, not other TOML or JSON', () => {
   assert.equal(concerns('.codex/agents/a.toml'), true);
-  assert.equal(concerns('.stacki/agents/a.json'), true);
+  assert.equal(concerns('.webstudio/agents/a.json'), true);
   assert.equal(concerns('.codex/config.toml'), false);
-  assert.equal(concerns('.stacki/components.json'), false);
+  assert.equal(concerns('.webstudio/components.json'), false);
 });

@@ -1,7 +1,7 @@
 // Goal: OpenCode (`opencode acp`, agentRegistry.ts `native`) runs in the panel the way Gemini and Antigravity do, and
-// its setup ends in the same states as theirs without Stacki ever taking a provider's key.
+// its setup ends in the same states as theirs without Webstudio ever taking a provider's key.
 // - Registry: the CLI is `opencode`, started with `acp`, given the project's MCP servers, and signed in in the
-//   terminal (`signInPlace`), with no Stacki sign-out.
+//   terminal (`signInPlace`), with no Webstudio sign-out.
 // - Host: the CLI found on PATH is the agent (ready with no install, no npm), started directly with `acp` and no
 //   Electron variable; each session gets the project's `.mcp.json` servers that OpenCode takes (stdio and HTTP, with
 //   `${NAME}` expanded) and not the SSE one or one whose secret has no value; its config options reach the composer
@@ -34,7 +34,7 @@ import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 const FAKE_OPENCODE = path.resolve('test/fixtures/ai/fakeOpenCodeAgent.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-opencode-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-ai-opencode-${name}-`));
 }
 
 function standInCli(bin: string): void {
@@ -73,7 +73,7 @@ test('OpenCode is a native agent: `opencode acp`, the project’s MCP servers, a
 // ---- Host ----
 
 const SERVERS: readonly { readonly name: string; readonly config: McpServerConfig }[] = [
-  { name: 'stacki', config: { transport: 'stdio', command: 'node', args: ['mcp.js'], env: [{ name: 'TOKEN', value: '${TOOL_TOKEN}' }] } },
+  { name: 'webstudio', config: { transport: 'stdio', command: 'node', args: ['mcp.js'], env: [{ name: 'TOKEN', value: '${TOOL_TOKEN}' }] } },
   {
     name: 'remote',
     config: { transport: 'http', url: 'https://mcp.example.com/mcp', headers: [{ name: 'Authorization', value: 'Bearer ${REMOTE_KEY:-none}' }] },
@@ -204,7 +204,7 @@ test('OpenCode is started with `acp` and given the servers it takes, expanded, n
   assert.equal(start.environment['ELECTRON_RUN_AS_NODE'], undefined, 'the CLI is not told to run as Electron’s Node');
   assert.equal(start.environment['GEMINI_CLI_SYSTEM_DEFAULTS_PATH'], undefined, 'OpenCode reads AGENTS.md itself');
   // The stdio token is expanded (12 characters), the header takes its default; SSE and the missing secret are left out.
-  assert.match(reply, /MCP servers: stacki\[stdio\]\(TOKEN=12\), remote\[http\]\(Authorization=11\)\./);
+  assert.match(reply, /MCP servers: webstudio\[stdio\]\(TOKEN=12\), remote\[http\]\(Authorization=11\)\./);
   const session = setup.traced().find((entry) => entry.method === 'session/new');
   assert.ok(session !== undefined);
   const sent = JSON.stringify(session.params);

@@ -63,7 +63,7 @@ export const nodeUtility: UtilityFork = {
     const environment = options.env ?? process.env;
     const forkOptions: ForkOptions & { readonly windowsHide: boolean } = {
       ...(options.cwd === undefined ? {} : { cwd: options.cwd }),
-      env: { ...environment, ...allocatorSettings(process.platform, environment), STACKI_SERVICE_NAME: options.serviceName ?? '' },
+      env: { ...environment, ...allocatorSettings(process.platform, environment), WEBSTUDIO_SERVICE_NAME: options.serviceName ?? '' },
       execArgv: ['--require', PARENT_PORT, ...nodeFlags(options.execArgv ?? [])],
       // Structured cloning, as Electron's messages have: bytes, dates and maps arrive as themselves.
       serialization: 'advanced',

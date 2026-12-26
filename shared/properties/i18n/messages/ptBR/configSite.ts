@@ -28,7 +28,7 @@ export const messages = {
   'configSite.publicDirHelp': 'Os arquivos daqui são copiados para o site do jeito que estão, como favicon.ico ou robots.txt.',
   'configSite.redirectsHelp': 'Endereços que enviam os visitantes para outras páginas.',
   'configSite.root': 'Pasta do projeto',
-  'configSite.rootHelp': 'A pasta que o Astro trata como o projeto. O Stacki abre o projeto a partir da própria pasta.',
+  'configSite.rootHelp': 'A pasta que o Astro trata como o projeto. O Webstudio abre o projeto a partir da própria pasta.',
   'configSite.scopedStyleStrategy': 'Método dos estilos de componente',
   'configSite.scopedStyleStrategy.attribute': 'Atributos de dados',
   'configSite.scopedStyleStrategy.class': 'Nomes de classe',

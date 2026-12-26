@@ -1,10 +1,10 @@
 // What the project's astro.config says about how pages are built, read the way Desktop's scan reads it
-// (vendor/stacki/electron/project/rendering/renderingConfig.ts): as a syntax tree, never run.
+// (vendor/webstudio/electron/project/rendering/renderingConfig.ts): as a syntax tree, never run.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { readProjectRendering } from '../../../vendor/stacki/electron/project/rendering/renderingConfig';
-import type { ProjectRendering } from '../../../vendor/stacki/shared/properties/pageRendering';
-import { ASTRO_CONFIG_FILES } from '../../../vendor/stacki/shared/properties/astroSourceDirectory';
+import { readProjectRendering } from '../../../vendor/webstudio/electron/project/rendering/renderingConfig';
+import type { ProjectRendering } from '../../../vendor/webstudio/shared/properties/pageRendering';
+import { ASTRO_CONFIG_FILES } from '../../../vendor/webstudio/shared/properties/astroSourceDirectory';
 
 export async function readProjectRenderingFrom(root: string): Promise<ProjectRendering> {
   for (const file of ASTRO_CONFIG_FILES) {

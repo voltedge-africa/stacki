@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'בניית אפליקציה',
   'palette.apps.action.connect': 'טעינת אפליקציה מ־GitHub',
   'palette.apps.by': 'מאת {login}',
-  'palette.apps.empty.note': 'אפליקציות מוסיפות כלים ל־Stacki: ביקורות, מפות חום, עוזרי תוכן ועוד.',
+  'palette.apps.empty.note': 'אפליקציות מוסיפות כלים ל־Webstudio: ביקורות, מפות חום, עוזרי תוכן ועוד.',
   'palette.apps.empty.title': 'עדיין אין אפליקציות',
   'palette.apps.loading': 'טוען אפליקציות…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -68,7 +68,7 @@ export const messages = {
   'palette.manage.labelDelete': 'מחיקת {name}',
   'palette.manage.labelDuplicate': 'שכפול {name}',
   'palette.manage.undoMetadataKept': 'הקבצים שוחזרו. הגדרות הפרויקט השתנו מאז, ולכן הרשומות שלהן הושארו כפי שהן.',
-  'palette.remove.blocked': 'המקומות האלה משתמשים בו באופן ש־Stacki לא יכול לכתוב מחדש. יש לשנות אותם קודם. דבר לא נמחק.',
+  'palette.remove.blocked': 'המקומות האלה משתמשים בו באופן ש־Webstudio לא יכול לכתוב מחדש. יש לשנות אותם קודם. דבר לא נמחק.',
   'palette.remove.blockedTitle': 'אי אפשר למחוק את {name} עדיין',
   'palette.remove.files': { one: '{name} עובר לפח.', two: '{name} ושני הרכיבים שלו עוברים לפח.', other: '{name} ו־{count} הרכיבים שלו עוברים לפח.' },
   'palette.remove.imports': { one: 'ייבוא אחד שלו יוסר:', two: 'שני ייבואים שלו יוסרו:', other: '{count} ייבואים שלו יוסרו:' },

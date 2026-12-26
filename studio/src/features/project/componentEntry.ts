@@ -1,8 +1,8 @@
 import { studioTranslate } from '../../shared/studioTranslate';
-import { isCanvasPage, isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage, isDefaultsCanvas } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { getStudioRole } from '../roles/roleStore';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { flatten, type parsePage } from '../source/source';
 import { resolveImport } from '../source/imports';
 import type { Project } from './projectClient';

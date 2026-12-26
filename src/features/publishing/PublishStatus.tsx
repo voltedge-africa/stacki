@@ -22,7 +22,7 @@ interface Props {
   readonly close: () => void;
   /** A host-specific sentence about the result, such as an unconfirmed deployment: told once as a toast, never a row in the popup. */
   readonly note?: string;
-  /** The footer line while publishing, already translated; it says whether the host must stay open. Desktop's default asks to keep Stacki open. */
+  /** The footer line while publishing, already translated; it says whether the host must stay open. Desktop's default asks to keep Webstudio open. */
   readonly runningNote?: string;
   /**
    * Sets the site up for Cloudflare Workers when that is what stopped the publish; it reports its own outcome as toasts.
@@ -179,7 +179,7 @@ export function publishStatusTitle(state: DesktopPublishState, translate: Transl
   }
 }
 
-/** What finished, in no more words than Stacki can stand behind: a script that ran or a request sent is not a live site. */
+/** What finished, in no more words than Webstudio can stand behind: a script that ran or a request sent is not a live site. */
 function doneTitle(state: Extract<DesktopPublishState, { kind: 'done' }>): MessageKey {
   const added = state.destination !== undefined;
   switch (state.handoff) {

@@ -1,5 +1,5 @@
 // What the first render knows before anything is asked: the project the window opens and the last session's
-// snapshot of it, read from `window.stackiBoot` (the preload fills it synchronously from main, which read the file
+// snapshot of it, read from `window.webstudioBoot` (the preload fills it synchronously from main, which read the file
 // before the window existed). Absent in Studio and in tests: no seed, and everything opens as it always did.
 //
 // The seed is untrusted like any boundary value: it stays `unknown` until parsed here, and a snapshot that does not
@@ -14,7 +14,7 @@ export interface BootBridge {
 
 declare global {
   interface Window {
-    stackiBoot?: BootBridge;
+    webstudioBoot?: BootBridge;
   }
 }
 
@@ -54,7 +54,7 @@ let seed: BootSeed | undefined;
 
 /** The seed of this page load, parsed once. */
 export function bootSeed(): BootSeed {
-  seed ??= parseBootSeed(typeof window === 'undefined' ? undefined : window.stackiBoot?.seed);
+  seed ??= parseBootSeed(typeof window === 'undefined' ? undefined : window.webstudioBoot?.seed);
   return seed;
 }
 
@@ -65,10 +65,10 @@ export function bootSnapshotFor(projectPath: string): BootSnapshot | undefined {
 
 /** Tells main the real shell has painted, which shows the window. A no-op without the boot bridge. */
 export function reportFirstFrame(): void {
-  window.stackiBoot?.firstFrame();
+  window.webstudioBoot?.firstFrame();
 }
 
 /** Sends a snapshot for main to keep. A no-op without the boot bridge. */
 export function saveBootSnapshot(snapshot: BootSnapshot): void {
-  window.stackiBoot?.save(JSON.stringify(snapshot));
+  window.webstudioBoot?.save(JSON.stringify(snapshot));
 }

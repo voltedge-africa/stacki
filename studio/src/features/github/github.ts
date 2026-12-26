@@ -3,15 +3,15 @@ import type { StudioRelease } from '../updates/release';
 import { GitHubRequestError } from './githubErrors';
 import { throwIfRateLimited } from '../auth/githubRateLimit';
 import type { PublishSource, PublishReceipt } from '../../shared/publishSource';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
-import type { ReviewReceipt } from '../../../vendor/stacki/shared/properties/publishReview';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
+import type { ReviewReceipt } from '../../../vendor/webstudio/shared/properties/publishReview';
 import { parsePublishConnection } from '../../shared/publishConnection';
 import { publishedAssetTree } from '../storage/publishedAssetTree';
 import { treeChanges } from './treeChanges';
 import { independentlyDeployed, syncableIncomingFile } from './syncPaths';
 import { createSign } from 'node:crypto';
 import { Data, Effect } from 'effect';
-import { runOrThrow } from '../../../vendor/stacki/electron/lib/effectEdge';
+import { runOrThrow } from '../../../vendor/webstudio/electron/lib/effectEdge';
 import { record, string } from '../../shared/validation';
 
 export interface GitHubConfig {

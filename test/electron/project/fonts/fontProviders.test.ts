@@ -1,4 +1,4 @@
-// Goal: every one of Astro's font providers is one row of one registry, and Stacki writes and reads each the way
+// Goal: every one of Astro's font providers is one row of one registry, and Webstudio writes and reads each the way
 // Astro 7.4 defines it: `fontProviders.adobe({ id })`, `fontProviders.npm()` with `options.package`, and
 // `fontProviders.<name>()` for the rest; each written entry reads back as the same provider with the same values,
 // and anything written as code (an ID from an environment variable, extra arguments, a custom provider) reads as
@@ -87,7 +87,7 @@ test('each provider is written as Astro takes it and reads back as the same prov
   }
 });
 
-test('provider values written as code read as code, and Stacki leaves them alone', () => {
+test('provider values written as code read as code, and Webstudio leaves them alone', () => {
   const config = (provider: string, extra = ''): string =>
     `import { defineConfig, fontProviders } from 'astro/config';\nexport default defineConfig({\n  fonts: [{ name: 'A', cssVariable: '--font-a', provider: ${provider}${extra} }],\n});\n`;
   assert.deepEqual(only(config('fontProviders.adobe({ id: process.env.ADOBE_ID })')).detail, { kind: 'code' });
@@ -155,7 +155,7 @@ test('the loaders read recorded replies, ask only their own addresses, and refus
 });
 
 test('the npm provider lists the project’s font packages and the families their stylesheets declare', (context) => {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-packages-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-packages-')));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const write = (file: string, text: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

@@ -37,7 +37,7 @@ export const messages = {
   'selectors.filter.unknown': 'Tidak pasti',
   'selectors.filter.unused': 'Tidak dipakai',
   'selectors.folder.root': 'Root proyek',
-  'selectors.keepList.readError': 'Tidak dapat membaca .stacki/styles.json: {error}',
+  'selectors.keepList.readError': 'Tidak dapat membaca .webstudio/styles.json: {error}',
   'selectors.lock.changeSheet': 'Ubah kunci stylesheet',
   'selectors.lock.unlockStyle': 'Buka kunci gaya',
   'selectors.more': 'Tampilkan lebih banyak',

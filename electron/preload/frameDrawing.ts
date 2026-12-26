@@ -6,7 +6,7 @@ import { answerPictureRequests } from '../../shared/drawing/framePicture';
 import { createPictureAssets, type FileReader, type PictureAssets } from '../../shared/drawing/pictureAssets';
 
 /** The proxy's own path that reads a public picture or font for this page (electron/http/previewProxy.ts). */
-const FILE_PATH = '/.stacki/file';
+const FILE_PATH = '/.webstudio/file';
 
 /** A public file the site shows from another server, which the page itself may not read. */
 export const readThroughTheProxy: FileReader = async (address) => {

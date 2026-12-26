@@ -21,7 +21,7 @@ setToolPathHome(os.homedir());
 const posix = { skip: process.platform === 'win32' };
 
 async function repository(context: TestContext, aliases: Readonly<Record<string, string>> = {}): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-publish-git-behaviour-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-publish-git-behaviour-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   execFileSync('git', ['init', '--quiet'], { cwd: root });
   for (const [name, script] of Object.entries(aliases)) {

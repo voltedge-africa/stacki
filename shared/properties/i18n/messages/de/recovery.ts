@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': 'Was du jetzt änderst, wird nicht gespeichert. Es geht von selbst weiter, sobald Stacki antwortet.',
-  'recovery.connection.title': 'Stacki antwortet nicht',
+  'recovery.connection.body': 'Was du jetzt änderst, wird nicht gespeichert. Es geht von selbst weiter, sobald Webstudio antwortet.',
+  'recovery.connection.title': 'Webstudio antwortet nicht',
   'recovery.pane.canvas': 'Die Arbeitsfläche',
   'recovery.pane.codeView': 'Die Codeansicht',
   'recovery.pane.leftPanel': 'Dieses Panel',
   'recovery.pane.rightPanel': 'Dieses Panel',
   'recovery.reason.loadFailed': 'Das Fenster konnte nicht geladen werden ({description}, Code {code}).',
-  'recovery.reason.loopGuard': 'Es wurde {count}-mal neu geladen und schlug immer wieder fehl, deshalb hat Stacki aufgehört.',
+  'recovery.reason.loopGuard': 'Es wurde {count}-mal neu geladen und schlug immer wieder fehl, deshalb hat Webstudio aufgehört.',
   'recovery.reason.renderError': 'Die Oberfläche ist beim Zeichnen abgestürzt: {message}',
   'recovery.reason.rendererGone': 'Das Fenster wurde unerwartet beendet ({reason}).',
   'recovery.screen.copied': 'Kopiert',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'Deine Projektdateien auf der Festplatte wurden nicht verändert.',
   'recovery.screen.openProject': 'Anderes Projekt öffnen',
   'recovery.screen.reload': 'Neu laden',
-  'recovery.screen.title': 'Stacki muss sich erholen',
+  'recovery.screen.title': 'Webstudio muss sich erholen',
 } as const satisfies CatalogOf<MessageKey>;

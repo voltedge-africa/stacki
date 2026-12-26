@@ -539,7 +539,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Kullanılan değer (kaynak listelenmedi)',
   'style.provenanceList.usedValueIn': '{condition} için kullanılan değer (kaynak listelenmedi)',
   'style.provenanceList.usedValueTip':
-    'Sayfa bu değeri kullanıyor, ancak burada listelenen hiçbir kural onu üretmiyor. Tarayıcıdan, bir betikten, başka bir sorgudan veya Stacki’nin okuyamadığı bir kuraldan gelebilir.',
+    'Sayfa bu değeri kullanıyor, ancak burada listelenen hiçbir kural onu üretmiyor. Tarayıcıdan, bir betikten, başka bir sorgudan veya Webstudio’nin okuyamadığı bir kuraldan gelebilir.',
   'style.radiusControl.borderRadius': 'Kenarlık yarıçapı',
   'style.radiusControl.bottomLeft': 'Sol alt',
   'style.radiusControl.bottomRight': 'Sağ alt',

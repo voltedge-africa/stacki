@@ -12,7 +12,7 @@
 //      about being a guess: such a field is a plain string.
 //
 // The result is a tree of `PayloadField`s, which payloadValues.ts turns into
-// Stacki's field types (shared/properties/cmsRemoteSchema.ts) and translates
+// Webstudio's field types (shared/properties/cmsRemoteSchema.ts) and translates
 // values with, in both directions.
 
 import type { ProjectCache } from '../lib/projectCache';
@@ -689,7 +689,7 @@ function fieldFromObjects(
     const to = [...new Set(objects.map((object) => object['relationTo']).filter((slug): slug is string => typeof slug === 'string'))];
     return { ...base, kind: 'relation', to, many: false, upload: false };
   }
-  // Keys a Stacki field name cannot hold (a JSON field's free-form keys) make it opaque JSON.
+  // Keys a Webstudio field name cannot hold (a JSON field's free-form keys) make it opaque JSON.
   const keys = objects.flatMap((object) => Object.keys(object));
   if (keys.some((key) => !/^[A-Za-z0-9_][\w-]*$/.test(key))) {
     return { ...base, kind: 'json' };

@@ -2,7 +2,7 @@
 // (docs/apps.md, "The person"): Desktop's Settings, Privacy has the same one.
 // It looks like the sound switch beside it (soundToggle.css), which it reuses.
 import { useSyncExternalStore } from 'react';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import '../settings/soundToggle.css';
 import { onStudioPersonChange, setStudioPersonHidden, studioPersonHidden } from './appDataClient';
 

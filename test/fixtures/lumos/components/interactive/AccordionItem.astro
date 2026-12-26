@@ -83,8 +83,8 @@ const content = await slotContent(Astro.slots);
       transition: rotate var(--open-duration) var(--open-ease);
     }
 
-    .accordion_item:is([open], .stacki-opened) .accordion_icon,
-    .stacki-designer .accordion_wrap.preview .accordion_icon {
+    .accordion_item:is([open], .webstudio-opened) .accordion_icon,
+    .webstudio-designer .accordion_wrap.preview .accordion_icon {
       rotate: -90deg;
     }
 
@@ -103,8 +103,8 @@ const content = await slotContent(Astro.slots);
       }
     }
 
-    .accordion_item:is([open], .stacki-opened)::details-content,
-    .stacki-designer .accordion_wrap.preview .accordion_item::details-content {
+    .accordion_item:is([open], .webstudio-opened)::details-content,
+    .webstudio-designer .accordion_wrap.preview .accordion_item::details-content {
       block-size: auto;
       content-visibility: visible;
     }

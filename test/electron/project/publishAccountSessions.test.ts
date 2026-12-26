@@ -24,7 +24,7 @@ const deviceURL = 'https://vercel.com/oauth/device?user_code=ABCD-EFGH';
 const login = `process.stdout.write('> Visit ${deviceURL}\\n'); process.stdin.on('end', () => process.exit(3)); process.stdin.resume(); setInterval(() => {}, 1000);`;
 
 function folder(context: TestContext): string {
-  const root = longTemporaryFolder('stacki-publish-sessions-');
+  const root = longTemporaryFolder('webstudio-publish-sessions-');
   context.onTestFinished(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   return root;
 }

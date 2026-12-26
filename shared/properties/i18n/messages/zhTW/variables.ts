@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': '此標題是名稱前綴，不是 CSS 註解。',
   'variables.error.rename': '無法重新命名。',
   'variables.error.renamedTwice': '{name} 在同一次操作中被重新命名了兩次。',
-  'variables.error.restart': '必須重新啟動 Stacki 才能使用此功能。',
+  'variables.error.restart': '必須重新啟動 Webstudio 才能使用此功能。',
   'variables.error.restoreRename': '無法還原重新命名。',
   'variables.error.restoreStylesheet': '無法還原該樣式表。',
   'variables.error.ruleGone': '{selector} 已不在 {file} 中。',

@@ -1,4 +1,4 @@
-// Goal: `.stacki/folders.json` can leave data files, single exports and content
+// Goal: `.webstudio/folders.json` can leave data files, single exports and content
 // collections out of the binding picker (`cms.pickerExcluded`) without touching
 // the CMS panel's own choices; a file without the key shows everything, and
 // what is written reads back the same.

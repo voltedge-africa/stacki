@@ -1,6 +1,6 @@
 // A folder's custom file order. Object stores list keys by name and keep no
 // order of their own, so the order lives in a small manifest object inside the
-// folder it orders (`.stacki-order.json`, MEDIA_ORDER_FILE), not in a project
+// folder it orders (`.webstudio-order.json`, MEDIA_ORDER_FILE), not in a project
 // file: the order belongs to the media, so every project and every person using
 // the bucket sees the same order, and nothing in the site's repository churns
 // when someone drags a picture. Listings never show the manifest. It holds only

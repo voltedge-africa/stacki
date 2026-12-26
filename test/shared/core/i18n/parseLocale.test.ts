@@ -3,7 +3,7 @@
 // Method: every shipped locale round-trips; each known-bad shape (wrong type, wrong case, unknown
 // language, oversize) is refused; matching tries an exact tag, then an alias (Chinese by script, old
 // Hebrew and Indonesian codes), then the primary language, then falls back to English; "system" follows
-// the first language Stacki ships. The direction of each locale comes from the locale list.
+// the first language Webstudio ships. The direction of each locale comes from the locale list.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { LOCALE_INFO, LOCALE_PREFERENCES, LOCALE_TAG_ALIASES, LOCALES, localeDirection, localeNativeName } from '#dist/shared/core/i18n/locales.js';
@@ -20,7 +20,7 @@ test('every shipped locale parses to itself and has a native name', () => {
   assert.equal(LOCALE_PREFERENCES.length, LOCALES.length + 1);
 });
 
-test('the locale list holds every language Stacki ships, written in itself, and only Arabic and Hebrew are right to left', () => {
+test('the locale list holds every language Webstudio ships, written in itself, and only Arabic and Hebrew are right to left', () => {
   assert.deepEqual(Object.keys(LOCALE_INFO).sort(), [...LOCALES].sort());
   assert.equal(LOCALES[0], 'en');
   assert.deepEqual(

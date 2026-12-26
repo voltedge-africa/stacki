@@ -1,7 +1,7 @@
 import { request } from '../project/projectClient';
 import { record, string } from '../../shared/validation';
-import { parseComponentProperties, parsePropertiesResult, type PropertyChange } from '../../../vendor/stacki/shared/properties/propertyEditing';
-import { parsePropertyRemovalPreview } from '../../../vendor/stacki/shared/properties/propertyRemoval';
+import { parseComponentProperties, parsePropertiesResult, type PropertyChange } from '../../../vendor/webstudio/shared/properties/propertyEditing';
+import { parsePropertyRemovalPreview } from '../../../vendor/webstudio/shared/properties/propertyRemoval';
 
 const endpoint = '/studio/api/component-properties';
 export async function readComponentProperties(_project: string, file: string) {

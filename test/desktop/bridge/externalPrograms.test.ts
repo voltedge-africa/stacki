@@ -21,7 +21,7 @@ test('an address is one argument, with no shell to read it', () => {
 
 test('only web and mail addresses are opened', () => {
   assert.ok(externalUrlProgram('mailto:hello@example.com', 'linux').ok);
-  for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'stacki://open?folder=%2F', '--help', '', 'smb://host/share']) {
+  for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'webstudio://open?folder=%2F', '--help', '', 'smb://host/share']) {
     assert.equal(externalUrlProgram(url, 'linux').ok, false, url);
   }
 });

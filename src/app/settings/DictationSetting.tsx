@@ -1,6 +1,6 @@
 // Settings → Dictation, a tab of its own: whether dictation is ready (and the one button that gets it there),
 // which quality to use, which language to listen for, the microphone's permission, the person's vocabulary and
-// snippets, and, folded away, where the model came from and lives. Shown only where Stacki's Whisper engine
+// snippets, and, folded away, where the model came from and lives. Shown only where Webstudio's Whisper engine
 // runs (Desktop). The language names come from Intl in the person's language, so the list needs no strings of
 // its own. Failures are toasts, never a paragraph; a number or path that is not known yet is a skeleton.
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';

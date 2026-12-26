@@ -1,5 +1,5 @@
 // A search field with its glass (searchField.css). The Apps panel's searches use
-// it, and so does the app UI kit's `<stacki-search>`
+// it, and so does the app UI kit's `<webstudio-search>`
 // (src/features/apps/uiKit/kitElements.tsx), so an app's search is this one.
 // A caller that passes `clearLabel` also gets the panel search's clear button inside the field while it holds
 // text, and Escape empties it (PanelSearch.tsx behaves the same), for the person working with the pointer.

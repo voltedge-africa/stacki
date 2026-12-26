@@ -76,7 +76,7 @@ function plannedText(text: string, change: HostingChange, file: string): Result<
   const tree = readConfigTree(text);
   const current = tree === undefined ? undefined : writtenAdapter(tree);
   if (project.adapter === 'present' && current === undefined && change.kind !== 'mode') {
-    // An adapter Stacki does not install (or written another way): switching or removing it is left to code.
+    // An adapter Webstudio does not install (or written another way): switching or removing it is left to code.
     return refused('siteHosting.error.adapterOther', 'adapter-other');
   }
   switch (change.kind) {

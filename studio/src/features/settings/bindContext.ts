@@ -8,15 +8,15 @@
 // them needs.
 
 import { useEffect, useMemo, useState } from 'react';
-import type { RichContext } from '../../../vendor/stacki/src/features/props/RichContent';
-import { importedCallsInScope, type ImportedCall } from '../../../vendor/stacki/src/editor/dataSuggest';
-import { importedModuleRequests, readImportedValues, type ImportedValue } from '../../../vendor/stacki/src/editor/importedValues';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import type { RichContext } from '../../../vendor/webstudio/src/features/props/RichContent';
+import { importedCallsInScope, type ImportedCall } from '../../../vendor/webstudio/src/editor/dataSuggest';
+import { importedModuleRequests, readImportedValues, type ImportedValue } from '../../../vendor/webstudio/src/editor/importedValues';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { parsePage, type ParserNode } from '../source/source';
 import { request } from '../project/projectClient';
 import { record } from '../../shared/validation';
 import { useTemplateEntryProps } from '../pages/templateEntryStore';
-import { shownPickerCollections, useFileCollections, useProjectSources } from '../../../vendor/stacki/src/app/state/projectSources';
+import { shownPickerCollections, useFileCollections, useProjectSources } from '../../../vendor/webstudio/src/app/state/projectSources';
 
 // Loops around one node at most: deeper nesting is not a page anyone edits.
 

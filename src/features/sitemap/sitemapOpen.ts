@@ -3,7 +3,7 @@
 // forgets, and the list still opens and closes. The set is bounded so a site of many folders cannot grow it forever.
 import { assert } from '../../../shared/core/assert';
 
-const OPEN_KEY = 'stacki.sitemap.open';
+const OPEN_KEY = 'webstudio.sitemap.open';
 /** The most rows remembered; the oldest are forgotten first. */
 export const OPEN_ROWS_MAX = 400;
 const KEY_CHARS_MAX = 2048;

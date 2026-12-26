@@ -2,7 +2,7 @@
 // strings like `0|i00007:` — a bucket, a six-digit base-36 integer, and an
 // optional base-36 fraction after the colon. A document dragged between two
 // others gets a rank strictly between theirs, so only it is written; nothing
-// else is renumbered, and the Studio's own list agrees with Stacki's.
+// else is renumbered, and the Studio's own list agrees with Webstudio's.
 //
 // The plugin's ranks compare as plain strings, which is how it sorts them
 // (`order(orderRank asc)`). Every rank made here has the same bucket and an

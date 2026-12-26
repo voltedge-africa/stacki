@@ -70,7 +70,7 @@ test('the Worker removes a client target and adds its own, decrypted, for CMS ca
   assert.equal(plain.headers.get(CMS_TARGET_HEADER), null, 'a client target never passes');
   const call = new Request('https://studio.test/studio/api/cms-remote/collections', {
     method: 'POST',
-    headers: { ...forged, 'x-stacki-cms-connection': id },
+    headers: { ...forged, 'x-webstudio-cms-connection': id },
     body: '{}',
   });
   const forwarded = await cmsForwarded(call, new URL(call.url), environment);
@@ -80,7 +80,7 @@ test('the Worker removes a client target and adds its own, decrypted, for CMS ca
   rotated.objects.set('cms/connections.json', environment.objects.get('cms/connections.json') ?? '');
   const again = new Request(call.url, {
     method: 'POST',
-    headers: { 'x-stacki-cms-connection': id },
+    headers: { 'x-webstudio-cms-connection': id },
     body: '{}',
   });
   await assert.rejects(() => cmsForwarded(again, new URL(again.url), rotated), CmsUnavailable);
@@ -135,7 +135,7 @@ test('a local Studio keeps its connections privately and uses them for CMS calls
     const saved = await post('/studio/api/cms-connections/save', { draft: DRAFT });
     assert.equal(saved['ok'], true);
     assert.equal(JSON.stringify(saved).includes(DRAFT.secret), false, 'the key is not returned');
-    const kept = path.join(home, '.stacki', 'studio-cms');
+    const kept = path.join(home, '.webstudio', 'studio-cms');
     const [file = ''] = await readdir(kept);
     if (process.platform !== 'win32') {
       // Windows keeps a user's files private through the profile folder's ACL;
@@ -151,7 +151,7 @@ test('a local Studio keeps its connections privately and uses them for CMS calls
       '/studio/api/cms-remote/collections',
       {},
       {
-        'x-stacki-cms-connection': id,
+        'x-webstudio-cms-connection': id,
       },
     );
     assert.deepEqual(collections, { ok: true, value: [] });
@@ -160,7 +160,7 @@ test('a local Studio keeps its connections privately and uses them for CMS calls
       '/studio/api/cms-remote/collections',
       {},
       {
-        'x-stacki-cms-connection': '00000000-0000-4000-8000-00000000000f',
+        'x-webstudio-cms-connection': '00000000-0000-4000-8000-00000000000f',
       },
     );
     assert.equal(unknown['ok'], false);

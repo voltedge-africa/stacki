@@ -4,7 +4,7 @@
 // markup is never written: a value given in a field (a word typed over the chip, a picked image, a choice from the
 // chip's menu) is written to the place in the data file the item's value was read from, as editing it in the CMS panel
 // would, and the field shows the binding again. A prop the item leaves out is the empty field, so a value typed into it
-// adds the key to the item, after Stacki asks (dynamicPropWrite.ts), and clearing it deletes the key again. Every write
+// adds the key to the item, after Webstudio asks (dynamicPropWrite.ts), and clearing it deletes the key again. Every write
 // is one step of the editor's history.
 //
 // A value is written a moment after typing stops, or at once when the field commits. A field keeps its own text while
@@ -152,7 +152,7 @@ function instanceNodeOf(
   return undefined;
 }
 
-// The writer's way to the window: the CMS files through cms:read and cms:write, Stacki's confirm dialog, the history.
+// The writer's way to the window: the CMS files through cms:read and cms:write, Webstudio's confirm dialog, the history.
 function desktopWritePort(appRef: { readonly current: ShellView }): DynamicWritePort {
   const projectPath = (): string => appRef.current.project.path;
   return {

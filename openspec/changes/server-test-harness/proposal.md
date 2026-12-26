@@ -8,7 +8,7 @@ about 12 test Electron-only modules. They must run without Electron before it ca
 ## What Changes
 
 - `serverHarness`: the service core with a fake `PlatformHost`, calls through the wire codec.
-- `launchStacki`: the server plus a headless browser, for suites that need a page.
+- `launchWebstudio`: the server plus a headless browser, for suites that need a page.
 - The 24 harness suites and `sheetSourceChromium` move over; the Electron-only suites are rewritten against the server or shell, or deleted with their subject.
 - The gate's `electron` lane becomes a `browser` lane; window-hiding helpers go.
 

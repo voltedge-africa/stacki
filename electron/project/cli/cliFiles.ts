@@ -1,4 +1,4 @@
-// Reading and writing `.stacki` files for the CLI through the app's own write path.
+// Reading and writing `.webstudio` files for the CLI through the app's own write path.
 //
 // Why through the app's path: metadata files go through `writeProjectMetadata` (electron/project/projectMetadata.ts), the same function Desktop's
 // IPC handler calls: it refuses symlinks, validates with the app's parser, and writes through the document actor, which takes the per-file lock
@@ -9,9 +9,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { err, ok, type Result } from '../../../shared/core/result';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { isMetadataKind, parseDocumentText, refusalOfSource } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import { isMetadataKind, parseDocumentText, refusalOfSource } from '../../../shared/properties/cli/webstudioFiles';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 import type { MetadataKind } from '../../../shared/properties/projectMetadata';
 import { createProjectText, writeProjectText } from '../../documents/documentWrites';
 import { translateMain } from '../../lib/mainLocale';
@@ -27,13 +27,13 @@ export function digestOfText(source: string | undefined): string | undefined {
   return source === undefined ? undefined : createHash('sha256').update(source).digest('hex');
 }
 
-/** The nearest folder at or above `start` that holds a `.stacki` folder or an Astro config. */
+/** The nearest folder at or above `start` that holds a `.webstudio` folder or an Astro config. */
 export function findProject(start: string): Result<string, CliError> {
   let directory = path.resolve(start);
   for (let step = 0; step < 64; step += 1) {
-    const hasStacki = fs.existsSync(path.join(directory, '.stacki'));
+    const hasWebstudio = fs.existsSync(path.join(directory, '.webstudio'));
     const hasAstro = ['astro.config.mjs', 'astro.config.ts', 'astro.config.js', 'astro.config.mts'].some((name) => fs.existsSync(path.join(directory, name)));
-    if (hasStacki || hasAstro) {
+    if (hasWebstudio || hasAstro) {
       return ok(fs.realpathSync(directory));
     }
     const parent = path.dirname(directory);
@@ -42,7 +42,7 @@ export function findProject(start: string): Result<string, CliError> {
     }
     directory = parent;
   }
-  return err({ code: 'not-a-project', message: `No .stacki folder or Astro config found at or above ${start}; pass --project <dir>.` });
+  return err({ code: 'not-a-project', message: `No .webstudio folder or Astro config found at or above ${start}; pass --project <dir>.` });
 }
 
 export function readFileState(root: string, schema: FileSchema): Result<FileState, CliError> {
@@ -59,7 +59,7 @@ export function readFileState(root: string, schema: FileSchema): Result<FileStat
       return ok({ schema, source: undefined });
     }
     if (fs.lstatSync(target).isSymbolicLink()) {
-      return err({ code: 'refused', message: `${schema.file} is a symbolic link; the CLI does not follow links in .stacki.` });
+      return err({ code: 'refused', message: `${schema.file} is a symbolic link; the CLI does not follow links in .webstudio.` });
     }
     return ok({ schema, source: fs.readFileSync(target, 'utf8') });
   } catch (error: unknown) {
@@ -114,8 +114,8 @@ export function removeFile(root: string, schema: FileSchema): Result<void, CliEr
   try {
     const absolute = path.join(root, schema.file);
     fs.rmSync(absolute, { force: true });
-    // A folder the CLI made for the file goes with it, never `.stacki` itself and never a folder that still holds something.
-    const stop = path.join(root, '.stacki');
+    // A folder the CLI made for the file goes with it, never `.webstudio` itself and never a folder that still holds something.
+    const stop = path.join(root, '.webstudio');
     for (let directory = path.dirname(absolute); directory !== stop && directory.startsWith(`${stop}${path.sep}`); directory = path.dirname(directory)) {
       if (!fs.existsSync(directory) || fs.readdirSync(directory).length > 0) {
         break;

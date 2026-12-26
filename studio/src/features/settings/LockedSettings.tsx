@@ -1,4 +1,4 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { Avatar } from '../auth/Avatar';
 import type { ActionableNotice } from '../notifications/notice';
 import './lockedSettings.css';

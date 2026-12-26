@@ -121,7 +121,7 @@ const WORK: ContentCollection = {
 };
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-content-order-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-content-order-'));
   roots.push(root);
   for (const [relative, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });

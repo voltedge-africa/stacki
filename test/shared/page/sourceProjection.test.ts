@@ -174,7 +174,7 @@ test('an .astro page is markup throughout; a stylesheet is an opaque document', 
 });
 
 // The UTF-16 bound is the platform's string length, so a page past it cannot be
-// built: Stacki has no product size limit. The bound is pinned, and a large page
+// built: Webstudio has no product size limit. The bound is pinned, and a large page
 // (a few MB) projects as valid instead of being refused.
 test('a large page projects as valid; the UTF-16 bound is the platform ceiling', () => {
   assert.equal(LIMITS.ipcFieldCharsMax, PLATFORM_LIMITS.stringUnitsMax);

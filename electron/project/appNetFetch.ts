@@ -34,7 +34,7 @@ export function createAppNetRate(now: () => number): { readonly spend: (appId: s
       const nowMs = now();
       const recent = (spent.get(appId) ?? []).filter((atMs) => nowMs - atMs < APP_NET_LIMITS.rateWindowMs);
       if (recent.length >= APP_NET_LIMITS.requestsPerMinuteMax) {
-        throw new Error(`An app may make at most ${APP_NET_LIMITS.requestsPerMinuteMax} requests a minute through Stacki; try again shortly`);
+        throw new Error(`An app may make at most ${APP_NET_LIMITS.requestsPerMinuteMax} requests a minute through Webstudio; try again shortly`);
       }
       recent.push(nowMs);
       spent.delete(appId);

@@ -13,7 +13,7 @@ costs about 350 MB before the app; the system webview through Neutralinojs costs
 - A native bridge the server calls: folder, file and save pickers, show in file manager, open
   link, clipboard, window controls and events, quit.
 - Window state kept between launches; no white flash.
-- `stacki://` registration per platform, packaging scripts, and updates of shell and server together.
+- `webstudio://` registration per platform, packaging scripts, and updates of shell and server together.
 
 ## Capabilities
 

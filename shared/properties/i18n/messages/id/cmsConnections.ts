@@ -17,7 +17,7 @@ export const messages = {
   'cmsConnections.form.dataset': 'Dataset', // same
   'cmsConnections.form.draftEndpoint': 'Endpoint draf',
   'cmsConnections.form.hint.custom':
-    'Stacki mengirim setiap perubahan kanvas sebagai JSON {{document, field, value, draft: true}} ke alamat ini dengan header di atas.',
+    'Webstudio mengirim setiap perubahan kanvas sebagai JSON {{document, field, value, draft: true}} ke alamat ini dengan header di atas.',
   'cmsConnections.form.hint.sanity': 'Buat di sanity.io/manage → proyek Anda → API → Tokens, dengan peran Editor. Kunci ini membaca dan menulis draf.',
   'cmsConnections.form.keyHeader': 'Header kunci',
   'cmsConnections.form.projectId': 'ID Proyek',
@@ -44,10 +44,10 @@ export const messages = {
   'cmsConnections.input.secret.paste': 'Tempel kunci API.',
   'cmsConnections.input.secret.printable': 'Kunci API berupa karakter yang dapat dicetak dalam satu baris.',
   'cmsConnections.kind.custom': 'CMS kustom',
-  'cmsConnections.list.noEncryption': 'Komputer ini tidak dapat mengenkripsi kunci, jadi Stacki tidak akan menyimpannya.',
-  'cmsConnections.sanityDetected': 'Situs ini memakai Sanity. Hubungkan untuk mengedit kontennya di Stacki.',
+  'cmsConnections.list.noEncryption': 'Komputer ini tidak dapat mengenkripsi kunci, jadi Webstudio tidak akan menyimpannya.',
+  'cmsConnections.sanityDetected': 'Situs ini memakai Sanity. Hubungkan untuk mengedit kontennya di Webstudio.',
   'cmsConnections.signIn.browser':
-    'Masuk di halaman Sanity di browser Anda, lalu kembali ke sini. Stacki membuat kunci Editor untuk proyek situs ini dan hanya menyimpan kunci tersebut.',
+    'Masuk di halaman Sanity di browser Anda, lalu kembali ke sini. Webstudio membuat kunci Editor untuk proyek situs ini dan hanya menyimpan kunci tersebut.',
   'cmsConnections.signIn.cancelled': 'Proses masuk dibatalkan.',
   'cmsConnections.signIn.complete': 'Terhubung.',
   'cmsConnections.signIn.connect': 'Hubungkan',
@@ -65,7 +65,7 @@ export const messages = {
     other: '{count} kolom',
   },
   'cmsConnections.site.fieldsInCodeAll': 'Kolom yang dibuat lewat kode',
-  'cmsConnections.site.fieldsInCodeHint': 'Skema membuat kolom ini lewat kode, yang tidak dijalankan Stacki. Kolom akan tampil setelah Sanity terhubung.',
+  'cmsConnections.site.fieldsInCodeHint': 'Skema membuat kolom ini lewat kode, yang tidak dijalankan Webstudio. Kolom akan tampil setelah Sanity terhubung.',
   'cmsConnections.site.fieldsInCodeSome': {
     other: '{count} kolom lain dibuat lewat kode',
   },
@@ -76,12 +76,12 @@ export const messages = {
   'cmsConnections.site.projectDataset': 'Proyek {projectId}, dataset {dataset}',
   'cmsConnections.site.rowHint': 'Dibaca dari skema Sanity situs ini, tanpa masuk. Buka untuk melihat koleksinya.',
   'cmsConnections.site.unread': 'Belum dibaca',
-  'cmsConnections.site.unreadNoDefineType': 'File ini mendeklarasikan tipe dokumen tanpa defineType (gaya Sanity v2), yang belum dibaca Stacki.',
+  'cmsConnections.site.unreadNoDefineType': 'File ini mendeklarasikan tipe dokumen tanpa defineType (gaya Sanity v2), yang belum dibaca Webstudio.',
   'cmsConnections.site.unreadTypeWithoutName': {
-    other: '{count} tipe di file ini dinamai lewat kode, sehingga Stacki tidak bisa membacanya tanpa menjalankan kode.',
+    other: '{count} tipe di file ini dinamai lewat kode, sehingga Webstudio tidak bisa membacanya tanpa menjalankan kode.',
   },
   'cmsConnections.studio.pasteKey': 'Tempel kunci Sanity untuk terhubung dari Studio.',
-  'cmsConnections.studio.payloadUnavailable': 'Menguji koneksi Payload belum tersedia di Stacki Studio. Gunakan Stacki Desktop.',
+  'cmsConnections.studio.payloadUnavailable': 'Menguji koneksi Payload belum tersedia di Webstudio Studio. Gunakan Webstudio Desktop.',
   'cmsConnections.studio.requestFailed': 'Permintaan CMS gagal.',
   'cmsConnections.studio.saveFailed': 'Tidak dapat menyimpan koneksi.',
   'cmsConnections.title': 'Koneksi CMS',

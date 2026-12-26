@@ -1,10 +1,10 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // What counts as changing a picture, for the editor content check (editorContent.ts):
 // an image's own source and alt attributes, a component prop that holds a picture
 // (by its value, whatever the component calls it) and its alt text, and the
 // imports of picture files. Free of Node imports: the browser runs it too.
-import type { ImportDecl } from '../../../vendor/stacki/shared/page/pageNode';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import type { ImportDecl } from '../../../vendor/webstudio/shared/page/pageNode';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { frontmatterRange } from '../source/frontmatter';
 import type { ParserNode } from '../source/source';
 

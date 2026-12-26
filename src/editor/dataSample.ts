@@ -134,7 +134,7 @@ export function referencesInScope(frontmatter: string | undefined, propsSample: 
 // The markers the dev-server sampler leaves behind for what JSON can't hold.
 // See PATHS_ENDPOINT in electron/preview/markerConfig.ts.
 export const marker = (value: unknown): string | undefined => {
-  const tag = toRecord(value)?.['__stacki'];
+  const tag = toRecord(value)?.['__webstudio'];
   return typeof tag === 'string' ? tag : undefined;
 };
 
@@ -482,15 +482,15 @@ export function literalNode(path: string, key: string, valueText: unknown, depth
 export const IMAGE_MARKER = 'image';
 export const CODE_MARKER = 'code';
 
-/** An imported image as a sampled value: `{ __stacki: 'image', spec, file }`. */
+/** An imported image as a sampled value: `{ __webstudio: 'image', spec, file }`. */
 export function imageMarker(spec: string): Readonly<Record<string, string>> {
   const file = spec.split('?')[0]?.split('/').pop() ?? spec;
-  return { __stacki: IMAGE_MARKER, spec, file };
+  return { __webstudio: IMAGE_MARKER, spec, file };
 }
 
-/** A value written as code that cannot be read without running it: `{ __stacki: 'code', text }`. */
+/** A value written as code that cannot be read without running it: `{ __webstudio: 'code', text }`. */
 export function codeMarker(text: string): Readonly<Record<string, string>> {
-  return { __stacki: CODE_MARKER, text: clip(text, CODE_TEXT_CHARS_MAX) };
+  return { __webstudio: CODE_MARKER, text: clip(text, CODE_TEXT_CHARS_MAX) };
 }
 
 // A tooltip holds the code on one line; a longer expression is clipped.

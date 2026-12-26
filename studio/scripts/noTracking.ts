@@ -6,7 +6,7 @@
 // Patterns match URLs, senders, package specifiers and SDK entry points, never bare
 // words: `segment` and `amplitude` are everyday identifiers, and the shared parsers
 // legitimately carry the inert `usageCountsEnabled` preference field.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 
 export const NO_TRACKING_FILES_MAX = 20_000;
 export const NO_TRACKING_SOURCE = 'scripts/noTracking.ts'; // It names what it forbids, so it cannot scan itself.
@@ -36,8 +36,8 @@ const SHARED_SOURCE_FORBIDDEN = ['electron/app/autoUpdate.ts', 'electron/app/usa
 const SHARED_SOURCE_PREFIX_FORBIDDEN = 'services/';
 
 const TRACKING_MARKERS = [
-  { label: "Stacki's usage counter URL", pattern: /stacki-usage-counts/ },
-  { label: "Stacki's usage counter sender", pattern: /\b(?:sendUsageCount|USAGE_COUNTS_URL)\b/ },
+  { label: "Webstudio's usage counter URL", pattern: /stacki-usage-counts/ },
+  { label: "Webstudio's usage counter sender", pattern: /\b(?:sendUsageCount|USAGE_COUNTS_URL)\b/ },
   { label: 'a sendBeacon call', pattern: /\bsendBeacon\b/ },
   { label: 'electron-updater', pattern: /electron-updater/ },
   {
@@ -59,7 +59,7 @@ const CLIENT_HOSTS_ALLOWED: Readonly<Record<string, string>> = {
   'accounts.google.com': "Google's sign-in page for the Google connection apps use (appConnections.ts), opened only when someone connects Google.",
   'aka.ms': "Links in the TypeScript compiler's diagnostic text.",
   'antigravity.google': "Antigravity CLI's install page, opened in the browser from the AI panel's setup step (agentIds.ts); Studio never fetches it.",
-  'api.hubapi.com': "HubSpot's API, called through Stacki's HubSpot connection only for an app the person connected to HubSpot.",
+  'api.hubapi.com': "HubSpot's API, called through Webstudio's HubSpot connection only for an app the person connected to HubSpot.",
   'api.example.com': "Placeholder text in the API source's address field (cmsRest); never contacted, and Studio adds no API source.",
   'app.hubspot.com': "HubSpot's sign-in page for the HubSpot connection apps use, opened only when someone connects HubSpot.",
   'app.netlify.com': "Validates the Netlify CLI's sign-in link before it is opened in the browser (publishAccount.ts); Studio never fetches it.",
@@ -91,14 +91,14 @@ const CLIENT_HOSTS_ALLOWED: Readonly<Record<string, string>> = {
     "The JSON-LD vocabulary written as the `@context` of the structured-data templates a prop offers (shapeTemplates.ts); text in the person's page, never fetched.",
   'search.yahoo.com': 'The Media RSS namespace identifier the feed reader matches (feedXml.ts); never fetched.',
   'stacki.build':
-    "Stacki's own first-party site: reviewed marketplace app icons, loaded only while someone browses the marketplace, and the Submit an app link opened in the browser; the index itself is fetched by Studio's server.",
+    "Webstudio's own first-party site: reviewed marketplace app icons, loaded only while someone browses the marketplace, and the Submit an app link opened in the browser; the index itself is fetched by Studio's server.",
   'vercel.com': "Validates the Vercel CLI's device sign-in link before it is opened in the browser (publishAccount.ts); Studio never fetches it.",
   'video.bunnycdn.com':
     "Bunny Stream's TUS upload endpoint (mediaHosting.ts): a video field sends its file there, only after someone connected a Bunny Stream library and chose a file.",
   'vimeo.com': 'oEmbed endpoint, fetched only to preview a linked Vimeo video.',
   'www.apache.org': 'A licence notice on bundled TypeScript code.',
   'www.dailymotion.com': 'oEmbed endpoint, fetched only to preview a linked Dailymotion video.',
-  'www.googleapis.com': "Google's APIs, called through Stacki's Google connection only for an app the person connected to Google.",
+  'www.googleapis.com': "Google's APIs, called through Webstudio's Google connection only for an app the person connected to Google.",
   'www.itunes.com': 'The podcast namespace identifier the feed reader matches (feedXml.ts); never fetched.',
   'www.loom.com': 'oEmbed endpoint, fetched only to preview a linked Loom video.',
   'www.smashingmagazine.com': 'A reference link in an accessibility warning.',

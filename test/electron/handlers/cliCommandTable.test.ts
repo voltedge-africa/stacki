@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { runCommand } from '#dist/electron/project/cli/cliRun.js';
-import { COMMANDS } from '#dist/shared/properties/cli/stackiCommands.js';
+import { COMMANDS } from '#dist/shared/properties/cli/webstudioCommands.js';
 import { makeProject, removeProjects } from '../../helpers/cliProject.ts';
 
 afterEach(removeProjects);

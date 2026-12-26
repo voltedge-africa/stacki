@@ -328,7 +328,7 @@ function BindFieldMenuPopup({ state, menu }: { readonly state: BindingViewState;
       style={{ left: menu.left, top: menu.top, width: menu.width }}
     >
       {override.kind === 'waiting' ? (
-        <BindOverrideWaiting owner={override.owner} onStacki={override.useStacki} />
+        <BindOverrideWaiting owner={override.owner} onWebstudio={override.useWebstudio} />
       ) : (
         /* Built on every render rather than captured when the popup opened:
           stepping to another entry from inside it changes what the data IS,

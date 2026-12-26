@@ -3,7 +3,7 @@
 // What is refused, on purpose: indefinite lengths, tags, floats, 64-bit integers past 2^53, duplicate map keys, nesting past
 // `depthMax`, containers past `itemsMax`, strings past their byte bounds. An authenticator's answer is hostile input until
 // it has been parsed, so every size is checked before memory is reserved (AGENTS.md §2 and §10).
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 
 export const CBOR_LIMITS = { depthMax: 6, itemsMax: 32, byteStringBytesMax: 4_096, textBytesMax: 1_024, inputBytesMax: 8_192 } as const satisfies Record<
   string,

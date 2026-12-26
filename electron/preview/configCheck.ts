@@ -38,7 +38,7 @@ export type ConfigCheck =
 /** Where Astro 7 keeps `resolveConfig`, inside its package. */
 const RESOLVE_CONFIG_MODULE = ['dist', 'core', 'config', 'index.js'] as const;
 /** The line the check process answers on; anything else it prints is the config's own output. */
-const ANSWER_MARK = 'STACKI_CONFIG_CHECK ';
+const ANSWER_MARK = 'WEBSTUDIO_CONFIG_CHECK ';
 
 // The check process: argv holds the module that exports resolveConfig and the project folder. It answers one marked
 // line and exits, because a config may leave a timer or a socket open that would keep the process alive. A schema

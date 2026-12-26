@@ -1,5 +1,5 @@
 // The project's agent definitions for Settings > Agents (shared/properties/projectAgents.ts): a bounded
-// listing of `.claude/agents/*.md` and `.codex/agents/*.toml`, the paired agents in `.stacki/agents/`
+// listing of `.claude/agents/*.md` and `.codex/agents/*.toml`, the paired agents in `.webstudio/agents/`
 // and whether each generated file still matches its fields, and the writes that create or re-sync a
 // pair. Editing one definition's text is the Instructions editor's job (instructionFiles.ts); this file
 // never rewrites a definition the person wrote, and overwrites a generated one only when asked to.
@@ -138,7 +138,7 @@ export type AgentApplyFailure = { readonly code: AgentWriteFailure | 'conflict';
 
 /**
  * What a save would change, read from the disk and decided by `agentSaveDecision` (the rules the panel and
- * `stacki agents` share): each file whose text changes, with the text it holds now. Nothing is written.
+ * `webstudio agents` share): each file whose text changes, with the text it holds now. Nothing is written.
  */
 export function planAgentSave(
   root: string,
@@ -383,7 +383,7 @@ function yamlLine(failure: unknown): number | undefined {
 
 /**
  * A project-relative path as an absolute one inside the project, or why not: outside it once links
- * are followed, or a link itself. `.stacki/agents/` is allowed here, unlike the Instructions files.
+ * are followed, or a link itself. `.webstudio/agents/` is allowed here, unlike the Instructions files.
  */
 function projectPath(root: string, relative: string): Result<string, { readonly code: AgentWriteFailure; readonly message: string }> {
   assert(path.isAbsolute(root), 'projectPath: the project root is absolute');

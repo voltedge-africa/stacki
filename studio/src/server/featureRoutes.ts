@@ -35,7 +35,7 @@ import type { createRooms } from '../features/collaboration/rooms';
 import { automaticSync } from '../features/github/automaticSync';
 import { RepositorySync } from '../features/github/sync';
 import { record, string } from '../shared/validation';
-import { described } from '../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 export function featureRoutes(root: string, rooms: ReturnType<typeof createRooms>) {
   const repository = githubFromEnvironment(root);

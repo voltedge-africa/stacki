@@ -61,7 +61,7 @@ export const messages = {
   'selectors.filter.unknown': 'Неясно',
   'selectors.filter.unused': 'Неиспользуемые',
   'selectors.folder.root': 'Корень проекта',
-  'selectors.keepList.readError': 'Не удалось прочитать .stacki/styles.json: {error}',
+  'selectors.keepList.readError': 'Не удалось прочитать .webstudio/styles.json: {error}',
   'selectors.lock.changeSheet': 'Изменить блокировку таблицы стилей',
   'selectors.lock.unlockStyle': 'Разблокировать стиль',
   'selectors.more': 'Показать ещё',

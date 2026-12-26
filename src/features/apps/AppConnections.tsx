@@ -1,4 +1,4 @@
-// What an app reaches outside Stacki, as the editor shows it (docs/apps.md,
+// What an app reaches outside Webstudio, as the editor shows it (docs/apps.md,
 // "External services" and "Signing in"):
 //
 // - `AppNetworkNote`: one line, "Uses external services: host (why), …" on an
@@ -140,7 +140,7 @@ export function AppConnectionsSection({ projectPath, app }: { readonly projectPa
 }
 
 /**
- * The advanced fallback, out of the way until asked for: a Stacki connection that also names client
+ * The advanced fallback, out of the way until asked for: a Webstudio connection that also names client
  * settings signs in with the installer's own OAuth client once they fill those in (appSignIn.ts routeOf).
  * A custom provider always does, which the note says plainly.
  */

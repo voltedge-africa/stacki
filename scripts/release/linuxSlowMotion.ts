@@ -20,8 +20,8 @@ import os = require('node:os');
 import path = require('node:path');
 import type { Session, WebContents } from 'electron';
 
-export const SLOW_MOTION_ENVIRONMENT = 'STACKI_SLOW_MOTION';
-export const SLOW_MOTION_LOG_ENVIRONMENT = 'STACKI_SLOW_MOTION_LOG';
+export const SLOW_MOTION_ENVIRONMENT = 'WEBSTUDIO_SLOW_MOTION';
+export const SLOW_MOTION_LOG_ENVIRONMENT = 'WEBSTUDIO_SLOW_MOTION_LOG';
 
 export interface SlowMotion {
   readonly frameDelayMs: number;
@@ -55,8 +55,8 @@ export function frameDelayPreload(frameDelayMs: number): string {
   assert.ok(frameDelayMs >= 0, 'frameDelayPreload: the delay is not negative');
   return `const { contextBridge } = require('electron');
 const slow = (delayMs) => {
-  if (window.__stackiSlowMotion === true) { return; }
-  window.__stackiSlowMotion = true;
+  if (window.__webstudioSlowMotion === true) { return; }
+  window.__webstudioSlowMotion = true;
   const requestFrame = window.requestAnimationFrame.bind(window);
   const cancelFrame = window.cancelAnimationFrame.bind(window);
   const pending = new Map();
@@ -95,7 +95,7 @@ async function start(): Promise<void> {
   assert.ok(raw !== undefined, `slow motion: ${SLOW_MOTION_ENVIRONMENT} is set by the preflight that loads this module`);
   const motion = parseSlowMotion(raw);
   const logFile = process.env[SLOW_MOTION_LOG_ENVIRONMENT];
-  const preloadDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-slow-motion-'));
+  const preloadDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-slow-motion-'));
   const preloadFile = path.join(preloadDirectory, 'preload.js');
   fs.writeFileSync(preloadFile, frameDelayPreload(motion.frameDelayMs));
   const { app, session } = await import('electron');
@@ -133,7 +133,7 @@ async function slowAnimations(contents: WebContents, motion: SlowMotion, logFile
     await protocol.sendCommand('Animation.setPlaybackRate', { playbackRate: motion.animationRate });
   }
   // The preflight counts slowed documents to prove the profile reached the suite.
-  const slowed: unknown = await contents.executeJavaScript('window.__stackiSlowMotion === true');
+  const slowed: unknown = await contents.executeJavaScript('window.__webstudioSlowMotion === true');
   if (logFile !== undefined) {
     fs.appendFileSync(logFile, `${slowed === true ? 'slowed' : 'unslowed'} ${contents.getURL()}\n`);
   }

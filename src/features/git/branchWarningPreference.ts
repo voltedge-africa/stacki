@@ -1,7 +1,7 @@
 /*
  * The branches the person said "don't warn me again" for, per project.
  *
- * Why app storage and not `.stacki/`: `.stacki/` files are tracked project metadata shared with teammates and
+ * Why app storage and not `.webstudio/`: `.webstudio/` files are tracked project metadata shared with teammates and
  * with Studio, and "I know this branch is fine" is one person's habit, not a fact about the site. It lives where
  * `commitTypePreference.ts` keeps its per-project choice: the app's own storage in the user's data folder.
  * Entries are keyed by the project's path and the branch, so a branch of the same name in another project still asks.
@@ -13,7 +13,7 @@
 import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
 import { assert } from '../../../shared/core/assert';
 
-const STORAGE_KEY = 'stacki.git.branchWarnings';
+const STORAGE_KEY = 'webstudio.git.branchWarnings';
 
 export const BRANCH_WARNING_ENTRIES_MAX = 256;
 /** A git branch name is at most 255 bytes in practice; the entry holds a path and a name, so this bounds one entry. */

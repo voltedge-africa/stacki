@@ -7,7 +7,7 @@ an existing component is a separate flow (`componentRenamePlan.ts`); both share 
 ## The folder
 
 - The dialog has a **Folder** field under **Name**: the custom `Dropdown`, never a native select.
-- It opens on the **components root** (`<root> (root)`, the first folder in `.stacki/folders.json`, `src/components` by
+- It opens on the **components root** (`<root> (root)`, the first folder in `.webstudio/folders.json`, `src/components` by
   default) every time. The last choice is not remembered, so a component lands where it always has unless someone picks.
 - The list holds the root, every folder below it that holds a component (nested ones as paths: `Form`, `Global/Layout`) and
   the folders between, and a last **New folder…** row that opens a field for a typed path. Folders come from the project
@@ -68,13 +68,13 @@ Delete in the Components panel's "…" menu is one step over the whole site, pla
 (`electron/handlers/componentRemovalPlan.ts`, applied by `componentOps.ts`), and one Undo puts every byte back.
 
 - **The confirmation** (`src/app/shell/componentRemovalDialog.tsx`, the window's own dialog) says what will happen: the file
-  moves to the Trash; N instances leave M files (listed with counts); N imports are removed; the `.stacki` settings that name it
+  moves to the Trash; N instances leave M files (listed with counts); N imports are removed; the `.webstudio` settings that name it
   are cleaned. With nothing using it, it still asks, in one line.
 - **Instances** go with everything inside them, the comment that labels them and the whitespace before them: the span Delete on
   the canvas takes. **Imports** go wherever they bind the component: default and aliased imports, `{ default as Div }`,
   side-effect imports, extension-less and `@/` specifiers, and `{ Div }` through one barrel (whose own `export … from` line goes
   too); in `import { Div, Card } from` only `Div` goes. **Settings**: its recipe and every nested `component` reference in
-  `.stacki/components.json`, and its rules in `.stacki/roles.json`.
+  `.webstudio/components.json`, and its rules in `.webstudio/roles.json`.
 - **Refused, nothing written**, with every place listed by file and line: `import()` or `require()` of it, an
   `import.meta.glob` / `Astro.glob` that matches it, a re-export chain (a barrel of a barrel, `export … from` in an .astro file),
   a use as a value (`{Div}`, `{ Div }` in code, `<Div.Item>`, `UI.Div`), an instance inside a `{…}` expression, an instance in
@@ -94,13 +94,13 @@ Delete in the Components panel's "…" menu is one step over the whole site, pla
 
 Each field of a component has two switches, off by default, as the last rows where the field's name and tooltip are
 set (the Properties panel of the open component): a prop in its settings form, a slot through its own row at the end
-of the list (the default slot is **Content**). Each writes `.stacki/components.json` at once, on the component's
+of the list (the default slot is **Content**). Each writes `.webstudio/components.json` at once, on the component's
 recipe under `editing`, keyed by the prop's name or `slot:<name>`, and only while on (`"editing": { "slot:default":
 { "richText": true } }`); turning one off removes the key, then an empty field, `editing` and an empty recipe, so the
-file returns byte for byte. Older Stacki versions read recipes key by key and skip `editing`, so they keep reading the
+file returns byte for byte. Older Webstudio versions read recipes key by key and skip `editing`, so they keep reading the
 file; a defaults save made in an older version rewrites the file from what it parsed and drops it. A component rename
 or move carries it (`relinkDefaults`); a prop renamed or deleted in the Properties panel takes its settings with it
-(`withEditingFieldMoved`), as a separate write from the source edit. The CLI schema describes it (`stacki config set`).
+(`withEditingFieldMoved`), as a separate write from the source edit. The CLI schema describes it (`webstudio config set`).
 
 | Field | Allow line breaks | Allow rich text editing |
 |---|---|---|

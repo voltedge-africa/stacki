@@ -196,7 +196,7 @@ test('the scaffold is an Astro project that builds every page under its old file
   });
 });
 
-test("the astro range is the one Stacki's Studio builds against", () => {
+test("the astro range is the one Webstudio's Studio builds against", () => {
   const studio: unknown = JSON.parse(fs.readFileSync(path.resolve('studio/package.json'), 'utf8'));
   assert.ok(typeof studio === 'object' && studio !== null && 'devDependencies' in studio);
   const dependencies = studio.devDependencies;

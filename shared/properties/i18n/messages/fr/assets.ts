@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Se connecter avec Bunny',
   'assets.connect.bunny.choose': 'Zone de stockage',
   'assets.connect.bunny.explain':
-    'Collez la clé API de votre compte : Stacki y trouve vos zones de stockage, puis ne conserve, chiffré, que le mot de passe de la zone choisie. La clé du compte n’est pas conservée.', // review
+    'Collez la clé API de votre compte : Webstudio y trouve vos zones de stockage, puis ne conserve, chiffré, que le mot de passe de la zone choisie. La clé du compte n’est pas conservée.', // review
   'assets.connect.bunny.find': 'Rechercher les zones de stockage',
   'assets.connect.bunny.keyLabel': 'Clé API du compte Bunny',
   'assets.connect.bunny.noZones': 'Ce compte n’a pas encore de zone de stockage.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Se connecter avec Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare s’ouvre avec un jeton R2 en lecture et écriture déjà rempli. Créez-le, puis collez-le ici : Stacki y trouve vos buckets et ne conserve, chiffrées, que les clés de ce bucket.', // review
+    'Cloudflare s’ouvre avec un jeton R2 en lecture et écriture déjà rempli. Créez-le, puis collez-le ici : Webstudio y trouve vos buckets et ne conserve, chiffrées, que les clés de ce bucket.', // review
   'assets.connect.r2.find': 'Rechercher les buckets',
   'assets.connect.r2.keyLabel': 'Jeton API Cloudflare',
   'assets.connect.r2.noBuckets': 'Ce jeton ne donne accès à aucun bucket R2. Créez d’abord un bucket ou vérifiez les comptes du jeton.',
@@ -248,7 +248,7 @@ export const messages = {
   'assets.source.addConnector': 'Ajouter un connecteur',
   'assets.source.project': 'Projet',
   'assets.source.removeBody':
-    'Stacki oublie cet hébergeur et ses clés. Les fichiers sur l’hébergeur ne sont pas modifiés et les liens qui y mènent continuent de fonctionner.',
+    'Webstudio oublie cet hébergeur et ses clés. Les fichiers sur l’hébergeur ne sont pas modifiés et les liens qui y mènent continuent de fonctionner.',
   'assets.source.removeTitle': 'Retirer {label} ?',
   'assets.source.switch': 'Changer de source',
   'assets.tile.clickToEdit': '{path} — cliquer pour modifier',

@@ -1,9 +1,9 @@
 // One page in a headless browser of the Chromium family for a suite to drive, on electron/host/node/headlessBrowser.ts
-// (the server's own DevTools-protocol client; no Playwright). This is what launchStacki (stacki.ts) and mountInBrowser
+// (the server's own DevTools-protocol client; no Playwright). This is what launchWebstudio (webstudio.ts) and mountInBrowser
 // stand on: real input events, the page's errors, the frames inside it, and a picture.
 //
-// Which browser: the one the server would use (browserFinder.ts; STACKI_BROWSER names one). Where there is none the
-// suite is skipped with the reason, except under STACKI_REQUIRE_BROWSER=1 (the pre-push gate and CI set it), where
+// Which browser: the one the server would use (browserFinder.ts; WEBSTUDIO_BROWSER names one). Where there is none the
+// suite is skipped with the reason, except under WEBSTUDIO_REQUIRE_BROWSER=1 (the pre-push gate and CI set it), where
 // it fails: a gate that cannot run its browser suites must not pass them.
 //
 // Errors: an exception the page did not catch, a rejected promise nobody handled and a `console.error` in the page's
@@ -18,7 +18,7 @@ import { toRecord } from '#dist/shared/core/record.js';
 import { waitFor } from './waitFor.mts';
 
 /** The variable that turns a missing browser from a skip into a failure. */
-const REQUIRE_BROWSER_VARIABLE = 'STACKI_REQUIRE_BROWSER';
+const REQUIRE_BROWSER_VARIABLE = 'WEBSTUDIO_REQUIRE_BROWSER';
 
 const found = findBrowser({ platform: process.platform, environment: process.env, homeDirectory: os.homedir(), temporaryDirectory: os.tmpdir() });
 
@@ -26,10 +26,10 @@ const found = findBrowser({ platform: process.platform, environment: process.env
 function browserOrReason(): { readonly ok: true; readonly browser: FoundBrowser } | { readonly ok: false; readonly reason: string } {
   return found.ok
     ? { ok: true, browser: found.value }
-    : { ok: false, reason: `no Chromium-family browser is installed (looked for ${found.error.looked.length} programs; STACKI_BROWSER names one)` };
+    : { ok: false, reason: `no Chromium-family browser is installed (looked for ${found.error.looked.length} programs; WEBSTUDIO_BROWSER names one)` };
 }
 
-/** The browser for this test: skips it with the reason where there is none, or fails it under STACKI_REQUIRE_BROWSER=1. */
+/** The browser for this test: skips it with the reason where there is none, or fails it under WEBSTUDIO_REQUIRE_BROWSER=1. */
 export function requireBrowser(context: TestContext): FoundBrowser {
   const chosen = browserOrReason();
   if (chosen.ok) {

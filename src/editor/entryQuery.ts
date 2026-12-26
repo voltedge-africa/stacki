@@ -2,11 +2,11 @@
 // typed `CollectionEntry<"clinics">`:
 //
 //   import { getEntry } from 'astro:content';
-//   const clinicsEastAustin = await getEntry('clinics', 'east-austin'); // stacki:query
+//   const clinicsEastAustin = await getEntry('clinics', 'east-austin'); // webstudio:query
 //
 // and the prop then names it: `<SectionHours clinic={clinicsEastAustin} />`.
 // The line carries the query mark the collection queries carry
-// (frontmatterAdditions.ts), so it is Stacki's own: choosing another entry
+// (frontmatterAdditions.ts), so it is Webstudio's own: choosing another entry
 // writes another line, and the one no tag names any more is taken back by the
 // same clean-up that takes back an unused collection query (appShortcuts.ts).
 //

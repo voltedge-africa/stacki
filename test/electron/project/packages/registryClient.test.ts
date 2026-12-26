@@ -115,7 +115,7 @@ test('latest, search and downloads are asked for by name only, and parsed', asyn
   assert.deepEqual(downloads, { ok: true, value: 777 });
   for (const request of seen) {
     assert.equal(request.method, 'GET');
-    assert.equal(request.headers['user-agent'], 'Stacki (+https://stacki.build)');
+    assert.equal(request.headers['user-agent'], 'Webstudio (+https://stacki.build)');
     assert.equal(request.headers['authorization'], undefined);
     assert.equal(request.headers['cookie'], undefined);
   }

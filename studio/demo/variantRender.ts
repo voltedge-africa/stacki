@@ -11,8 +11,8 @@
 import { BAKE_MESSAGES } from '../src/features/bake/bakeProtocol';
 import { parseVariantRequest, type VariantRequest } from '../src/features/preview/variantProtocol';
 import { setAttributes } from '../src/features/settings/settingsEdits';
-import { assert } from '../vendor/stacki/shared/core/assert';
-import type { Attr } from '../vendor/stacki/shared/page/pageNodeTypes';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import type { Attr } from '../vendor/webstudio/shared/page/pageNodeTypes';
 import { record } from '../src/shared/validation';
 
 type VariantValue = VariantRequest['values'][number];

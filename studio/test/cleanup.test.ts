@@ -13,12 +13,12 @@ import { SerialQueue } from '../src/shared/serialQueue';
 
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-cleanup-'));
-  for (const directory of ['src/pages', 'public', '.stacki/studio/state']) {
+  for (const directory of ['src/pages', 'public', '.webstudio/studio/state']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
   await writeFile(path.join(root, 'src/pages/index.astro'), '<h1>Draft</h1>');
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
-  const draft = path.join(root, '.stacki/studio/state', Buffer.from('src/pages/index.astro').toString('base64url') + '.bin');
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  const draft = path.join(root, '.webstudio/studio/state', Buffer.from('src/pages/index.astro').toString('base64url') + '.bin');
   await writeFile(draft, 'CRDT identity must remain');
   const queue = new SerialQueue();
   return { root, draft, queue, cleanup: new StorageCleanup(root, queue) };

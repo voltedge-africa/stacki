@@ -1,11 +1,11 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/styles.json`: class and id names, and stylesheets or folders, the unused-selector cleanup must never remove.
+// `.webstudio/styles.json`: class and id names, and stylesheets or folders, the unused-selector cleanup must never remove.
 // The parser is shared/properties/styleKeepList.ts; the Selectors panel writes it through serializeStyleKeepList.
 import { BOUNDARY_LIMITS } from '../../../core/boundary';
 import { LIMITS, PLATFORM_LIMITS } from '../../../core/limits';
 import { NEW_STYLE_TAG_RULES_TOKEN } from '../../newStyleTag';
 import { parseStyleKeepList, serializeStyleKeepList } from '../../styleKeepList';
-import { arrayOf, bool, field, integer, jsonValue, literal, objectOf, oneOf, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, bool, field, integer, jsonValue, literal, objectOf, oneOf, text, type FileSchema } from '../webstudioSchema';
 
 const NEW_STYLE_TAG_SCHEMA = objectOf({
   version: field(integer(1, 2), 'The section format version: 2 writes attributes, 1 wrote isGlobal; absent reads as 1. Every save writes 2.'),
@@ -35,7 +35,7 @@ const NEW_STYLE_LOCATION_SCHEMA = objectOf({
 
 export const STYLES_FILE: FileSchema = {
   id: 'styles',
-  file: '.stacki/styles.json',
+  file: '.webstudio/styles.json',
   description: "The unused-selector cleanup's keep list and locked stylesheets, shared by Desktop, Studio and check-project.",
   requires: 'panel:selectors',
   metadataKind: 'styles',

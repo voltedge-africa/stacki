@@ -33,7 +33,7 @@ export function isStandIn(file: string): boolean {
   return FOREIGN_COMPONENTS.has(extensionOf(file)) || isCssModule(file);
 }
 
-export const FALLBACK_AMBIENT_FILE = '/__stacki__/astro-fallback.d.ts';
+export const FALLBACK_AMBIENT_FILE = '/__webstudio__/astro-fallback.d.ts';
 
 /** What an `.astro` file may name when Astro is not installed, so reading the file does not trip over its globals. */
 export const FALLBACK_AMBIENT = [

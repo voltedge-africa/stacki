@@ -1,5 +1,5 @@
-import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
-import type { ParserNode } from '../../../vendor/stacki/electron/parse/astroParserTypes';
+import { parsePage } from '../../../vendor/webstudio/electron/parse/astroParser';
+import type { ParserNode } from '../../../vendor/webstudio/electron/parse/astroParserTypes';
 import { MAX_SOURCE, record, string } from '../../shared/validation';
 import { parseClipboard, type NodeClipboard } from './clipboardPayload';
 import { parseInsertContent, type InsertContent } from './insertContentContract';

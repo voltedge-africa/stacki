@@ -39,7 +39,7 @@ export const messages = {
   'selectors.filter.unknown': 'Unklar',
   'selectors.filter.unused': 'Ungenutzt',
   'selectors.folder.root': 'Projektstamm',
-  'selectors.keepList.readError': '.stacki/styles.json konnte nicht gelesen werden: {error}',
+  'selectors.keepList.readError': '.webstudio/styles.json konnte nicht gelesen werden: {error}',
   'selectors.lock.changeSheet': 'Stylesheet-Sperre ändern',
   'selectors.lock.unlockStyle': 'Stil entsperren',
   'selectors.more': 'Mehr anzeigen',

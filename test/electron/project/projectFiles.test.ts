@@ -1,4 +1,4 @@
-// Goal: the questions Stacki asks of a folder before it shows a project (is this Astro, are its
+// Goal: the questions Webstudio asks of a folder before it shows a project (is this Astro, are its
 // packages installed, which package manager, which route does a page serve, which files are
 // pages) answer correctly for monorepos, missing manifests and unusual page names.
 // Method: generated trees in a temporary folder, each question asked directly of the

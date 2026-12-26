@@ -1,4 +1,4 @@
-// A chat as Stacki keeps it: the summary the chat list shows, and the events a
+// A chat as Webstudio keeps it: the summary the chat list shows, and the events a
 // transcript is made of. The main process turns each ACP update into a
 // `ChatEvent` (electron/handlers/ai/agentHost.ts), appends it to the chat's file
 // and pushes it to the renderer, whose reducer folds the same events into the
@@ -284,7 +284,7 @@ export type ChatEvent =
       readonly kind: 'notice';
       readonly severity: 'info' | 'warning' | 'error' | 'sign-in';
       readonly text: string;
-      /** Stacki's own sentence as a reference, for the renderer to translate; absent for text the agent wrote. `text` stays for old readers. */
+      /** Webstudio's own sentence as a reference, for the renderer to translate; absent for text the agent wrote. `text` stays for old readers. */
       readonly textRef?: MessageRef | undefined;
     }
   | { readonly kind: 'title'; readonly title: string }

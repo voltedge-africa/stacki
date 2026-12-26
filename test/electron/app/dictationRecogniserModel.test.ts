@@ -3,7 +3,7 @@
 // Method: the built recogniser process, forked as the server forks it, on a recorded sentence
 // (fixtures/dictation/quick-brown-fox.wav: 4.1 s of 16 kHz mono speech, made with a text-to-speech voice) and the
 // smallest pinned model. The model is 100 MB and the gate stays offline, so this suite runs where a model is already
-// on disk: STACKI_DICTATION_MODELS names the folder that holds it (a data folder's `models/whisper`), and without it
+// on disk: WEBSTUDIO_DICTATION_MODELS names the folder that holds it (a data folder's `models/whisper`), and without it
 // the suite is skipped with that reason. Time is measured on the system's clock, because the time is what is asked;
 // the minute after is run out by hand.
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { modelDirectory } from '#dist/electron/app/dictationStore.js';
 import { WHISPER_MODELS } from '#dist/shared/properties/voice/whisperModels.js';
 import { repoPath } from '../../helpers/sources.ts';
 
-const MODELS = process.env['STACKI_DICTATION_MODELS'];
+const MODELS = process.env['WEBSTUDIO_DICTATION_MODELS'];
 const MODEL = 'base';
 /** "A few seconds", with room for a computer that is busy with the rest of the gate. */
 const FEW_SECONDS_MS = 15_000;

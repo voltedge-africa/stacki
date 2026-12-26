@@ -1,11 +1,11 @@
 {
-  "name": "stacki-agent-codex",
+  "name": "webstudio-agent-codex",
   "version": "0.0.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
-      "name": "stacki-agent-codex",
+      "name": "webstudio-agent-codex",
       "version": "0.0.0",
       "dependencies": {
         "@agentclientprotocol/codex-acp": "2.6.0"

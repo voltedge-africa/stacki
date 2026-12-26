@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import type { PublishConnection } from '../../shared/publishConnection';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 import type { PublishGit } from '../publishing/publishGit';
 import { published } from '../publishing/publishFailure';
 import { SerialQueue } from '../../shared/serialQueue';
@@ -97,7 +97,7 @@ export class GitWorkspace {
     if (!changes.length) {
       throw new ReferencedError('git.studio.noChanges');
     }
-    const head = await gitWorkspaceCommit(run, tree, [branch.head], message || 'Update from Stacki');
+    const head = await gitWorkspaceCommit(run, tree, [branch.head], message || 'Update from Webstudio');
     const snapshot = await gitWorkspaceCommit(run, draft, [head], 'Studio working draft');
     await checkpointGitWorkspace(git, manifest, {
       ...manifest,

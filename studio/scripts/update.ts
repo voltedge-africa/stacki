@@ -13,7 +13,7 @@ export async function updateStudio(args: readonly string[]) {
   }
   const release = versionOrFile.endsWith('.json') ? parseRelease(JSON.parse(await localRelease(versionOrFile))) : await downloadRelease(versionOrFile);
   const result = await installRelease(path.join(path.resolve(project), 'studio'), release);
-  console.log(`Installed Stacki Studio ${result.version}.`);
+  console.log(`Installed Webstudio Studio ${result.version}.`);
   if (result.backup) {
     console.log(`Previous Studio code: ${result.backup}`);
   }
@@ -32,5 +32,5 @@ async function localRelease(file: string) {
 }
 export async function checkStudioUpdate() {
   const latest = await latestRelease();
-  console.log(latest ? `Stacki Studio ${latest.version}: ${latest.url}` : 'No Studio release is published yet.');
+  console.log(latest ? `Webstudio Studio ${latest.version}: ${latest.url}` : 'No Studio release is published yet.');
 }

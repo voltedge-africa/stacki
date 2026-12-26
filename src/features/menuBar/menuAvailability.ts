@@ -61,7 +61,7 @@ export function menuAvailability(command: MenuCommand, { client, platform }: Men
     case 'quit':
     case 'redo':
     case 'refreshSite':
-    case 'reloadStacki':
+    case 'reloadWebstudio':
     case 'restartPreview':
     case 'selectAll':
     case 'settings':

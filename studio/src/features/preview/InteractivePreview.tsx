@@ -1,17 +1,17 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { PlayIcon } from '../../../vendor/stacki/src/ui/Icons';
+import { PlayIcon } from '../../../vendor/webstudio/src/ui/Icons';
 import { request, routeFor, type Project } from '../project/projectClient';
 import { parsePreviewTarget } from './usePreview';
 import { replaceFrameAddress, useFrameAddress } from './frameAddress';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { canvasRouteFor, chooseTemplateEntry, useCanvasRoute } from '../pages/templateEntryStore';
 import { addressFollowsPreview } from '../project/pageAddress';
-import { parseCanvasNavigation } from '../../../vendor/stacki/shared/properties/canvasInteraction';
-import { PreviewModeStage } from '../../../vendor/stacki/src/features/preview/SizedFrame';
-import { usePreviewSizing, type PreviewDimensions } from '../../../vendor/stacki/src/features/preview/usePreviewSizing';
-import type { PreviewDevice } from '../../../vendor/stacki/src/features/preview/PreviewToolbar';
-import { useProjectBreakpoints } from '../../../vendor/stacki/src/ipc/useProjectBreakpoints';
+import { parseCanvasNavigation } from '../../../vendor/webstudio/shared/properties/canvasInteraction';
+import { PreviewModeStage } from '../../../vendor/webstudio/src/features/preview/SizedFrame';
+import { usePreviewSizing, type PreviewDimensions } from '../../../vendor/webstudio/src/features/preview/usePreviewSizing';
+import type { PreviewDevice } from '../../../vendor/webstudio/src/features/preview/PreviewToolbar';
+import { useProjectBreakpoints } from '../../../vendor/webstudio/src/ipc/useProjectBreakpoints';
 import { receivePreviewDeviceKey } from './previewKeys';
 import { previewBase, previewFrameRoute, previewLandedPage, previewNeedsRoute, previewUnderBase, type PreviewOpening } from './previewRoute';
 

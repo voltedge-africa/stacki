@@ -28,13 +28,13 @@ export const MARKDOWN_ASTRO_LIMITS = {
 } as const;
 
 /** A footnote's note (its definition), shown as a block. */
-export const NOTE_CLASS = 'stacki-note';
+export const NOTE_CLASS = 'webstudio-note';
 /** A footnote reference in the text. */
-export const NOTE_REF_CLASS = 'stacki-note-ref';
+export const NOTE_REF_CLASS = 'webstudio-note-ref';
 /** The label a note or reference has, as the body writes it (`1` for `[^1]`). */
-export const NOTE_ATTRIBUTE = 'data-stacki-note';
+export const NOTE_ATTRIBUTE = 'data-webstudio-note';
 /** On an `<img>` that is an Astro `<Image />` in MDX: its import name and its other settings (astroImageData). */
-export const ASTRO_IMAGE_ATTRIBUTE = 'data-stacki-astro';
+export const ASTRO_IMAGE_ATTRIBUTE = 'data-webstudio-astro';
 
 export const NOTE_DEFINITION = /^ {0,3}\[\^([^\]\s]{1,200})\]:(?:[ \t]+(.*))?$/;
 export const NOTE_REFERENCE = /^\[\^([^\]\s]{1,200})\]/;

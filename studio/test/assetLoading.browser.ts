@@ -89,5 +89,5 @@ async function checkFonts(page: Page): Promise<void> {
   await page.locator('.asset-font').filter({ hasText: 'Aa' }).waitFor({ timeout: 1000 });
   assert.equal(await page.locator('.asset-crumbs .last').innerText(), 'fonts');
   assert.equal(downloads, 1, 'Reopening reuses the registered font');
-  await page.screenshot({ path: '/tmp/stacki-assets-font-preview.png' });
+  await page.screenshot({ path: '/tmp/webstudio-assets-font-preview.png' });
 }

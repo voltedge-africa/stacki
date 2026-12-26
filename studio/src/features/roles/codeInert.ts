@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // A shortcut for the edits typing makes, so the code check costs nothing a person can notice. It answers only when
 // Astro's own compiler shows that an edit changed inert content and nothing else; otherwise the full check runs
 // (codeGuard.ts). It never refuses anything.

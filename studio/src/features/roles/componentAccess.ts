@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // The server's half of hidden components (shared/properties/componentAccess.ts): the browser leaves a
 // hidden component out of its palette, but only this check holds against a modified client. It refuses
 // an `insert` action whose component the role hides, and a text edit that introduces an import of one,
@@ -8,10 +8,10 @@ import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
 // Limits, stated: a component is identified by the project file its import resolves to (a relative
 // path, `@/`, or a configured import path). An import that resolves to no project file, such as a
 // package's, has nothing to hide by and passes.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
-import { componentAddable } from '../../../vendor/stacki/shared/properties/componentAccess';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { componentAddable } from '../../../vendor/webstudio/shared/properties/componentAccess';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { resolveImport, type ComponentImport } from '../source/imports';
 import type { TreeAction } from '../source/source';
 

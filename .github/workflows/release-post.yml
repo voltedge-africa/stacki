@@ -2,7 +2,7 @@ name: Release post
 
 # The chain after release.yml, started by its completion. Every decision is made
 # by scripts/release/releasePost.mts and rerunPolicy.mts; this file orders the
-# stages. On success: publish create-stacki (dispatched, never called as a
+# stages. On success: publish create-webstudio (dispatched, never called as a
 # reusable workflow, because npm trusted publishing checks the top-level
 # workflow file), wait for npm, deploy stacki.build, verify. On failure: one
 # rerun of the failed jobs if, and only if, every failure is a known
@@ -32,7 +32,7 @@ permissions:
   checks: read
 
 # onnxruntime-node (through @huggingface/transformers) downloads its CUDA 12 providers from NuGet on every Linux x64
-# install. Stacki runs the speech model on onnxruntime-web and loads none of them; the download made every install
+# install. Webstudio runs the speech model on onnxruntime-web and loads none of them; the download made every install
 # depend on a host outside the npm registry, and one timeout failed a whole Check job (run 47051254279).
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -79,7 +79,7 @@ jobs:
           SHA: ${{ needs.resolve.outputs.sha }}
 
   # Registry lag is normal: 30-second retries for up to 30 minutes, the same
-  # version and tarball throughout (docs/create-stacki.md).
+  # version and tarball throughout (docs/create-webstudio.md).
   wait-npm:
     needs: [resolve, publish-npm]
     runs-on: ubuntu-latest

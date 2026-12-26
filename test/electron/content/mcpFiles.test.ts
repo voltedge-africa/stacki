@@ -34,7 +34,7 @@ function temporary(prefix: string): string {
 }
 
 function project(file?: string): string {
-  const root = temporary('stacki-mcp-project-');
+  const root = temporary('webstudio-mcp-project-');
   if (file !== undefined) {
     fs.writeFileSync(path.join(root, '.mcp.json'), file);
   }
@@ -42,7 +42,7 @@ function project(file?: string): string {
 }
 
 function home(codex?: string): string {
-  const root = temporary('stacki-mcp-home-');
+  const root = temporary('webstudio-mcp-home-');
   if (codex !== undefined) {
     fs.mkdirSync(path.join(root, '.codex'));
     fs.writeFileSync(path.join(root, '.codex', 'config.toml'), codex, { mode: 0o600 });
@@ -79,7 +79,7 @@ test('adding creates the file, and the listing shows a summary and never a value
   assert.ok(textOf(root).includes(SECRET), 'the file itself holds what the person wrote');
   const next = applyMcpChange(root, added.value.revision, { kind: 'remove', name: 'local' });
   assert.ok(next.ok);
-  assert.deepEqual(fs.readdirSync(path.join(root, '.stacki', 'io')), [], 'no temporary file is left behind');
+  assert.deepEqual(fs.readdirSync(path.join(root, '.webstudio', 'io')), [], 'no temporary file is left behind');
 });
 
 test('a change authored against an old revision is refused and the file is untouched', () => {
@@ -266,7 +266,7 @@ test('Codex: putting a project server writes only its table, keeps the mode, and
   if (process.platform !== 'win32') {
     assert.equal(fs.statSync(codexConfigPath(folder)).mode & 0o777, 0o600);
   }
-  assert.deepEqual(fs.readdirSync(path.join(folder, '.codex')), ['config.toml'], 'no temporary file and no .stacki folder');
+  assert.deepEqual(fs.readdirSync(path.join(folder, '.codex')), ['config.toml'], 'no temporary file and no .webstudio folder');
   const next = applyCodexChange(folder, root, result.value.state === 'ready' ? result.value.revision : digestOf(''), listing(root).revision, {
     kind: 'remove',
     name: 'local',
@@ -307,7 +307,7 @@ test('Codex: a file that changes after it was read is not overwritten', () => {
   assert.equal(fs.readFileSync(codexConfigPath(folder), 'utf8'), outside);
 });
 
-test('Codex: a server is revealed only for the revision it names, and a table Stacki cannot show is refused', () => {
+test('Codex: a server is revealed only for the revision it names, and a table Webstudio cannot show is refused', () => {
   const folder = home(`${CODEX}\n[mcp_servers.odd]\nenabled = true\n`);
   const state = readCodexState(folder);
   assert.ok(state.state === 'ready');
@@ -345,7 +345,7 @@ test('the handlers read Codex from the given home only, ignore any path in the i
   const handlers = new Map<string, (event: unknown, input: Record<string, unknown>) => unknown>();
   const checked: string[] = [];
   registerMcpHandlers(
-    // eslint-disable-next-line stacki/no-restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
+    // eslint-disable-next-line webstudio/no-restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
     {
       ipcMain: { handle: (channel: string, handler: (event: unknown, input: Record<string, unknown>) => unknown) => void handlers.set(channel, handler) },
       assertInProject: (file: string) => void checked.push(file),

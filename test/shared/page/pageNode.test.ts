@@ -133,7 +133,7 @@ test('bounds: depth fails at LIMITS, not at stack depth; counts are the platform
   }
   assert.throws(() => parsePageNode(deep), /exceeds depth/);
 
-  // Node and attr counts are bounded only by an array's length: a longer array cannot be built, and Stacki has no product size limit.
+  // Node and attr counts are bounded only by an array's length: a longer array cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.treeNodesMax, PLATFORM_LIMITS.arrayLengthMax);
   assert.equal(LIMITS.attrsPerNodeMax, PLATFORM_LIMITS.arrayLengthMax);
   const wide = Array.from({ length: 50_000 }, (_, i) => text(`n${i}`, 'x'));

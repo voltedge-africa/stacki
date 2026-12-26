@@ -2,7 +2,7 @@
 // (shared/ipc/projectAgentChannels.ts): each payload is checked before it leaves and each
 // answer is parsed before use. A main process that predates the channels has no
 // `listAgents` on the bridge; that reads as `AgentsUnavailableError`, so the panel
-// can say "restart Stacki" instead of showing a failed read.
+// can say "restart Webstudio" instead of showing a failed read.
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import type { DefinitionProvider } from '../../shared/properties/ai/agentIds';
 import {
@@ -18,7 +18,7 @@ export class AgentsUnavailableError extends Error {
   // A field, as mcpBridge.ts and secretsBridge.ts name theirs: readonly, and never read as an edit of a page node.
   override readonly name = 'AgentsUnavailableError';
   constructor() {
-    super('Restart Stacki to manage agents.');
+    super('Restart Webstudio to manage agents.');
   }
 }
 

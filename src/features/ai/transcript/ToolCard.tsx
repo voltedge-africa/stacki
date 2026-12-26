@@ -1,7 +1,7 @@
 // A tool call as one line (status, what it did, how long it took) that opens to the command, the
 // files it touched, its diff and its output. A card is closed unless it is an edit in a turn that
 // is still running (its diff is what the person is about to approve); what the person opens or
-// closes is remembered (transcriptUi.ts). Styled as Stacki is styled: background fills, never borders.
+// closes is remembered (transcriptUi.ts). Styled as Webstudio is styled: background fills, never borders.
 import { memo, useId, useState } from 'react';
 import { useFormat, useTranslate } from '../../../lib/i18n/useTranslate';
 import { CodeBlock, CodeInline } from '../../../ui/CodeBlock';

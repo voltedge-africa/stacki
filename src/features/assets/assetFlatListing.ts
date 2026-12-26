@@ -2,7 +2,7 @@
 // whatever folder it is in, and the files a type filter, a search and a sort leave of it.
 //
 // Pure: the listing (assetPanelBridge.ts) already holds every asset folder's whole tree (public/, src/ and the
-// folders .stacki/folders.json names, nested folders included), so the flat list is one pass over it; the panel
+// folders .webstudio/folders.json names, nested folders included), so the flat list is one pass over it; the panel
 // rebuilds it only when the listing changes, which the file watcher drives, so it stays live with no walk of
 // its own. Each keystroke then filters the bounded list.
 //

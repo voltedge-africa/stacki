@@ -1,4 +1,4 @@
-// A custom host's row in the Publish menu. It says only what Stacki can know: that a script ran or a request was
+// A custom host's row in the Publish menu. It says only what Webstudio can know: that a script ran or a request was
 // sent, never that the site is live. A host that deploys from GitHub has nothing here to press.
 import type { CustomHosting } from '../../../shared/properties/publishConfig';
 import type { PublishAvailability } from '../../../shared/properties/publishState';
@@ -37,7 +37,7 @@ export function CustomHostOption({ custom, availability, busy, publish, url, has
       ? translate('publish.custom.linkBuildsGitHub')
       : undefined;
   return (
-    <span className="stacki-publish-option stacki-publish-hosting" data-tooltip={title}>
+    <span className="webstudio-publish-option webstudio-publish-hosting" data-tooltip={title}>
       {/* Deploying again stays possible: only the host knows whether the last one worked. */}
       <button disabled={busy || fromGitHub} onClick={publish}>
         <PublishProviderIcon provider="custom" />

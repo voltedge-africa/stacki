@@ -28,7 +28,7 @@ import {
 import { record } from '../../shared/core/boundary';
 import { toArray } from '../../shared/core/record';
 
-const RESTART = 'Restart Stacki to use app storage.';
+const RESTART = 'Restart Webstudio to use app storage.';
 
 /** This window's writer token: a change notice carrying it is this window's own write. */
 export const DESKTOP_STORAGE_WRITER = writerToken();
@@ -87,7 +87,7 @@ export async function listAppStorageKeys(projectPath: string, appId: string, sco
 /** Starts main watching the project's stored values and hears every change; returns the stop. */
 export function watchAppStorage(projectPath: string, listener: (change: AppStorageChange) => void): () => void {
   if (typeof window.avb.onAppStorageChanged !== 'function' || typeof window.avb.watchAppStorage !== 'function') {
-    return () => undefined; // An older preload: nothing to hear until Stacki restarts.
+    return () => undefined; // An older preload: nothing to hear until Webstudio restarts.
   }
   const stop = window.avb.onAppStorageChanged((data) => {
     let change: AppStorageChange;
@@ -124,7 +124,7 @@ export async function readAppPeople(projectPath: string): Promise<readonly AppMe
   return answer.value;
 }
 
-/** This Stacki's version, for `app.info`; a main process too old to say answers `unknown`. */
+/** This Webstudio's version, for `app.info`; a main process too old to say answers `unknown`. */
 export async function readHostVersion(): Promise<string> {
   if (typeof window.avb.appHostVersion !== 'function') {
     return 'unknown';
@@ -181,7 +181,7 @@ export async function captureCanvasSnapshot(
 ): Promise<AppSnapshotOutcome> {
   if (typeof window.avb.appCanvasSnapshot !== 'function') {
     // i18n-ignore: the reason goes to the app that asked, a developer, not to a person using the editor.
-    return { applied: false, reason: 'Restart Stacki to take canvas snapshots' };
+    return { applied: false, reason: 'Restart Webstudio to take canvas snapshots' };
   }
   const input = parseIpcPayload('apps:canvasSnapshot', { rect, widthMax });
   const answer = parseAppsResult(await invoke(() => window.avb.appCanvasSnapshot(input)), parseSnapshotReply);

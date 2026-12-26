@@ -1,4 +1,4 @@
-// Names a font goes by: its family name, the CSS variable Astro defines for it, the file names Stacki gives
+// Names a font goes by: its family name, the CSS variable Astro defines for it, the file names Webstudio gives
 // uploads, and the names browsers already know. Pure, so the screens and the host agree on every rule.
 import { assert } from '../../core/assert';
 
@@ -90,7 +90,7 @@ export function slugOf(family: string): string | undefined {
   return slug.length === 0 ? undefined : slug;
 }
 
-/** The CSS variable Stacki suggests for a family, following Astro's own examples (`--font-inter`). */
+/** The CSS variable Webstudio suggests for a family, following Astro's own examples (`--font-inter`). */
 export function cssVariableFor(family: string): string {
   const slug = slugOf(family) ?? 'custom';
   const variable = `--font-${slug}`;

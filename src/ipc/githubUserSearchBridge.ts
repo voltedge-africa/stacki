@@ -1,6 +1,6 @@
 // GitHub user suggestions for Settings → Roles' member picker, from the renderer.
 // Desktop asks main (`github:searchUsers`), which holds the credential and makes every
-// request; Stacki Studio replaces this module with its HTTP client
+// request; Webstudio Studio replaces this module with its HTTP client
 // (studio/scripts/shared-source.json, studio/src/features/roles/githubUserSearchClient.ts).
 // The reply is parsed before a component sees it, and every failure, a stale main
 // included, reads as "GitHub search unavailable": typing a username and pressing Add

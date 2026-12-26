@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Создать приложение',
   'palette.apps.action.connect': 'Загрузить приложение из GitHub',
   'palette.apps.by': 'от {login}',
-  'palette.apps.empty.note': 'Приложения добавляют в Stacki инструменты: проверки, тепловые карты, помощников по контенту и многое другое.',
+  'palette.apps.empty.note': 'Приложения добавляют в Webstudio инструменты: проверки, тепловые карты, помощников по контенту и многое другое.',
   'palette.apps.empty.title': 'Приложений пока нет',
   'palette.apps.loading': 'Загрузка приложений…',
   'palette.apps.marketplace': 'Маркетплейс',
@@ -74,7 +74,7 @@ export const messages = {
   'palette.manage.labelDelete': 'Удалить {name}',
   'palette.manage.labelDuplicate': 'Дублировать {name}',
   'palette.manage.undoMetadataKept': 'Файлы восстановлены. Настройки проекта с тех пор изменились, поэтому их записи оставлены как есть.',
-  'palette.remove.blocked': 'В этих местах он используется так, что Stacki не может это переписать. Сначала измените их; ничего не удалено.',
+  'palette.remove.blocked': 'В этих местах он используется так, что Webstudio не может это переписать. Сначала измените их; ничего не удалено.',
   'palette.remove.blockedTitle': '{name} пока нельзя удалить',
   'palette.remove.files': {
     one: '{name} перемещается в корзину.', // review

@@ -1,4 +1,4 @@
-import { setModifiers } from '../../../vendor/stacki/src/editor/heldModifiers';
+import { setModifiers } from '../../../vendor/webstudio/src/editor/heldModifiers';
 
 export function forwardStyleModifiers(post: (message: unknown) => void) {
   let shiftKey = false;

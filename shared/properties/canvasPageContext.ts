@@ -24,10 +24,10 @@ export const CANVAS_CONTEXT_LIMITS = {
 } as const satisfies Record<string, number>;
 
 export interface CanvasPageContext {
-  /** The page's <html> attributes, Stacki's own left out. */
+  /** The page's <html> attributes, Webstudio's own left out. */
   readonly html: Readonly<Record<string, string>>;
   readonly body: Readonly<Record<string, string>>;
-  /** The CSS of the page's inline <style> blocks, in document order; the dev server's stylesheets and Stacki's left out. */
+  /** The CSS of the page's inline <style> blocks, in document order; the dev server's stylesheets and Webstudio's left out. */
   readonly inlineStyles: readonly string[];
   /** Every stylesheet the page loads, in document order: the dev server's modules and the head's links. */
   readonly sheets: readonly CanvasSheet[];
@@ -41,7 +41,7 @@ export interface CanvasPageContext {
 
 export const EMPTY_CANVAS_CONTEXT: CanvasPageContext = { html: {}, body: {}, inlineStyles: [], sheets: [], definitions: [], scripts: [], variables: {} };
 
-/** Attribute names the canvas may carry over: plain ones, never an event handler and never Stacki's own markers. */
+/** Attribute names the canvas may carry over: plain ones, never an event handler and never Webstudio's own markers. */
 export function canvasContextAttribute(name: string): boolean {
   if (name.length === 0) {
     return false;
@@ -52,17 +52,17 @@ export function canvasContextAttribute(name: string): boolean {
   if (name.startsWith('on')) {
     return false;
   }
-  if (name.startsWith('data-avb') || name.startsWith('data-stacki') || name.startsWith('data-astro')) {
+  if (name.startsWith('data-avb') || name.startsWith('data-webstudio') || name.startsWith('data-astro')) {
     return false;
   }
   return name === 'class' || name === 'style' || name === 'lang' || name === 'dir' || name.startsWith('data-');
 }
 
-/** A class list without the classes Stacki puts on the page's root itself. */
+/** A class list without the classes Webstudio puts on the page's root itself. */
 export function canvasContextClasses(value: string): string {
   return value
     .split(/\s+/)
-    .filter((name) => name.length > 0 && name !== 'stacki-designer')
+    .filter((name) => name.length > 0 && name !== 'webstudio-designer')
     .join(' ');
 }
 

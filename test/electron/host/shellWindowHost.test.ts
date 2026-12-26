@@ -25,7 +25,7 @@ interface World {
 const nothing = (): void => undefined;
 
 async function world(context: TestContext): Promise<World> {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-host-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-shell-host-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const asked: string[] = [];
   const state: World['state'] = {

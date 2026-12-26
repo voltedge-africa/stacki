@@ -1,7 +1,7 @@
 // What each query of the context dropdown says about itself, and the order it is listed in.
 //
 // A width query is shown the way the preview bar names its devices: when its one boundary is a
-// project breakpoint (`.stacki/breakpoints.json`) and bounds the width on that breakpoint's side,
+// project breakpoint (`.webstudio/breakpoints.json`) and bounds the width on that breakpoint's side,
 // it reads `Laptop` with the muted condition `< 64rem`; otherwise it reads as the bare condition
 // (`≥ 40rem`). The match is the breakpoint sync's own (classifyBound in
 // shared/properties/mediaBreakpointSync.ts), so what the sync would rewrite when a breakpoint

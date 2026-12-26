@@ -1,8 +1,8 @@
 // The files an `@` mention can name in Studio, and the pure helpers around the composer's chips. Desktop asks its main
 // process to search the project; Studio already holds the project's page, component and asset lists, so the picker
 // searches those, and the server's model reads the named file itself (the chip is sent as the text `@path`).
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { isProjectRelativePath, plainTextOf, type ComposerSegments, type MentionChip } from '../../../vendor/stacki/shared/properties/ai/mentions';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { isProjectRelativePath, plainTextOf, type ComposerSegments, type MentionChip } from '../../../vendor/webstudio/shared/properties/ai/mentions';
 import type { Project } from '../project/projectClient';
 
 /** Project files, relative to the project root, without repeats. The open file leads so it is the first thing offered. */

@@ -146,10 +146,10 @@ export class RepositorySync {
     return { kind: 'conflict' as const, file: change.file };
   }
   private async baseline() {
-    return string(record(JSON.parse(await readFile(path.join(this.root, '.stacki/studio/state/github-base.json'), 'utf8')))['sha'], 64);
+    return string(record(JSON.parse(await readFile(path.join(this.root, '.webstudio/studio/state/github-base.json'), 'utf8')))['sha'], 64);
   }
   private async writeBaseline(sha: string) {
-    await mkdir(path.join(this.root, '.stacki/studio/state'), { recursive: true });
-    await writeFile(path.join(this.root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha }));
+    await mkdir(path.join(this.root, '.webstudio/studio/state'), { recursive: true });
+    await writeFile(path.join(this.root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha }));
   }
 }

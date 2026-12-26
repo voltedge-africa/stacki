@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': 'Remove {label}',
   'ui.multiSelect.typeToFilter': '{label}: type to filter',
   'ui.open': 'Open',
-  'ui.overrideNote.title': "Opens in {owner}. Alt-click for Stacki's own picker.",
+  'ui.overrideNote.title': "Opens in {owner}. Alt-click for Webstudio's own picker.",
   'ui.overrideNote.via': 'via {owner}',
   'ui.page.fallback': 'Page',
   'ui.page.home': 'Home',

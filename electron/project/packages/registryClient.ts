@@ -1,9 +1,9 @@
 // The public npm registry and its services, reached only through safeFetch (docs/safe-fetch.md) and only once the
 // person allowed it for this project (plan 4.1). What leaves the computer is the least that answers the question:
 // package names for "Check for updates" and "Add a package", names and installed versions for the security check
-// (a list Stacki builds itself; never `npm audit`, which can send the project's name, its dependency tree,
+// (a list Webstudio builds itself; never `npm audit`, which can send the project's name, its dependency tree,
 // platform and tool versions). No project file, path, name, registry password or header of the person's is ever
-// sent; safeFetch's fixed headers say only that it is Stacki. Every reply is bounded and parsed before use.
+// sent; safeFetch's fixed headers say only that it is Webstudio. Every reply is bounded and parsed before use.
 import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 import type { SearchHit } from '../../../shared/properties/packages/packagesContract';

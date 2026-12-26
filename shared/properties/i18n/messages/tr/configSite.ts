@@ -27,7 +27,7 @@ export const messages = {
   'configSite.publicDirHelp': 'Buradaki dosyalar olduğu gibi siteye kopyalanır, favicon.ico veya robots.txt gibi.',
   'configSite.redirectsHelp': 'Ziyaretçileri başka sayfalara gönderen adresler.',
   'configSite.root': 'Proje klasörü',
-  'configSite.rootHelp': 'Astro’nun proje saydığı klasör. Stacki projeyi kendi klasöründen açar.',
+  'configSite.rootHelp': 'Astro’nun proje saydığı klasör. Webstudio projeyi kendi klasöründen açar.',
   'configSite.scopedStyleStrategy': 'Bileşen stili yöntemi',
   'configSite.scopedStyleStrategy.attribute': 'Veri öznitelikleri',
   'configSite.scopedStyleStrategy.class': 'Sınıf adları',

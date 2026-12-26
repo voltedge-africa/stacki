@@ -1,4 +1,4 @@
-import { HTML_TAGS } from '../../../vendor/stacki/src/editor/elementSchemas';
+import { HTML_TAGS } from '../../../vendor/webstudio/src/editor/elementSchemas';
 import { record, string } from '../../shared/validation';
 
 export type InsertContent =

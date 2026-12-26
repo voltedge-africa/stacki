@@ -59,7 +59,7 @@ function describeLoader(loader: unknown): LoaderRecord {
   }
   const tagged: unknown = isObject(loader) ? Reflect.get(loader, LOADER) : undefined;
   if (isObject(tagged)) {
-    // A wrapper around file() (Stacki's tableFile()) spreads file()'s tag and
+    // A wrapper around file() (Webstudio's tableFile()) spreads file()'s tag and
     // adds its own plain `source` descriptor beside it.
     const source = typeof loader === 'object' ? plainDescriptor(ownValue(loader, 'source')) : undefined;
     return source === undefined ? tagged : { ...tagged, source };
@@ -70,7 +70,7 @@ function describeLoader(loader: unknown): LoaderRecord {
   return {
     kind: 'custom',
     name: isObject(loader) && typeof loader !== 'function' && typeof loader['name'] === 'string' ? loader['name'] : undefined,
-    // A loader Stacki wrote says what it fetches in a plain `source`
+    // A loader Webstudio wrote says what it fetches in a plain `source`
     // descriptor; the app checks it against the loader's name and the marker
     // in its file before believing it (loaderRecognition.ts).
     source: typeof loader === 'object' ? plainDescriptor(ownValue(loader, 'source')) : undefined,

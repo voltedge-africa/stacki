@@ -4,9 +4,9 @@
 // guard, frameInteraction.ts) and a move of the selected page's element was tried and refused (frameDrag.ts), which
 // left the box marked and the selection where it was, so selecting a component took a second, stiller click. While the
 // canvas pans (Space or the middle button), a moving press is the pan's, as anywhere.
-const BOX_SELECTOR = 'stacki-frame, stacki-group';
+const BOX_SELECTOR = 'webstudio-frame, webstudio-group';
 // Set by the canvas page's own script for as long as a pan lasts (canvasChrome.ts).
-const PANNING_ATTRIBUTE = 'data-stacki-panning';
+const PANNING_ATTRIBUTE = 'data-webstudio-panning';
 
 // What the rule asks of a press's target: an element's `closest`, or a text node's element. The platform answers null
 // for "none", read here as undefined.
@@ -30,7 +30,7 @@ function asPressed(value: unknown): Pressed | undefined {
 
 // Set by the canvas page's own script while the pointer is over the selected box's resize edge, and for as long as
 // the resize it presses lasts (canvasChrome.ts edgeAt).
-const RESIZE_ATTRIBUTE = 'data-stacki-resize';
+const RESIZE_ATTRIBUTE = 'data-webstudio-resize';
 
 /**
  * Whether a press resizes a box of the component canvas: it lands on the selected box's edge, where the canvas page's

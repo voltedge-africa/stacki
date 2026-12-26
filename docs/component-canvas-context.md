@@ -1,6 +1,6 @@
 # The component canvas draws components as their page does
 
-Open in canvas renders a component once per variant on a generated page, `.stacki/canvas/<id>.astro`
+Open in canvas renders a component once per variant on a generated page, `.webstudio/canvas/<id>.astro`
 (`src/features/preview/componentCanvas/canvasPage.ts`). Each frame must look exactly like the component does on a real
 page, at its natural size. Two things the generated page cannot read from source used to make it look different.
 

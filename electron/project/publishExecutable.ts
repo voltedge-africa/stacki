@@ -27,7 +27,7 @@ export function projectHasWrangler(root: string): boolean {
   }
 }
 
-// Each publishing CLI's npm package (its command name is not always the package's), and the pinned copy Stacki can
+// Each publishing CLI's npm package (its command name is not always the package's), and the pinned copy Webstudio can
 // install for itself. The package `netlify` is Netlify's API library, not its CLI.
 const PUBLISH_TOOLS: Readonly<Record<'wrangler' | 'vercel' | 'netlify', { readonly package: string; readonly pin?: ToolPin }>> = {
   wrangler: { package: 'wrangler', pin: WRANGLER_PIN },
@@ -58,7 +58,7 @@ export function publishToolInstalled(root: string, executable: PublishTool): boo
 }
 
 /**
- * Whether Wrangler can run for this site without looking on PATH: the site's own copy, Stacki's pinned copy, or one
+ * Whether Wrangler can run for this site without looking on PATH: the site's own copy, Webstudio's pinned copy, or one
  * shipped beside Desktop or Studio. Sign-in uses this so an unknown global version never stands in for the pinned one.
  */
 export function wranglerAvailableWithoutPATH(root: string): boolean {
@@ -215,7 +215,7 @@ function installedPublishTool(root: string, executable: string): string | undefi
   }
   // Desktop and Studio can share an installed CLI without downloading code during discovery.
   const resolver = createRequire(path.join(process.cwd(), 'package.json'));
-  // The site's own copy wins, then the pinned copy Stacki installed for itself (publishToolInstall.ts), then a copy
+  // The site's own copy wins, then the pinned copy Webstudio installed for itself (publishToolInstall.ts), then a copy
   // shipped beside Desktop or Studio. Only a whole, pinned app copy counts; a damaged one is reinstalled instead.
   const pin = tool.pin;
   const tools = pin !== undefined && checkPinnedTool(appToolsDirectory(), pin).kind === 'ready' ? [pinnedToolRoot(appToolsDirectory(), pin)] : [];

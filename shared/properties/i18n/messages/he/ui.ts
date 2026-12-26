@@ -162,7 +162,7 @@ export const messages = {
   'ui.multiSelect.remove': 'הסרת {label}',
   'ui.multiSelect.typeToFilter': '{label}: אפשר להקליד כדי לסנן',
   'ui.open': 'פתיחה',
-  'ui.overrideNote.title': 'נפתח ב-{owner}. לחיצה עם Alt פותחת את הבורר של Stacki.',
+  'ui.overrideNote.title': 'נפתח ב-{owner}. לחיצה עם Alt פותחת את הבורר של Webstudio.',
   'ui.overrideNote.via': 'דרך {owner}',
   'ui.page.fallback': 'דף',
   'ui.page.home': 'דף הבית',

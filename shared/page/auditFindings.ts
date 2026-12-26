@@ -253,7 +253,7 @@ export const AUDIT_CHECKS: Readonly<Record<AuditCheckId, AuditCheckInfo>> = {
     priority: 'medium',
     why: 'A scoped <style> only reaches this file’s own markup; the project writes global styles.',
     whyRef: checkRef('audits.check.styleGlobal.why', { style: '<style>' }),
-    reference: 'Stacki projects write <style is:global>',
+    reference: 'Webstudio projects write <style is:global>',
   },
   'style-layer': {
     title: 'Global styles outside @layer',
@@ -359,7 +359,7 @@ export interface AuditFinding {
   readonly measureRef?: MessageRef;
   /** On a component instance found by tracing a value to where it is written: the prop to edit there. */
   readonly prop?: string;
-  /** The project's own priority for this check, from `.stacki/audits.json`. */
+  /** The project's own priority for this check, from `.webstudio/audits.json`. */
   readonly priority?: AuditPriority;
   /** For a finding in a component's own markup seen on rendered pages: the routes it shows on. One finding, many occurrences. */
   readonly routes?: readonly string[];

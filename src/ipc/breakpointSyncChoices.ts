@@ -1,4 +1,4 @@
-// Saving what the person ticks on the Breakpoints screen into `.stacki/breakpoint-sync.json` (shared/properties/breakpointSyncRecord.ts):
+// Saving what the person ticks on the Breakpoints screen into `.webstudio/breakpoint-sync.json` (shared/properties/breakpointSyncRecord.ts):
 // one write per toggle, through the metadata transport (witnessed, atomic), read again just before so an edit from another window or a
 // pull is never overwritten. Writes for one project run one after another. An unreadable record is never written over; a choice that
 // changes nothing writes nothing, and nothing here runs when a scan merely finishes.

@@ -112,7 +112,7 @@ function flipsToPending(previous: PublishAvailability, next: PublishAvailability
 /** How long a burst of file events must stay quiet before one check is asked for. */
 export const PUBLISH_EVENT_QUIET_MS = 200;
 
-const GENERATED_SEGMENTS: readonly (readonly string[])[] = [['node_modules'], ['.astro'], ['.stacki', 'preview']];
+const GENERATED_SEGMENTS: readonly (readonly string[])[] = [['node_modules'], ['.astro'], ['.webstudio', 'preview']];
 const EDITOR_TEMPORARY = /(^\.DS_Store$|~$|^\.#|^#.*#$|\.sw[a-p]$|^4913$|\.tmp$)/;
 
 /**

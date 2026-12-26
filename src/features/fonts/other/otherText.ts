@@ -1,4 +1,4 @@
-// Why a "not set up" row's button is off, in plain words for its tip: the project's reason (an Astro Stacki has
+// Why a "not set up" row's button is off, in plain words for its tip: the project's reason (an Astro Webstudio has
 // not tested, a config built by code), the person's (look only), or the files' (a format Astro's local
 // provider cannot use). Pure: the rows and their tests share it.
 import type { SetupBlocker } from '../../../../shared/properties/fonts/looseFiles';

@@ -155,7 +155,7 @@ test('add, list, refresh, edit and remove: the key stays in .env', realOnly, asy
     collection: 'products',
     url: `${api.origin}/v1/products`,
     itemsPath: 'data.items',
-    key: { kind: 'bearer', env: 'STACKI_API_PRODUCTS' },
+    key: { kind: 'bearer', env: 'WEBSTUDIO_API_PRODUCTS' },
     idField: 'slug',
     fields: [
       { key: 'slug', path: ['slug'], kind: 'value', type: 'text' },
@@ -177,21 +177,21 @@ test('add, list, refresh, edit and remove: the key stays in .env', realOnly, asy
     plan.files.map((file) => `${file.action} ${file.path}`),
     ['change src/content.config.ts', 'create src/loaders/rest-json.ts', 'change .env.example', 'create src/data/products.snapshot.json', 'change .env'],
   );
-  assert.equal(plan.files.find((file) => file.path === '.env')?.text, 'STACKI_API_PRODUCTS=••••••••\n');
+  assert.equal(plan.files.find((file) => file.path === '.env')?.text, 'WEBSTUDIO_API_PRODUCTS=••••••••\n');
   assert.equal(JSON.stringify(plan).includes(FIXTURE_KEY), false);
 
   // 2. Add writes what was reviewed, saves the key in .env, and warns that Git does not ignore .env.
   const written = await rest.add(spec, plan.revision, FIXTURE_KEY);
   assert.equal(written.envIgnore, 'not-ignored');
-  assert.match(fs.readFileSync(path.join(projectPath, '.env'), 'utf8'), new RegExp(`^STACKI_API_PRODUCTS=${FIXTURE_KEY}$`, 'm'));
+  assert.match(fs.readFileSync(path.join(projectPath, '.env'), 'utf8'), new RegExp(`^WEBSTUDIO_API_PRODUCTS=${FIXTURE_KEY}$`, 'm'));
   // Windows keeps no POSIX mode bits (a file reads 0o666 unless read-only); the user profile's ACL is what keeps it
   // private there, as envSecrets.test.ts notes.
   if (process.platform !== 'win32') {
     assert.equal(fs.statSync(path.join(projectPath, '.env')).mode & 0o777, 0o600, 'a new .env is private');
   }
-  assert.match(fs.readFileSync(path.join(projectPath, '.env.example'), 'utf8'), /^STACKI_API_PRODUCTS=$/m);
+  assert.match(fs.readFileSync(path.join(projectPath, '.env.example'), 'utf8'), /^WEBSTUDIO_API_PRODUCTS=$/m);
   const config = fs.readFileSync(path.join(projectPath, 'src/content.config.ts'), 'utf8');
-  assert.match(config, /headers: \[\{ name: 'Authorization', env: 'STACKI_API_PRODUCTS', scheme: 'bearer' \}\]/);
+  assert.match(config, /headers: \[\{ name: 'Authorization', env: 'WEBSTUDIO_API_PRODUCTS', scheme: 'bearer' \}\]/);
   assert.match(config, /import \{ restLoader \} from '\.\/loaders\/rest-json';/);
   assert.match(config, /slug: z\.coerce\.string\(\),/);
   assert.match(config, /price: z\.coerce\.number\(\)\.optional\(\),/);
@@ -204,9 +204,9 @@ test('add, list, refresh, edit and remove: the key stays in .env', realOnly, asy
   assert.deepEqual(devRefreshes, [now]);
   assertNoLeak(projectPath);
 
-  // The AI panel's file list never offers .env or Stacki's cache (where the rows sit), only files a person writes.
+  // The AI panel's file list never offers .env or Webstudio's cache (where the rows sit), only files a person writes.
   assert.equal(isMentionableFile('.env'), false);
-  assert.equal(isMentionableFile('.stacki/preview/sources/products.json'), false);
+  assert.equal(isMentionableFile('.webstudio/preview/sources/products.json'), false);
 
   // 3. The table lists the rows read-only, with when they were fetched.
   const list = await content.documents('products');
@@ -263,9 +263,9 @@ test('add, list, refresh, edit and remove: the key stays in .env', realOnly, asy
     removePlan.files.map((file) => `${file.action} ${file.path}`),
     ['change src/content.config.ts', 'remove src/loaders/rest-json.ts', 'change .env'],
   );
-  assert.equal(removePlan.files.find((file) => file.path === '.env')?.text, 'STACKI_API_PRODUCTS=\n');
+  assert.equal(removePlan.files.find((file) => file.path === '.env')?.text, 'WEBSTUDIO_API_PRODUCTS=\n');
   await rest.remove('products', removePlan.revision, { snapshot: 'delete', key: 'delete' });
-  assert.doesNotMatch(fs.readFileSync(path.join(projectPath, '.env'), 'utf8'), /STACKI_API_PRODUCTS/);
+  assert.doesNotMatch(fs.readFileSync(path.join(projectPath, '.env'), 'utf8'), /WEBSTUDIO_API_PRODUCTS/);
   assert.equal(fs.existsSync(path.join(projectPath, 'src/loaders/rest-json.ts')), false);
   assert.doesNotMatch(fs.readFileSync(path.join(projectPath, 'src/content.config.ts'), 'utf8'), /restLoader|products/);
   assertNoLeak(projectPath);
@@ -279,7 +279,7 @@ test('a reply that echoes the key is never saved; a tracked .env refuses the key
     collection: 'echo',
     url: `${api.origin}/v1/echo`,
     itemsPath: '',
-    key: { kind: 'header', name: 'X-API-Key', env: 'STACKI_API_ECHO' },
+    key: { kind: 'header', name: 'X-API-Key', env: 'WEBSTUDIO_API_ECHO' },
     idField: 'slug',
     fields: [
       { key: 'slug', path: ['slug'], kind: 'value', type: 'text' },

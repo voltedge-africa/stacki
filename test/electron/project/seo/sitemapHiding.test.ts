@@ -1,7 +1,7 @@
 // Goal: hiding a page from a generated sitemap writes through the project's own exclusion mechanism, detected from
 // its files, and nothing else: a list of paths the site's filter reads (the owner's starter: `filter: (page) =>
 // !isNoindexRoute(new URL(page).pathname)` over `NOINDEX_ROUTES`) gets one entry added or removed in its own style;
-// a config with no filter yet gets Stacki's filter and settings file and the rule in one step; a filter that is
+// a config with no filter yet gets Webstudio's filter and settings file and the rule in one step; a filter that is
 // any other code is never touched. Every code write needs code permission, a dry run lists every file it would
 // write, the result is one undo step, and a folder is never written as many entries.
 // Method: temporary projects in the shape of the owner's site (astro.config.mjs, src/utils/seo.ts,
@@ -181,7 +181,7 @@ test('a filter that is any other code stays the site own: nothing is offered or 
   }
 });
 
-test('no filter yet: the first hide adds Stacki filter, the settings file and the rule as one reviewed step', async () => {
+test('no filter yet: the first hide adds Webstudio filter, the settings file and the rule as one reviewed step', async () => {
   const config = `import { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n\nexport default defineConfig({\n  site: 'https://example.com',\n  integrations: [sitemap()],\n});\n`;
   // No settings file yet: connecting makes it.
   const files = { ...FERNLOW, 'astro.config.mjs': config };

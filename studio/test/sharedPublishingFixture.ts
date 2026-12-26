@@ -1,15 +1,15 @@
 // Goal: verify shared publishing UI against real drafts, metadata writes and linked-project reads.
 // Method: serve temporary projects and real WebSocket rooms; remote providers are not contacted.
-import { linkedPublishProject } from '../vendor/stacki/electron/project/publishLinkedProject';
-import { parseDiscoveryRequest } from '../vendor/stacki/shared/properties/publishDiscovery';
+import { linkedPublishProject } from '../vendor/webstudio/electron/project/publishLinkedProject';
+import { parseDiscoveryRequest } from '../vendor/webstudio/shared/properties/publishDiscovery';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
-import { git, setToolPathHome } from '../vendor/stacki/electron/lib/nodeTools';
-import { repositoryState, connectPublishingRepository } from '../vendor/stacki/electron/project/publishRepositories';
-import { parseRepositoryRequest } from '../vendor/stacki/shared/ipc/publishRepository';
+import { git, setToolPathHome } from '../vendor/webstudio/electron/lib/nodeTools';
+import { repositoryState, connectPublishingRepository } from '../vendor/webstudio/electron/project/publishRepositories';
+import { parseRepositoryRequest } from '../vendor/webstudio/shared/ipc/publishRepository';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { browserBoundary } from '../scripts/browserBoundary';
@@ -80,7 +80,7 @@ export async function sharedPublishingFixture() {
 
 async function prepareProject() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-shared-publish-'));
-  for (const directory of ['src/pages', 'public', '.stacki/studio/state', '.vercel']) {
+  for (const directory of ['src/pages', 'public', '.webstudio/studio/state', '.vercel']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
   await symlink(path.resolve('node_modules'), path.join(root, 'node_modules'), 'dir');
@@ -90,7 +90,7 @@ async function prepareProject() {
   for (const name of ['index', 'other']) {
     await writeFile(path.join(root, `src/pages/${name}.astro`), source);
   }
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   await git(root, ['init', '--initial-branch=main']);
   await git(root, ['remote', 'add', 'origin', 'https://github.com/flowtricks/site.git']);
   return root;

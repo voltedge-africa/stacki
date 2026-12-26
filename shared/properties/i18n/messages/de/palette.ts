@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'App erstellen',
   'palette.apps.action.connect': 'App von GitHub laden',
   'palette.apps.by': 'von {login}',
-  'palette.apps.empty.note': 'Apps erweitern Stacki um Tools: Audits, Heatmaps, Inhaltshilfen und mehr.',
+  'palette.apps.empty.note': 'Apps erweitern Webstudio um Tools: Audits, Heatmaps, Inhaltshilfen und mehr.',
   'palette.apps.empty.title': 'Noch keine Apps',
   'palette.apps.loading': 'Apps werden geladen …',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -69,7 +69,7 @@ export const messages = {
   'palette.manage.labelDuplicate': '{name} duplizieren',
   'palette.manage.undoMetadataKept':
     'Die Dateien sind zurück. Die Projekteinstellungen haben sich inzwischen geändert, daher blieben ihre Einträge unverändert.',
-  'palette.remove.blocked': 'Diese Stellen verwenden sie so, dass Stacki sie nicht umschreiben kann. Ändere sie zuerst; es wurde nichts gelöscht.',
+  'palette.remove.blocked': 'Diese Stellen verwenden sie so, dass Webstudio sie nicht umschreiben kann. Ändere sie zuerst; es wurde nichts gelöscht.',
   'palette.remove.blockedTitle': '{name} kann noch nicht gelöscht werden',
   'palette.remove.files': {
     one: '{name} wird in den Papierkorb verschoben.',

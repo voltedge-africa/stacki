@@ -521,7 +521,7 @@ export const BRIDGE_EVENTS = {
   /** A server sign-in moved on (shared/properties/mcp.ts McpAuthPush). */
   onAiMcpAuth: { channel: 'ai:mcpAuthState', delivers: 'payload' },
   onAssetsChanged: { channel: 'assets:changed', delivers: 'nothing' },
-  /** `.stacki/apps/` changed: the folders whose files moved (shared/properties/appFolders.ts AppFoldersChange). */
+  /** `.webstudio/apps/` changed: the folders whose files moved (shared/properties/appFolders.ts AppFoldersChange). */
   onAppFoldersChanged: { channel: 'apps:foldersChanged', delivers: 'payload' },
   onCssChanged: { channel: 'css:changed', delivers: 'nothing' },
   onCmsChanged: { channel: 'cms:changed', delivers: 'nothing' },
@@ -557,7 +557,7 @@ export const BRIDGE_EVENTS = {
   onDependencyState: { channel: 'deps:state', delivers: 'payload' },
   /** A folder the app's icon or a second launch handed over while the window listens (shared/ipc/folderOpen.ts FolderOpenChoice). */
   onFolderOpened: { channel: 'project:folderOpened', delivers: 'payload' },
-  /** An offer or a notice about a `stacki://` link, while the window listens (shared/ipc/deepLinkChannel.ts DeepLinkMessage). */
+  /** An offer or a notice about a `webstudio://` link, while the window listens (shared/ipc/deepLinkChannel.ts DeepLinkMessage). */
   onDeepLink: { channel: 'deepLink:message', delivers: 'payload' },
   /** Live output of the command that adds EmDash to the open project, shown in its dialog. */
   onEmDashInstallLog: { channel: 'emdash:installLog', delivers: 'payload' },

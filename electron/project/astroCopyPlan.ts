@@ -31,7 +31,7 @@ export const ASTRO_COPY_FILE_LIMITS = {
 
 /**
  * The astro range a copy's package.json names. New sites from "Start from Astro" get create-astro's
- * latest; a copy is written here, so it names the major Stacki's own Studio builds against
+ * latest; a copy is written here, so it names the major Webstudio's own Studio builds against
  * (studio/package.json's devDependencies, held equal by test/electron/project/astroCopyPlan.test.ts).
  */
 export const ASTRO_COPY_ASTRO_RANGE = '^7.3.8';
@@ -215,7 +215,7 @@ export function scaffoldEntries(projectName: string): readonly PlanEntry[] {
 const ASTRO_CONFIG = `// @ts-check
 import { defineConfig } from 'astro/config';
 
-// This site was copied from a plain HTML folder by Stacki.
+// This site was copied from a plain HTML folder by Webstudio.
 // - build.format 'preserve' builds every page to the file name it had, so about.html stays
 //   /about.html and blog/index.html stays /blog/index.html: old links and relative URLs keep working.
 // - build.inlineStylesheets 'always' keeps each page's <style> inside the page, so its relative

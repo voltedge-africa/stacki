@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} nie jest źródłem kanału.',
   'cmsFeed.pageWithoutFeed': 'Ta strona nie wskazuje kanału. Wklej zamiast tego własny adres kanału.',
   'cmsFeed.problem.badCharacter': 'Ten kanał zawiera znak, który nie jest w nim dozwolony (wiersz {line}, kolumna {column}).',
-  'cmsFeed.problem.declarations': 'Ten kanał deklaruje własne encje, których Stacki ze względów bezpieczeństwa nie odczytuje.',
+  'cmsFeed.problem.declarations': 'Ten kanał deklaruje własne encje, których Webstudio ze względów bezpieczeństwa nie odczytuje.',
   'cmsFeed.problem.malformed': 'Ten kanał ma błąd w zapisie (wiersz {line}, kolumna {column}).',
   'cmsFeed.problem.notFeed': 'Ten link otwiera plik, ale nie kanał RSS ani Atom.',
   'cmsFeed.problem.notUtf8': 'Ten kanał nie jest poprawnym tekstem UTF-8.',

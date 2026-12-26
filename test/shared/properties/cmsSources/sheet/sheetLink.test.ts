@@ -1,4 +1,4 @@
-// Goal: every link a person can paste for the "Google Sheet or CSV link" source becomes exactly one address Stacki
+// Goal: every link a person can paste for the "Google Sheet or CSV link" source becomes exactly one address Webstudio
 // and the site's loader fetch, or a refusal with the right reason. Google Sheets links in each shape Sheets hands
 // out (address bar, Share, Publish to web, multi-account, an existing export) become that sheet's CSV export, with
 // the tab kept and every tracking parameter dropped; any other public https link is a CSV link; userinfo tricks,
@@ -122,7 +122,7 @@ test('bad links are refused with the reason the toast gives', () => {
     [`https://docs.goog1e.com/spreadsheets/d/${ID}/edit`, 'lookalike'],
     [`https://sheets.google.com/spreadsheets/d/${ID}/edit`, 'lookalike'],
     [`https://xn--dcs-google-e6a.com/spreadsheets/d/${ID}/edit`, 'lookalike'],
-    // Google, but not a sheet; or a Sheets address Stacki does not know.
+    // Google, but not a sheet; or a Sheets address Webstudio does not know.
     [`https://docs.google.com/document/d/${ID}/edit`, 'not-a-sheet'],
     [`https://docs.google.com/forms/d/${ID}/viewform`, 'not-a-sheet'],
     ['https://docs.google.com/', 'not-a-sheet'],
@@ -150,7 +150,7 @@ test('bad links are refused with the reason the toast gives', () => {
 });
 
 test('the source descriptor takes what the parser makes and refuses what it refuses', () => {
-  const good = parseSourceConfig({ stacki: 1, kind: 'sheet-link', url: `${SHEET}/export?format=csv&gid=0`, idColumn: 'slug' });
+  const good = parseSourceConfig({ webstudio: 1, kind: 'sheet-link', url: `${SHEET}/export?format=csv&gid=0`, idColumn: 'slug' });
   assert.ok(good.ok);
   assert.deepEqual(good.value, {
     kind: 'sheet-link',
@@ -161,7 +161,7 @@ test('the source descriptor takes what the parser makes and refuses what it refu
     snapshot: undefined,
   });
   const full = parseSourceConfig({
-    stacki: 1,
+    webstudio: 1,
     kind: 'sheet-link',
     url: 'https://data.example.com/a.csv',
     idColumn: 'id',
@@ -182,7 +182,7 @@ test('the source descriptor takes what the parser makes and refuses what it refu
     { url: 'https://data.example.com/a.csv', snapshot: 'src\\data\\team.csv' },
   ];
   for (const fields of bad) {
-    const parsed = parseSourceConfig({ stacki: 1, kind: 'sheet-link', idColumn: 'slug', ...fields });
+    const parsed = parseSourceConfig({ webstudio: 1, kind: 'sheet-link', idColumn: 'slug', ...fields });
     assert.equal(parsed.ok, false, JSON.stringify(fields));
   }
 });

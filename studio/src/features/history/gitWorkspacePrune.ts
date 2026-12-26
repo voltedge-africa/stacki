@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { GitWorkspaceManifest } from './gitWorkspaceContract';
 
 export async function pruneLocalGitBundles(root: string, current: GitWorkspaceManifest, previous: GitWorkspaceManifest | undefined): Promise<void> {
-  const directory = path.join(root, '.stacki/studio/state');
+  const directory = path.join(root, '.webstudio/studio/state');
   const names = await readdir(directory);
   const keep = new Set([current.bundle, previous?.bundle]);
   for (const name of names) {

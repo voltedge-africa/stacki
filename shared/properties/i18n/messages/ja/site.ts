@@ -7,13 +7,13 @@ export const messages = {
   'site.block.astroMissingHelp': '先にプロジェクトのパッケージをインストールしてください。それまでは、これらの設定は閲覧のみ可能です。',
   'site.block.astroUntested': 'この Astro では閲覧のみ',
   'site.block.astroUntestedHelp':
-    'このプロジェクトは Astro {version} を使っています。Stacki はこれらの設定を Astro 7 で確認したため、ここでは変更しません。コードとして編集してください。',
+    'このプロジェクトは Astro {version} を使っています。Webstudio はこれらの設定を Astro 7 で確認したため、ここでは変更しません。コードとして編集してください。',
   'site.block.configCode': 'コードで組み立てられた設定',
-  'site.block.configCodeHelp': 'astro.config がコードで設定を組み立てているため、Stacki は安全に変更できません。コードとして編集してください。',
+  'site.block.configCodeHelp': 'astro.config がコードで設定を組み立てているため、Webstudio は安全に変更できません。コードとして編集してください。',
   'site.block.configMissing': 'astro.config がありません',
   'site.block.configMissingHelp': 'このプロジェクトには astro.config ファイルがないため、Astro の初期設定が適用され、ここでは何も変更できません。',
   'site.block.configUnreadable': 'astro.config を読み取れません',
-  'site.block.configUnreadableHelp': 'astro.config が大きすぎるかエラーがあるため、Stacki は変更しません。先にコードとして修正してください。',
+  'site.block.configUnreadableHelp': 'astro.config が大きすぎるかエラーがあるため、Webstudio は変更しません。先にコードとして修正してください。',
   'site.cancel': 'キャンセル',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'ページごとに専用のフォルダー',

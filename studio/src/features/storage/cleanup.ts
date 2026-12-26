@@ -126,7 +126,7 @@ export class StorageCleanup {
     if (!baseline.sha) {
       return;
     }
-    const current = string(record(JSON.parse(await readFile(path.join(this.root, '.stacki/studio/state/github-base.json'), 'utf8')))['sha'], 40);
+    const current = string(record(JSON.parse(await readFile(path.join(this.root, '.webstudio/studio/state/github-base.json'), 'utf8')))['sha'], 40);
     if (baseline.sha !== current) {
       throw new Error('Published revision changed. Sync and scan again.');
     }

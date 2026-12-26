@@ -1,20 +1,20 @@
 // What a `<style>` tag the Style panel creates starts with: the `newStyleTag` section of
-// `.stacki/styles.json`. Two settings, both optional in the file:
+// `.webstudio/styles.json`. Two settings, both optional in the file:
 //
 // - `attributes`: the opening tag's attributes as written (`is:global lang="scss"`). Absent
-//   means `is:global`, Stacki's default: the Style panel writes plain selectors, and a scoped
+//   means `is:global`, Webstudio's default: the Style panel writes plain selectors, and a scoped
 //   tag would hash them away from elements rendered through components. A project that set
 //   them keeps what it set, `""` (a plain scoped `<style>`) included.
 // - `content`: the template of the tag's body, with a placeholder for where rules go.
 //
 // The file shape is versioned. Version 2 writes `attributes`; version 1 wrote `isGlobal`, a
 // boolean, and is still read (`true` is `is:global`, `false` is no attributes, absent is the
-// default), so a project saved by an older Stacki keeps its choice and moves to version 2 on its
+// default), so a project saved by an older Webstudio keeps its choice and moves to version 2 on its
 // next save.
 //
 // The template rules (one place, so Desktop, Studio, the CLI and the Settings page agree):
 //
-// 1. The placeholder is the comment `/* stacki:rules */`. It is valid CSS, so a template that
+// 1. The placeholder is the comment `/* webstudio:rules */`. It is valid CSS, so a template that
 //    still holds it can be saved, linted and highlighted like any stylesheet. Exactly one.
 // 2. The placeholder may sit at the top level or inside at-rule blocks (`@layer`, `@media`, ...),
 //    never inside a style rule, because rules are written there and a rule cannot hold one.
@@ -30,15 +30,15 @@
 // A tag FOLLOWS the template when its top level already holds the wrapper chain (same at-rule
 // names and parameters, whitespace-insensitive). New rules then go inside the innermost
 // wrapper, after the rules there. A tag that does not hold the chain is written exactly as
-// before: at its top level. Stacki never wraps or moves rules a person wrote.
+// before: at its top level. Webstudio never wraps or moves rules a person wrote.
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
 
 /** The comment that marks where rules go in a template. */
-export const NEW_STYLE_TAG_RULES_TOKEN = '/* stacki:rules */';
+export const NEW_STYLE_TAG_RULES_TOKEN = '/* webstudio:rules */';
 
 // The token as written in a template: the comment's own text, whitespace-insensitive.
-const TOKEN_COMMENT_BODY = 'stacki:rules';
+const TOKEN_COMMENT_BODY = 'webstudio:rules';
 
 /** Block at-rules that exist to contain rules, so a template ending in one means "rules go inside". */
 const WRAPPER_AT_RULES: ReadonlySet<string> = new Set(['layer', 'media', 'supports', 'container', 'scope']);
@@ -61,7 +61,7 @@ export interface NewStyleTagSettings {
 
 const IS_GLOBAL: StyleTagAttribute = { name: 'is:global', value: undefined };
 
-/** What every project gets until it says otherwise, and what a project made by Stacki starts with. */
+/** What every project gets until it says otherwise, and what a project made by Webstudio starts with. */
 export const DEFAULT_NEW_STYLE_TAG: NewStyleTagSettings = { attributes: [IS_GLOBAL], content: '' };
 
 /** Whether the tag these attributes open is global. */
@@ -88,7 +88,7 @@ const ATTRIBUTE_NAME = /^[A-Za-z_@][\w:.@-]*/;
 /**
  * The attributes of an opening `<style ...>` as typed: `is:global lang="scss" media='print'`.
  * Names are Astro attribute names; values are quoted strings (no `{expressions}`, which a tag
- * written by Stacki has nothing to evaluate them with). Expected failures are values. The loop
+ * written by Webstudio has nothing to evaluate them with). Expected failures are values. The loop
  * consumes at least one character per turn, so it is bounded by the text's length.
  */
 export function parseStyleTagAttributes(input: string): AttributesResult {

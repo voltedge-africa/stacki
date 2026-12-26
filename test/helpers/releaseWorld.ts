@@ -44,11 +44,11 @@ export function versionFiles(version: string): Map<string, string> {
   const lock = (name: string): string =>
     `{\n  "name": "${name}",\n  "version": "${version}",\n  "lockfileVersion": 3,\n  "requires": true,\n  "packages": {\n    "": {\n      "name": "${name}",\n      "version": "${version}",\n      "dependencies": {\n        "dep": "^1.0.0"\n      }\n    },\n    "node_modules/dep": {\n      "version": "1.2.3"\n    }\n  }\n}\n`;
   return new Map([
-    ['package.json', packageJson('stacki')],
-    ['package-lock.json', lock('stacki')],
-    ['packages/create-stacki/package.json', packageJson('create-stacki')],
-    ['studio/package.json', packageJson('@stacki/studio')],
-    ['studio/package-lock.json', lock('@stacki/studio')],
+    ['package.json', packageJson('webstudio')],
+    ['package-lock.json', lock('webstudio')],
+    ['packages/create-webstudio/package.json', packageJson('create-webstudio')],
+    ['studio/package.json', packageJson('@webstudio/studio')],
+    ['studio/package-lock.json', lock('@webstudio/studio')],
     ['studio/src/shared/release.json', `{\n  "version": "${version}"\n}\n`],
     ['docs/releases.md', `# Releasing\n\nIntro text.\n\n## ${version} the last one\n\n- Old notes.\n`],
   ]);

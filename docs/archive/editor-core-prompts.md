@@ -36,7 +36,7 @@ Prepare the workspace for the editor-core program. Do not start any plan
 step.
 
 READ FIRST
-- `docs/stacki-editor-core-plan.md` (§1, §11, §15)
+- `docs/webstudio-editor-core-plan.md` (§1, §11, §15)
 - `docs/editor-core-tracker.md`
 - `docs/migration-tracker.md` (handoff state)
 - `docs/codebase.md`, `docs/contracts.md`
@@ -55,7 +55,7 @@ ACTIONS
    devDependency, nothing else) or record the finding in the tracker's
    verification record. Do not delete or edit anything else.
 4. Stage and commit the plan and tracker docs if the workflow expects
-   commits per step: `docs/stacki-editor-core-plan.md`,
+   commits per step: `docs/webstudio-editor-core-plan.md`,
    `docs/editor-core-tracker.md`, and the already-edited cross-links in
    `docs/migration-tracker.md`, `docs/codebase.md`, `docs/ts-migration-plan.md`.
 5. Read `docs/editor-core-prompts.md` once and report the step order back.
@@ -69,7 +69,7 @@ verification record updated; you can name the first step and its gate.
 ## PROMPT-0A — Step 0: overwrite guard on the legacy path
 
 TASK
-Land Step 0 of `docs/stacki-editor-core-plan.md` (§11 step 0): a checksum
+Land Step 0 of `docs/webstudio-editor-core-plan.md` (§11 step 0): a checksum
 guard and an atomic write on the existing `page:*` save path, so a pending
 save can never silently overwrite an external edit. Nothing of the new
 engine yet.
@@ -108,7 +108,7 @@ SCOPE
   `dropPageHistory`, as `openFile` and `reloadFromDisk` already do. Today
   Undo after an external reload silently reverts the external edit.
 - `component:editProperties` (plan §3.3): rollback re-reads each written
-  file and restores only if it still holds the bytes Stacki wrote, listing
+  file and restores only if it still holds the bytes Webstudio wrote, listing
   the others in the `rollback` error; a read-back mismatch returns
   `write-race` and rolls back instead of asserting.
 - Markdown/MDX: `.md` and `.mdx` fixtures (headings, lists, fences, CRLF,
@@ -135,7 +135,7 @@ step 0 ✅.
 ## PROMPT-1 — Step 1: contracts and simulator skeleton
 
 TASK
-Land Step 1 of `docs/stacki-editor-core-plan.md` (§§3, 8, 10, 11.1): the
+Land Step 1 of `docs/webstudio-editor-core-plan.md` (§§3, 8, 10, 11.1): the
 contract layer and the deterministic simulator skeleton. Nothing else.
 
 READ FIRST
@@ -367,7 +367,7 @@ ENGINEERING STANDARDS (AGENTS.md)
   `maxParseTasksInFlight`, `maxWatcherWorkPerTick`, `maxDiffWork` — enforced
   at the queue and the actor boundary; a full queue returns `backpressured`.
 - The honest-limit product contract is a code comment at the write site:
-  a byte check cannot close the check-to-use race; Stacki never knowingly
+  a byte check cannot close the check-to-use race; Webstudio never knowingly
   applies to stale bytes, never silently remaps an anchor, and reports
   `write-race` where the OS cannot guarantee atomicity (§5).
 

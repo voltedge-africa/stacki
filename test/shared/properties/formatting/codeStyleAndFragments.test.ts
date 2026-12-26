@@ -51,19 +51,19 @@ test('fragments wrap beside their file and unwrap exactly', () => {
   assert.equal(wrapFragment('script', 'src/pages/a.astro', 'let a').path, 'src/pages/a.ts');
   const expression = wrapFragment('expression', 'snippet.ts', 'items.map((item) => item.name)');
   assert.equal(expression.path, 'snippet.tsx');
-  assert.deepEqual(unwrapFragment('expression', 'a', 'const __stackiExpression = items.map((item) => item.name);\n'), {
+  assert.deepEqual(unwrapFragment('expression', 'a', 'const __webstudioExpression = items.map((item) => item.name);\n'), {
     ok: true,
     value: 'items.map((item) => item.name)',
   });
-  assert.deepEqual(unwrapFragment('expression', 'a', 'const __stackiExpression = (\n  <div>\n    {a}\n  </div>\n);\n'), {
+  assert.deepEqual(unwrapFragment('expression', 'a', 'const __webstudioExpression = (\n  <div>\n    {a}\n  </div>\n);\n'), {
     ok: true,
     value: '<div>\n  {a}\n</div>',
   });
   // Prettier's `semi: false` writes no semicolon.
-  assert.deepEqual(unwrapFragment('expression', 'a', 'const __stackiExpression = a + b\n'), { ok: true, value: 'a + b' });
+  assert.deepEqual(unwrapFragment('expression', 'a', 'const __webstudioExpression = a + b\n'), { ok: true, value: 'a + b' });
   const declarations = wrapFragment('declarations', 'snippet.css', 'color:red;margin:0');
   assert.equal(declarations.path, 'snippet.css');
-  assert.deepEqual(unwrapFragment('declarations', 'color:red;\n', '.__stackiDeclarations {\n  color: red;\n  margin: 0;\n}\n'), {
+  assert.deepEqual(unwrapFragment('declarations', 'color:red;\n', '.__webstudioDeclarations {\n  color: red;\n  margin: 0;\n}\n'), {
     ok: true,
     value: 'color: red;\nmargin: 0;\n',
   });
@@ -71,6 +71,6 @@ test('fragments wrap beside their file and unwrap exactly', () => {
 
 test('an answer that lost the wrapper is refused', () => {
   assert.deepEqual(unwrapFragment('expression', 'a', 'items.map(f);\n'), { ok: false, error: 'unwrap' });
-  assert.deepEqual(unwrapFragment('expression', 'a', 'const __stackiExpression = ;\n'), { ok: false, error: 'unwrap' });
+  assert.deepEqual(unwrapFragment('expression', 'a', 'const __webstudioExpression = ;\n'), { ok: false, error: 'unwrap' });
   assert.deepEqual(unwrapFragment('declarations', 'a', 'color: red;\n'), { ok: false, error: 'unwrap' });
 });

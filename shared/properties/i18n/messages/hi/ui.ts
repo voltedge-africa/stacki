@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': '{label} हटाएँ',
   'ui.multiSelect.typeToFilter': '{label}: फ़िल्टर करने के लिए टाइप करें',
   'ui.open': 'खोलें',
-  'ui.overrideNote.title': '{owner} में खुलता है। Stacki के अपने पिकर के लिए Alt-क्लिक करें।',
+  'ui.overrideNote.title': '{owner} में खुलता है। Webstudio के अपने पिकर के लिए Alt-क्लिक करें।',
   'ui.overrideNote.via': '{owner} के ज़रिए',
   'ui.page.fallback': 'पेज',
   'ui.page.home': 'होम',

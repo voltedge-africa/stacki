@@ -79,7 +79,7 @@ test('the placement declines what is not its to place', () => {
 // --- Through the real handlers ---------------------------------------------------------
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-text-entities-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-text-entities-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

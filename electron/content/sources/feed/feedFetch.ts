@@ -1,4 +1,4 @@
-// Fetching a feed for Stacki's own use (the Add source preview, Refresh), always through safeFetch: https only,
+// Fetching a feed for Webstudio's own use (the Add source preview, Refresh), always through safeFetch: https only,
 // public addresses only, every redirect checked, 5 MB, 15 seconds (docs/safe-fetch.md). A link that opens a web page
 // is read once more as HTML, only to find the feeds it names (autodiscovery, one hop); its HTML is never kept.
 //

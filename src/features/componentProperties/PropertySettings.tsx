@@ -1,6 +1,6 @@
 // A property's kind settings in the Properties panel: a Number's Min, Max and
 // Decimals, and the tooltip. A Switch has none: Astro gives a boolean no side
-// names, so the On and Off labels Stacki once wrote are legacy tags the tooltip
+// names, so the On and Off labels Webstudio once wrote are legacy tags the tooltip
 // offers to remove. They are the same
 // JSDoc tags the bind dot's new-prop form writes (propDocumentation.ts), edited
 // in place on the property's description (settingTags.ts). Each field

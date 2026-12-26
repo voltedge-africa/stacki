@@ -1,27 +1,27 @@
 // A translator for pages the Worker renders itself (the sign-in page), before the editor and its `LocaleProvider` exist. The person's
 // languages come from the request's Accept-Language header; the same matching as the editor applies (`resolveLocale`), and anything
 // unknown or absent is English. Only the `studio` catalogs are imported, so the Worker carries a few dozen short messages per language.
-import { createTranslator, type Catalog, type Translate } from '../../vendor/stacki/shared/core/i18n/catalog';
-import type { Locale } from '../../vendor/stacki/shared/core/i18n/locales';
-import { resolveLocale } from '../../vendor/stacki/shared/core/i18n/parseLocale';
-import { messages as de } from '../../vendor/stacki/shared/properties/i18n/messages/de/studio';
-import { messages as en, type MessageKey } from '../../vendor/stacki/shared/properties/i18n/messages/en/studio';
-import { messages as es } from '../../vendor/stacki/shared/properties/i18n/messages/es/studio';
-import { messages as fr } from '../../vendor/stacki/shared/properties/i18n/messages/fr/studio';
-import { messages as ptBR } from '../../vendor/stacki/shared/properties/i18n/messages/ptBR/studio';
-import { messages as it } from '../../vendor/stacki/shared/properties/i18n/messages/it/studio';
-import { messages as nl } from '../../vendor/stacki/shared/properties/i18n/messages/nl/studio';
-import { messages as pl } from '../../vendor/stacki/shared/properties/i18n/messages/pl/studio';
-import { messages as tr } from '../../vendor/stacki/shared/properties/i18n/messages/tr/studio';
-import { messages as ru } from '../../vendor/stacki/shared/properties/i18n/messages/ru/studio';
-import { messages as id } from '../../vendor/stacki/shared/properties/i18n/messages/id/studio';
-import { messages as hi } from '../../vendor/stacki/shared/properties/i18n/messages/hi/studio';
-import { messages as ar } from '../../vendor/stacki/shared/properties/i18n/messages/ar/studio';
-import { messages as he } from '../../vendor/stacki/shared/properties/i18n/messages/he/studio';
-import { messages as ja } from '../../vendor/stacki/shared/properties/i18n/messages/ja/studio';
-import { messages as ko } from '../../vendor/stacki/shared/properties/i18n/messages/ko/studio';
-import { messages as zhCN } from '../../vendor/stacki/shared/properties/i18n/messages/zhCN/studio';
-import { messages as zhTW } from '../../vendor/stacki/shared/properties/i18n/messages/zhTW/studio';
+import { createTranslator, type Catalog, type Translate } from '../../vendor/webstudio/shared/core/i18n/catalog';
+import type { Locale } from '../../vendor/webstudio/shared/core/i18n/locales';
+import { resolveLocale } from '../../vendor/webstudio/shared/core/i18n/parseLocale';
+import { messages as de } from '../../vendor/webstudio/shared/properties/i18n/messages/de/studio';
+import { messages as en, type MessageKey } from '../../vendor/webstudio/shared/properties/i18n/messages/en/studio';
+import { messages as es } from '../../vendor/webstudio/shared/properties/i18n/messages/es/studio';
+import { messages as fr } from '../../vendor/webstudio/shared/properties/i18n/messages/fr/studio';
+import { messages as ptBR } from '../../vendor/webstudio/shared/properties/i18n/messages/ptBR/studio';
+import { messages as it } from '../../vendor/webstudio/shared/properties/i18n/messages/it/studio';
+import { messages as nl } from '../../vendor/webstudio/shared/properties/i18n/messages/nl/studio';
+import { messages as pl } from '../../vendor/webstudio/shared/properties/i18n/messages/pl/studio';
+import { messages as tr } from '../../vendor/webstudio/shared/properties/i18n/messages/tr/studio';
+import { messages as ru } from '../../vendor/webstudio/shared/properties/i18n/messages/ru/studio';
+import { messages as id } from '../../vendor/webstudio/shared/properties/i18n/messages/id/studio';
+import { messages as hi } from '../../vendor/webstudio/shared/properties/i18n/messages/hi/studio';
+import { messages as ar } from '../../vendor/webstudio/shared/properties/i18n/messages/ar/studio';
+import { messages as he } from '../../vendor/webstudio/shared/properties/i18n/messages/he/studio';
+import { messages as ja } from '../../vendor/webstudio/shared/properties/i18n/messages/ja/studio';
+import { messages as ko } from '../../vendor/webstudio/shared/properties/i18n/messages/ko/studio';
+import { messages as zhCN } from '../../vendor/webstudio/shared/properties/i18n/messages/zhCN/studio';
+import { messages as zhTW } from '../../vendor/webstudio/shared/properties/i18n/messages/zhTW/studio';
 
 export type RequestTranslator = { readonly locale: Locale; readonly translate: Translate<MessageKey> };
 

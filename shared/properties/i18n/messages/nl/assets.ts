@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Verbinden met Bunny',
   'assets.connect.bunny.choose': 'Opslagzone',
   'assets.connect.bunny.explain':
-    'Plak de API-sleutel van je account: Stacki zoekt daarmee je opslagzones en bewaart alleen het opslagwachtwoord van de gekozen zone, versleuteld. De accountsleutel wordt niet bewaard.',
+    'Plak de API-sleutel van je account: Webstudio zoekt daarmee je opslagzones en bewaart alleen het opslagwachtwoord van de gekozen zone, versleuteld. De accountsleutel wordt niet bewaard.',
   'assets.connect.bunny.find': 'Opslagzones zoeken',
   'assets.connect.bunny.keyLabel': 'Bunny-account-API-sleutel',
   'assets.connect.bunny.noZones': 'Dit account heeft nog geen opslagzones.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Verbinden met Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare opent met een R2-token voor lezen en schrijven al ingevuld. Maak het aan en plak het hier: Stacki zoekt daarmee je buckets en bewaart alleen de sleutels van die bucket, versleuteld.',
+    'Cloudflare opent met een R2-token voor lezen en schrijven al ingevuld. Maak het aan en plak het hier: Webstudio zoekt daarmee je buckets en bewaart alleen de sleutels van die bucket, versleuteld.',
   'assets.connect.r2.find': 'Buckets zoeken',
   'assets.connect.r2.keyLabel': 'Cloudflare-API-token',
   'assets.connect.r2.noBuckets': 'Dit token heeft geen toegang tot R2-buckets. Maak eerst een bucket of controleer de accounts van het token.',
@@ -248,7 +248,7 @@ export const messages = {
   'assets.sort.type': 'Type', // same
   'assets.source.addConnector': 'Connector toevoegen',
   'assets.source.project': 'Project', // same
-  'assets.source.removeBody': 'Stacki vergeet deze host en de sleutels. De bestanden op de host blijven ongemoeid en links ernaar blijven werken.',
+  'assets.source.removeBody': 'Webstudio vergeet deze host en de sleutels. De bestanden op de host blijven ongemoeid en links ernaar blijven werken.',
   'assets.source.removeTitle': '{label} verwijderen?',
   'assets.source.switch': 'Bron wisselen',
   'assets.tile.clickToEdit': '{path} — klik om te bewerken',

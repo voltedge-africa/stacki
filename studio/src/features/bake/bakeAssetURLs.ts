@@ -3,7 +3,7 @@
 // path the way a `public/` file's can. The bake writes this map beside the snapshot, as
 // its own optional file, and the demo shows asset previews from it. Runs in Node and in
 // the browser: matching and parsing only, no file access.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { MEDIA_EXT } from '../assets/assetStateTypes';
 import { filePath, record, string } from '../../shared/validation';
 

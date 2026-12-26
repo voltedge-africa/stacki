@@ -9,10 +9,10 @@
 // numbers and raw attribute text stay in the row's tooltip. When safe fixes
 // exist, a slim row at the top applies them. Fixes preview their code first.
 // Silence (an occurrence's ⋯) asks how far it reaches, just this spot, the whole file or the check everywhere, with an
-// optional reason (SilenceDialog.tsx); Stacki's own checks keep it in the tracked `.stacki/audits.json`, the project's
+// optional reason (SilenceDialog.tsx); Webstudio's own checks keep it in the tracked `.webstudio/audits.json`, the project's
 // tools in their own disable comments or config (lint/LintSilenceDialog.tsx). A toast offers Undo. The "Silenced" chip
 // lists everything kept quiet, whoever silenced it, each with Restore (SilencedList.tsx).
-// The project's own ESLint, Stylelint and Lighthouse CI audits list beside Stacki's (lint/, docs/lint-audits.md); "Add audit"
+// The project's own ESLint, Stylelint and Lighthouse CI audits list beside Webstudio's (lint/, docs/lint-audits.md); "Add audit"
 // at the end of the list offers their recommended audits. Any built-in rule's ⋯ turns its check off: the row slides out (at
 // once under reduced motion), a toast offers Undo, and the check waits in the collapsed "Turned off (N)" group at the bottom
 // (TurnedOffGroup.tsx) with its switch. A project that still holds the retired custom audits is told once that they no
@@ -164,7 +164,7 @@ export default function AuditsPanel(props: AuditsPanelProps) {
   const reasons = ignoreReasons(allFindings(state), state.ignores.value);
   const ignoredIds: ReadonlySet<string> = new Set(reasons.keys());
   const [silencedView, setSilencedView] = useState(false);
-  // The finding whose Silence dialog is open: one of Stacki's checks, or one of the project's tools.
+  // The finding whose Silence dialog is open: one of Webstudio's checks, or one of the project's tools.
   const [silencing, setSilencing] = useState<
     { readonly kind: 'builtin'; readonly finding: AuditFinding } | { readonly kind: 'lint'; readonly target: LintSilenceTarget } | undefined
   >(undefined);
@@ -179,7 +179,7 @@ export default function AuditsPanel(props: AuditsPanelProps) {
     showIgnored,
   });
   useRetiredCustomAuditsNotice(props.project.path, state.ignores.value);
-  // The project's own ESLint, Stylelint and Lighthouse CI findings, beside Stacki's own (docs/lint-audits.md).
+  // The project's own ESLint, Stylelint and Lighthouse CI findings, beside Webstudio's own (docs/lint-audits.md).
   const lint = useLintAuditsState();
   const lintTools = lint.status.kind === 'ready' ? lint.status.status.tools : [];
   const lintShown = lintView({ findings: allLintFindings(lint), tools: lintTools, filter, search });
@@ -457,7 +457,7 @@ export default function AuditsPanel(props: AuditsPanelProps) {
 /** One row of the list: a built-in rule, or a rule of the project's own tools. */
 type ListedRule = { readonly kind: 'builtin'; readonly rule: ShownRule } | { readonly kind: 'lint'; readonly rule: LintRuleGroup };
 
-/** Stacki's rules and the tools' rules as one list, High first: under each priority, Stacki's own, then the tools'. */
+/** Webstudio's rules and the tools' rules as one list, High first: under each priority, Webstudio's own, then the tools'. */
 function byPriority(rules: readonly ShownRule[], lint: LintView): readonly ListedRule[] {
   return AUDIT_PRIORITIES.flatMap((priority) => [
     ...rules.filter((rule) => rule.priority === priority).map((rule) => ({ kind: 'builtin' as const, rule })),
@@ -596,7 +596,7 @@ async function restoreSilence(props: AuditsPanelProps, translate: Translator, si
 }
 
 // Turns a rule silenced everywhere back on, at its recommended severity or Warning, with Undo. A config that must first
-// read Stacki's file goes through the plan dialog, which asks for that step.
+// read Webstudio's file goes through the plan dialog, which asks for that step.
 async function restoreRule(
   props: AuditsPanelProps,
   translate: Translator,
@@ -614,8 +614,8 @@ async function restoreRule(
   }
 }
 
-// The Silence dialog for one of Stacki's own checks: this finding, every check in its file, or the check turned off.
-// Kept in `.stacki/audits.json` (a check turned off keeps no reason).
+// The Silence dialog for one of Webstudio's own checks: this finding, every check in its file, or the check turned off.
+// Kept in `.webstudio/audits.json` (a check turned off keeps no reason).
 function BuiltinSilenceDialog(props: {
   readonly finding: AuditFinding;
   readonly actions: Actions;
@@ -626,7 +626,7 @@ function BuiltinSilenceDialog(props: {
   const auditText = useAuditText();
   const { finding } = props;
   const file = finding.file.split('/').pop() ?? finding.file;
-  const note = <p className="lint-plan-summary">{translate('auditsUi.silence.keptIn', { file: '.stacki/audits.json' })}</p>;
+  const note = <p className="lint-plan-summary">{translate('auditsUi.silence.keptIn', { file: '.webstudio/audits.json' })}</p>;
   return (
     <SilenceDialog
       subject={auditText.checkTitle(finding.check)}
@@ -1060,7 +1060,7 @@ const CATEGORY_ICONS = {
   performance: GaugeIcon,
 } as const;
 
-const FILTER_KEY = 'stacki.audits.category';
+const FILTER_KEY = 'webstudio.audits.category';
 
 /** The category this project's panel last showed. */
 export function storedFilter(projectPath: string): AuditFilter {
@@ -1072,7 +1072,7 @@ export function storedFilter(projectPath: string): AuditFilter {
   }
 }
 
-// A stored filter the dropdown still lists, or every category: a category an earlier Stacki's custom audits named is gone.
+// A stored filter the dropdown still lists, or every category: a category an earlier Webstudio's custom audits named is gone.
 function listedFilter(filter: AuditFilter | undefined): AuditFilter {
   if (filter === undefined) {
     return 'all';

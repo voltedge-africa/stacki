@@ -1,20 +1,20 @@
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { readComponentProperties, editPropertyDefinition } from '../../../vendor/stacki/electron/properties/propertyDefinitions';
-import { planPropertyChanges } from '../../../vendor/stacki/electron/properties/propertyPlan';
-import { parsePropertyChange, propertyName } from '../../../vendor/stacki/shared/properties/propertyEditing';
-import { planPropertyRemoval } from '../../../vendor/stacki/electron/properties/propertyRemoval';
-import { err, ok } from '../../../vendor/stacki/shared/core/result';
+import { readComponentProperties, editPropertyDefinition } from '../../../vendor/webstudio/electron/properties/propertyDefinitions';
+import { planPropertyChanges } from '../../../vendor/webstudio/electron/properties/propertyPlan';
+import { parsePropertyChange, propertyName } from '../../../vendor/webstudio/shared/properties/propertyEditing';
+import { planPropertyRemoval } from '../../../vendor/webstudio/electron/properties/propertyRemoval';
+import { err, ok } from '../../../vendor/webstudio/shared/core/result';
 import type { createRooms } from '../collaboration/rooms';
 import { safePath } from '../project/projectServer';
-import type { FileChange } from '../../../vendor/stacki/electron/properties/propertyPlan';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { FileChange } from '../../../vendor/webstudio/electron/properties/propertyPlan';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { requestRole } from '../roles/serverAccess';
 import { assertRoleWrite } from '../roles/writeRules';
 import { record, sourcePath, string } from '../../shared/validation';
 import { PropertyBatches, commitProperties } from './propertyBatches';
-import { LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { ReferencedError } from '../../shared/referencedError';
 
 type Rooms = ReturnType<typeof createRooms>;
@@ -64,7 +64,7 @@ async function editProperties(root: string, rooms: Rooms, batches: PropertyBatch
   if (!edited.ok) {
     return edited;
   }
-  // The coordinator excludes shared writes while Stacki scans persisted draft sources.
+  // The coordinator excludes shared writes while Webstudio scans persisted draft sources.
   const absolute = await safePath(root, file);
   const plan = planPropertyChanges({ projectPath: root, file: absolute, source, change }, edited.value);
   if (!plan.ok) {

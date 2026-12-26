@@ -4,7 +4,7 @@
 //
 // Why per session and not a file in Gemini's own format (`.gemini/settings.json`): Gemini CLI 0.72.0 merges the
 // servers a session is given over its settings, by name (packages/cli/src/acp/acpSessionManager.ts), so the agent
-// always sees `.mcp.json` as it is now, and Stacki writes no second copy into the person's project that could drift.
+// always sees `.mcp.json` as it is now, and Webstudio writes no second copy into the person's project that could drift.
 //
 // `.mcp.json` names secrets as `${NAME}` (or `${NAME:-default}`), which Claude Code expands from its environment.
 // ACP carries values, not references, so each reference is expanded here from the agent's environment, the same

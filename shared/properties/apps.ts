@@ -1,10 +1,10 @@
-// Stacki Apps: what an installed app is, as Desktop and Studio both read it from
-// `.stacki/apps/`. This module is the contract for the bundle's manifest
-// (`stacki-app.json`), the project's lockfile (`.stacki/apps/apps.json`), the
+// Webstudio Apps: what an installed app is, as Desktop and Studio both read it from
+// `.webstudio/apps/`. This module is the contract for the bundle's manifest
+// (`webstudio-app.json`), the project's lockfile (`.webstudio/apps/apps.json`), the
 // paths a bundle may hold,
 // and the summaries the Apps panel shows. Every value from a bundle, the
 // lockfile, GitHub or the wire passes one of these parsers first (docs/apps.md,
-// docs/contracts.md "Stacki Apps").
+// docs/contracts.md "Webstudio Apps").
 //
 // The bounds live here, beside the parsers that enforce them (AGENTS.md §10):
 // no other module answers to them.
@@ -24,15 +24,15 @@ import { described, type Described, type TypedMessageRef } from './i18n/messageR
 import { ReferencedError } from './i18n/referencedError';
 
 /** Where a project keeps its apps; tracked, so every editor of the project sees the same ones. */
-export const APPS_DIRECTORY = '.stacki/apps';
+export const APPS_DIRECTORY = '.webstudio/apps';
 /** The lockfile: which apps are installed, from where, at which digest, with which grants. */
-export const APPS_LOCK_FILE = '.stacki/apps/apps.json';
+export const APPS_LOCK_FILE = '.webstudio/apps/apps.json';
 /** The manifest at the root of every bundle. */
-export const APP_MANIFEST_FILE = 'stacki-app.json';
+export const APP_MANIFEST_FILE = 'webstudio-app.json';
 /** The SDK the host serves into every app at this path; a bundle may not ship its own. */
-export const APP_SDK_FILE = 'stacki-sdk.js';
-/** The folder the host serves its UI kit from in every app (`__stacki/ui.css`); a bundle may not ship one (shared/properties/appUiKit.ts). */
-export const APP_HOST_FOLDER = '__stacki';
+export const APP_SDK_FILE = 'webstudio-sdk.js';
+/** The folder the host serves its UI kit from in every app (`__webstudio/ui.css`); a bundle may not ship one (shared/properties/appUiKit.ts). */
+export const APP_HOST_FOLDER = '__webstudio';
 
 export const APP_LIMITS = {
   /** An app id, as role grants name it (`app:<id>`, shared/properties/projectRoles.ts). */
@@ -147,10 +147,10 @@ export interface AppManifest {
   /** Switches admins set per role in Settings → Roles; the app reads and enforces them itself (appPermissions.ts). */
   readonly permissions: readonly AppPermissionDeclaration[];
   /**
-   * The oldest Stacki that runs the app, from the manifest's `"stacki": ">=1.1.0"`; absent runs on any.
-   * Install and update refuse a bundle that needs a newer Stacki (`stackiVersionProblem`).
+   * The oldest Webstudio that runs the app, from the manifest's `"webstudio": ">=1.1.0"`; absent runs on any.
+   * Install and update refuse a bundle that needs a newer Webstudio (`webstudioVersionProblem`).
    */
-  readonly stackiVersionMin: string | undefined;
+  readonly webstudioVersionMin: string | undefined;
 }
 
 /**
@@ -161,7 +161,7 @@ export interface AppManifest {
 export type AppInstallSource =
   | { readonly kind: 'file'; readonly fileName: string }
   /**
-   * Added straight to `.stacki/apps/<id>/` (by hand, an AI agent, a pull or a copy): a folder
+   * Added straight to `.webstudio/apps/<id>/` (by hand, an AI agent, a pull or a copy): a folder
    * the lockfile does not name, listed as installed at once. Its `sha256` is the folder's
    * digest (electron/project/appScan.ts); nothing is written to the lockfile for it.
    */
@@ -275,74 +275,74 @@ export function parseAppVersion(input: unknown): string {
   return version;
 }
 
-/** The only Stacki range a manifest may state: a minimum release, `>=MAJOR.MINOR.PATCH`. */
-const STACKI_RANGE = /^>=(\d+\.\d+\.\d+)$/;
+/** The only Webstudio range a manifest may state: a minimum release, `>=MAJOR.MINOR.PATCH`. */
+const WEBSTUDIO_RANGE = /^>=(\d+\.\d+\.\d+)$/;
 /** `">=1.1.0"` plus room: longer text is not a range this parser reads. */
-const STACKI_RANGE_CHARS_MAX = APP_LIMITS.versionCharsMax + 2;
+const WEBSTUDIO_RANGE_CHARS_MAX = APP_LIMITS.versionCharsMax + 2;
 
 /**
- * A `stacki` range, `">=1.1.0"`, as the minimum version it names. Only a
+ * A `webstudio` range, `">=1.1.0"`, as the minimum version it names. Only a
  * minimum release is accepted: no upper bound, no prerelease, nothing else, so
- * every Stacki answers the question the same way. Throws on any other text.
+ * every Webstudio answers the question the same way. Throws on any other text.
  */
-export function parseStackiRange(input: unknown): string {
+export function parseWebstudioRange(input: unknown): string {
   const range = text(input).trim();
-  if (range.length === 0 || range.length > STACKI_RANGE_CHARS_MAX) {
-    throw new Error(`stacki must be ">=MAJOR.MINOR.PATCH", at most ${STACKI_RANGE_CHARS_MAX} characters`);
+  if (range.length === 0 || range.length > WEBSTUDIO_RANGE_CHARS_MAX) {
+    throw new Error(`webstudio must be ">=MAJOR.MINOR.PATCH", at most ${WEBSTUDIO_RANGE_CHARS_MAX} characters`);
   }
-  const match = STACKI_RANGE.exec(range);
+  const match = WEBSTUDIO_RANGE.exec(range);
   if (match === null) {
-    throw new Error(`stacki "${range.slice(0, 40)}" must be ">=MAJOR.MINOR.PATCH", such as ">=1.1.0"`);
+    throw new Error(`webstudio "${range.slice(0, 40)}" must be ">=MAJOR.MINOR.PATCH", such as ">=1.1.0"`);
   }
-  const minimum = parseStackiVersionMin(match[1]);
+  const minimum = parseWebstudioVersionMin(match[1]);
   assert(range.endsWith(minimum), 'The minimum is the range’s own version');
   return minimum;
 }
 
-/** A minimum Stacki version, as a parsed manifest carries it: a release, never a prerelease. */
-export function parseStackiVersionMin(input: unknown): string {
+/** A minimum Webstudio version, as a parsed manifest carries it: a release, never a prerelease. */
+export function parseWebstudioVersionMin(input: unknown): string {
   const version = parseAppVersion(input);
   if (version.includes('-')) {
-    throw new Error(`The minimum Stacki version "${version}" must be a release, not a prerelease`);
+    throw new Error(`The minimum Webstudio version "${version}" must be a release, not a prerelease`);
   }
   return version;
 }
 
-// The file says `"stacki": ">=1.1.0"`; a parsed manifest on the wire says `stackiVersionMin: "1.1.0"`.
-function parseManifestStackiVersionMin(value: Readonly<Record<string, unknown>>): string | undefined {
-  const range = value['stacki'];
-  const parsed = value['stackiVersionMin'];
+// The file says `"webstudio": ">=1.1.0"`; a parsed manifest on the wire says `webstudioVersionMin: "1.1.0"`.
+function parseManifestWebstudioVersionMin(value: Readonly<Record<string, unknown>>): string | undefined {
+  const range = value['webstudio'];
+  const parsed = value['webstudioVersionMin'];
   if (range !== undefined) {
     if (parsed !== undefined) {
-      throw new Error('Name stacki or stackiVersionMin, not both');
+      throw new Error('Name webstudio or webstudioVersionMin, not both');
     }
-    return parseStackiRange(range);
+    return parseWebstudioRange(range);
   }
-  return parsed === undefined ? undefined : parseStackiVersionMin(parsed);
+  return parsed === undefined ? undefined : parseWebstudioVersionMin(parsed);
 }
 
-/** What Stacki says when an app needs a newer Stacki than the one running, with the reference the renderer translates. */
-export function stackiVersionDescribed(minimum: string): Described & { readonly messageRef: TypedMessageRef } {
-  assert(minimum.length > 0, 'A minimum Stacki version is never empty');
-  return described('apps.market.needsStacki', { minimum });
+/** What Webstudio says when an app needs a newer Webstudio than the one running, with the reference the renderer translates. */
+export function webstudioVersionDescribed(minimum: string): Described & { readonly messageRef: TypedMessageRef } {
+  assert(minimum.length > 0, 'A minimum Webstudio version is never empty');
+  return described('apps.market.needsWebstudio', { minimum });
 }
 
-/** What Stacki says when an app needs a newer Stacki than the one running, in English. */
-export function stackiVersionMessage(minimum: string): string {
-  return stackiVersionDescribed(minimum).message;
+/** What Webstudio says when an app needs a newer Webstudio than the one running, in English. */
+export function webstudioVersionMessage(minimum: string): string {
+  return webstudioVersionDescribed(minimum).message;
 }
 
 /**
- * Why this Stacki cannot run an app that needs `minimum`, or undefined when it
+ * Why this Webstudio cannot run an app that needs `minimum`, or undefined when it
  * can. A running version that is not MAJOR.MINOR.PATCH (`unknown` from a host
  * too old to say) is not judged: the bundle's other checks still hold it.
  */
-export function stackiVersionProblem(minimum: string | undefined, running: string): string | undefined {
-  return stackiVersionProblemDescribed(minimum, running)?.message;
+export function webstudioVersionProblem(minimum: string | undefined, running: string): string | undefined {
+  return webstudioVersionProblemDescribed(minimum, running)?.message;
 }
 
-/** `stackiVersionProblem` with the reference the renderer translates beside the English text. */
-export function stackiVersionProblemDescribed(
+/** `webstudioVersionProblem` with the reference the renderer translates beside the English text. */
+export function webstudioVersionProblemDescribed(
   minimum: string | undefined,
   running: string,
 ): (Described & { readonly messageRef: TypedMessageRef }) | undefined {
@@ -355,7 +355,7 @@ export function stackiVersionProblemDescribed(
   if (compareAppVersions(running, minimum) >= 0) {
     return undefined;
   }
-  const problem = stackiVersionDescribed(minimum);
+  const problem = webstudioVersionDescribed(minimum);
   assert(problem.message.includes(minimum), 'The message names the version needed');
   return problem;
 }
@@ -419,7 +419,7 @@ function boundedText(input: unknown, charsMax: number, what: string): string {
 /**
  * File types a bundle may hold, with the type the host serves them as. Anything
  * else, executables and native modules above all, is refused: a bundle's files
- * are only ever served to its sandboxed frame, never run by Stacki.
+ * are only ever served to its sandboxed frame, never run by Webstudio.
  */
 export const APP_FILE_TYPES: Readonly<Record<string, string>> = {
   html: 'text/html; charset=utf-8',
@@ -540,7 +540,7 @@ export function parseAppManifest(input: unknown): AppManifest {
     network: parseAppNetwork(value['network']),
     auth: parseAppAuthProviders(value['auth'], settings),
     permissions: parseAppPermissionDeclarations(value['permissions']),
-    stackiVersionMin: parseManifestStackiVersionMin(value),
+    webstudioVersionMin: parseManifestWebstudioVersionMin(value),
     ...parseReloadable(value['reloadable']),
   };
   assert(manifest.entry !== APP_SDK_FILE, 'The entry is never the host SDK');
@@ -772,8 +772,8 @@ export interface AppRepository {
   readonly private: boolean;
   /** ISO time of the last push or update. */
   readonly updatedAt: string;
-  /** Whether it carries the `stacki-app` topic, which marks a repository that publishes a Stacki app. */
-  readonly stackiApp: boolean;
+  /** Whether it carries the `webstudio-app` topic, which marks a repository that publishes a Webstudio app. */
+  readonly webstudioApp: boolean;
   /** Whether its owner is an organization: Share offers the organizations an account's repositories belong to. */
   readonly organization: boolean;
 }
@@ -837,15 +837,15 @@ export function parseAppRepositories(input: unknown): readonly AppRepository[] {
     if (typeof value['private'] !== 'boolean') {
       throw new Error('A repository says whether it is private');
     }
-    if (typeof value['stackiApp'] !== 'boolean') {
-      throw new Error('A repository says whether it carries the stacki-app topic');
+    if (typeof value['webstudioApp'] !== 'boolean') {
+      throw new Error('A repository says whether it carries the webstudio-app topic');
     }
     return {
       owner: source.owner,
       name: source.repository,
       private: value['private'],
       updatedAt: isoTime(value['updatedAt'], 'updatedAt'),
-      stackiApp: value['stackiApp'],
+      webstudioApp: value['webstudioApp'],
       // A main process from before Share sends no owner kind: read as a personal repository.
       organization: value['organization'] === true,
     };

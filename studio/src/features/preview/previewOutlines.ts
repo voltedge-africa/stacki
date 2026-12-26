@@ -1,6 +1,6 @@
-import { collectRegions, focusPath, announceMapped } from '../../../vendor/stacki/electron/preload/frameRegions';
-import { rectsForPath, spacingForPath, classesForPath } from '../../../vendor/stacki/electron/preload/frameMeasure';
-import { outlineBoxPath } from '../../../vendor/stacki/src/features/preview/outlineBoxes';
+import { collectRegions, focusPath, announceMapped } from '../../../vendor/webstudio/electron/preload/frameRegions';
+import { rectsForPath, spacingForPath, classesForPath } from '../../../vendor/webstudio/electron/preload/frameMeasure';
+import { outlineBoxPath } from '../../../vendor/webstudio/src/features/preview/outlineBoxes';
 export interface OutlineTarget {
   readonly id: string;
   readonly label: string;
@@ -8,7 +8,7 @@ export interface OutlineTarget {
   readonly nodeKind: string;
   readonly occurrence?: number;
 }
-// Stacki measures inside the page and draws in the editor, keeping labels and
+// Webstudio measures inside the page and draws in the editor, keeping labels and
 // stroke widths constant even when the canvas is scaled down.
 export function createOutlines(post: (message: unknown) => void) {
   const collect = () => {

@@ -1,0 +1,20 @@
+# Webstudio's server as a systemd user service: the editor for a browser, with no window. 'make install' fills in the
+# @...@ value and installs it as ~/.config/systemd/user/webstudio.service. Where it listens, the name other computers
+# open it by and the project it opens are in ~/.config/Webstudio/webstudio.toml; 'webstudio settings' prints what is in use.
+[Unit]
+Description=Webstudio editor server
+After=network-online.target
+
+[Service]
+WorkingDirectory=@WEBSTUDIO_HOME@
+# What the projects' own tools are found by: the dev server's package manager, git, and the agents' programs.
+Environment=PATH=%h/.local/bin:%h/.bun/bin:%h/.local/share/vite-plus/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@WEBSTUDIO_HOME@/runtime/node @WEBSTUDIO_HOME@/server/main.js
+# It stops its dev server and its terminals itself, in order, when asked to end.
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

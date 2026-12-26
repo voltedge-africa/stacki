@@ -172,6 +172,6 @@ says to open the project in the desktop app for the rest.
 
 The URL shapes were checked against builds with astro 7.4.13, `@astrojs/sitemap` 3.7.6 and
 `astro-robots-txt` 1.0.0, and `test/electron/project/seo/seoGeneratedAstro.test.ts` checks them again with real
-builds when `STACKI_SEO_FIXTURE_MODULES` names a node_modules folder holding those two packages (an offline
+builds when `WEBSTUDIO_SEO_FIXTURE_MODULES` names a node_modules folder holding those two packages (an offline
 `npm install` from the npm cache is enough). With a `base`, that sitemap version lists the homepage with a closing
 slash even under `trailingSlash: 'never'`; the preview does the same.

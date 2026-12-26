@@ -3,10 +3,10 @@
 
 import { isAnchor, MORPH_LIMITS, isStamp, asElement, asText, asComment } from './morphNodes';
 
-export type PreviewHost = 'stacki' | 'browser';
+export type PreviewHost = 'webstudio' | 'browser';
 
 export function previewHost(hash: string): PreviewHost {
-  return hash === '#avb-design' ? 'stacki' : 'browser';
+  return hash === '#avb-design' ? 'webstudio' : 'browser';
 }
 
 // Markers take no part in the comparison. Their path is an index, so removing
@@ -33,9 +33,9 @@ export function stripAnchors(root: ParentNode): void {
   }
 }
 
-// The marked module graph is shared by every request to Stacki's dev server, including a
+// The marked module graph is shared by every request to Webstudio's dev server, including a
 // normal browser tab. The app's iframe identifies itself with #avb-design; everywhere else,
-// remove Stacki's in-memory addressing once parsing finishes so the ordinary localhost page
+// remove Webstudio's in-memory addressing once parsing finishes so the ordinary localhost page
 // has the DOM the project authored. The module script itself is hoisted into <head>, so it is
 // not a body child and removing these markers cannot change layout or structural selectors.
 export function stripPreviewInstrumentation(root: ParentNode): void {

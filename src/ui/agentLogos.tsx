@@ -1,6 +1,6 @@
 // The marks of the agents the AI chat panel connects to, shown only to say which
 // provider a chat runs on (the agent picker, its trigger). They are the official
-// marks, unmodified, and imply no endorsement of Stacki.
+// marks, unmodified, and imply no endorsement of Webstudio.
 //
 // Sources:
 // - Claude: the Claude Spark (“Claude Spark - Clay.svg”), from Anthropic's press kit,

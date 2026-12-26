@@ -19,11 +19,11 @@
 //
 // This module stays free of Node imports: the room that calls it is also
 // type-checked for the browser demo.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
-import { METADATA_FILES, type MetadataKind } from '../../../vendor/stacki/shared/properties/projectMetadata';
-import { can, type AccessFeature, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { limitsEditing, readOnlyEditor } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { isDefaultsCanvas } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
+import { METADATA_FILES, type MetadataKind } from '../../../vendor/webstudio/shared/properties/projectMetadata';
+import { can, type AccessFeature, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { limitsEditing, readOnlyEditor } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { editorActionRefusal } from './editorActions';
 import { checkEditorContent, type ContentRefusal } from './editorContent';
 import { componentTextProps, printedLiterals, type SourceReader } from './editorFacts';

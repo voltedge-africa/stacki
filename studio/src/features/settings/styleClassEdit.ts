@@ -1,8 +1,8 @@
-import { hasClass, withClass } from '../../../vendor/stacki/src/editor/classAttr';
-import { classRemoval } from '../../../vendor/stacki/src/editor/selectorRemoval';
-import { parsePageNode } from '../../../vendor/stacki/shared/page/pageNode';
+import { hasClass, withClass } from '../../../vendor/webstudio/src/editor/classAttr';
+import { classRemoval } from '../../../vendor/webstudio/src/editor/selectorRemoval';
+import { parsePageNode } from '../../../vendor/webstudio/shared/page/pageNode';
 import { applyEdits, attributeEdit, nodeAt } from '../source/source';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { setAttributes } from './settingsEdits';
 
 export function addStyleClass(source: string, id: string, name: string): string {
@@ -18,7 +18,7 @@ export function addStyleClass(source: string, id: string, name: string): string 
   }
   const edit = withClass(node.props, name);
   if (!edit) {
-    throw new Error('Stacki couldn’t add this class. Check the class name and retry.');
+    throw new Error('Webstudio couldn’t add this class. Check the class name and retry.');
   }
   if (edit.remove !== undefined) {
     assert(edit.key === 'class:list', 'Computed classes migrate to class:list');
@@ -53,7 +53,7 @@ export function removeStyleClass(source: string, id: string, name: string): Styl
   const after = parsePageNode(nodeAt(next, id));
   assert('props' in after, 'removeStyleClass: the element is still an element');
   if (hasClass(after.props, name)) {
-    return { tag: 'refused', message: `Stacki couldn’t take “${name}” off this element safely. Change it in code.` };
+    return { tag: 'refused', message: `Webstudio couldn’t take “${name}” off this element safely. Change it in code.` };
   }
   return { tag: 'applied', source: next };
 }

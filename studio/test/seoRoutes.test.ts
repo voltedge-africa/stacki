@@ -34,7 +34,7 @@ const CONFIG = "import sitemap from '@astrojs/sitemap';\nexport default { site: 
 async function site(): Promise<string> {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'studio-seo-')));
   const files = {
-    '.stacki/roles.json': ROLES,
+    '.webstudio/roles.json': ROLES,
     'package.json': '{"dependencies":{"@astrojs/sitemap":"3"}}',
     'astro.config.mjs': CONFIG,
     'src/pages/index.astro': '<h1/>',
@@ -51,7 +51,7 @@ async function contents(root: string): Promise<Record<string, string>> {
   const found: Record<string, string> = {};
   for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
     const file = path.relative(root, path.join(entry.parentPath, entry.name));
-    if (entry.isFile() && !file.startsWith('.stacki/studio')) {
+    if (entry.isFile() && !file.startsWith('.webstudio/studio')) {
       found[file] = await readFile(path.join(root, file), 'utf8');
     }
   }

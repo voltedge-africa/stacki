@@ -15,7 +15,7 @@ import { folderHolding, isAboveFolder } from '../../shared/properties/projectFol
 export const CSS_SKIP_DIRECTORIES = new Set(['node_modules', 'dist', '.git', '.astro', 'release', '.avb']);
 
 // The folders a site's stylesheets live in: the project's style folders
-// (`styles` in .stacki/folders.json), by default src/, public/ and styles/.
+// (`styles` in .webstudio/folders.json), by default src/, public/ and styles/.
 // The variables panel has folders of its own (`variables`, cssVarRead.ts). The walk enters only those and the folders
 // above them, because the project root also holds whatever else its owner keeps
 // there: a 1.7 GB backup folder beside the site made this synchronous walk

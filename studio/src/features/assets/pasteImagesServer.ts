@@ -3,16 +3,16 @@
 // (electron/lib/pasteImages), and hosted images go through the shared safeFetch (docs/safe-fetch.md).
 // The route needs the Assets permission (roles/serverAccess.ts), as an upload does.
 import { access } from 'node:fs/promises';
-import { importPasteImages, pasteImageFolder, type PasteImageStore } from '../../../vendor/stacki/electron/lib/pasteImages/importImages';
-import { safeFetch } from '../../../vendor/stacki/electron/lib/safeFetch/safeFetch';
-import { projectFoldersFor } from '../../../vendor/stacki/electron/lib/projectFolders';
+import { importPasteImages, pasteImageFolder, type PasteImageStore } from '../../../vendor/webstudio/electron/lib/pasteImages/importImages';
+import { safeFetch } from '../../../vendor/webstudio/electron/lib/safeFetch/safeFetch';
+import { projectFoldersFor } from '../../../vendor/webstudio/electron/lib/projectFolders';
 import {
   PASTE_IMPORT_LIMITS,
   base64CharsFor,
   parsePasteImportRequest,
   type PasteImageUse,
   type PasteImportResult,
-} from '../../../vendor/stacki/shared/properties/pasteImport';
+} from '../../../vendor/webstudio/shared/properties/pasteImport';
 import { saveAsset } from '../storage/assetStorage';
 import { safePath } from '../project/projectServer';
 import { assetFolderPath } from './assetFolders';

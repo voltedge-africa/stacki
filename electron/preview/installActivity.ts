@@ -1,6 +1,6 @@
-// Stacki's own package installs, told to the app while they run (`dev:projectChange` with `install`), so the
+// Webstudio's own package installs, told to the app while they run (`dev:projectChange` with `install`), so the
 // preview is never restarted halfway through one: the install's files land over minutes, and a server started in
-// the middle loads half of them. Installs Stacki did not start are seen through node_modules (restartWatcher.ts).
+// the middle loads half of them. Installs Webstudio did not start are seen through node_modules (restartWatcher.ts).
 //
 // Module state, because main has one app window and every install path (the project's first install, the sitemap
 // setup, the EmDash setup) reaches here without a host to hand. Main names the listener once, at startup.

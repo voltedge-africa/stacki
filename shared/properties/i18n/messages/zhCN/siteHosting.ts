@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': '你发布的位置',
-  'siteHosting.adapterOther': '这个适配器不是 Stacki 会安装的适配器，所以会保持原样。请在代码中更改。',
+  'siteHosting.adapterOther': '这个适配器不是 Webstudio 会安装的适配器，所以会保持原样。请在代码中更改。',
   'siteHosting.done.adapter': '托管适配器已设为 {adapter}。',
   'siteHosting.done.adapterServer': '已添加 {adapter}。除非页面另行指定，现在页面会在每次访问时生成。',
   'siteHosting.done.mode': '托管模式已设为 {mode}。',
   'siteHosting.done.noAdapter': '已移除托管适配器。',
-  'siteHosting.error.adapterOther': '这个站点的适配器不是 Stacki 会安装的适配器。请在代码中更改。',
+  'siteHosting.error.adapterOther': '这个站点的适配器不是 Webstudio 会安装的适配器。请在代码中更改。',
   'siteHosting.error.changed': '自这次审阅以来 astro.config 已变化。请重新选择以查看最新内容。',
-  'siteHosting.error.configCode': '{file} 的写法让 Stacki 无法安全地更改。请在代码中更改托管设置。',
+  'siteHosting.error.configCode': '{file} 的写法让 Webstudio 无法安全地更改。请在代码中更改托管设置。',
   'siteHosting.error.install': '无法安装 {package} 软件包，所以没有任何更改。',
   'siteHosting.error.noConfig': '这个站点没有可更改的 astro.config 文件。',
   'siteHosting.error.remove': '无法移除 {package} 软件包，所以它仍已安装。请在“软件包”中移除。',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': '撤销会恢复 astro.config。',
   'siteHosting.review.undoInstalled': '撤销会恢复 astro.config。软件包仍保持已安装。',
   'siteHosting.review.undoRemoved': '撤销会恢复 astro.config，但不会恢复已移除的软件包：请在“软件包”中重新添加。',
-  'siteHosting.unavailable': '托管需要在 Stacki Desktop 中更改。',
+  'siteHosting.unavailable': '托管需要在 Webstudio Desktop 中更改。',
   'siteHosting.undo.adapter': '更改托管适配器',
   'siteHosting.undo.mode': '更改托管模式',
 } as const satisfies CatalogOf<MessageKey>;

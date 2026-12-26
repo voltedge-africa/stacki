@@ -1,7 +1,7 @@
 import { useAssetHistory } from './useAssetHistory';
 import { useCallback, useEffect } from 'react';
-import StackiAssetsPanel from '../../../vendor/stacki/src/features/assets/AssetsPanel';
-import { clearAssetRequest, type AssetRequest } from '../../../vendor/stacki/src/ui/assetPick';
+import WebstudioAssetsPanel from '../../../vendor/webstudio/src/features/assets/AssetsPanel';
+import { clearAssetRequest, type AssetRequest } from '../../../vendor/webstudio/src/ui/assetPick';
 import type { Project } from '../project/projectClient';
 
 interface Props {
@@ -19,7 +19,7 @@ export function AssetsPanel({ refresh, error, pick }: Props) {
     return () => window.removeEventListener('studio:assets-changed', refresh);
   }, [refresh]);
   return (
-    <StackiAssetsPanel
+    <WebstudioAssetsPanel
       project={{ path: 'studio' }}
       showToast={showToast}
       onRecordUndo={recordUndo}

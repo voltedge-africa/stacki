@@ -1,6 +1,6 @@
 // What the Add query form offers and writes.
 //
-// The form is suggestion-first: the project's own breakpoints (`.stacki/breakpoints.json`, the
+// The form is suggestion-first: the project's own breakpoints (`.webstudio/breakpoints.json`, the
 // resolved list) are listed with the exact condition each would write, in the order of the preview
 // bar, and a Custom row takes any width the Settings editor would accept. The direction decides the
 // operator and nothing else: Mobile first writes `width >= X`, Desktop first writes `width < X`,

@@ -496,7 +496,7 @@ function serializeNodeMarkedRoute(node: ParserNode, { path, atRoot, depth, stamp
     Array.isArray(node.children) &&
     node.children.length > 0 &&
     !isInlineRun(node.children, depth + 1);
-  // Stacki's own chrome (previewToken.ts PREVIEW_UNMARKED_ATTRIBUTE): no path to carry, and no marker pair around it.
+  // Webstudio's own chrome (previewToken.ts PREVIEW_UNMARKED_ATTRIBUTE): no path to carry, and no marker pair around it.
   const unmarked = node.kind === 'element' && node.props?.[PREVIEW_UNMARKED_ATTRIBUTE] !== undefined;
   const carryPath = (node.kind === 'element' || node.kind === 'component') && node.name !== 'Fragment' && node.name !== 'slot' && !unmarked;
   // Where the node forwards its rest props, the caller's path for this

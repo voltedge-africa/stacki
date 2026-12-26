@@ -2,7 +2,7 @@
 // one class out of a `class:list` or `class={…}` expression the way a person
 // would by hand: only the text that names the class changes, every other byte
 // (quotes, indentation, CRLF, tabs, comments, trailing commas) stays, and the
-// result still parses and no longer names the class. Shapes Stacki cannot
+// result still parses and no longer names the class. Shapes Webstudio cannot
 // rewrite come back as `computed` with where they are written, and broken code
 // as `unreadable`, so nothing is ever written blind.
 // Method: a table of before/after source text for every shape real projects
@@ -210,7 +210,7 @@ test('malformed code is unreadable and nothing is edited', () => {
 });
 
 test('code past the depth bound is refused, not walked; long code is read', () => {
-  // Code length is bounded only by the string: a longer one cannot be built, and Stacki has no product size limit.
+  // Code length is bounded only by the string: a longer one cannot be built, and Webstudio has no product size limit.
   assert.equal(CLASS_EXPRESSION_LIMITS.codeCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   const long = `['a', '${'x'.repeat(2 ** 20)}']`;
   assert.equal(removeClassFromExpression(long, 'a', 'list').tag, 'edited');

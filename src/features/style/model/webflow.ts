@@ -236,7 +236,7 @@ function styleSources(): EmbedSource[] {
   }
 
   // The page a component is open on: its scoped `<style>` reaches the
-  // component through selectors written `:global(…)` (by the user; Stacki
+  // component through selectors written `:global(…)` (by the user; Webstudio
   // never rewrites selectors), and an edit to one of those rules is an edit to
   // the page's own rule.
   if (contextPage !== undefined && !contextPageListed) {

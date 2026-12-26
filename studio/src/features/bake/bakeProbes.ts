@@ -5,10 +5,10 @@
 // the same build, with the same frontmatter in scope, the same image pipeline and the
 // same markers as the instance it stands for. Each probe's output is fenced by marker
 // comments and cut out of the page again before the page is baked.
-import { serializeAttrs } from '../../../vendor/stacki/electron/parse/astroAttrs';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { codeLiteral } from '../../../vendor/stacki/shared/core/codeLiteral';
-import type { Attr } from '../../../vendor/stacki/shared/page/pageNodeTypes';
+import { serializeAttrs } from '../../../vendor/webstudio/electron/parse/astroAttrs';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { codeLiteral } from '../../../vendor/webstudio/shared/core/codeLiteral';
+import type { Attr } from '../../../vendor/webstudio/shared/page/pageNodeTypes';
 import { pathFor } from '../project/previewSelection';
 import { parsePage, type ParserNode } from '../source/source';
 import {
@@ -157,7 +157,7 @@ export interface StatePlan {
   readonly templated: readonly string[];
 }
 
-const PROBE_OPEN = /<!--stacki-probe:(\d+)-->/g;
+const PROBE_OPEN = /<!--webstudio-probe:(\d+)-->/g;
 
 /** The kinds of field the demo can model; any other prop is fixed. */
 export function propKind(field: ScanField): PropKind | undefined {
@@ -542,8 +542,8 @@ function probeAttrs(spec: ProbeSpec, overrides: ReadonlyMap<string, ProbeValue>,
 
 function probeMarkup(spec: ProbeSpec, render: ProbeRender, overrides: ReadonlyMap<string, ProbeValue>, filled: readonly string[]): string {
   const slots = filled.map((slot) => `<Fragment${slot === 'default' ? '' : ` slot="${slot}"`} set:html={${JSON.stringify(slotMarker(slot))}} />`).join('');
-  const open = `<Fragment set:html={${JSON.stringify(`<!--stacki-probe:${render.id}-->`)}} />`;
-  const close = `<Fragment set:html={${JSON.stringify(`<!--/stacki-probe:${render.id}-->`)}} />`;
+  const open = `<Fragment set:html={${JSON.stringify(`<!--webstudio-probe:${render.id}-->`)}} />`;
+  const close = `<Fragment set:html={${JSON.stringify(`<!--/webstudio-probe:${render.id}-->`)}} />`;
   // No children at all, not an empty one: a component asks whether a slot was written.
   const element =
     slots === ''
@@ -698,7 +698,7 @@ export function planProbes(specsByPage: ReadonlyMap<string, readonly ProbeSpec[]
   return { specs, states, pages };
 }
 
-const PROBED_GLOBAL = '__stackiProbedTemplates';
+const PROBED_GLOBAL = '__webstudioProbedTemplates';
 
 /** A template page renders once per entry, and its probes would render with every one.
  * An instance's probes render with the first entry the build reaches and no other:
@@ -726,7 +726,7 @@ export function dependsOnPage(spec: ProbeSpec): boolean {
  * the bake stops rather than ship a page it cannot vouch for. */
 export function extractProbes(html: string): { readonly html: string; readonly outputs: ReadonlyMap<number, string> } {
   const outputs = new Map<number, string>();
-  const first = html.search(/<!--stacki-probe:\d+-->/);
+  const first = html.search(/<!--webstudio-probe:\d+-->/);
   if (first < 0) {
     return { html, outputs };
   }
@@ -734,7 +734,7 @@ export function extractProbes(html: string): { readonly html: string; readonly o
   for (const match of html.slice(first).matchAll(PROBE_OPEN)) {
     const start = first + match.index;
     const id = Number(match[1]);
-    const close = `<!--/stacki-probe:${id}-->`;
+    const close = `<!--/webstudio-probe:${id}-->`;
     const end = html.indexOf(close, start);
     if (end < 0) {
       throw new Error(`Probe ${id} never closes`);

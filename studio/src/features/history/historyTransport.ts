@@ -1,4 +1,4 @@
-import type { PreloadBridge } from '../../../vendor/stacki/shared/ipc/preloadApi';
+import type { PreloadBridge } from '../../../vendor/webstudio/shared/ipc/preloadApi';
 import { request } from '../project/projectClient';
 
 export const historyTransport = {

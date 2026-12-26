@@ -1,12 +1,12 @@
-// Keyboard shortcuts and Stacki Apps (docs/apps.md, "Shortcuts and commands").
+// Keyboard shortcuts and Webstudio Apps (docs/apps.md, "Shortcuts and commands").
 //
 // Three sets of keys, kept apart so they cannot collide:
-// - The editor shortcuts an app frame forwards to Stacki (APP_FORWARDED_KEYS):
+// - The editor shortcuts an app frame forwards to Webstudio (APP_FORWARDED_KEYS):
 //   undo, redo, save, the insert palette and Escape, unless the app claims them.
 // - Shortcuts an app claims for itself while it has focus (`shortcutClaims` in
-//   the manifest, or `stacki.shortcuts.claim`): any key below, at most
+//   the manifest, or `webstudio.shortcuts.claim`): any key below, at most
 //   APP_SHORTCUT_LIMITS.claimsMax per app.
-// - The reserved range for app commands (APP_RESERVED_SHORTCUTS), which no Stacki
+// - The reserved range for app commands (APP_RESERVED_SHORTCUTS), which no Webstudio
 //   shortcut uses (review holds that; test/shared/properties/appShortcuts.test.ts checks
 //   only the forwarded keys and browser and OS shortcuts): ⌘⌥⇧ on
 //   macOS, Ctrl+Alt+Shift elsewhere, with a digit 1 to 9. These work wherever
@@ -36,11 +36,11 @@ export const APP_SHORTCUT_LIMITS = {
   shortcutCharsMax: 32,
 } as const satisfies Record<string, number>;
 
-/** The editor shortcuts an app frame forwards to Stacki when it does not claim them. */
+/** The editor shortcuts an app frame forwards to Webstudio when it does not claim them. */
 export const APP_SHORTCUTS = ['undo', 'redo', 'save', 'palette', 'escape'] as const;
 export type AppShortcut = (typeof APP_SHORTCUTS)[number];
 
-/** Each forwarded key, as canonical text, and what it asks Stacki for. The SDK is generated from this table. */
+/** Each forwarded key, as canonical text, and what it asks Webstudio for. The SDK is generated from this table. */
 export const APP_FORWARDED_KEYS: Readonly<Record<string, AppShortcut>> = {
   ...HISTORY_SHORTCUTS,
   'Mod+S': 'save',
@@ -50,7 +50,7 @@ export const APP_FORWARDED_KEYS: Readonly<Record<string, AppShortcut>> = {
 
 /**
  * The app command range: ⌘⌥⇧ on macOS, Ctrl+Alt+Shift elsewhere, with a digit 1
- * to 9. No browser, Electron menu, macOS or Stacki shortcut uses it (⌘⇧3 to 6 are
+ * to 9. No browser, Electron menu, macOS or Webstudio shortcut uses it (⌘⇧3 to 6 are
  * macOS screenshots, ⌘⇧7 to 9 are the rich text lists, ⌥⌘0 to 6 its headings
  * without Shift). On a Windows layout where AltGr+Shift+digit types a character,
  * only a digit an app has bound is taken.
@@ -75,7 +75,7 @@ const MODIFIERS = ['Mod', 'Alt', 'Shift'] as const;
 /** A key press, as a KeyboardEvent carries it (keyPress.ts). */
 export type AppKeyPress = KeyPress;
 
-/** The editor shortcut a press asks Stacki for, or undefined. */
+/** The editor shortcut a press asks Webstudio for, or undefined. */
 export function forwardedShortcutOf(press: AppKeyPress): AppShortcut | undefined {
   const shortcut = shortcutOfPress(press);
   return shortcut === undefined ? undefined : APP_FORWARDED_KEYS[shortcut];
@@ -115,7 +115,7 @@ export function parseShortcut(input: unknown): string {
 export function parseCommandShortcut(input: unknown): AppReservedShortcut {
   const shortcut = parseShortcut(input);
   if (!isReservedShortcut(shortcut)) {
-    throw new Error(`App command shortcuts are ${APP_RESERVED_SHORTCUTS.join(', ')} (Mod is ⌘ on macOS, Ctrl elsewhere); "${shortcut}" is Stacki's`);
+    throw new Error(`App command shortcuts are ${APP_RESERVED_SHORTCUTS.join(', ')} (Mod is ⌘ on macOS, Ctrl elsewhere); "${shortcut}" is Webstudio's`);
   }
   return shortcut;
 }

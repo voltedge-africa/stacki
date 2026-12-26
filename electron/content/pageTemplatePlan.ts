@@ -197,7 +197,7 @@ function newCollectionChanges(projectPath: string, name: string): readonly PageT
 }
 
 // The installed Astro's major version; the current API when it cannot be read,
-// since Stacki's own new content configs already need it.
+// since Webstudio's own new content configs already need it.
 function astroMajor(projectPath: string): number {
   try {
     // A workspace installs at its root, so the project's own folder is not the only place astro sits.

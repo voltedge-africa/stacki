@@ -1,14 +1,20 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // What the editor content check needs to know about the project, read before it
 // runs: which component props are words on the page, and which frontmatter strings
 // the page prints. Both are the canvas text editor's own answers (canvasPropSites.ts,
 // canvasBoundSites.ts), so a role may type exactly where the canvas lets it type.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { ScanComponent } from '../../../vendor/stacki/shared/properties/projectScan';
-import { componentReference } from '../../../vendor/stacki/src/app/model/componentReference';
-import { propSiteReader, type ComponentSource } from '../../../vendor/stacki/src/app/model/canvasPropSites';
-import { loopCombinations, nodesWithLoops, resolvePageTexts } from '../../../vendor/stacki/src/app/model/canvasBoundSites';
-import { expressionInLoops, parseBoundPath, resolveBoundList, resolveBoundText, type BoundTextEnvironment } from '../../../vendor/stacki/src/editor/boundText';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { ScanComponent } from '../../../vendor/webstudio/shared/properties/projectScan';
+import { componentReference } from '../../../vendor/webstudio/src/app/model/componentReference';
+import { propSiteReader, type ComponentSource } from '../../../vendor/webstudio/src/app/model/canvasPropSites';
+import { loopCombinations, nodesWithLoops, resolvePageTexts } from '../../../vendor/webstudio/src/app/model/canvasBoundSites';
+import {
+  expressionInLoops,
+  parseBoundPath,
+  resolveBoundList,
+  resolveBoundText,
+  type BoundTextEnvironment,
+} from '../../../vendor/webstudio/src/editor/boundText';
 import { componentSchema } from '../components/componentSchema';
 import { resolveImport } from '../source/imports';
 import { flatten, parsePage } from '../source/source';

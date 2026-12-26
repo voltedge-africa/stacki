@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': 'Tambahkan ke {option}',
   'siteIntegrations.addItemPlaceholder': 'Tambah…',
-  'siteIntegrations.codeHelp': 'Dihitung oleh kode, jadi Stacki hanya menampilkannya dan tidak mengubahnya. Buka sebagai kode untuk mengeditnya.',
+  'siteIntegrations.codeHelp': 'Dihitung oleh kode, jadi Webstudio hanya menampilkannya dan tidak mengubahnya. Buka sebagai kode untuk mengeditnya.',
   'siteIntegrations.done.option': 'Opsi pengaya disimpan.',
   'siteIntegrations.done.remove': 'Pengaya dihapus dari astro.config.',
-  'siteIntegrations.error.code': 'Pengaya ini ditulis dengan cara yang tidak bisa diubah Stacki dengan aman. Ubah sebagai kode.',
+  'siteIntegrations.error.code': 'Pengaya ini ditulis dengan cara yang tidak bisa diubah Webstudio dengan aman. Ubah sebagai kode.',
   'siteIntegrations.error.undo': 'Perubahan pengaya itu tidak bisa dibatalkan. astro.config mungkin sudah berubah sejak itu.',
   'siteIntegrations.invalidNumber': '{option} menerima angka.',
   'siteIntegrations.notDirect':

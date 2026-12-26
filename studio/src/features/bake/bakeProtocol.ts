@@ -4,7 +4,7 @@
 // section fences, runtime file names, or the snapshot format.
 // 4: a template page's entries are pages that share its file (BakePage.entry).
 export const BAKE_PROTOCOL = 4;
-export const BAKE_RUNTIME_DIRECTORY = 'stacki-runtime';
+export const BAKE_RUNTIME_DIRECTORY = 'webstudio-runtime';
 export const BAKE_SNAPSHOT_FILE = 'snapshot.json';
 /** The attribute on a section's `<style>`. morph.js replaces such tags in place. */
 export const BAKE_SECTION_ATTRIBUTE = 'data-vite-dev-id';
@@ -26,9 +26,9 @@ export const BAKE_MESSAGES = {
 } as const;
 
 /** The parent window's function that hands a frame its current rendering. */
-export const BAKE_RENDERING_GLOBAL = '__stackiBakeRendering';
+export const BAKE_RENDERING_GLOBAL = '__webstudioBakeRendering';
 
-const FENCE = /\.stacki-([se])-([0-9a-f]+)\s*\{\s*--stacki-[se]-[0-9a-f]+:\s*0;?\s*\}\s*/g;
+const FENCE = /\.webstudio-([se])-([0-9a-f]+)\s*\{\s*--webstudio-[se]-[0-9a-f]+:\s*0;?\s*\}\s*/g;
 
 function encodeSection(section: string): string {
   return [...new TextEncoder().encode(section)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -46,7 +46,7 @@ function decodeSection(hex: string): string {
 // moves identical rules.
 export function sectionFences(section: string): { readonly start: string; readonly end: string } {
   const name = encodeSection(section);
-  return { start: `.stacki-s-${name}{--stacki-s-${name}:0}`, end: `.stacki-e-${name}{--stacki-e-${name}:0}` };
+  return { start: `.webstudio-s-${name}{--webstudio-s-${name}:0}`, end: `.webstudio-e-${name}{--webstudio-e-${name}:0}` };
 }
 
 export interface StyleSection {

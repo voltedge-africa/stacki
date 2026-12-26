@@ -39,11 +39,11 @@ import {
 } from './designSessionOps';
 
 export interface DesignModeOptions {
-  /** Stacki's own data folder: where sandboxes and drafts live. */
+  /** Webstudio's own data folder: where sandboxes and drafts live. */
   readonly appDataRoot: string;
   /** Runs `listener` once as the app quits. */
   readonly onQuit: (listener: () => void) => void;
-  /** The computer's platform: Design mode is offered on the systems Stacki ships on (designModeAvailable). */
+  /** The computer's platform: Design mode is offered on the systems Webstudio ships on (designModeAvailable). */
   readonly platform: NodeJS.Platform;
 }
 

@@ -34,7 +34,7 @@ const plainFiles = {
 };
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-track-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-track-${name}-`));
 }
 
 /** Snapshots that count every call, so "no git" is an assertion on a number. */

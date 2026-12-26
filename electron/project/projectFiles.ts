@@ -29,13 +29,13 @@ export interface ListAstroFilesOptions {
   readonly pagesDirectory?: string | undefined;
 }
 
-/** The `.astro` files under `directory` (and pages' Markdown), skipping installed packages and Stacki's save folders. */
+/** The `.astro` files under `directory` (and pages' Markdown), skipping installed packages and Webstudio's save folders. */
 export function* astroListingSliced(directory: string, options: ListAstroFilesOptions): SlicedWork<AstroFileListing> {
   const files: string[] = [];
   const { pagesDirectory } = options;
   const problems = yield* walkFolderSliced(directory, (entry) => {
     if (entry.kind === 'directory') {
-      return entry.name === 'node_modules' || entry.name === '.stacki' ? 'skip' : 'descend';
+      return entry.name === 'node_modules' || entry.name === '.webstudio' ? 'skip' : 'descend';
     }
     const inPages = pagesDirectory !== undefined && isInside(pagesDirectory, entry.path);
     if (inPages && pagesDirectory !== undefined && hasUnderscoreSegment(path.relative(pagesDirectory, entry.path))) {
@@ -67,7 +67,7 @@ export function* foldersSliced(directory: string): SlicedWork<{ readonly folders
       return undefined;
     }
     // Internal save folders, including old staging, are never page folders.
-    if (entry.name === '.stacki' || entry.name === 'node_modules' || isAtomicTemporary(entry.path)) {
+    if (entry.name === '.webstudio' || entry.name === 'node_modules' || isAtomicTemporary(entry.path)) {
       return 'skip';
     }
     folders.push(toPosix(path.relative(directory, entry.path)));

@@ -22,7 +22,7 @@
       "usedDeprecatedRules": []
     },
     {
-      "filePath": "<root>/.stacki/canvas/e249a332-0572-4deb-900d-e48bed83b0ae.astro",
+      "filePath": "<root>/.webstudio/canvas/e249a332-0572-4deb-900d-e48bed83b0ae.astro",
       "messages": [
         {
           "ruleId": "astro/jsx-a11y/html-has-lang",
@@ -107,7 +107,7 @@
       "usedDeprecatedRules": []
     },
     {
-      "filePath": "<root>/eslint.stacki.mjs",
+      "filePath": "<root>/eslint.webstudio.mjs",
       "messages": [],
       "suppressedMessages": [],
       "errorCount": 0,
@@ -118,7 +118,7 @@
       "usedDeprecatedRules": []
     },
     {
-      "filePath": "<root>/old.stacki.mjs",
+      "filePath": "<root>/old.webstudio.mjs",
       "messages": [],
       "suppressedMessages": [],
       "errorCount": 0,

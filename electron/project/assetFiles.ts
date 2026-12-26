@@ -43,7 +43,7 @@ export const MEDIA_EXT = new RegExp(
 export const rootOfRel = (rel: string) => String(rel || '').split('/')[0] ?? '';
 
 // Refuses anything that escapes the two roots, and anything outside the
-// project's asset folders (.stacki/folders.json; by default the whole of both
+// project's asset folders (.webstudio/folders.json; by default the whole of both
 // roots), so configuring a folder can only narrow where the panel writes.
 export function assetAbs(projectPath: string, rel: string) {
   const clean = String(rel || '').replace(/^\/+/, '');

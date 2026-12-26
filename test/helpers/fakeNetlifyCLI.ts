@@ -47,7 +47,7 @@ export const FAKE_SCENARIO: FakeNetlifyScenario = {
   sites: [FAKE_SITE],
 };
 
-/** Text no part of Stacki may ever show: the fake prints it in every failure, where a real CLI could quote a request. */
+/** Text no part of Webstudio may ever show: the fake prints it in every failure, where a real CLI could quote a request. */
 export const FAKE_SECRET = 'fake-netlify-secret-value';
 
 const PROGRAM = String.raw`#!/usr/bin/env node
@@ -147,7 +147,7 @@ function parseCall(line: string): FakeNetlifyCall {
   };
 }
 
-/** Installs the fake as `root`'s own netlify-cli, the copy every Stacki lookup prefers. */
+/** Installs the fake as `root`'s own netlify-cli, the copy every Webstudio lookup prefers. */
 export function installFakeNetlify(root: string, changes: FakeNetlifyChanges = {}) {
   const home = path.join(root, 'node_modules', 'netlify-cli');
   const bin = path.join(root, 'node_modules', '.bin');

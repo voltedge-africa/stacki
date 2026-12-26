@@ -34,7 +34,7 @@ export function readAppFolder(folder: string): Result<AppFolder, string> {
   try {
     text = fs.readFileSync(path.join(folder, APP_MANIFEST_FILE), 'utf8');
   } catch {
-    return failure(`${folder} is not a Stacki app folder: it has no ${APP_MANIFEST_FILE}`);
+    return failure(`${folder} is not a Webstudio app folder: it has no ${APP_MANIFEST_FILE}`);
   }
   const manifest = parseJson(text);
   if (!isRecord(manifest) || typeof manifest['version'] !== 'string') {
@@ -74,17 +74,17 @@ function inside(folder: string, entry: string): string {
   return entry.startsWith('./') ? path.join(folder, entry) : entry;
 }
 
-/** The same folder Stacki has always kept its settings in, so a person who updates finds them. */
+/** The same folder Webstudio has always kept its settings in, so a person who updates finds them. */
 export function defaultDataFolder(environment: NodeJS.ProcessEnv, system: OperatingSystem): string {
   switch (system) {
     case 'macos':
-      return path.join(os.homedir(), 'Library', 'Application Support', 'Stacki');
+      return path.join(os.homedir(), 'Library', 'Application Support', 'Webstudio');
     case 'windows':
-      return path.join(environment['APPDATA'] ?? path.join(os.homedir(), 'AppData', 'Roaming'), 'Stacki');
+      return path.join(environment['APPDATA'] ?? path.join(os.homedir(), 'AppData', 'Roaming'), 'Webstudio');
     case 'linux': {
       const configFolder = environment['XDG_CONFIG_HOME'];
       // The specification says a relative value is to be ignored.
-      return path.join(configFolder !== undefined && path.isAbsolute(configFolder) ? configFolder : path.join(os.homedir(), '.config'), 'Stacki');
+      return path.join(configFolder !== undefined && path.isAbsolute(configFolder) ? configFolder : path.join(os.homedir(), '.config'), 'Webstudio');
     }
   }
 }

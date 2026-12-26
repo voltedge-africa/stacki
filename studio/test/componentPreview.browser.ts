@@ -109,5 +109,5 @@ async function fitted(page: Page, name: string) {
       })
     );
   });
-  assert.equal(fits, true, `${name} fits inside Stacki's preview padding`);
+  assert.equal(fits, true, `${name} fits inside Webstudio's preview padding`);
 }

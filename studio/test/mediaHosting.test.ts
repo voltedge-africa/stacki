@@ -67,7 +67,7 @@ test('the Worker removes a client target and adds its own, decrypted, for media 
   assert.equal((await mediaForwarded(page, new URL(page.url), vault)).headers.get(MEDIA_TARGET_HEADER), null, 'a client target never passes');
   const call = new Request('https://studio.test/studio/api/media-hosting/list', {
     method: 'POST',
-    headers: { ...forged, 'x-stacki-media-connection': id },
+    headers: { ...forged, 'x-webstudio-media-connection': id },
     body: '{"folder":""}',
   });
   const forwarded = await mediaForwarded(call, new URL(call.url), vault);
@@ -76,9 +76,9 @@ test('the Worker removes a client target and adds its own, decrypted, for media 
   assert.equal(target.connection.kind === 'r2' ? target.connection.bucket : '', 'media');
   const rotated = fakeVault('another-secret');
   rotated.objects.set('media/connections.json', vault.objects.get('media/connections.json') ?? '');
-  const again = new Request(call.url, { method: 'POST', headers: { 'x-stacki-media-connection': id }, body: '{}' });
+  const again = new Request(call.url, { method: 'POST', headers: { 'x-webstudio-media-connection': id }, body: '{}' });
   await assert.rejects(() => mediaForwarded(again, new URL(again.url), rotated), CmsUnavailable);
-  const removed = new Request(call.url, { method: 'POST', headers: { 'x-stacki-media-connection': '00000000-0000-4000-8000-00000000000f' }, body: '{}' });
+  const removed = new Request(call.url, { method: 'POST', headers: { 'x-webstudio-media-connection': '00000000-0000-4000-8000-00000000000f' }, body: '{}' });
   await assert.rejects(() => mediaForwarded(removed, new URL(removed.url), vault), /was removed/);
 });
 
@@ -138,7 +138,7 @@ test('a local Studio tries, keeps and uses its connections privately, with Deskt
     assert.equal(saved['ok'], true, JSON.stringify(saved));
     assert.equal(JSON.stringify(saved).includes(SECRET.secretAccessKey), false, 'the keys are not returned');
     assert.match(r2.calls[0]?.authorization ?? '', /^AWS4-HMAC-SHA256 Credential=AKID\/\d{8}\/auto\/s3\/aws4_request/, 'the connection was tried, signed');
-    const kept = path.join(home, '.stacki', 'studio-media');
+    const kept = path.join(home, '.webstudio', 'studio-media');
     const [file = ''] = await readdir(kept);
     if (process.platform !== 'win32') {
       assert.equal((await stat(path.join(kept, file))).mode & 0o777, 0o600, 'private to this user');
@@ -146,28 +146,28 @@ test('a local Studio tries, keeps and uses its connections privately, with Deskt
     assert.deepEqual(await readdir(root), [], 'nothing is written into the project');
     const listed: unknown = await fetch(`${base}/studio/api/media-connections`).then((response) => response.json());
     const id = String((listed as { connections: { id: string }[] }).connections[0]?.id);
-    const listing = await post('/studio/api/media-hosting/list', JSON.stringify({ folder: '' }), { 'x-stacki-media-connection': id });
+    const listing = await post('/studio/api/media-hosting/list', JSON.stringify({ folder: '' }), { 'x-webstudio-media-connection': id });
     assert.equal(listing['ok'], true, JSON.stringify(listing));
     assert.deepEqual(
       (listing['value'] as { files: { url: string }[]; folders: { path: string }[] }).files.map((entry) => entry.url),
       ['https://cdn.example.com/hero.png'],
     );
     const uploaded = await post('/studio/api/media-hosting/upload?folder=press&filename=new.png', new Uint8Array([1, 2, 3, 4]), {
-      'x-stacki-media-connection': id,
+      'x-webstudio-media-connection': id,
     });
     assert.equal(uploaded['ok'], true, JSON.stringify(uploaded));
     const put = r2.calls.find((call) => call.method === 'PUT');
     assert.equal(new URL(put?.url ?? 'http://x').pathname, '/media/press/new.png');
     assert.equal(put?.bytes, 4);
     const refused = await post('/studio/api/media-hosting/replace?folder=&name=hero.png&filename=clip.mp4', new Uint8Array([1]), {
-      'x-stacki-media-connection': id,
+      'x-webstudio-media-connection': id,
     });
     assert.equal(refused['ok'], false);
     assert.match(String(refused['message']), /not a video/);
-    const traversal = await post('/studio/api/media-hosting/list', JSON.stringify({ folder: '../x' }), { 'x-stacki-media-connection': id });
+    const traversal = await post('/studio/api/media-hosting/list', JSON.stringify({ folder: '../x' }), { 'x-webstudio-media-connection': id });
     assert.equal(traversal['ok'], false);
     const unknown = await post('/studio/api/media-hosting/list', JSON.stringify({ folder: '' }), {
-      'x-stacki-media-connection': '00000000-0000-4000-8000-00000000000f',
+      'x-webstudio-media-connection': '00000000-0000-4000-8000-00000000000f',
     });
     assert.match(String(unknown['message']), /was removed/);
   } finally {

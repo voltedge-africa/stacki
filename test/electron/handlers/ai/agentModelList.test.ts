@@ -1,6 +1,6 @@
 // Goal: a subscriber sees the models of today in the AI panel. A user on Pro saw only the previous generation
 // (Sonnet 4.6, Opus 4.8). The list is whatever the person's own Claude Code reports, so these hold that: the newest
-// installed copy is the one used when an older one comes first on Stacki's search path; the version is read from
+// installed copy is the one used when an older one comes first on Webstudio's search path; the version is read from
 // each way Claude Code installs; one too old to list today's models is said to be so, and `claude update` runs only
 // when asked; a saved list is read again once a run and after an update, with the adapter replaced when the update
 // moved the CLI; and the list shown before any report names only the CLI's own aliases, never a model or a version.
@@ -76,7 +76,7 @@ test('a Claude Code version is read from every way it installs, and only from th
 });
 
 test('an older copy earlier on the search path no longer hides the up to date Claude Code', () => {
-  // Stacki searches /usr/local/bin before ~/.local/bin, whatever the person's terminal does.
+  // Webstudio searches /usr/local/bin before ~/.local/bin, whatever the person's terminal does.
   const environment = { PATH: '/usr/local/bin:/home/a/.local/bin' };
   const old = '/usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js';
   const current = '/home/a/.local/share/claude/versions/2.1.332';
@@ -126,7 +126,7 @@ test('POSIX: a saved list is read again each run and after an update, which also
     context.skip('the native installer’s symlink layout is POSIX');
     return;
   }
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-models-')));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-models-')));
   const bin = path.join(home, 'bin');
   const versions = path.join(home, 'claude', 'versions');
   fs.mkdirSync(bin);

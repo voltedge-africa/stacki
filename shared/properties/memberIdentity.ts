@@ -5,7 +5,7 @@
 // An identity is `<provider>:<subject>`: `github:octocat`, `email:a@b.com`, `google:1234`.
 // The provider part says WHO vouched for the person; the subject is that provider's own stable
 // name for them. Two providers can never produce the same identity, because the prefix differs.
-// A bare GitHub login in `.stacki/roles.json` (every file written before this module existed)
+// A bare GitHub login in `.webstudio/roles.json` (every file written before this module existed)
 // still means `github:<login>`, so no roles file needs migrating.
 //
 // The brands are built only here, after the check, so an unchecked string can never pose as an
@@ -94,7 +94,7 @@ export function identitySubject(identity: QualifiedIdentity): string {
   return identity.slice(identity.indexOf(':') + 1);
 }
 
-/** The identity a bare GitHub login stands for in `.stacki/roles.json`. */
+/** The identity a bare GitHub login stands for in `.webstudio/roles.json`. */
 export function githubIdentity(login: string): Result<QualifiedIdentity, IdentityError> {
   return parseQualifiedIdentity(`${GITHUB_PROVIDER_ID}:${login}`);
 }

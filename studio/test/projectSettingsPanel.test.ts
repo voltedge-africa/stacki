@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { build } from 'esbuild';
 import { canStudioPanel } from '../src/features/roles/roleStore';
-import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, parseProjectRoles, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, parseProjectRoles, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const studio = path.resolve(import.meta.dirname, '..');
 // Parsed as the app parses a roles file, so each role carries the defaults the parser gives it.
@@ -89,19 +89,19 @@ test('the root lists Secrets, MCP, Packages, Robots.txt, Sitemap and Roles as li
 
 test('each view states its hosted limit, names no endpoint and draws no form control', async () => {
   const mcp = await render('mcp');
-  assert.match(mcp, /Not available in hosted Studio yet\. Use Stacki Desktop\./);
+  assert.match(mcp, /Not available in hosted Studio yet\. Use Webstudio Desktop\./);
   assert.match(mcp, /MCP servers/);
   assert.match(mcp, /\.mcp\.json/, 'the long explanation sits behind the info hint');
   const secrets = await render('secrets');
-  assert.match(secrets, /Not available in hosted Studio\. Use Stacki Desktop\./);
+  assert.match(secrets, /Not available in hosted Studio\. Use Webstudio Desktop\./);
   assert.match(secrets, /\.env/);
   // Packages: hosted Studio never runs a package manager, so it says where packages change instead of drawing a list.
   const packages = await render('packages');
-  assert.match(packages, /Not available in hosted Studio\. Use Stacki Desktop\./);
+  assert.match(packages, /Not available in hosted Studio\. Use Webstudio Desktop\./);
   assert.match(packages, /redeploy Studio/);
   assert.doesNotMatch(packages, /data-package=/, 'no package list it could not keep true');
   for (const html of [mcp, secrets, packages]) {
     assert.doesNotMatch(html, /<input|<textarea|<select|https?:\/\//, 'no field, no invented endpoint');
-    assert.doesNotMatch(html, /Restart Stacki/, 'Desktop’s restart message is not the hosted answer');
+    assert.doesNotMatch(html, /Restart Webstudio/, 'Desktop’s restart message is not the hosted answer');
   }
 });

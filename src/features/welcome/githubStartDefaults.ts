@@ -15,7 +15,7 @@ export function managerDefault(inspection: Pick<GitHubStartInspection, 'manager'
   return inspection?.manager ?? 'npm';
 }
 
-/** The repository's own formatter (`keep` for one Stacki does not set up, such as dprint), else Prettier. */
+/** The repository's own formatter (`keep` for one Webstudio does not set up, such as dprint), else Prettier. */
 export function formatterDefault(inspection: Pick<GitHubStartInspection, 'formatter'> | undefined): GitHubStartFormatter {
   const formatter = inspection?.formatter;
   if (formatter === undefined) {

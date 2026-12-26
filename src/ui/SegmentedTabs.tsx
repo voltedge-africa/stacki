@@ -1,7 +1,7 @@
 // Segmented tabs: plain labels over one pill that slides to the active tab
 // (segmentIndicator.ts, segmentedTabs.css). The Apps panel's Installed /
 // Marketplace switch draws with it, and so does the app UI kit's
-// `<stacki-tabs>` (src/features/apps/uiKit/kitElements.tsx), so an app's tabs
+// `<webstudio-tabs>` (src/features/apps/uiKit/kitElements.tsx), so an app's tabs
 // are this component, not a copy of it.
 //
 // Base UI's tabs give the keyboard: Tab enters on the active tab, the arrow keys, Home and End move, Enter and Space pick.

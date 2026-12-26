@@ -1,5 +1,5 @@
-// Stacki Apps on the Studio server: the same install, update and approval flow
-// as Desktop's main process (vendor/stacki/electron/project/appService.ts, one
+// Webstudio Apps on the Studio server: the same install, update and approval flow
+// as Desktop's main process (vendor/webstudio/electron/project/appService.ts, one
 // module for both), over HTTP, and the route app frames load their files from.
 // GitHub is called from here, never from the browser. Installing, approving and
 // removing need the admin role; the automatic update check does not, because it
@@ -13,33 +13,33 @@
 // Switching an app's auto-update is admin-only, like approving an update.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { deflateRawSync } from 'node:zlib';
-import { createAppService, nodeInflateRaw } from '../../../vendor/stacki/electron/project/appService';
-import { createAppPublishService } from '../../../vendor/stacki/electron/project/appPublishService';
-import { createAppRepositoryPlaces } from '../../../vendor/stacki/electron/project/appRepositoryPlace';
-import { listInstalledApps } from '../../../vendor/stacki/electron/project/appStore';
-import { forgetAppSettings, readAppSettings, writeAppSettings } from '../../../vendor/stacki/electron/project/appSettingsStore';
-import { parseAppSettingValues, parseAppSettingValuesReply } from '../../../vendor/stacki/shared/properties/appSettings';
+import { createAppService, nodeInflateRaw } from '../../../vendor/webstudio/electron/project/appService';
+import { createAppPublishService } from '../../../vendor/webstudio/electron/project/appPublishService';
+import { createAppRepositoryPlaces } from '../../../vendor/webstudio/electron/project/appRepositoryPlace';
+import { listInstalledApps } from '../../../vendor/webstudio/electron/project/appStore';
+import { forgetAppSettings, readAppSettings, writeAppSettings } from '../../../vendor/webstudio/electron/project/appSettingsStore';
+import { parseAppSettingValues, parseAppSettingValuesReply } from '../../../vendor/webstudio/shared/properties/appSettings';
 import {
   parseAppRepositoryRef,
   parseAppScanTarget,
   parseAppShareRequest,
   parseMarketplaceSubmission,
   parseSharedReleaseSource,
-} from '../../../vendor/stacki/shared/properties/appPublish';
+} from '../../../vendor/webstudio/shared/properties/appPublish';
 import { studioSecretVault } from './appSettingsVault';
 import { appAccessRoutes, studioBroker } from './appAccessServer';
-import { createAppSignIns } from '../../../vendor/stacki/electron/project/appSignIn';
-import { forgetAppStorage } from '../../../vendor/stacki/electron/project/appStorageStore';
+import { createAppSignIns } from '../../../vendor/webstudio/electron/project/appSignIn';
+import { forgetAppStorage } from '../../../vendor/webstudio/electron/project/appStorageStore';
 import { studioAppData, studioLocalStorageDirectory, studioPersonKey, studioVersion } from './appDataServer';
-import { readAppFile, readInstalledManifest } from '../../../vendor/stacki/electron/project/appStore';
-import { appFolderRuns, readAppFolderStamps } from '../../../vendor/stacki/electron/project/appScan';
-import { appConnectHosts } from '../../../vendor/stacki/shared/properties/appAuth';
+import { readAppFile, readInstalledManifest } from '../../../vendor/webstudio/electron/project/appStore';
+import { appFolderRuns, readAppFolderStamps } from '../../../vendor/webstudio/electron/project/appScan';
+import { appConnectHosts } from '../../../vendor/webstudio/shared/properties/appAuth';
 import {
   marketplaceCheckURL,
   marketplaceIndexURL,
   marketplaceSubmissionsURL,
   type MarketplaceBuild,
-} from '../../../vendor/stacki/electron/project/appMarketplace';
+} from '../../../vendor/webstudio/electron/project/appMarketplace';
 import {
   APP_LIMITS,
   APP_SDK_FILE,
@@ -49,10 +49,10 @@ import {
   parseGitHubSource,
   parseReleaseTag,
   parseStagedToken,
-} from '../../../vendor/stacki/shared/properties/apps';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { appContentSecurityPolicy, appSdkSource } from '../../../vendor/stacki/shared/properties/appSdk';
-import { appHostAsset, withAppTokens } from '../../../vendor/stacki/shared/properties/appUiKit';
+} from '../../../vendor/webstudio/shared/properties/apps';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { appContentSecurityPolicy, appSdkSource } from '../../../vendor/webstudio/shared/properties/appSdk';
+import { appHostAsset, withAppTokens } from '../../../vendor/webstudio/shared/properties/appUiKit';
 import { requestRole } from '../roles/serverAccess';
 import { record } from '../../shared/validation';
 
@@ -67,7 +67,7 @@ export function appsRoutes(root: string) {
     fetch: (url, init) => fetch(url, init),
     now: () => Date.now(),
     marketplaceIndexURL: marketplaceIndexURL(process.env, studioBuild()),
-    stackiVersion: studioVersion(),
+    webstudioVersion: studioVersion(),
   });
   // Studio holds no person's GitHub sign-in: publishing reads public repositories and
   // the marketplace; creating or changing a repository answers that it needs Desktop.
@@ -386,7 +386,7 @@ function serveFile(root: string, request: IncomingMessage, response: ServerRespo
     response.writeHead(404, headers).end();
     return;
   }
-  // Every HTML document carries the design tokens, so `var(--stacki-accent)` works without opting in.
+  // Every HTML document carries the design tokens, so `var(--webstudio-accent)` works without opting in.
   response.writeHead(200, { ...headers, 'Content-Type': file.type }).end(request.method === 'HEAD' ? undefined : Buffer.from(withAppTokens(file)));
 }
 

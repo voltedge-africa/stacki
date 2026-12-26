@@ -1,4 +1,4 @@
-import { DEFAULT_PUBLISH_CONFIG } from '../vendor/stacki/shared/properties/publishConfig';
+import { DEFAULT_PUBLISH_CONFIG } from '../vendor/webstudio/shared/properties/publishConfig';
 // Goal: publishing keeps captured edits immutable and reports partial success honestly.
 // Method: real Git object captures with an injected repository and build boundary.
 import { test } from 'node:test';
@@ -10,20 +10,20 @@ import { Publisher } from '../src/features/publishing/publish';
 import type { RepositoryAccess } from '../src/features/github/github';
 import { publishGit } from '../src/features/publishing/publishGit';
 import { published } from '../src/features/publishing/publishFailure';
-import { ok, err } from '../vendor/stacki/shared/core/result';
+import { ok, err } from '../vendor/webstudio/shared/core/result';
 import { createRooms } from '../src/features/collaboration/rooms';
 
 async function fixture(hosting = false) {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-publish-'));
-  for (const directory of ['src/pages', 'public', '.stacki/studio/state', '.stacki', 'node_modules']) {
+  for (const directory of ['src/pages', 'public', '.webstudio/studio/state', '.webstudio', 'node_modules']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
   await writeFile(path.join(root, 'src/pages/index.astro'), '<h1>Captured</h1>');
   await writeFile(path.join(root, 'public/photo.png'), Buffer.from([0, 1, 128, 255]));
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   if (hosting) {
     await writeFile(
-      path.join(root, '.stacki/publish.json'),
+      path.join(root, '.webstudio/publish.json'),
       JSON.stringify({
         ...DEFAULT_PUBLISH_CONFIG,
         hosting: { provider: 'vercel', projectId: 'prj_1', organizationId: 'team_1' },
@@ -81,7 +81,7 @@ test('GitHub and None skip builds, dependencies and hooks', async (context) => {
     context.after(() => rm(root, { recursive: true, force: true }));
     await rm(path.join(root, 'node_modules'), { recursive: true });
     await writeFile(
-      path.join(root, '.stacki/publish.json'),
+      path.join(root, '.webstudio/publish.json'),
       JSON.stringify({
         ...DEFAULT_PUBLISH_CONFIG,
         beforePublish: ['fail'],
@@ -129,7 +129,7 @@ test('failed hosting builds never commit and snapshots preserve captured bytes',
   const result = await publisher.publish();
   assert.equal(result.kind, 'failed');
   assert.match(JSON.stringify(result), /Build failed/);
-  assert.match(await readFile(path.join(root, '.stacki/studio/state/github-base.json'), 'utf8'), /aaaa/);
+  assert.match(await readFile(path.join(root, '.webstudio/studio/state/github-base.json'), 'utf8'), /aaaa/);
   await assert.rejects(access(snapshotPath));
 });
 
@@ -156,7 +156,7 @@ test('a definite pre-push race captures the refreshed draft, but ambiguous failu
       undefined,
       async () => {
         if (++refreshes === 2) {
-          await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify(receipt));
+          await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify(receipt));
         }
       },
     );

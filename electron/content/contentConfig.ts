@@ -24,15 +24,15 @@ import { installFolders } from '../lib/installFolders';
 // A child process because this executes project code: a config that throws, or
 // a loader factory that hangs, must not take the app with it.
 
-const SENTINEL = '<<<stacki:content-config>>>';
+const SENTINEL = '<<<webstudio:content-config>>>';
 const RUN_TIMEOUT = 20000;
 
 // Astro's own search order (astro/dist/content/utils.js `searchConfig`): `.mjs` first. Only one file is read, so with
-// two config files the one Astro reads is the one Stacki reads.
+// two config files the one Astro reads is the one Webstudio reads.
 const CONFIG_FILES = ['src/content.config.mjs', 'src/content.config.js', 'src/content.config.mts', 'src/content.config.ts'];
 
 // Where the config lived before Astro 5 (`searchLegacyConfig`). Astro 6 and later refuse it
-// (LegacyContentConfigError), so Stacki reads it only when the installed Astro is older, or unknown.
+// (LegacyContentConfigError), so Webstudio reads it only when the installed Astro is older, or unknown.
 const LEGACY_CONFIG_FILES = ['src/content/config.ts', 'src/content/config.js', 'src/content/config.mjs', 'src/content/config.mts'];
 const LEGACY_CONFIG_MAJOR_MAX = 5;
 
@@ -59,13 +59,13 @@ function configPathOf(projectPath: string): { abs: string; rel: string } | undef
 // (workers/bundleConfig.mts), never in main: Node remembers every package.json it looked for, missing ones too,
 // so a read made mid-install would leave the bundler missing to main until the app quit.
 const BUNDLE_TIMEOUT_MS = 60_000;
-const BUNDLE_SENTINEL = '<<<stacki:content-bundle>>>';
+const BUNDLE_SENTINEL = '<<<webstudio:content-bundle>>>';
 const NO_DEPENDENCIES = 'Reading the content config needs the project dependencies installed.';
 
 // The generated bundle lives in the project so that `astro/zod` — left
 // external, so the config and our stubs share one zod instance — resolves
 // against the project's node_modules.
-const workDirectoryOf = (projectPath: string): string => path.join(projectPath, 'node_modules', '.stacki');
+const workDirectoryOf = (projectPath: string): string => path.join(projectPath, 'node_modules', '.webstudio');
 
 // The stubs are copied into the project rather than bundled from where they
 // sit, because in a packaged build they sit inside app.asar, which esbuild (a
@@ -132,7 +132,9 @@ const IMPORT_META_ENV = JSON.stringify({ MODE: 'production', DEV: false, PROD: t
 // A CommonJS dependency pulled in by a loader still calls require(), which an
 // ESM bundle has no such thing as. Give it one, resolving from where the bundle
 // sits — inside the project.
-const REQUIRE_BANNER = ["import { createRequire as __stackiRequire } from 'node:module';", 'const require = __stackiRequire(import.meta.url);'].join('\n');
+const REQUIRE_BANNER = ["import { createRequire as __webstudioRequire } from 'node:module';", 'const require = __webstudioRequire(import.meta.url);'].join(
+  '\n',
+);
 
 // The bundle, made by the project's own bundler in a child process: the files that went in, or a throw that says why.
 function bundle(projectPath: string, directory: string, entry: string): Promise<{ outfile: string; inputs: string[] }> {

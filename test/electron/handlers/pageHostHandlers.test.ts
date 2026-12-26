@@ -39,7 +39,7 @@ interface World {
 }
 
 function world(context: TestContext, remote: 'server' | 'window' = 'server'): World {
-  const root = longTemporaryFolder('stacki-page-host-');
+  const root = longTemporaryFolder('webstudio-page-host-');
   const home = path.join(root, 'home');
   const uploads = path.join(root, 'uploads');
   const project = path.join(home, 'work', 'site');
@@ -287,7 +287,7 @@ test('a preference is kept through a restart and told to every page but the one 
   const { root, page } = world(context);
   const first = page();
   const second = page();
-  const changes = [{ key: 'stacki.settings.tab', value: 'apps' }];
+  const changes = [{ key: 'webstudio.settings.tab', value: 'apps' }];
   await first.call('preferences:keep', { changes });
   assert.deepEqual(
     second.received.filter((message) => message.kind === 'event'),
@@ -298,7 +298,7 @@ test('a preference is kept through a restart and told to every page but the one 
   const file = path.join(root, 'data', 'preferences.json');
   await waitFor({ what: 'the preferences are written', read: () => fs.existsSync(file), until: (exists) => exists });
   const later = createPreferenceStore(CLOCK, () => path.join(root, 'data'));
-  assert.deepEqual([...later.all()], [['stacki.settings.tab', 'apps']]);
+  assert.deepEqual([...later.all()], [['webstudio.settings.tab', 'apps']]);
   if (process.platform !== 'win32') {
     assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   }

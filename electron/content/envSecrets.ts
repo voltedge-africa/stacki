@@ -7,7 +7,7 @@
 // A value leaves this process only in a `readSecret` reply. Nothing here logs, and no error
 // value is built from a name, a value or a thrown message: every failure is the fixed text of
 // its code. A change is written through the document actors (documentWrites.ts), which write a
-// temporary file in the project's `.stacki/io`, rename it over the file, keep its mode and owner,
+// temporary file in the project's `.webstudio/io`, rename it over the file, keep its mode and owner,
 // and refuse a write whose base bytes are not the ones on disk. A new env file is made private
 // (mode 0600) before anything secret is put in it. Every change names the revision it was authored
 // against; a file that changed since is refused with `changed`, never overwritten.
@@ -46,7 +46,7 @@ const MESSAGES: Readonly<Record<SecretsErrorCode, string>> = {
   unreadable: 'The env file could not be read.',
   'too-large': 'The env file is too large to edit here.',
   'not-text': 'The env file is not valid UTF-8 text.',
-  denied: 'Stacki is not allowed to read the env file.',
+  denied: 'Webstudio is not allowed to read the env file.',
   filesystem: 'The env file could not be saved.',
 };
 

@@ -201,7 +201,7 @@ function OnlineFields({ state, family, catalog, canChange, act }: FieldsProps & 
   // Why a field is off: a range is changed in the code view; a look-only role changes nothing.
   const offTip = rangeTip ?? (canChange ? undefined : translate('fonts.rename.readOnly'));
   // The fields look and open as every dropdown does; when the entry cannot be written from here (a variable range,
-  // a provider Stacki does not write) every row stays as it is and its tip says why.
+  // a provider Webstudio does not write) every row stays as it is and its tip says why.
   const locked = strip.editable ? undefined : (rangeTip ?? translate('fonts.advanced.codeHelp'));
   const weightOptions = [
     ...strip.offered.map((weight) => titled<number>({ value: weight, label: weightWord(translate, weight) }, usedTip(translate, state, weight))),

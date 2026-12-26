@@ -5,7 +5,7 @@
 // `label = "Click me"` in `const { … } = Astro.props`.
 //
 // The tooltip is the member's JSDoc description: that is what Astro's and
-// TypeScript's tooling show on hover, and what Stacki already reads back as a
+// TypeScript's tooling show on hover, and what Webstudio already reads back as a
 // prop's documentation (PropTip). A prop's settings are JSDoc tags on the same
 // comment, so they round-trip through the file and the editor reads them back
 // (propDocumentation.ts): `@min`, `@max` and `@decimals` for a number. A switch

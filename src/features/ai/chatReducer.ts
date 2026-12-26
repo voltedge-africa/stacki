@@ -158,7 +158,7 @@ export type TranscriptItem =
 
 /**
  * Work the agent still has going, derived from tool calls (the protocol's background-task data is sent only
- * to JetBrains AIR clients, which Stacki does not impersonate): a subagent that has not finished, a command
+ * to JetBrains AIR clients, which Webstudio does not impersonate): a subagent that has not finished, a command
  * started in the background, or any call still open after its turn ended.
  */
 export interface BackgroundTask {
@@ -378,7 +378,7 @@ function appendText(view: ChatView, event: Extract<ChatEvent, { readonly kind: '
 const MESSAGE_PAUSE_MS_MIN = 1_500;
 
 /**
- * What goes between two chunks of a transcript stored without message ids (chats from before Stacki kept them):
+ * What goes between two chunks of a transcript stored without message ids (chats from before Webstudio kept them):
  * a blank line when they are plainly two messages (the first ended a sentence with nothing after it, a pause
  * followed, and the next opens a new one), else nothing. With message ids two messages never join at all.
  */

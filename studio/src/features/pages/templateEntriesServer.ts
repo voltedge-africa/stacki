@@ -7,7 +7,7 @@
 // (electron/preview/markerConfig.ts).
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { routeFor } from '../project/projectClient';
 import { sampleEntryProps } from './entryPropsSample';
 import { fillTemplateRoute, isTemplateRoute, templateEntryLabel, type TemplateEntries, type TemplateEntry } from './templateRoutes';

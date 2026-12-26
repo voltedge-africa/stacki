@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Chat do cursor (/)',
   'studio.account.cursorChatUnavailable': 'Disponível na visualização de edição de página',
   'studio.account.github': 'Conta do GitHub',
-  'studio.account.label': 'Conta Stacki',
+  'studio.account.label': 'Conta Webstudio',
   'studio.account.loading': 'Carregando conta…',
   'studio.account.local': 'Desenvolvimento local · login não necessário',
-  'studio.account.menu': 'Menu da conta Stacki',
+  'studio.account.menu': 'Menu da conta Webstudio',
   'studio.account.signOut': 'Sair',
   'studio.account.signOutTitle': 'Sair deste estúdio',
   'studio.account.signOutWait': 'Espere suas edições terminarem de salvar',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.boot.checkingSession': 'Verificando sua sessão…',
   'studio.attention.draftFailed.action': 'Tentar salvar de novo',
   'studio.attention.draftFailed.text': 'O servidor não conseguiu guardar seu rascunho. Suas edições continuam neste navegador.',
@@ -96,7 +96,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'O login está temporariamente indisponível. Tente novamente abaixo. Se continuar, entre em contato com o proprietário do site.',
   'studio.login.problem.access': 'Sua conta do GitHub precisa de acesso de escrita a este repositório. Aceite o convite e entre de novo.',
-  'studio.login.problem.cancelled': 'A autorização do GitHub foi cancelada. Tente de novo e autorize o Stacki Studio.',
+  'studio.login.problem.cancelled': 'A autorização do GitHub foi cancelada. Tente de novo e autorize o Webstudio Studio.',
   'studio.login.problem.configuration':
     'O login do GitHub precisa da atenção do dono do site. Peça que verifique as credenciais do GitHub App e a URL de retorno.',
   'studio.login.problem.email':
@@ -107,7 +107,7 @@ export const messages = {
   'studio.login.prompt': 'Entre para editar e publicar seu site.',
   'studio.login.ready': 'Você já pode tentar entrar de novo abaixo.',
   'studio.login.reference': 'Referência: {reference}',
-  'studio.login.title': 'Entrar · Stacki Studio',
+  'studio.login.title': 'Entrar · Webstudio Studio',
   'studio.login.tryAgainIn': 'Tente novamente em {time}',
   'studio.login.welcomeHeading': 'Boas-vindas ao seu estúdio',
   'studio.panel.close': 'Fechar painel',

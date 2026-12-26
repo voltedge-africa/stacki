@@ -140,7 +140,7 @@ export function feedSourceService(projectPath: string, host: FeedSourceHost): Fe
     add: async (spec, revision) => {
       const token = await written({ kind: 'add-feed', spec }, revision);
       if (spec.snapshot === 'none') {
-        // No snapshot in the site: Stacki keeps its own copy, so the table shows the posts at once.
+        // No snapshot in the site: Webstudio keeps its own copy, so the table shows the posts at once.
         const rows = await rowsFor(spec.url, spec.idFrom);
         writeRows(
           projectPath,

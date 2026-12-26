@@ -1,4 +1,4 @@
-// Goal: the order in which `stacki://` links are asked about (electron/project/deepLink/deepLinkGate.ts): one at a
+// Goal: the order in which `webstudio://` links are asked about (electron/project/deepLink/deepLinkGate.ts): one at a
 // time, one waiting (a newer one replaces it), a cooldown after Cancel for the same link, bounded, and an offer left
 // unanswered too long stops blocking.
 // Method: drive the gate with a fake clock through each sequence and check every answer; violated preconditions throw.

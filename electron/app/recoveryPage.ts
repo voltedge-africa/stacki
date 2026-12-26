@@ -4,7 +4,7 @@
 // Why a page built here, and not the renderer's React screen: the failures this answers are the ones where the
 // renderer bundle is the problem (missing, corrupt, crashing at start). The page is one string with its styles inline
 // and no script, loaded as a data: URL, so it needs nothing the failed window needed. Its three buttons are links to
-// `stacki-recovery:` addresses that main intercepts (windowRecovery.ts), so the page has no preload bridge to abuse.
+// `webstudio-recovery:` addresses that main intercepts (windowRecovery.ts), so the page has no preload bridge to abuse.
 // It follows the app's design language by hand (the panel color, backgrounds instead of borders, a blue button that
 // stays blue on hover) because it cannot load the app's stylesheet.
 import { assert } from '../../shared/core/assert';
@@ -16,7 +16,7 @@ import type { RecoveryCause, RecoveryReason } from './windowHealth';
 export const RECOVERY_ACTIONS = ['reload', 'open-project', 'copy-details'] as const;
 export type RecoveryAction = (typeof RECOVERY_ACTIONS)[number];
 
-export const RECOVERY_SCHEME = 'stacki-recovery:';
+export const RECOVERY_SCHEME = 'webstudio-recovery:';
 
 export const RECOVERY_PAGE_LIMITS = {
   /** Characters of the details block shown on the page; the full log is what Copy details puts on the clipboard. */
@@ -41,7 +41,7 @@ export function recoveryActionOf(url: string): RecoveryAction | undefined {
   if (address.protocol !== RECOVERY_SCHEME) {
     return undefined;
   }
-  // The action is the host of `stacki-recovery://reload`; anything after it (a path, a query) is not one of ours.
+  // The action is the host of `webstudio-recovery://reload`; anything after it (a path, a query) is not one of ours.
   if (address.pathname !== '' && address.pathname !== '/') {
     return undefined;
   }

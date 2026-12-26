@@ -3,7 +3,7 @@
 // or one that did not finish) it is this single card above the composer, on a
 // filled surface: an icon, a title, one sentence, one primary action and a quiet
 // way out. The agent's raw error never headlines it; it sits behind Details.
-// Stacki never sees credentials: the agent's own CLI signs in, in the browser
+// Webstudio never sees credentials: the agent's own CLI signs in, in the browser
 // (electron/handlers/ai/agentSetup.ts).
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -86,7 +86,7 @@ export function SignInCard({
     const terminalDetails = terminalSignInDetails(stage);
     if (terminalDetails !== undefined) {
       // The CLI's own prompt asks which provider and may ask for its key (agentIds.ts, `signInPlace`): the person signs
-      // in in the terminal, where Stacki sees nothing they type, then asks the panel to check again.
+      // in in the terminal, where Webstudio sees nothing they type, then asks the panel to check again.
       return (
         <Frame
           icon={<LockGlyph size={16} />}

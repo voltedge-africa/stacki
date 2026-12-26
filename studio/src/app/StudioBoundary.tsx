@@ -1,9 +1,9 @@
 // A render error outside a panel's own boundary would unmount the whole tree and leave the browser tab blank. This says what broke,
 // lets the person copy it, and offers the one way back: loading the page again. Saved work is on the server and is not touched.
 import { Component, type ContextType, type ErrorInfo, type ReactNode } from 'react';
-import { LocaleContext } from '../../vendor/stacki/src/lib/i18n/localeContext';
-import { failureText } from '../../vendor/stacki/src/lib/failureText';
-import { CopyButton } from '../../vendor/stacki/src/ui/CopyButton';
+import { LocaleContext } from '../../vendor/webstudio/src/lib/i18n/localeContext';
+import { failureText } from '../../vendor/webstudio/src/lib/failureText';
+import { CopyButton } from '../../vendor/webstudio/src/ui/CopyButton';
 
 type State = { readonly failure: undefined } | { readonly failure: { readonly detail: unknown } };
 

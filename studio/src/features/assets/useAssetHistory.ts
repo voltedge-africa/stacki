@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { AssetUndo } from '../../../vendor/stacki/src/features/assets/AssetsPanel';
+import type { AssetUndo } from '../../../vendor/webstudio/src/features/assets/AssetsPanel';
 
 export function useAssetHistory(report: (error: unknown) => void) {
   const past = useRef<AssetUndo[]>([]);

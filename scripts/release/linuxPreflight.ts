@@ -58,7 +58,7 @@ export const PREFLIGHT_RUN_LIMITS = {
 } as const satisfies Record<string, number>;
 
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]sx?|css|astro)$/;
-const CONFIG_FILES = ['package.json', 'studio/package.json', 'packages/create-stacki/package.json'] as const;
+const CONFIG_FILES = ['package.json', 'studio/package.json', 'packages/create-webstudio/package.json'] as const;
 // npm's lockfiles only. bun.lock holds every platform's packages by construction, and
 // test/scripts/install/cleanInstall.test.ts holds it to package.json.
 const LOCKFILES = ['studio/package-lock.json'] as const;
@@ -293,7 +293,7 @@ async function checkProbes(root: string, probes: readonly Suite[], options: Opti
   if (!fs.existsSync(path.join(root, 'dist', 'electron'))) {
     return { kind: 'fail', summary: 'no build to run the probes from', findings: [{ file: 'dist/', line: 0, message: 'Run `bun run test` (or `bun run build`) first.' }] };
   }
-  const logDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-check-linux-'));
+  const logDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-check-linux-'));
   try {
     const findings: Finding[] = [];
     let slowedSuites = 0;

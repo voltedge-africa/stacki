@@ -70,7 +70,7 @@ export function* planPageRenameWork(
       witnesses.push({ file, digest: renameDigest(source) });
       const linked = renamePageLinks(source, { change, origins, file });
       const imported = renamePageImports(linked, file, relocated, aliases);
-      const after = file === '.stacki/pages.json' ? renameOrder(source, change) : imported;
+      const after = file === '.webstudio/pages.json' ? renameOrder(source, change) : imported;
       if (source !== after) {
         texts.push({ file, before: source, after });
       }
@@ -112,7 +112,7 @@ function renameOrder(source: string, change: PageRename): string {
 export function renameOrigins(root: string, files: readonly string[]): readonly string[] {
   const origins = new Set<string>();
   for (const file of files) {
-    if (/^astro\.config\./.test(file) || file === '.stacki/publish.json' || file === '.stacki/publish-destinations.json') {
+    if (/^astro\.config\./.test(file) || file === '.webstudio/publish.json' || file === '.webstudio/publish-destinations.json') {
       const read = readRenameText(root, file);
       if (read === undefined) {
         continue;

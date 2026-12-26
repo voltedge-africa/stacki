@@ -33,7 +33,7 @@ export async function startServeProcess(
     readonly folder?: 'removed' | 'kept';
   },
 ): Promise<ServeProcess> {
-  const environment: NodeJS.ProcessEnv = { ...process.env, STACKI_DEV_SERVER_PORT: '0' };
+  const environment: NodeJS.ProcessEnv = { ...process.env, WEBSTUDIO_DEV_SERVER_PORT: '0' };
   delete environment['ELECTRON_RUN_AS_NODE'];
   const startedAtMs = performance.now();
   const child = spawn(
@@ -74,14 +74,14 @@ export async function startServeProcess(
     }
   });
   // One pass per chunk of output; the ready line or the child's end is the bound.
-  for (let ready = printed.includes('"stacki-ready"'); !ready; ready = printed.includes('"stacki-ready"')) {
+  for (let ready = printed.includes('"webstudio-ready"'); !ready; ready = printed.includes('"webstudio-ready"')) {
     assert.ok(child.exitCode === null, `the server ended before it was ready:\n${errors}`);
     await new Promise<void>((resolve) => {
       wake = resolve;
     });
   }
   const readyAtMs = performance.now();
-  const line = printed.split('\n').find((candidate) => candidate.includes('"stacki-ready"')) ?? '';
+  const line = printed.split('\n').find((candidate) => candidate.includes('"webstudio-ready"')) ?? '';
   const ready: unknown = JSON.parse(line);
   assert.ok(typeof ready === 'object' && ready !== null);
   const url: unknown = Reflect.get(ready, 'url');

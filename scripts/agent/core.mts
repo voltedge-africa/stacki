@@ -1,6 +1,6 @@
 // The policy every agent harness enforces, as pure functions of the tool call
 // the agent is about to make. Harness adapters (hook.mts for Claude Code and
-// Codex, .pi/extensions/stacki-policy for Pi) only translate their protocol to
+// Codex, .pi/extensions/webstudio-policy for Pi) only translate their protocol to
 // these calls and back, so the three agents are held to one rule set.
 //
 // Two decisions are made before a tool runs:

@@ -1,7 +1,7 @@
 // The save status beside the project name. Quiet states are plain words; "Needs attention" becomes a button that opens the shared Menu
 // listing each cause in plain language with the action that fixes it, and the word itself names the cause when there is only one.
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import Menu, { useMenuTrigger } from '../../../vendor/stacki/src/ui/Menu';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import Menu, { useMenuTrigger } from '../../../vendor/webstudio/src/ui/Menu';
 import { attentionEntries } from '../collaboration/attention';
 import { NEEDS_ATTENTION, saveStatusLabel } from '../collaboration/saveStatus';
 import type { SharedDocument } from '../collaboration/useDocument';

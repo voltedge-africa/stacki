@@ -9,7 +9,7 @@
 //
 // A deletion is undoable and never a bare unlink. The file (or folder) goes to the operating system's
 // Trash, the way the app deletes collections and images, and main keeps what it removed (the texts, and
-// the `.stacki` settings it cleaned) under a token, so Undo can put every byte back through the same
+// the `.webstudio` settings it cleaned) under a token, so Undo can put every byte back through the same
 // actors. Metadata is restored only while it still reads as this deletion left it: a later edit to a
 // setting is never undone silently.
 import * as fs from 'node:fs';
@@ -63,7 +63,7 @@ export interface ComponentRemoved {
 
 export interface ComponentRestored {
   readonly files: number;
-  /** Whether the `.stacki` entries the deletion cleaned were put back: only while they still read as the deletion left them. */
+  /** Whether the `.webstudio` entries the deletion cleaned were put back: only while they still read as the deletion left them. */
   readonly metadata: 'restored' | 'kept' | 'untouched';
 }
 
@@ -92,7 +92,7 @@ export interface Resolved {
 
 type Failure = Result<never, ComponentOpError>;
 
-/** A deleted target's undo: the files, every page it edited, and each `.stacki` file as it was and as the deletion left it. */
+/** A deleted target's undo: the files, every page it edited, and each `.webstudio` file as it was and as the deletion left it. */
 interface RemovalRecord {
   readonly projectPath: string;
   readonly directories: readonly string[];
@@ -145,7 +145,7 @@ export interface DuplicatePlan {
   readonly name: string;
 }
 
-/** The copy's name and place, with no write: the one rule the Components panel and the `stacki` command line share. */
+/** The copy's name and place, with no write: the one rule the Components panel and the `webstudio` command line share. */
 export function planDuplicateTarget(projectPath: string, target: ComponentOpTarget): Result<DuplicatePlan, ComponentOpError> {
   const resolved = resolveTarget(projectPath, target);
   if (!resolved.ok) {
@@ -181,7 +181,7 @@ export function duplicateComponentTarget(projectPath: string, target: ComponentO
   return ok({ kind: target.kind, path: rel, name, files: resolved.files.length });
 }
 
-/** What a deletion would do, worked out and not written: the target, the pages it edits, and the `.stacki` text it would clean. */
+/** What a deletion would do, worked out and not written: the target, the pages it edits, and the `.webstudio` text it would clean. */
 export interface RemovalPlan {
   readonly resolved: Resolved;
   readonly references: ComponentReferencePlan;
@@ -257,7 +257,7 @@ function previewRemovalPlan(projectPath: string, target: ComponentOpTarget, uses
 /**
  * Deletes a component, or a folder of components, in one step: with `uses: 'remove'` every instance and import leaves every
  * page first (all pages or none), then the metadata that names it is cleaned, then the file goes to the Trash; the reply
- * carries the one token Undo sends back. A use Stacki cannot rewrite, or with `uses: 'refuse'` any use: refused, nothing changed.
+ * carries the one token Undo sends back. A use Webstudio cannot rewrite, or with `uses: 'refuse'` any use: refused, nothing changed.
  */
 export async function removeComponentTarget(
   projectPath: string,
@@ -391,7 +391,7 @@ export function planMetadataChanges(projectPath: string, target: ComponentOpTarg
   if (defaultsSource !== undefined) {
     const parsed = parseDefaultsSource(defaultsSource);
     if (!parsed.ok) {
-      return failure('write-failed', translateMain('error.component.metadataBroken', { file: '.stacki/components.json' }));
+      return failure('write-failed', translateMain('error.component.metadataBroken', { file: '.webstudio/components.json' }));
     }
     const cleaned = dropDefaultsFor(parsed.value, (file) => targetOwns(target, file));
     const after = `${JSON.stringify(cleaned, undefined, 2)}\n`;
@@ -463,7 +463,7 @@ function cleanRoles(source: string, target: ComponentOpTarget): Result<string | 
   try {
     roles = parseProjectRolesSource(source);
   } catch {
-    return failure('write-failed', translateMain('error.component.metadataBroken', { file: '.stacki/roles.json' }));
+    return failure('write-failed', translateMain('error.component.metadataBroken', { file: '.webstudio/roles.json' }));
   }
   let touched = false;
   const next = roles.roles.map((role) => {

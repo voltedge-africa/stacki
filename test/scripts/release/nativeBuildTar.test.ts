@@ -44,7 +44,7 @@ fs.mkdirSync(target);
 `;
 
 function runConsumer(consumer: string, mode: 'file' | 'stream'): { readonly version: string; readonly header: string } {
-  const workFolder = longTemporaryFolder('stacki-native-tar-');
+  const workFolder = longTemporaryFolder('webstudio-native-tar-');
   try {
     mkdirSync(join(workFolder, 'source', 'node-v0', 'include'), { recursive: true });
     writeFileSync(join(workFolder, 'source', 'node-v0', 'include', 'node.h'), '// header\n');

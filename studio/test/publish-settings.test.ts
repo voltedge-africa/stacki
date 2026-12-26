@@ -7,24 +7,24 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { Publisher } from '../src/features/publishing/publish';
 import type { PublishedFile } from '../src/features/publishing/publishSource';
-import { ok } from '../vendor/stacki/shared/core/result';
-import { DEFAULT_PUBLISH_CONFIG } from '../vendor/stacki/shared/properties/publishConfig';
+import { ok } from '../vendor/webstudio/shared/core/result';
+import { DEFAULT_PUBLISH_CONFIG } from '../vendor/webstudio/shared/properties/publishConfig';
 import { parsePublishState } from '../src/features/publishing/publishClient';
 
 test('GitHub-only publishes shared settings while skipping hooks and hosting', async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-publish-settings-'));
   context.after(() => rm(root, { recursive: true, force: true }));
-  for (const directory of ['src', 'public', '.stacki/studio/state', '.stacki', 'node_modules']) {
+  for (const directory of ['src', 'public', '.webstudio/studio/state', '.webstudio', 'node_modules']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   const config = {
     ...DEFAULT_PUBLISH_CONFIG,
     hosting: { provider: 'vercel', projectId: 'prj_1', organizationId: 'team_1' },
     beforePublish: ['before'],
     afterPublish: ['after'],
   };
-  await writeFile(path.join(root, '.stacki/publish.json'), JSON.stringify(config));
+  await writeFile(path.join(root, '.webstudio/publish.json'), JSON.stringify(config));
   await writeFile(
     path.join(root, 'package.json'),
     JSON.stringify({
@@ -34,7 +34,7 @@ test('GitHub-only publishes shared settings while skipping hooks and hosting', a
   const output = path.join(root, 'hooks.txt');
   await writeFile(
     path.join(root, 'hook.cjs'),
-    `require('node:fs').appendFileSync(${JSON.stringify(output)}, ` + "process.env.npm_lifecycle_event + ':' + process.env.STACKI_PUBLISH_TARGET + '\\n');",
+    `require('node:fs').appendFileSync(${JSON.stringify(output)}, ` + "process.env.npm_lifecycle_event + ':' + process.env.WEBSTUDIO_PUBLISH_TARGET + '\\n');",
   );
   let files: readonly PublishedFile[] = [];
   let deployments = 0;
@@ -63,7 +63,7 @@ test('GitHub-only publishes shared settings while skipping hooks and hosting', a
   const state = await publisher.publish('github');
   assert.equal(state.kind, 'committed', JSON.stringify(state));
   assert.equal(deployments, 0);
-  assert.ok(files.some((file) => file.path === '.stacki/publish.json'));
+  assert.ok(files.some((file) => file.path === '.webstudio/publish.json'));
   await assert.rejects(readFile(output), { code: 'ENOENT' });
 });
 

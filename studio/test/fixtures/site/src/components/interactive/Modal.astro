@@ -151,8 +151,8 @@ if (import.meta.env.DEV && render && content && !id) {
           overlay var(--open-duration) allow-discrete;
       }
 
-      .stacki-designer &.preview,
-      &.stacki-opened {
+      .webstudio-designer &.preview,
+      &.webstudio-opened {
         display: flex;
         position: fixed;
         inset: 0;
@@ -221,8 +221,8 @@ if (import.meta.env.DEV && render && content && !id) {
         border-radius: 0;
       }
 
-      .modal_wrap:is([open], .stacki-opened) &,
-      .stacki-designer .modal_wrap.preview & {
+      .modal_wrap:is([open], .webstudio-opened) &,
+      .webstudio-designer .modal_wrap.preview & {
         opacity: 1;
         translate: 0 0;
         transition:
@@ -267,8 +267,8 @@ if (import.meta.env.DEV && render && content && !id) {
         align-content: center;
       }
 
-      .modal_wrap:is([open], .stacki-opened) &,
-      .stacki-designer .modal_wrap.preview & {
+      .modal_wrap:is([open], .webstudio-opened) &,
+      .webstudio-designer .modal_wrap.preview & {
         translate: 0 0;
         transition: translate var(--open-duration) var(--open-ease);
       }

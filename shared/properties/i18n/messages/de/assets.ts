@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Mit Bunny verbinden',
   'assets.connect.bunny.choose': 'Speicherzone',
   'assets.connect.bunny.explain':
-    'Füge den API-Schlüssel deines Kontos ein: Stacki findet damit deine Speicherzonen und behält nur das Speicherpasswort der gewählten Zone, verschlüsselt. Der Kontoschlüssel wird nicht gespeichert.', // review
+    'Füge den API-Schlüssel deines Kontos ein: Webstudio findet damit deine Speicherzonen und behält nur das Speicherpasswort der gewählten Zone, verschlüsselt. Der Kontoschlüssel wird nicht gespeichert.', // review
   'assets.connect.bunny.find': 'Speicherzonen suchen',
   'assets.connect.bunny.keyLabel': 'API-Schlüssel des Bunny-Kontos',
   'assets.connect.bunny.noZones': 'Dieses Konto hat noch keine Speicherzonen.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Mit Cloudflare verbinden',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare öffnet sich mit einem vorausgefüllten R2-Token für Lesen und Schreiben. Erstelle es und füge es hier ein: Stacki findet damit deine Buckets und behält nur die Schlüssel dieses Buckets, verschlüsselt.', // review
+    'Cloudflare öffnet sich mit einem vorausgefüllten R2-Token für Lesen und Schreiben. Erstelle es und füge es hier ein: Webstudio findet damit deine Buckets und behält nur die Schlüssel dieses Buckets, verschlüsselt.', // review
   'assets.connect.r2.find': 'Buckets suchen',
   'assets.connect.r2.keyLabel': 'Cloudflare-API-Token',
   'assets.connect.r2.noBuckets': 'Dieses Token erreicht keine R2-Buckets. Erstelle zuerst einen Bucket oder prüfe die Konten des Tokens.',
@@ -248,7 +248,7 @@ export const messages = {
   'assets.source.addConnector': 'Connector hinzufügen',
   'assets.source.project': 'Projekt',
   'assets.source.removeBody':
-    'Stacki vergisst diesen Host und seine Schlüssel. Die Dateien beim Host bleiben unberührt, und Links darauf funktionieren weiter.',
+    'Webstudio vergisst diesen Host und seine Schlüssel. Die Dateien beim Host bleiben unberührt, und Links darauf funktionieren weiter.',
   'assets.source.removeTitle': '{label} entfernen?',
   'assets.source.switch': 'Quelle wechseln',
   'assets.tile.clickToEdit': '{path} — zum Bearbeiten klicken',

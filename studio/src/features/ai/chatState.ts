@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { studioTranslate } from './studioWords';
 import { record, string } from '../../shared/validation';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { parseDraftSegments, plainTextOf, type ComposerSegments } from '../../../vendor/stacki/shared/properties/ai/mentions';
-import { applyMove, type DragSection, type DropMove } from '../../../vendor/stacki/src/ui/sectionedDragModel';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { parseDraftSegments, plainTextOf, type ComposerSegments } from '../../../vendor/webstudio/shared/properties/ai/mentions';
+import { applyMove, type DragSection, type DropMove } from '../../../vendor/webstudio/src/ui/sectionedDragModel';
 import { parseImages, type ChatImage } from './chatContracts';
 import type { ProposedChange } from './agent';
 

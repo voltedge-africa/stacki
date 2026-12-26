@@ -1,14 +1,14 @@
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { aliasMap } from '../../../vendor/stacki/electron/content/cmsRefs';
-import { instanceCounts, instancesIn } from '../../../vendor/stacki/electron/properties/componentUsage';
-import type { ComponentUsageFile } from '../../../vendor/stacki/src/features/palette/paletteModel';
+import { aliasMap } from '../../../vendor/webstudio/electron/content/cmsRefs';
+import { instanceCounts, instancesIn } from '../../../vendor/webstudio/electron/properties/componentUsage';
+import type { ComponentUsageFile } from '../../../vendor/webstudio/src/features/palette/paletteModel';
 import { walk, readListedSource, supportedPath } from '../project/projectServer';
-import { packageComponentFiles } from '../../../vendor/stacki/electron/lib/componentSources';
-import { componentFile } from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { readProjectFolders } from '../../../vendor/stacki/electron/lib/projectFolders';
-import { configOf, folderHolding, foldersFor, type ProjectFolders } from '../../../vendor/stacki/shared/properties/projectFolders';
+import { packageComponentFiles } from '../../../vendor/webstudio/electron/lib/componentSources';
+import { componentFile } from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { readProjectFolders } from '../../../vendor/webstudio/electron/lib/projectFolders';
+import { configOf, folderHolding, foldersFor, type ProjectFolders } from '../../../vendor/webstudio/shared/properties/projectFolders';
 
 export async function scanComponentUsage(root: string, selected?: string) {
   const folders = configOf(readProjectFolders(root));
@@ -48,7 +48,7 @@ export async function scanComponentUsage(root: string, selected?: string) {
   });
 }
 
-// What a using file is, by the project's folders (.stacki/folders.json; by default src/layouts and src/components).
+// What a using file is, by the project's folders (.webstudio/folders.json; by default src/layouts and src/components).
 function usageKind(folders: ProjectFolders | undefined, file: string): ComponentUsageFile['kind'] {
   if (file.startsWith('src/pages/')) {
     return 'page';

@@ -1,8 +1,8 @@
-// `.stacki/cms-views.json`: the saved table views of each CMS collection, shared by the team.
+// `.webstudio/cms-views.json`: the saved table views of each CMS collection, shared by the team.
 //
 //   { "version": 1, "collections": { "local:content/faqs.json": { "views": [ { "id": "grid", "name": "Grid", ... } ] } } }
 //
-// It is a tracked project file in the same family as `.stacki/components.json` and `.stacki/guide.json`, shared by
+// It is a tracked project file in the same family as `.webstudio/components.json` and `.webstudio/guide.json`, shared by
 // Desktop and Studio and committed with the project, so a team works from one set of views. A view only says how a
 // collection is shown (which fields, in what order, pinned, how wide, sorted, filtered and grouped, and how tall its
 // rows are). It never holds an item's content, and changing it never touches a schema or a content file.
@@ -15,7 +15,7 @@
 // never writes over it.
 import { assert } from '../core/assert';
 
-export const CMS_VIEWS_FILE = '.stacki/cms-views.json';
+export const CMS_VIEWS_FILE = '.webstudio/cms-views.json';
 
 // No bound on how many collections, views, fields, sorts or conditions a file holds, nor on how long a name or a
 // value is: they are the team's own (AGENTS.md rule 11). Only a column's drawn width is held to what a screen can use.

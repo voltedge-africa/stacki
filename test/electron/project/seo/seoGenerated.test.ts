@@ -343,7 +343,7 @@ test('a plain public file is not made by code: nothing is asked', async () => {
 // A stand-in for `astro build`: a short Node program that writes what `script` says into the output folder.
 function standInBuild(script: string, timeoutMs = 20_000): SeoBuildSeams & { readonly sites: string[] } {
   const sites: string[] = [];
-  const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-seo-build-root-')));
+  const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-seo-build-root-')));
   return {
     sites,
     temporaryRoot: () => temporary,

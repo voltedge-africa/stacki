@@ -191,7 +191,7 @@ export const messages = {
   'ui.multiSelect.remove': 'إزالة {label}',
   'ui.multiSelect.typeToFilter': '{label}: اكتب للتصفية',
   'ui.open': 'فتح',
-  'ui.overrideNote.title': 'يُفتح في {owner}. انقر مع Alt لاستخدام أداة الاختيار الخاصة بـ Stacki.',
+  'ui.overrideNote.title': 'يُفتح في {owner}. انقر مع Alt لاستخدام أداة الاختيار الخاصة بـ Webstudio.',
   'ui.overrideNote.via': 'عبر {owner}',
   'ui.page.fallback': 'صفحة',
   'ui.page.home': 'الرئيسية',

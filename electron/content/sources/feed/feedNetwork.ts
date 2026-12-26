@@ -22,7 +22,7 @@ export function desktopFeedNetwork(devUrlOf: () => string | undefined): FeedNetw
         return;
       }
       assert(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(devUrl.replace(/\/$/, '')), 'The dev server is this computer');
-      // The dev server is Stacki's own preview on this computer, not a link someone pasted: no safeFetch here.
+      // The dev server is Webstudio's own preview on this computer, not a link someone pasted: no safeFetch here.
       const reply = await fetch(`${devUrl.replace(/\/$/, '')}/__avb/refresh`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },

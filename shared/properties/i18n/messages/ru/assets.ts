@@ -50,7 +50,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Подключить через Bunny',
   'assets.connect.bunny.choose': 'Зона хранилища',
   'assets.connect.bunny.explain':
-    'Вставьте API-ключ аккаунта: Stacki найдёт по нему ваши зоны хранилища, а затем сохранит в зашифрованном виде только пароль выбранной зоны. Ключ аккаунта не сохраняется.',
+    'Вставьте API-ключ аккаунта: Webstudio найдёт по нему ваши зоны хранилища, а затем сохранит в зашифрованном виде только пароль выбранной зоны. Ключ аккаунта не сохраняется.',
   'assets.connect.bunny.find': 'Найти зоны хранилища',
   'assets.connect.bunny.keyLabel': 'API-ключ аккаунта Bunny',
   'assets.connect.bunny.noZones': 'В этом аккаунте пока нет зон хранилища.',
@@ -81,7 +81,7 @@ export const messages = {
   'assets.connect.r2.button': 'Подключить через Cloudflare',
   'assets.connect.r2.choose': 'Бакет',
   'assets.connect.r2.explain':
-    'Cloudflare откроется с заполненным токеном R2 на чтение и запись. Создайте его и вставьте сюда: Stacki найдёт по нему ваши бакеты и сохранит в зашифрованном виде только ключи выбранного бакета.',
+    'Cloudflare откроется с заполненным токеном R2 на чтение и запись. Создайте его и вставьте сюда: Webstudio найдёт по нему ваши бакеты и сохранит в зашифрованном виде только ключи выбранного бакета.',
   'assets.connect.r2.find': 'Найти бакеты',
   'assets.connect.r2.keyLabel': 'API-токен Cloudflare',
   'assets.connect.r2.noBuckets': 'У этого токена нет доступа к бакетам R2. Сначала создайте бакет или проверьте аккаунты токена.',
@@ -258,7 +258,7 @@ export const messages = {
   'assets.sort.type': 'Тип',
   'assets.source.addConnector': 'Добавить коннектор',
   'assets.source.project': 'Проект',
-  'assets.source.removeBody': 'Stacki забудет этот хост и его ключи. Файлы на хосте не затрагиваются, а ссылки на них продолжат работать.',
+  'assets.source.removeBody': 'Webstudio забудет этот хост и его ключи. Файлы на хосте не затрагиваются, а ссылки на них продолжат работать.',
   'assets.source.removeTitle': 'Удалить {label}?',
   'assets.source.switch': 'Сменить источник',
   'assets.tile.clickToEdit': '{path} — нажмите, чтобы изменить',

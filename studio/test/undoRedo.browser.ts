@@ -20,7 +20,7 @@ page.on('pageerror', (error) => errors.push(error.message));
 try {
   await page.goto(url);
   await saved(page);
-  await page.getByLabel('Stacki account menu', { exact: true }).click();
+  await page.getByLabel('Webstudio account menu', { exact: true }).click();
   await page.getByRole('menuitemradio', { name: /Client/ }).click();
   const undo = page.getByRole('button', { name: 'Undo', exact: true });
   const redo = page.getByRole('button', { name: 'Redo', exact: true });

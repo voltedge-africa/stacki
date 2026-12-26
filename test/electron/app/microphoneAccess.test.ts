@@ -49,7 +49,7 @@ test('granted, denied and restricted never ask again; not-determined asks once a
   for (const status of ['granted', 'denied', 'restricted']) {
     const { system, log } = fakeSystem(status);
     assert.equal((await requestMicrophone(system)).status, status);
-    assert.equal(log.asked, 0, `${status}: the system would not ask again, so Stacki does not pretend to`);
+    assert.equal(log.asked, 0, `${status}: the system would not ask again, so Webstudio does not pretend to`);
   }
   const allowed = fakeSystem('not-determined', { allowOnPrompt: true });
   assert.equal((await requestMicrophone(allowed.system)).status, 'granted');
@@ -82,7 +82,7 @@ test('the report parser accepts what main sends and refuses every other shape', 
     { ...good, appName: 'x'.repeat(81) },
     { ...good, appName: 7 },
     { ...good, settingsAvailable: 'yes' },
-    { status: 'granted', appName: 'Stacki' },
+    { status: 'granted', appName: 'Webstudio' },
   ]) {
     assert.throws(() => parseMicrophoneReport(bad), JSON.stringify(bad));
   }
@@ -91,10 +91,10 @@ test('the report parser accepts what main sends and refuses every other shape', 
   assert.throws(() => parseMicrophoneOpened(undefined));
 });
 
-test('the advice names the application to switch on: Electron while developing, Stacki installed', () => {
+test('the advice names the application to switch on: Electron while developing, Webstudio installed', () => {
   assert.match(microphoneAdvice({ status: 'denied', appName: 'Electron', settingsAvailable: true }).hint, /“Electron”/);
-  assert.match(microphoneAdvice({ status: 'denied', appName: 'Stacki', settingsAvailable: true }).hint, /“Stacki”/);
-  const restricted = microphoneAdvice({ status: 'restricted', appName: 'Stacki', settingsAvailable: true });
+  assert.match(microphoneAdvice({ status: 'denied', appName: 'Webstudio', settingsAvailable: true }).hint, /“Webstudio”/);
+  const restricted = microphoneAdvice({ status: 'restricted', appName: 'Webstudio', settingsAvailable: true });
   assert.match(restricted.message, /restricted/);
   assert.doesNotMatch(restricted.hint, /switch on/, 'a restriction is not a switch the person can flip');
 });

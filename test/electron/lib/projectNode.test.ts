@@ -9,7 +9,7 @@ import { test, type TestContext } from 'vite-plus/test';
 import { projectNode } from '#dist/electron/lib/projectNode.js';
 
 function site(context: TestContext, files: Readonly<Record<string, string>> = {}): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-project-node-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-project-node-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });

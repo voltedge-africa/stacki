@@ -1,5 +1,5 @@
-// Installed Stacki apps on disk: `.stacki/apps/<id>/` holds each bundle's files,
-// `.stacki/apps/apps.json` the lockfile (shared/properties/apps.ts). Both are
+// Installed Webstudio apps on disk: `.webstudio/apps/<id>/` holds each bundle's files,
+// `.webstudio/apps/apps.json` the lockfile (shared/properties/apps.ts). Both are
 // tracked project files, so Desktop, Studio and every collaborator open the same
 // apps at the same digests. Studio's server reads and writes them through this
 // same module (studio/scripts/shared-source.json).
@@ -55,7 +55,7 @@ export function readAppsLock(projectRoot: string): AppsLock {
 
 /**
  * Every installed app, by folder name (appScan.ts): each folder under
- * `.stacki/apps/` that reads as an app, with its lock entry, or as source
+ * `.webstudio/apps/` that reads as an app, with its lock entry, or as source
  * `local` when the lockfile does not name it. Broken folders are not here;
  * `listInstalledFolders` has those too.
  */
@@ -95,13 +95,13 @@ export function readInstalledManifest(projectRoot: string, id: string): AppManif
   const file = path.join(appDirectory(projectRoot, id), APP_MANIFEST_FILE);
   const manifest = parseAppManifestSource(fs.readFileSync(file, 'utf8'));
   if (manifest.id !== id) {
-    throw new ReferencedError('apps.error.folderHoldsOtherApp', { folder: `.stacki/apps/${id}`, found: manifest.id });
+    throw new ReferencedError('apps.error.folderHoldsOtherApp', { folder: `.webstudio/apps/${id}`, found: manifest.id });
   }
   return manifest;
 }
 
 /**
- * An installed app's files as a bundle, read back from `.stacki/apps/<id>/`: what
+ * An installed app's files as a bundle, read back from `.webstudio/apps/<id>/`: what
  * the secret scan reads and a share commits and releases. Held to the bundle
  * bounds as an upload is: file count, each file's size, the total, path rules.
  * A link inside the folder is refused, so nothing outside it is read.
@@ -109,7 +109,7 @@ export function readInstalledManifest(projectRoot: string, id: string): AppManif
 export function readInstalledBundle(projectRoot: string, id: string): AppBundle {
   const bundle = readFolderBundle(appDirectory(projectRoot, id), id);
   if (bundle.manifest.id !== id) {
-    throw new ReferencedError('apps.error.folderHoldsOtherApp', { folder: `.stacki/apps/${id}`, found: bundle.manifest.id });
+    throw new ReferencedError('apps.error.folderHoldsOtherApp', { folder: `.webstudio/apps/${id}`, found: bundle.manifest.id });
   }
   assert(
     bundle.files.some((file) => file.path === APP_MANIFEST_FILE),
@@ -224,7 +224,7 @@ export function readAppFile(projectRoot: string, id: string, requestPath: string
 
 function appDirectory(projectRoot: string, id: string): string {
   const directory = path.join(projectRoot, APPS_DIRECTORY, parseAppId(id));
-  assert(isInside(path.join(projectRoot, APPS_DIRECTORY), directory), 'An app folder is inside .stacki/apps');
+  assert(isInside(path.join(projectRoot, APPS_DIRECTORY), directory), 'An app folder is inside .webstudio/apps');
   return directory;
 }
 

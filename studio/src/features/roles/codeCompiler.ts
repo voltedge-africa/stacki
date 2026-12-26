@@ -5,7 +5,7 @@
 // a long reading off the thread that serves editors.
 import { Worker } from 'node:worker_threads';
 import type { ParseResult } from '@astrojs/compiler/types';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { record } from '../../shared/validation';
 
 export const COMPILER_LIMITS = {

@@ -115,7 +115,7 @@ export const messages = {
   'cms.fileFields.undoAdd': 'הוספת שדה',
   'cms.fileFields.undoRemove': 'מחיקת השדה',
   'cms.fileFields.undoReorder': 'סידור מחדש של השדות',
-  'cms.fileFields.unavailable': 'יש להפעיל מחדש את Stacki כדי להשתמש בהגדרות הקובץ.',
+  'cms.fileFields.unavailable': 'יש להפעיל מחדש את Webstudio כדי להשתמש בהגדרות הקובץ.',
   'cms.fileFields.value': 'ערך',
   'cms.fileFields.valueFalse': 'שקר',
   'cms.fileFields.valueTrue': 'אמת',

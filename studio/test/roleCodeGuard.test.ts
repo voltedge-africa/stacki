@@ -16,7 +16,7 @@ import { writeAttributes } from '../src/features/settings/attributeEdit';
 import { collectionQueryEdit, dataImportEdit } from '../src/features/settings/frontmatterAdditionEdit';
 import { contentInsertionEdits } from '../src/features/source/insertContent';
 import { componentInsertionEdits } from '../src/features/source/componentInsertion';
-import { LIST_ITEMS_HELPER } from '../vendor/stacki/src/editor/listItemsHelper';
+import { LIST_ITEMS_HELPER } from '../vendor/webstudio/src/editor/listItemsHelper';
 import {
   astroComparatorCode,
   astroConditionCode,
@@ -25,8 +25,8 @@ import {
   type LoopCondition,
   type LoopQuery,
   type LoopSort,
-} from '../vendor/stacki/src/editor/loopQuery';
-import { DEFAULT_PROJECT_ROLES, roleViewOf, type RoleView } from '../vendor/stacki/shared/properties/projectRoles';
+} from '../vendor/webstudio/src/editor/loopQuery';
+import { DEFAULT_PROJECT_ROLES, roleViewOf, type RoleView } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const DESIGNER: RoleView = {
   ...roleViewOf(DEFAULT_PROJECT_ROLES, 'client'),

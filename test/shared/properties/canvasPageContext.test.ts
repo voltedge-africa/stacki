@@ -1,6 +1,6 @@
 // Goal: the page context a preview frame sends the component canvas (its <html> and <body> attributes, its inline
 // styles, stylesheets, SVG definitions, module scripts and inherited properties) is trusted only after this parser,
-// which bounds it and keeps Stacki's own markers and anything executable out, so a canvas page never carries more than
+// which bounds it and keeps Webstudio's own markers and anything executable out, so a canvas page never carries more than
 // what its page gives its components. The question's component and selection are plain paths, or nothing.
 // Method: parse a known-good context, then each bad shape and each bound just past its limit, and the reply wrapper
 // with the right and the wrong question id. The new parts' own parsers: test/shared/properties/canvasPageAssets.test.ts.
@@ -25,13 +25,13 @@ const assets = {
 const empty = { sheets: [], definitions: [], scripts: [], variables: {} };
 
 const good = {
-  html: { class: 'theme-dark stacki-designer', lang: 'en', 'data-theme': 'brand', 'data-avb-p': '0', onclick: 'x()' },
-  body: { class: 'u-body', 'data-stacki-unmarked': '' },
+  html: { class: 'theme-dark webstudio-designer', lang: 'en', 'data-theme': 'brand', 'data-avb-p': '0', onclick: 'x()' },
+  body: { class: 'u-body', 'data-webstudio-unmarked': '' },
   inlineStyles: ['@layer base, components;', '  ', '@font-face { font-family: Inter; }'],
   ...assets,
 };
 
-test('a good context keeps the page’s own attributes and styles, without Stacki’s or a handler', () => {
+test('a good context keeps the page’s own attributes and styles, without Webstudio’s or a handler', () => {
   assert.deepEqual(parseCanvasPageContext(good), {
     html: { class: 'theme-dark', lang: 'en', 'data-theme': 'brand' },
     body: { class: 'u-body' },
@@ -57,10 +57,10 @@ test('attribute names: plain ones only', () => {
   for (const name of ['class', 'style', 'lang', 'dir', 'data-theme']) {
     assert.equal(canvasContextAttribute(name), true, name);
   }
-  for (const name of ['', 'onload', 'data-avb-d', 'data-stacki-ready', 'data-astro-cid-x', 'id', 'Class', 'x'.repeat(65)]) {
+  for (const name of ['', 'onload', 'data-avb-d', 'data-webstudio-ready', 'data-astro-cid-x', 'id', 'Class', 'x'.repeat(65)]) {
     assert.equal(canvasContextAttribute(name), false, name);
   }
-  assert.equal(canvasContextClasses(' stacki-designer  a b '), 'a b');
+  assert.equal(canvasContextClasses(' webstudio-designer  a b '), 'a b');
 });
 
 test('each bad shape is refused whole', () => {

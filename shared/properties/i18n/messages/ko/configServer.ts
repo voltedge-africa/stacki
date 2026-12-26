@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': '가장 큰 서버 아일랜드 요청',
   'configServer.islandBodySizeHelp': '서버 아일랜드가 돌려보낼 수 있는 최대 데이터량(바이트)입니다. 기본값은 1 MB입니다.',
   'configServer.open': '브라우저 탭 열기',
-  'configServer.openHelp': 'Astro 자체 서버가 시작될 때 브라우저를 엽니다. Stacki의 미리보기에는 필요하지 않습니다.',
+  'configServer.openHelp': 'Astro 자체 서버가 시작될 때 브라우저를 엽니다. Webstudio의 미리보기에는 필요하지 않습니다.',
   'configServer.toolbarPlacement': '도구 모음 위치',
   'configServer.toolbarPlacement.center': '하단 가운데',
   'configServer.toolbarPlacement.left': '하단 왼쪽',

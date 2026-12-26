@@ -9,6 +9,6 @@ It helps to include:
 
 - what the problem is and what someone could do with it
 - the steps to reproduce it
-- the Stacki version, and whether it is Desktop, Studio or `create-stacki`
+- the Webstudio version, and whether it is Desktop, Studio or `create-webstudio`
 
 Fixes go into the latest release.

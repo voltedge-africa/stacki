@@ -14,7 +14,7 @@ import { AI_LIMITS } from '../../../shared/properties/ai/aiLimits';
 import { toChatId, type ChatId } from '../../../shared/properties/ai/chatModel';
 import { parseDraftSegments, type ComposerSegments } from '../../../shared/properties/ai/mentions';
 
-const KEY_PREFIX = 'stacki.ai.drafts.';
+const KEY_PREFIX = 'webstudio.ai.drafts.';
 const FORMAT_VERSION = 1;
 
 /** Whether a draft has anything worth keeping: some text that is not only space, or any chip. */

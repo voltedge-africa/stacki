@@ -2,9 +2,9 @@
 // scanner returned at bake time. Writes the finished page cannot honour answer with
 // a plain reason, which the client shows as it shows any server refusal.
 import type { BakeSnapshot } from '../src/features/bake/bakeSnapshot';
-import { METADATA_FILES, metadataKind, parseMetadataWrite, validateMetadata } from '../vendor/stacki/shared/properties/projectMetadata';
+import { METADATA_FILES, metadataKind, parseMetadataWrite, validateMetadata } from '../vendor/webstudio/shared/properties/projectMetadata';
 import { managedAsset } from '../src/features/assets/assetStateTypes';
-import { parsePasteImportRequest, pasteImageNames, pasteImageStem, type PasteImportResult } from '../vendor/stacki/shared/properties/pasteImport';
+import { parsePasteImportRequest, pasteImageNames, pasteImageStem, type PasteImportResult } from '../vendor/webstudio/shared/properties/pasteImport';
 import { record, sourcePath, string } from '../src/shared/validation';
 import { UPLOAD_LIMITS, type DemoFiles } from './projectFiles';
 import { DEMO_PUBLISH_SOURCE, type DemoPublish } from './publish';
@@ -17,9 +17,9 @@ import { bakedTemplateEntries } from './templateEntries';
 import type { DemoRoutes } from './fetchStandIn';
 import { editDemoVariables, readDemoVariables, type VariableFiles } from './variables';
 
-export const FEATURE_REASON = 'This needs the full Stacki app.';
+export const FEATURE_REASON = 'This needs the full Webstudio app.';
 export const UPLOAD_FOLDER_REASON = 'In the demo, uploads go to public/, the folder the finished site serves.';
-export const ASSET_CHANGE_REASON = 'Renaming, moving and deleting files is in the full Stacki app.';
+export const ASSET_CHANGE_REASON = 'Renaming, moving and deleting files is in the full Webstudio app.';
 export const SETTINGS_CONFLICT = 'Project settings changed. Reload before saving.';
 
 export interface RouteContext {

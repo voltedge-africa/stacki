@@ -13,8 +13,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const SENTINEL = '<<<stacki:sanity-types>>>';
-const STUB = '\0stacki-sanity-stub';
+const SENTINEL = '<<<webstudio:sanity-types>>>';
+const STUB = '\0webstudio-sanity-stub';
 // The Studio and what only draws it. `@sanity/icons` is left real: its icons are what a schema names.
 const STUBBED = /^(sanity($|\/|-plugin-)|@sanity\/(?!icons($|\/))|styled-components($|\/)|@portabletext\/)/;
 
@@ -88,7 +88,7 @@ function stubSource(names: readonly string[]): string {
     '  apply: () => any,',
     '  construct: () => any,',
     '});',
-    'export const defineType = (type) => { globalThis.__stackiSanityTypes.push(type); return type; };',
+    'export const defineType = (type) => { globalThis.__webstudioSanityTypes.push(type); return type; };',
     'export const defineField = (field) => field;',
     'export const defineArrayMember = (member) => member;',
     'export default any;',
@@ -157,7 +157,7 @@ async function run(job: Job): Promise<Answer> {
   const react: unknown = projectRequire('react');
   const reactServer: unknown = projectRequire('react-dom/server');
   const defined: unknown[] = [];
-  Reflect.set(globalThis, '__stackiSanityTypes', defined);
+  Reflect.set(globalThis, '__webstudioSanityTypes', defined);
   const version = isObject(vite) ? String(vite['version']) : '';
   const jsx = Number.parseInt(version, 10) >= 8 ? { oxc: { jsx: { runtime: 'automatic' } } } : { esbuild: { jsx: 'automatic' } };
   const server = await callOf(
@@ -178,7 +178,7 @@ async function run(job: Job): Promise<Answer> {
     ssr: { noExternal: [STUBBED] },
     plugins: [
       {
-        name: 'stacki-sanity-stubs',
+        name: 'webstudio-sanity-stubs',
         enforce: 'pre',
         resolveId: (id: string) => (STUBBED.test(id) ? STUB : undefined),
         load: (id: string) => (id === STUB ? stubSource(job.names) : undefined),

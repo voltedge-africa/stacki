@@ -1,4 +1,4 @@
-// The project's folder settings (`.stacki/folders.json`) for a panel that only
+// The project's folder settings (`.webstudio/folders.json`) for a panel that only
 // reads them, as the CMS panel does for its hidden collections. Read through the
 // metadata bridge, so Desktop and Studio answer the same way. A host from before
 // folder settings refuses the kind; that, like a missing or invalid file, reads

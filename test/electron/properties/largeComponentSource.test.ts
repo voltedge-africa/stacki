@@ -8,7 +8,7 @@
 // through reading, editing and finding reads, which must return the right
 // result without throwing; one past the old 2 MiB source cap plans a prop's
 // removal across a temporary project. The template walks take their bound from the node
-// count of the tree they were given: a tree shaped as Stacki's template reader
+// count of the tree they were given: a tree shaped as Webstudio's template reader
 // builds it, of over 300,000 nodes, is counted and queued through the same
 // helpers. A real page goes through the rename, option rename and instance
 // listing (pages of hundreds of kilobytes and more are in largePage.test.ts).
@@ -202,7 +202,7 @@ test('a component with more variant groups and options than the old caps reads e
 });
 
 test('removing a prop from a component past the old 2 MiB source cap plans every instance', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-large-component-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-large-component-'));
   try {
     const source = component(2 * ITEMS);
     assert.ok(source.length > 2 * 1024 * 1024, `the component is ${source.length} characters`);

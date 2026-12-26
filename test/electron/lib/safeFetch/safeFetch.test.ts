@@ -58,7 +58,7 @@ test('a public name is resolved once, pinned, and fetched over verified TLS with
   assert.ok(seen);
   assert.equal(seen.url, '/items?page=2');
   assert.equal(seen.headers.host, `data.example.com:${server.port}`);
-  assert.equal(seen.headers['user-agent'], 'Stacki (+https://stacki.build)');
+  assert.equal(seen.headers['user-agent'], 'Webstudio (+https://stacki.build)');
   assert.equal(seen.headers.authorization, 'Bearer t0ken');
   assert.equal(seen.headers.accept, 'application/json');
   assert.equal(seen.headers.cookie, undefined);
@@ -503,7 +503,7 @@ test('test seams are refused without their variable, and no source file imports 
   try {
     assert.throws(
       () => createTestSafeFetch({ resolve: async () => [], dial: (host, port) => ({ host, port }), ca: undefined }),
-      /Assertion failed: createSafeFetcher: test seams need STACKI_SAFE_FETCH_TEST_SEAMS=1/,
+      /Assertion failed: createSafeFetcher: test seams need WEBSTUDIO_SAFE_FETCH_TEST_SEAMS=1/,
     );
   } finally {
     process.env[TEST_SEAMS_VARIABLE] = saved;

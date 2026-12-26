@@ -1,7 +1,7 @@
 // Auto update
 //
 // Feed is the GitHub releases repo configured under `build.publish` in
-// package.json. The appId must stay `com.stacki.editor` so installs from
+// package.json. The appId must stay `com.webstudio.editor` so installs from
 // earlier versions upgrade in place instead of landing beside themselves.
 // One instance per main process, made by main.ts, which hands it electron's
 // app, the updater and a way to reach the window: this module imports no

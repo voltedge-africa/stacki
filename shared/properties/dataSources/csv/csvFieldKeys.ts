@@ -1,10 +1,10 @@
-// Keys and addresses derived from CSV text, the same in Stacki and in the generated loader.
+// Keys and addresses derived from CSV text, the same in Webstudio and in the generated loader.
 //
 //   csvFieldKeys(["First name", "first-name", "2026"])  → ["firstName", "firstName2", "column2026"]
 //   csvSlugOf("Anna Müller")                           → "anna-muller"
 //
 // A field key is what the schema and every binding use; the column's own name stays its label.
-// Both rules are written again, character for character, in the loader file Stacki puts in a
+// Both rules are written again, character for character, in the loader file Webstudio puts in a
 // project (csvLoaderSource.ts); the parity test runs both on the same names.
 
 import { assert } from '../../../core/assert';

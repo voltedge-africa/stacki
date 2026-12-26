@@ -75,7 +75,7 @@ export function fieldsOfDraft(draft: AgentDraft): AgentFields {
  * definition written by hand. An edit leaves out its own pair and the files generated from it.
  */
 export function takenNames(listing: AgentListing, editing: string | undefined): readonly string[] {
-  const ownSource = editing === undefined ? undefined : `.stacki/agents/${editing}.json`;
+  const ownSource = editing === undefined ? undefined : `.webstudio/agents/${editing}.json`;
   const names = [
     ...listing.agents.filter((agent) => ownSource === undefined || agent.pairedSource !== ownSource).map((agent) => agent.name),
     ...listing.paired.filter((pair) => pair.source !== ownSource).flatMap((pair) => (pair.fields.ok ? [pair.fields.value.name] : [])),

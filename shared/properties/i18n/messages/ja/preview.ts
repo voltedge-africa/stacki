@@ -79,10 +79,10 @@ export const messages = {
     'node_modules に Astro が見つかりませんでした。サーバーを起動すると自動でインストールされます。失敗が続く場合は「診断を表示」で詳細を確認してください。',
   'preview.offline.noDeps.title': 'このプロジェクトの依存関係がインストールされていません。',
   'preview.offline.noNode.detail':
-    'Astro の実行には Node.js が必要です。Stacki はシステムパス、ログインシェルのパス、および一般的な Homebrew、nvm、fnm、volta、asdf、mise の場所を探しましたが、見つかりませんでした。Node をインストールしてから、もう一度サーバーを起動してください。',
+    'Astro の実行には Node.js が必要です。Webstudio はシステムパス、ログインシェルのパス、および一般的な Homebrew、nvm、fnm、volta、asdf、mise の場所を探しましたが、見つかりませんでした。Node をインストールしてから、もう一度サーバーを起動してください。',
   'preview.offline.noNode.title': 'Node.js がインストールされていないか、このアプリから見つけられない場所にあります。',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} には Node {requires} が必要です。新しい Node をインストールしてください。バージョンマネージャーを使用している場合は、このプロジェクトのフォルダーで選ばれるバージョンを Stacki が使用します。',
+    'astro {astroVersion} には Node {requires} が必要です。新しい Node をインストールしてください。バージョンマネージャーを使用している場合は、このプロジェクトのフォルダーで選ばれるバージョンを Webstudio が使用します。',
   'preview.offline.nodeOld.title': 'Node {version} はこのプロジェクトには古すぎます。',
   'preview.offline.start': '開発サーバーを起動',
   'preview.offline.title': 'プレビューはオフラインです。',
@@ -99,7 +99,7 @@ export const messages = {
   'preview.phone.error.busy': 'プレビューはすでに再起動中です。少し待ってからもう一度お試しください。',
   'preview.phone.error.copy': 'アドレスをコピーできませんでした。',
   'preview.phone.error.external':
-    'このプレビューはご自身のターミナルで動いているため、Stacki からネットワークに公開できません。そちらで --host を付けて起動してください。',
+    'このプレビューはご自身のターミナルで動いているため、Webstudio からネットワークに公開できません。そちらで --host を付けて起動してください。',
   'preview.phone.error.failed': 'プレビューの提供方法を変更できませんでした: {message}',
   'preview.phone.error.noAddress': 'このコンピュータはスマートフォンから届くネットワークに接続されていません。Wi-Fi に接続してもう一度お試しください。',
   'preview.phone.error.noServer': '先にプレビューを起動してください。',
@@ -121,7 +121,7 @@ export const messages = {
   'preview.server.busy': 'プレビューはすでに再起動中です。',
   'preview.server.configInvalid': 'Astro の設定にエラーがあるため、プレビューには最後に正常に動作したバージョンが表示されたままです。{message}',
   'preview.server.dotLabel': '{status}。プレビューのオプション',
-  'preview.server.external': 'このプレビューは Stacki の外で動いているため、Stacki から再起動できません。',
+  'preview.server.external': 'このプレビューは Webstudio の外で動いているため、Webstudio から再起動できません。',
   'preview.server.menu': 'プレビュー',
   'preview.server.noOutput': 'プレビューからはまだ何も出力されていません。',
   'preview.server.output': 'サーバーの出力を表示',

@@ -1,6 +1,6 @@
 // Goal: sharing and publishing apps behave as docs/apps.md says. A share of an
 // uploaded app creates the repository with the chosen visibility (private by
-// default), adds the `stacki-app` topic, commits the bundle (a public one with
+// default), adds the `webstudio-app` topic, commits the bundle (a public one with
 // the MIT LICENSE), and releases `v<version>` with the zip, reporting each step
 // as it starts; a step that fails stops the share and names exactly what was
 // created. The secret scan blocks a share, private too, before any request. An
@@ -12,7 +12,7 @@
 // standard LICENSE. A submission posts the release address and `accept` with
 // the account's token, only once every check passes, and a marketplace that
 // cannot be reached reads as unavailable. App settings keep secrets in a vault
-// outside the project, never under `.stacki`. The channels are gated by role.
+// outside the project, never under `.webstudio`. The channels are gated by role.
 // Method: temporary projects on a real disk and a fake GitHub (a fetch that
 // answers the REST calls a share makes, stores what is uploaded and serves it
 // back) whose answers each case changes; every request is recorded.
@@ -29,8 +29,8 @@ import { createAppPublishService } from '#dist/electron/project/appPublishServic
 import { makeRepositoryPublic } from '#dist/electron/project/appGitHubWrite.js';
 import { listInstalledApps, readAppsLock } from '#dist/electron/project/appStore.js';
 import { readAppSettings, secretVaultFile, writeAppSettings } from '#dist/electron/project/appSettingsStore.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -39,7 +39,7 @@ const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const API = 'https://api.github.com';
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-publish-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-publish-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
@@ -56,20 +56,20 @@ const HEAT_MAP_MANIFEST = {
   ],
 };
 
-// The same app added straight to `.stacki/apps/heat-map/`, as a pull or an agent would: no lock entry.
+// The same app added straight to `.webstudio/apps/heat-map/`, as a pull or an agent would: no lock entry.
 function addToFolder(root: string, script: string): void {
-  const folder = path.join(root, '.stacki', 'apps', 'heat-map');
+  const folder = path.join(root, '.webstudio', 'apps', 'heat-map');
   fs.mkdirSync(folder, { recursive: true });
-  fs.writeFileSync(path.join(folder, 'stacki-app.json'), JSON.stringify(HEAT_MAP_MANIFEST));
+  fs.writeFileSync(path.join(folder, 'webstudio-app.json'), JSON.stringify(HEAT_MAP_MANIFEST));
   fs.writeFileSync(path.join(folder, 'index.html'), '<p>Heat map</p>');
   fs.writeFileSync(path.join(folder, 'app.js'), script);
 }
 
 // An app uploaded from a file, with a secret setting; `script` is its app.js.
 function installUploaded(root: string, script: string): void {
-  const files = { 'stacki-app.json': JSON.stringify(HEAT_MAP_MANIFEST), 'index.html': '<p>Heat map</p>', 'app.js': script };
+  const files = { 'webstudio-app.json': JSON.stringify(HEAT_MAP_MANIFEST), 'index.html': '<p>Heat map</p>', 'app.js': script };
   const zip = writeStoredZip(Object.entries(files).map(([filePath, text]) => ({ path: filePath, bytes: encoder.encode(text) })));
-  const apps = createAppService({ stackiVersion: STACKI_VERSION, fetch: async () => new Response('', { status: 500 }), now: () => NOW });
+  const apps = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: async () => new Response('', { status: 500 }), now: () => NOW });
   const staged = apps.stageFile(root, zip, 'heat-map.zip');
   assert.ok(staged.ok);
   assert.ok(apps.commit(root, staged.value.token).ok);
@@ -125,7 +125,7 @@ function fakeGitHub(options: FakeOptions = {}) {
       return json({ default_branch: 'main' }, 201);
     }
     if (url.endsWith('/topics')) {
-      return json({ names: method === 'PUT' ? ['stacki-app'] : [] });
+      return json({ names: method === 'PUT' ? ['webstudio-app'] : [] });
     }
     if (url.endsWith('/git/ref/heads/main')) {
       return json({ object: { sha: 'c0' } });
@@ -169,7 +169,7 @@ function fakeGitHub(options: FakeOptions = {}) {
     if (url === `${API}/repos/octocat/heat-map`) {
       return json({
         private: options.private ?? false,
-        topics: ['stacki-app'],
+        topics: ['webstudio-app'],
         license: licensed === undefined ? undefined : { spdx_id: licensed },
         owner: { login: 'octocat' },
         default_branch: 'main',
@@ -215,7 +215,7 @@ function publisher(fetcher: (url: string, init: RequestInit) => Promise<Response
   });
 }
 
-const CLEAN_SCRIPT = 'const settings = await stacki.settings.get();';
+const CLEAN_SCRIPT = 'const settings = await webstudio.settings.get();';
 const SHARE = { id: 'heat-map', account: 'octocat', owner: 'octocat', ownerKind: 'user', name: 'heat-map' } as const;
 
 test('a private share creates a private repository, tags it, commits the bundle and releases the zip, step by step', async () => {
@@ -228,10 +228,10 @@ test('a private share creates a private repository, tags it, commits the bundle 
   assert.equal(result.value.kind, 'shared');
   assert.deepEqual(steps, ['create-repository', 'add-topic', 'commit-files', 'create-release']);
   const create = github.calls.find((call) => call.url === `${API}/user/repos`);
-  assert.deepEqual(create?.body, { name: 'heat-map', description: 'Heat map, a Stacki app', private: true, auto_init: true });
+  assert.deepEqual(create?.body, { name: 'heat-map', description: 'Heat map, a Webstudio app', private: true, auto_init: true });
   assert.deepEqual(
     github.trees[0]?.map((entry) => entry.path).sort(),
-    ['app.js', 'index.html', 'stacki-app.json'],
+    ['app.js', 'index.html', 'webstudio-app.json'],
     'A private share commits the bundle and no license',
   );
   const release = github.calls.find((call) => call.method === 'POST' && call.url.endsWith('/releases'));
@@ -273,7 +273,7 @@ test('a step that fails stops the share and names exactly what was created', asy
     assert.match(result.value.message, /GitHub answered 500 when asked to upload the app bundle: Upload failed/);
     assert.deepEqual(result.value.created, [
       'The private repository octocat/heat-map, with a README on main',
-      'The stacki-app topic on octocat/heat-map',
+      'The webstudio-app topic on octocat/heat-map',
       'A commit of 3 files on main',
       'The release v1.2.0, without its asset yet',
     ]);
@@ -325,8 +325,8 @@ test('an app added to the project folder shares like an uploaded one, then gets 
   assert.ok(shared.ok, shared.ok ? '' : shared.message);
   assert.equal(shared.value.kind, 'shared');
   const released = releasedPaths(github.uploadedBytes());
-  assert.deepEqual(released, ['app.js', 'index.html', 'stacki-app.json'], 'the release holds the folder’s files');
-  const before = fs.readFileSync(path.join(root, '.stacki', 'apps', 'heat-map', 'app.js'), 'utf8');
+  assert.deepEqual(released, ['app.js', 'index.html', 'webstudio-app.json'], 'the release holds the folder’s files');
+  const before = fs.readFileSync(path.join(root, '.webstudio', 'apps', 'heat-map', 'app.js'), 'utf8');
   const source = { kind: 'github', owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip', account: 'octocat', tag: 'v1.2.0' } as const;
   const switched = await service.switchSource(root, 'heat-map', source);
   assert.ok(switched.ok, switched.ok ? '' : switched.message);
@@ -336,7 +336,7 @@ test('an app added to the project folder shares like an uploaded one, then gets 
   assert.deepEqual(entries[0]?.source, source);
   assert.equal(entries[0]?.autoUpdate, false);
   assert.equal(entries[0]?.sha256, sha256(github.uploadedBytes() ?? new Uint8Array()));
-  assert.equal(fs.readFileSync(path.join(root, '.stacki', 'apps', 'heat-map', 'app.js'), 'utf8'), before, 'its files stay as they were');
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio', 'apps', 'heat-map', 'app.js'), 'utf8'), before, 'its files stay as they were');
   const again = await service.switchSource(root, 'heat-map', source);
   assert.equal(again.ok, false, 'a GitHub app does not switch again');
 });
@@ -425,10 +425,10 @@ test('a repository that is not MIT licensed is refused before anything is sent',
   assert.ok(!github.calls.some((call) => call.url === 'https://marketplace.test/submissions'), 'Nothing was posted');
 });
 
-test('secret settings are kept in a vault outside the project, never under .stacki', () => {
+test('secret settings are kept in a vault outside the project, never under .webstudio', () => {
   const root = project();
   installUploaded(root, CLEAN_SCRIPT);
-  const vaultDirectory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-vault-')));
+  const vaultDirectory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-vault-')));
   const vault = {
     directory: () => vaultDirectory,
     seal: {
@@ -446,7 +446,7 @@ test('secret settings are kept in a vault outside the project, never under .stac
   const file = secretVaultFile(vault, root);
   assert.ok(path.relative(root, file).startsWith('..'), 'The vault file is not under the project');
   // Nothing under the project holds the secret, sealed or not.
-  const stack = [path.join(root, '.stacki')];
+  const stack = [path.join(root, '.webstudio')];
   for (let index = 0; index < 100 && stack.length > 0; index += 1) {
     const directory = stack.pop() ?? '';
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -460,9 +460,9 @@ test('secret settings are kept in a vault outside the project, never under .stac
       }
     }
   }
-  assert.match(fs.readFileSync(path.join(root, '.stacki/apps/settings.json'), 'utf8'), /"endpoint": "https:\/\/example.test"/);
+  assert.match(fs.readFileSync(path.join(root, '.webstudio/apps/settings.json'), 'utf8'), /"endpoint": "https:\/\/example.test"/);
   // A vault pointed inside the project is a broken invariant, not a place to write.
-  assert.throws(() => secretVaultFile({ directory: () => path.join(root, '.stacki') }, root), /never inside the project/);
+  assert.throws(() => secretVaultFile({ directory: () => path.join(root, '.webstudio') }, root), /never inside the project/);
   // A host that cannot seal refuses secrets and saves nothing.
   const refusing = { ...vault, seal: { ...vault.seal, refusal: () => 'This computer cannot encrypt secrets.' } };
   assert.throws(() => writeAppSettings(root, refusing, manifest, { 'api-key': 'other' }), /cannot encrypt secrets\. Nothing was saved/);

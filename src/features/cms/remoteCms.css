@@ -807,7 +807,7 @@
   font-weight: 400;
 }
 
-/* A color: Stacki's swatch, which opens its picker, beside the value as text. */
+/* A color: Webstudio's swatch, which opens its picker, beside the value as text. */
 .cms-color-input {
   display: flex;
   align-items: center;

@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': '今の変更は保存されません。Stacki が応答すると自動で再開します。',
-  'recovery.connection.title': 'Stacki が応答していません',
+  'recovery.connection.body': '今の変更は保存されません。Webstudio が応答すると自動で再開します。',
+  'recovery.connection.title': 'Webstudio が応答していません',
   'recovery.pane.canvas': 'キャンバス',
   'recovery.pane.codeView': 'コードビュー',
   'recovery.pane.leftPanel': 'このパネル',
   'recovery.pane.rightPanel': 'このパネル',
   'recovery.reason.loadFailed': 'アプリウィンドウを読み込めませんでした（{description}、コード {code}）。',
-  'recovery.reason.loopGuard': '{count} 回再読み込みしても失敗が続いたため、Stacki は再試行を停止しました。',
+  'recovery.reason.loopGuard': '{count} 回再読み込みしても失敗が続いたため、Webstudio は再試行を停止しました。',
   'recovery.reason.renderError': '描画中にインターフェースがクラッシュしました：{message}',
   'recovery.reason.rendererGone': 'アプリウィンドウが予期せず停止しました（{reason}）。',
   'recovery.screen.copied': 'コピーしました',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'ディスク上のプロジェクトファイルは変更されていません。',
   'recovery.screen.openProject': '別のプロジェクトを開く',
   'recovery.screen.reload': '再読み込み',
-  'recovery.screen.title': 'Stacki の復旧が必要です',
+  'recovery.screen.title': 'Webstudio の復旧が必要です',
 } as const satisfies CatalogOf<MessageKey>;

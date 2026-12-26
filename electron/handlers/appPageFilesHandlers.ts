@@ -1,4 +1,4 @@
-// What Stacki Apps read of pages that are not open (docs/apps.md, "Reading other
+// What Webstudio Apps read of pages that are not open (docs/apps.md, "Reading other
 // pages"): each file's modification stamp, so the renderer's page index
 // (src/features/apps/appPageIndex.ts) re-reads only what changed. The files
 // themselves are read through `page:read`, the parser every open page uses.

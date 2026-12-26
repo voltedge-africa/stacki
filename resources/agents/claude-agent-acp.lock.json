@@ -1,11 +1,11 @@
 {
-  "name": "stacki-agent-claude",
+  "name": "webstudio-agent-claude",
   "version": "0.0.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
-      "name": "stacki-agent-claude",
+      "name": "webstudio-agent-claude",
       "version": "0.0.0",
       "dependencies": {
         "@agentclientprotocol/claude-agent-acp": "0.105.0"

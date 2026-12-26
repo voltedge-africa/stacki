@@ -148,8 +148,8 @@ test('progress, forecast, tags and arguments', () => {
 });
 
 const FILES: ReadonlyMap<string, string> = new Map([
-  ['package.json', '{\n  "name": "stacki",\n  "version": "1.4.7",\n  "private": true\n}\n'],
-  ['packages/create-stacki/package.json', '{\n  "name": "create-stacki",\n  "version": "1.4.7"\n}\n'],
+  ['package.json', '{\n  "name": "webstudio",\n  "version": "1.4.7",\n  "private": true\n}\n'],
+  ['packages/create-webstudio/package.json', '{\n  "name": "create-webstudio",\n  "version": "1.4.7"\n}\n'],
   ['studio/package.json', '{\n  "name": "astro-studio",\n  "version": "1.4.7"\n}\n'],
   ['studio/package-lock.json', '{\n  "name": "astro-studio",\n  "version": "1.4.7",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "astro-studio",\n      "version": "1.4.7"\n    }\n  }\n}\n'],
   ['studio/src/shared/release.json', '{\n  "version": "1.4.7"\n}\n'],

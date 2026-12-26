@@ -8,8 +8,8 @@
 // first request, while the click that asked is still the current gesture, so a
 // popup blocker lets it through; it is pointed at the authorize URL once the
 // server answers, and the call then waits for the server to hear the callback.
-import { parseAppsResult, type AppsResult } from '../../../vendor/stacki/shared/properties/apps';
-import { parseAppFileAnswer, type AppFileAnswer, type AppFileOperation } from '../../../vendor/stacki/shared/properties/appFiles';
+import { parseAppsResult, type AppsResult } from '../../../vendor/webstudio/shared/properties/apps';
+import { parseAppFileAnswer, type AppFileAnswer, type AppFileOperation } from '../../../vendor/webstudio/shared/properties/appFiles';
 import {
   APP_AUTH_LIMITS,
   parseAppAccessToken,
@@ -18,7 +18,7 @@ import {
   parseEndpointURL,
   type AppAccessToken,
   type AppAuthStatus,
-} from '../../../vendor/stacki/shared/properties/appAuth';
+} from '../../../vendor/webstudio/shared/properties/appAuth';
 import { record } from '../../shared/validation';
 import {
   APP_NET_LIMITS,
@@ -28,7 +28,7 @@ import {
   type AppNetResponse,
   type AppNetStreamAnswer,
   type AppNetStreamOperation,
-} from '../../../vendor/stacki/shared/properties/appNet';
+} from '../../../vendor/webstudio/shared/properties/appNet';
 import { request } from '../project/projectClient';
 
 /** Listeners of sign-in changes in this tab: Studio has no push channel for them, so the calls here announce them. */

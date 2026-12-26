@@ -82,7 +82,7 @@ test('a connection dropped after the headers is a dropped page, with whatever ar
   assert.equal(classifyPreviewResponse(sample({ reading: 'dropped', body: '' })).kind, 'dropped');
 });
 
-test('a marked page, with Stacki comments and the page script after the closing html tag, is ok', () => {
+test('a marked page, with Webstudio comments and the page script after the closing html tag, is ok', () => {
   const marked = `${GOOD_PAGE}<!--avb-e:0--><!--avb-d:${'a'.repeat(64)}:src/pages/index.astro-->\n<script type="module" src="/src/pages/index.astro?astro&type=script&index=0&lang.ts"></script>`;
   assert.equal(classifyPreviewResponse(sample({ body: marked })).kind, 'ok');
   const cut = marked.replace('</html>', '');

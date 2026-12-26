@@ -53,7 +53,7 @@ posix('a killed server takes its window and its own children with it, and the pe
   const helper = await desktop.helperPid();
   process.kill(server.pid, 'SIGKILL');
   await desktop.everythingEnded(server.pid, shell.pid, helper);
-  assert.match(await shownNotice(desktop), /Stacki stopped unexpectedly/);
+  assert.match(await shownNotice(desktop), /Webstudio stopped unexpectedly/);
 });
 
 // macOS reads the mark through `ps`, which has not been run (desktop/README.md).
@@ -73,7 +73,7 @@ test.runIf(process.platform === 'linux')('the person is told by the next program
   const { server, shell } = desktop.running();
   process.kill(server.pid, 'SIGKILL');
   await desktop.everythingEnded(server.pid, shell.pid);
-  assert.match(await shownNotice(desktop), /^--title Stacki --error Stacki stopped unexpectedly/);
+  assert.match(await shownNotice(desktop), /^--title Webstudio --error Webstudio stopped unexpectedly/);
 });
 
 posix('a killed window ends the server', async () => {

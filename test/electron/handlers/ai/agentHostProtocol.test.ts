@@ -3,11 +3,11 @@
 // a session, session modes, usage and the unread mark on the chat record, background
 // commands that outlive their turn, terminal output that is not doubled, duplicate
 // compaction and notice updates, a 401 that becomes the sign-in card, the exact
-// capabilities Stacki declares, and the remembered composer settings: whatever mode, model and other
+// capabilities Webstudio declares, and the remembered composer settings: whatever mode, model and other
 // options the person used last start the next new chat, per agent, and anything invalid, damaged or
 // refused leaves the chat on the agent's own settings instead of stopping it. Earlier sessions: the agent's
 // session list without the sessions chats hold, and a session opened with its replayed history as turns. A session
-// continued outside Stacki: the new turns join the chat once (held turns recognised by message id, or by answer when
+// continued outside Webstudio: the new turns join the chat once (held turns recognised by message id, or by answer when
 // the replay has no ids), before the next message, and nothing reloads while the session is unchanged; a session
 // compacted outside after the chat's last turn adds its compaction and the turns after it.
 // Methodology: real modules from dist/ and the stand-in adapter process
@@ -34,7 +34,7 @@ import { waitFor } from '../../../helpers/waitFor.mts';
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-ai-${name}-`));
 }
 
 const plainFiles = {
@@ -327,7 +327,7 @@ test('a failed compaction ends failed; the tool-call shape and a silent adapter 
     context.onTestFinished(() => setup.host.stopAll());
     const chat = setup.chat();
     await runTurn(setup, chat, 'hello');
-    // The stand-in reads the command from the prompt, which Stacki fixes to /compact: drive the variants through the text switch.
+    // The stand-in reads the command from the prompt, which Webstudio fixes to /compact: drive the variants through the text switch.
     const raw = await setup.host.prompt(setup.root, chat, prompt, []);
     assert.ok(raw.ok);
     await until('the compaction turn', () => ofKind(setup.events(), 'turn-end').length === 2);
@@ -746,7 +746,7 @@ test('earlier sessions: an agent without list or load is unsupported, and a fail
   assert.deepEqual(setup.store.read(setup.root, chat).events, [], 'nothing was replayed');
 });
 
-test('an earlier session left unrestricted asks again once opened in Stacki', async (context) => {
+test('an earlier session left unrestricted asks again once opened in Webstudio', async (context) => {
   const setup = fakeHost({ FAKE_LOAD: '1', FAKE_BYPASS: '1' });
   context.onTestFinished(() => setup.host.stopAll());
   const imported = await setup.host.importSession(setup.root, setup.chat(), 'ext-2');
@@ -760,7 +760,7 @@ test('an earlier session left unrestricted asks again once opened in Stacki', as
   await until('the asking mode', () => startedWith(setup).mode === 'default');
 });
 
-/** A host whose `ext-1` can be continued outside Stacki by writing `how` (fakeAdapter.mts FAKE_OUTSIDE_FILE), and the methods it was called with. */
+/** A host whose `ext-1` can be continued outside Webstudio by writing `how` (fakeAdapter.mts FAKE_OUTSIDE_FILE), and the methods it was called with. */
 function outsideHost(context: { onTestFinished: (cleanup: () => void) => void }, environment: Record<string, string> = { FAKE_CLOSE: '1' }) {
   const folder = temporary('outside');
   const trace = path.join(folder, 'methods.txt');
@@ -789,7 +789,7 @@ const asked = (setup: ReturnType<typeof outsideHost>, chat: ChatId): readonly st
 const answered = (setup: ReturnType<typeof outsideHost>, chat: ChatId): readonly string[] =>
   ofKind(setup.store.read(setup.root, chat).events, 'text').map((event) => event.text);
 
-test('a session continued outside Stacki: the new turn joins the chat once, the session is reloaded, and nothing reloads while unchanged', async (context) => {
+test('a session continued outside Webstudio: the new turn joins the chat once, the session is reloaded, and nothing reloads while unchanged', async (context) => {
   const setup = outsideHost(context);
   const chat = await imported(setup);
   assert.equal(setup.count('session/load'), 1);

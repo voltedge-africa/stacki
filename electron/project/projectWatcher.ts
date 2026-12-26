@@ -108,7 +108,7 @@ function watchProject({
 
     watchPublicFiles({ projectPath, isSelfWrite, watchFolder }, notifier);
     watchFolderSettings({ projectPath, isSelfWrite, watchFolder }, notifier);
-    // `.stacki/apps/`: the Installed list follows the folder (appsWatcher.ts).
+    // `.webstudio/apps/`: the Installed list follows the folder (appsWatcher.ts).
     appFolders = watchAppFolders({ projectPath, send, watch });
     watchLintConfigs({ projectPath, isSelfWrite, watchFolder }, notifier);
   } catch (error: unknown) {
@@ -240,21 +240,21 @@ function watchPublicFiles(
   });
 }
 
-// `.stacki/folders.json` decides which folders the components, layouts, assets
+// `.webstudio/folders.json` decides which folders the components, layouts, assets
 // and style panels read, so any change to it, an outside edit or Git checkout
 // included, refreshes all of them. Self writes are not skipped: the Folders tab
-// saving is exactly the change the panels must show. A project without `.stacki`
+// saving is exactly the change the panels must show. A project without `.webstudio`
 // yet is watched from its first save, which announces itself
 // (projectMetadataHandlers.ts) and the next watch:start arms this.
-// `.stacki/audits.json` (which of Stacki's checks run) edited outside Stacki, by
+// `.webstudio/audits.json` (which of Webstudio's checks run) edited outside Webstudio, by
 // hand or by an agent, is announced by name, so the Audits panel reads it and
-// audits again at once; Stacki's own saves already updated the panel. So is
-// `.stacki/audit-names.json`, the person's names for the lint tools' audits.
+// audits again at once; Webstudio's own saves already updated the panel. So is
+// `.webstudio/audit-names.json`, the person's names for the lint tools' audits.
 function watchFolderSettings(
   { projectPath, isSelfWrite, watchFolder }: Pick<WatchProjectDeps, 'projectPath' | 'isSelfWrite'> & { readonly watchFolder: FolderWatcher },
   notifier: Notifier,
 ): void {
-  const directory = path.join(projectPath, '.stacki');
+  const directory = path.join(projectPath, '.webstudio');
   if (!fs.existsSync(directory)) {
     return;
   }
@@ -282,10 +282,10 @@ function watchFolderSettings(
   });
 }
 
-// The project's own lint tools read their setup from files at the project's root (each tool's config, Stacki's include,
-// package.json: lintConfigFiles.ts). One edited outside Stacki, by hand or by an agent, is announced by name, so the
+// The project's own lint tools read their setup from files at the project's root (each tool's config, Webstudio's include,
+// package.json: lintConfigFiles.ts). One edited outside Webstudio, by hand or by an agent, is announced by name, so the
 // Audits panel reads the tools' setup again without a restart. Only the root itself is watched, not its folders, and
-// only those names pass; Stacki's own writes already brought the panel their status.
+// only those names pass; Webstudio's own writes already brought the panel their status.
 function watchLintConfigs(
   { projectPath, isSelfWrite, watchFolder }: Pick<WatchProjectDeps, 'projectPath' | 'isSelfWrite'> & { readonly watchFolder: FolderWatcher },
   notifier: Notifier,

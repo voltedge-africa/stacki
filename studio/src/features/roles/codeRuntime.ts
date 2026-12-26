@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // Where a page holds code, as the compiler that runs the site reads it (codeRuntimeCompiler.ts). The check judges this
 // reading as well as the editor’s own (codeGuard.ts): a change is allowed only if neither finds new code in it. Each
 // unit found here is keyed apart from the other reading’s, so that neither vouches for the other.

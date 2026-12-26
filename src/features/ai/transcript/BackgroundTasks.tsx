@@ -1,6 +1,6 @@
 // The tray of background work: subagents and commands the agent started and left running, and the
 // last few that finished. It is derived from the agent's tool calls (the protocol only reports real
-// background tasks to JetBrains' AIR clients, which Stacki does not pretend to be), so it lists what
+// background tasks to JetBrains' AIR clients, which Webstudio does not pretend to be), so it lists what
 // the transcript can prove. Each task shows its elapsed time and the last line it printed; the only
 // control is "Stop agent", which cancels the chat's turn (ai:cancel) and not a single task.
 import { memo, useId } from 'react';

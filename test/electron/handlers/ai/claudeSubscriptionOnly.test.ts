@@ -58,7 +58,7 @@ type Context = { onTestFinished: (run: () => void) => void };
 const status = (fields: Readonly<Record<string, unknown>>) => JSON.stringify({ loggedIn: true, apiProvider: 'firstParty', ...fields });
 const subscription = (plan: string) => status({ authMethod: 'claude.ai', subscriptionType: plan });
 const tokenAccount = (account: Readonly<Record<string, unknown>>) =>
-  JSON.stringify({ type: 'control_response', response: { subtype: 'success', request_id: 'stacki', response: { account } } });
+  JSON.stringify({ type: 'control_response', response: { subtype: 'success', request_id: 'webstudio', response: { account } } });
 
 /** What `auth status` prints in each state a marker file stands for. */
 const STATUSES = {
@@ -85,7 +85,7 @@ const TOKENS = {
 } as const;
 
 function world(context: Context) {
-  const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-subscription-only-')));
+  const bin = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-subscription-only-')));
   // A stand-in CLI may still be exiting: removal retries a bounded number of times (docs/release-runbook.md).
   context.onTestFinished(() => fs.rmSync(bin, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const calls = path.join(bin, 'calls');
@@ -193,7 +193,7 @@ test('only a proven subscription is signed in: each kind of sign-in, as Claude r
   // The token check wrote one request and never a message.
   assert.equal(it.asked().length, 4);
   for (const line of it.asked()) {
-    assert.deepEqual(JSON.parse(line), { type: 'control_request', request_id: 'stacki', request: { subtype: 'initialize' } });
+    assert.deepEqual(JSON.parse(line), { type: 'control_request', request_id: 'webstudio', request: { subtype: 'initialize' } });
   }
 });
 

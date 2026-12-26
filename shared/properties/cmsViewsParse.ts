@@ -1,4 +1,4 @@
-// The boundary parser of `.stacki/cms-views.json` (cmsViews.ts says what the file holds). Anything the app would not
+// The boundary parser of `.webstudio/cms-views.json` (cmsViews.ts says what the file holds). Anything the app would not
 // write is an error value naming where it is, so a person who hand-edited the file can find the mistake. Callers read
 // an error as "no saved views" and never write over the file. A file of any size parses: each walk visits only what
 // the file holds.
@@ -238,5 +238,5 @@ function objectFields(input: unknown): Fields | undefined {
 }
 
 function failure(code: string, detail: string): Result<never, AppError> {
-  return err({ code: `cms-views-${code}`, message: `.stacki/cms-views.json: ${detail}` });
+  return err({ code: `cms-views-${code}`, message: `.webstudio/cms-views.json: ${detail}` });
 }

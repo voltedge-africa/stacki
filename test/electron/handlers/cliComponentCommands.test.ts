@@ -1,4 +1,4 @@
-// Goal: `stacki components rename|move|duplicate|delete` drive the Components panel's own planner: the plan lists the files and the references it only
+// Goal: `webstudio components rename|move|duplicate|delete` drive the Components panel's own planner: the plan lists the files and the references it only
 // reports, apply writes all or nothing, undo restores every byte, a used component is never deleted, and the same commands are MCP tools.
 // Method: generated fixture projects (a page importing a component three ways, defaults, role rules) are run through `runCommand` and an MCP session.
 // Each destructive path compares the WHOLE tree (every file's bytes, every folder) before and after; a write failure is injected into the app's own rename
@@ -36,7 +36,7 @@ function project(extra: Readonly<Record<string, string>> = {}): string {
     'src/components/Button.astro': '<button><slot /></button>\n',
     'src/components/ui/.keep': '',
     'src/pages/index.astro': PAGE,
-    '.stacki/components.json': `${JSON.stringify({ version: 1, components: { 'src/components/Card.astro': { text: 'Hello' } } }, undefined, 2)}\n`,
+    '.webstudio/components.json': `${JSON.stringify({ version: 1, components: { 'src/components/Card.astro': { text: 'Hello' } } }, undefined, 2)}\n`,
     ...extra,
   });
 }
@@ -78,7 +78,7 @@ test('rename updates every reference, keeps quote and alias styles, and undo res
   assert.match(page, /@\/components\/Tile\.astro"/, 'the alias and its double quotes are kept');
   assert.match(page, /<Tile \/>/);
   assert.ok(fs.existsSync(path.join(root, 'src/components/Tile.astro')) && !fs.existsSync(path.join(root, 'src/components/Card.astro')));
-  assert.ok((readText(root, '.stacki/components.json') ?? '').includes('src/components/Tile.astro'), 'the recipe key follows');
+  assert.ok((readText(root, '.webstudio/components.json') ?? '').includes('src/components/Tile.astro'), 'the recipe key follows');
   const undone = await runCommand(request(root, ['undo'], { id: applied.undoId }, 'apply'));
   assert.ok(undone.ok, JSON.stringify(undone));
   assert.deepEqual(snapshotTree(root), before, 'every file is byte for byte as before');
@@ -166,8 +166,8 @@ test('delete refuses a component in use, and a used one is untouched', async () 
 
 test('delete needs yes, cleans the settings that name it, and undo restores every byte', async () => {
   const root = project({
-    '.stacki/roles.json': ROLES_FIXTURE,
-    '.stacki/components.json': `${JSON.stringify({ version: 1, components: { 'src/components/Button.astro': { text: 'Go' } } }, undefined, 2)}\n`,
+    '.webstudio/roles.json': ROLES_FIXTURE,
+    '.webstudio/components.json': `${JSON.stringify({ version: 1, components: { 'src/components/Button.astro': { text: 'Go' } } }, undefined, 2)}\n`,
   });
   const before = snapshotTree(root);
   const unconfirmed = await runCommand(request(root, ['components', 'delete'], { path: 'src/components/Button.astro' }, 'apply'));
@@ -181,27 +181,27 @@ test('delete needs yes, cleans the settings that name it, and undo restores ever
   const applied = await runCommand(request(root, ['components', 'delete'], { path: 'src/components/Button.astro' }, 'apply', 'yes'));
   assert.ok(applied.ok, JSON.stringify(applied));
   assert.ok(!fs.existsSync(path.join(root, 'src/components/Button.astro')));
-  assert.ok(!(readText(root, '.stacki/components.json') ?? '').includes('Button.astro'), 'the recipe is dropped');
+  assert.ok(!(readText(root, '.webstudio/components.json') ?? '').includes('Button.astro'), 'the recipe is dropped');
   const undone = await runCommand(request(root, ['undo'], { id: applied.undoId }, 'apply'));
   assert.ok(undone.ok, JSON.stringify(undone));
   assert.deepEqual(snapshotTree(root), before);
 });
 
 test('components commands need cli:components, and the MCP tools are the same commands', async () => {
-  const root = project({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = project({ '.webstudio/roles.json': ROLES_FIXTURE });
   const denied = await runCommand(request(root, ['components', 'duplicate'], { path: 'src/components/Button.astro' }, 'apply', 'no', 'editor'));
   assert.ok(!denied.ok && denied.error.code === 'role-denied');
   const session = new McpSession({ project: root, role: 'admin' });
   const list = JSON.stringify(await session.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
-  for (const name of ['stacki_components_rename', 'stacki_components_move', 'stacki_components_duplicate', 'stacki_components_delete']) {
+  for (const name of ['webstudio_components_rename', 'webstudio_components_move', 'webstudio_components_duplicate', 'webstudio_components_delete']) {
     assert.ok(list.includes(name), name);
   }
   const call = (id: number, name: string, args: Record<string, unknown>) =>
     session.handle({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
-  const dry = JSON.stringify(await call(2, 'stacki_components_rename', { path: 'src/components/Card.astro', name: 'Tile' }));
+  const dry = JSON.stringify(await call(2, 'webstudio_components_rename', { path: 'src/components/Card.astro', name: 'Tile' }));
   assert.ok(dry.includes('"mode":"plan"') && dry.includes('files will be updated'));
   assert.ok(fs.existsSync(path.join(root, 'src/components/Card.astro')));
-  const applied = JSON.stringify(await call(3, 'stacki_components_rename', { path: 'src/components/Card.astro', name: 'Tile', apply: true }));
+  const applied = JSON.stringify(await call(3, 'webstudio_components_rename', { path: 'src/components/Card.astro', name: 'Tile', apply: true }));
   assert.ok(applied.includes('"mode":"apply"'));
   assert.ok(fs.existsSync(path.join(root, 'src/components/Tile.astro')));
 });

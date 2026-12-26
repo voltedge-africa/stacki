@@ -301,7 +301,7 @@ tester.run('no-native-select', rules['no-native-select'], {
 
 // A bound's name says nothing about where it comes from: the rule follows it to its declaration, in this module or an
 // imported one (boundDeclarations.mts). A platform's own ceiling is no cap; a number chosen here is, under any name.
-const boundsFolder = longTemporaryFolder('stacki-lint-bounds-');
+const boundsFolder = longTemporaryFolder('webstudio-lint-bounds-');
 afterAll(() => fs.rmSync(boundsFolder, { recursive: true, force: true }));
 fs.writeFileSync(
   path.join(boundsFolder, 'limits.ts'),

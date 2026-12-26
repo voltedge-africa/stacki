@@ -40,7 +40,7 @@ export function StartScreen({
           <SettingsButton />
         </div>
         <WelcomeScreen onOpen={openProject} onPress={prepareProject} showToast={toasts.showToast} />
-        {/* A `stacki://` link: its confirmation, then the folder's answer, which the start screen routes as a dropped folder's. */}
+        {/* A `webstudio://` link: its confirmation, then the folder's answer, which the start screen routes as a dropped folder's. */}
         <DeepLinkHost route={receiveOpenedFolder} showToast={toasts.showToast} />
         {busy && <BusyOverlay message={busy} />}
         <ToastStack notices={toasts.notices} dismiss={toasts.dismissToast} />

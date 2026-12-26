@@ -1,8 +1,8 @@
 // The bounds of the feed reader, its problem codes and its one assertion helper. This is the first of the feed
 // reader's core files (feedLimits, feedXml, feedText, feedRead): they import nothing but each other, because their
-// text is also the body of the loader Stacki writes into a site (scripts/build/feedLoader.mts copies them into
-// shared/properties/generated/feedLoaderSource.ts). Stacki and the built site therefore read a feed with the same
-// code, and a feed that previews in Stacki builds the same rows.
+// text is also the body of the loader Webstudio writes into a site (scripts/build/feedLoader.mts copies them into
+// shared/properties/generated/feedLoaderSource.ts). Webstudio and the built site therefore read a feed with the same
+// code, and a feed that previews in Webstudio builds the same rows.
 //
 // Every bound is stated here, checked where the work accumulates, and fails fast with a problem the person can read;
 // nothing is silently cut except output fields, which are clipped to their stated size.
@@ -68,7 +68,7 @@ export interface FeedProblem {
   readonly at: FeedPlace | undefined;
 }
 
-/** A value or a problem; the same shape as Stacki's Result, declared here so the loader file needs nothing else. */
+/** A value or a problem; the same shape as Webstudio's Result, declared here so the loader file needs nothing else. */
 export type FeedResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: FeedProblem };
 
 /** A broken invariant of the reader itself: a programmer error, never a feed's fault. */
@@ -93,7 +93,7 @@ export function feedPlaceOf(text: string, index: number): FeedPlace {
   return { line, column: end - lineStart + 1 };
 }
 
-/** One English sentence per problem: what the loader throws at build time, and Stacki's fallback text. */
+/** One English sentence per problem: what the loader throws at build time, and Webstudio's fallback text. */
 export const FEED_PROBLEM_MESSAGES: { readonly [K in FeedProblemCode]: string } = {
   'too-large': 'This feed is larger than 5 MB.',
   'not-utf8': 'This feed is not valid UTF-8 text.',

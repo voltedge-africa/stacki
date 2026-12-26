@@ -52,8 +52,8 @@ function withPrivateGitConfig(globalConfig: string, body: () => void): void {
 }
 
 function repository(): { readonly root: string; readonly home: string } {
-  const home = mkdtempSync(path.join(tmpdir(), 'stacki-excludes-home-'));
-  const root = mkdtempSync(path.join(tmpdir(), 'stacki-excludes-repo-'));
+  const home = mkdtempSync(path.join(tmpdir(), 'webstudio-excludes-home-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'webstudio-excludes-repo-'));
   writeFileSync(path.join(home, 'gitconfig'), '');
   git(root, 'init', '--quiet');
   return { root, home };
@@ -99,7 +99,7 @@ test('the global excludes file counts, wherever git is told to find it', () => {
 
 test('a repository with no local excludes lists nothing, and neither does a folder that is not a repository', () => {
   const { root, home } = repository();
-  const plain = mkdtempSync(path.join(tmpdir(), 'stacki-excludes-plain-'));
+  const plain = mkdtempSync(path.join(tmpdir(), 'webstudio-excludes-plain-'));
   try {
     write(root, 'src/a.ts', 'export {};\n');
     write(plain, 'notes/a.ts', 'export {};\n');

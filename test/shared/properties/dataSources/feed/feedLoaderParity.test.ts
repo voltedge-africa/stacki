@@ -1,6 +1,6 @@
-// Goal: the loader file Stacki writes into a site (src/loaders/stacki-feed.ts) reads every feed exactly as Stacki's
+// Goal: the loader file Webstudio writes into a site (src/loaders/webstudio-feed.ts) reads every feed exactly as Webstudio's
 // own reader does, is the generated text of the current core files, type-checks in strict mode against Astro's
-// loader types, stays under its size bound, carries the marker and descriptor Stacki recognises it by, and at build
+// loader types, stays under its size bound, carries the marker and descriptor Webstudio recognises it by, and at build
 // time keeps the last good posts, falls back to the snapshot, and fails only when it has neither, naming the host and
 // never the full address.
 // Method: `node scripts/build/feedLoader.mts --check` proves the generated module is fresh. The text is transpiled with
@@ -73,7 +73,7 @@ function isLoaderModule(value: unknown): value is LoaderModule {
 
 function loadTemplate(): LoaderModule {
   const output = ts.transpileModule(FEED_LOADER_TEXT, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const factory: unknown = vm.runInThisContext(`(function (require, module, exports, fetch, AbortSignal) {\n${output}\n})`, { filename: 'stacki-feed.js' });
+  const factory: unknown = vm.runInThisContext(`(function (require, module, exports, fetch, AbortSignal) {\n${output}\n})`, { filename: 'webstudio-feed.js' });
   assert.ok(isModuleFactory(factory));
   const module: { exports: unknown } = { exports: {} };
   const requireStub = (name: string): unknown => {
@@ -99,7 +99,7 @@ test('the generated module is fresh: it is exactly the current core files and lo
 });
 
 test('the loader text has its marker, its path, and stays under its size bound', () => {
-  assert.equal(FEED_LOADER_PATH, 'src/loaders/stacki-feed.ts');
+  assert.equal(FEED_LOADER_PATH, 'src/loaders/webstudio-feed.ts');
   assert.ok(hasSourceMarker(FEED_LOADER_TEXT, 'rss-feed'));
   assert.ok(FEED_LOADER_TEXT.length <= FEED_LOADER_LIMITS.sourceBytesMax, `${FEED_LOADER_TEXT.length} bytes`);
   assert.ok(!FEED_LOADER_TEXT.includes("from '../"), 'no import reaches outside the loader file');
@@ -122,7 +122,7 @@ test('the loader text type-checks in strict mode against Astro loader types', ()
     declare module 'node:fs/promises' { export function readFile(path: URL, encoding: 'utf8'): Promise<string>; }
   `;
   const files = new Map([
-    ['/stacki-feed.ts', FEED_LOADER_TEXT],
+    ['/webstudio-feed.ts', FEED_LOADER_TEXT],
     ['/astro.d.ts', declarations],
   ]);
   const options: ts.CompilerOptions = {
@@ -148,7 +148,7 @@ test('the loader text type-checks in strict mode against Astro loader types', ()
     const text = files.get(name);
     return text === undefined ? getSourceFile(name, language) : ts.createSourceFile(name, text, language);
   };
-  const program = ts.createProgram(['/stacki-feed.ts', '/astro.d.ts'], options, host);
+  const program = ts.createProgram(['/webstudio-feed.ts', '/astro.d.ts'], options, host);
   const problems = ts.getPreEmitDiagnostics(program).map((each) => ts.flattenDiagnosticMessageText(each.messageText, '\n'));
   assert.deepEqual(problems, []);
 });
@@ -209,7 +209,7 @@ test('load: a fresh feed becomes entries, capped, with ids from the chosen sourc
   respond = () => reply(200, FEED, { 'content-type': 'application/rss+xml; charset=utf-8', etag: '"v1"' });
   const context = fakeContext();
   const instance = loader.feedLoader({ url: SECRET_URL, itemsMax: 2, idFrom: 'link', snapshot: 'src/data/news.snapshot.json' });
-  assert.equal(instance.name, 'stacki-feed');
+  assert.equal(instance.name, 'webstudio-feed');
   const config = parseSourceConfig(JSON.parse(JSON.stringify(instance.source)));
   assert.deepEqual(config, { ok: true, value: { kind: 'rss-feed', url: SECRET_URL, itemsMax: 2, idFrom: 'link', snapshot: 'src/data/news.snapshot.json' } });
   await instance.load(context);
@@ -275,7 +275,7 @@ test('load: unreachable keeps the last good posts, then falls back to the snapsh
 
   files.set(
     'file:///site/src/data/news.snapshot.json',
-    JSON.stringify({ stacki: 1, kind: 'rss-feed', items: [{ id: 'snap', title: 'From the snapshot', categories: [] }] }),
+    JSON.stringify({ webstudio: 1, kind: 'rss-feed', items: [{ id: 'snap', title: 'From the snapshot', categories: [] }] }),
   );
   const cold = fakeContext();
   await loader.feedLoader({ url: SECRET_URL, snapshot: 'src/data/news.snapshot.json' }).load(cold);

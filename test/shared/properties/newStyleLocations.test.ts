@@ -55,7 +55,7 @@ test('a section round-trips, and the page tag is mirrored into the older section
     page: { use: 'file', file: 'src/styles/global.css', tag: TAG },
     component: { use: 'tag', tag: { version: 2, attributes: '', content: '@layer components {\n}' } },
   };
-  // The older Stacki reads the page tag from the mirror.
+  // The older Webstudio reads the page tag from the mirror.
   assert.deepEqual(file, { version: 1, keep: [], newStyleTag: TAG, newStyleLocations: locationsDocument });
   assert.deepEqual(effectiveNewStyleLocations(parseStyleKeepList(file)), { page, component });
   // The new section wins when both are present.
@@ -121,16 +121,16 @@ test('where a rule goes in a stylesheet: marker, last @layer, else the top level
   assert.deepEqual(chain('@layer components {\n  .b {}\n}\n.a {}\n'), [], 'a rule after the layer: the layer is not last');
   assert.deepEqual(chain('@layer a { .x {} }\n@layer b { .y {} }\n'), ['layer b'], 'the last of several layers');
   assert.deepEqual(chain('.a {}\n@media (width < 48rem) {\n  .a { color: red; }\n}\n'), [], 'a media block at the end is overrides, not a wrapper');
-  assert.deepEqual(chain('@layer base {\n  /* stacki:rules */\n}\n@layer other {}\n'), ['layer base'], 'a marker names its block, wherever it sits');
-  assert.deepEqual(chain('@layer a {\n  @layer b {\n    /* stacki:rules */\n  }\n}\n'), ['layer a', 'layer b'], 'a marker in nested layers');
-  assert.deepEqual(chain('/* stacki:rules */\n.a {}\n'), [], 'a top-level marker is the top level');
+  assert.deepEqual(chain('@layer base {\n  /* webstudio:rules */\n}\n@layer other {}\n'), ['layer base'], 'a marker names its block, wherever it sits');
+  assert.deepEqual(chain('@layer a {\n  @layer b {\n    /* webstudio:rules */\n  }\n}\n'), ['layer a', 'layer b'], 'a marker in nested layers');
+  assert.deepEqual(chain('/* webstudio:rules */\n.a {}\n'), [], 'a top-level marker is the top level');
 });
 
 test('a file that is not balanced CSS, or a marker where a rule cannot go, is written at the top level', () => {
   assert.deepEqual(fileRuleWrappers('@layer a {\n .x {}\n'), [], 'unclosed brace');
   assert.deepEqual(fileRuleWrappers('.a { content: "x }\n'), [], 'unclosed string');
-  assert.deepEqual(fileRuleWrappers('.a {\n /* stacki:rules */\n}\n'), [], 'marker inside a rule');
-  assert.deepEqual(fileRuleWrappers('/* stacki:rules */ /* stacki:rules */ @layer a {}'), [], 'two markers');
+  assert.deepEqual(fileRuleWrappers('.a {\n /* webstudio:rules */\n}\n'), [], 'marker inside a rule');
+  assert.deepEqual(fileRuleWrappers('/* webstudio:rules */ /* webstudio:rules */ @layer a {}'), [], 'two markers');
 });
 
 test('the document written for a section reads back the same', () => {

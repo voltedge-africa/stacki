@@ -11,9 +11,9 @@ import { installFrameHalf } from './frameHalf';
 import { exposeBridge } from './preloadBridge';
 import { isDesignFrameDocument } from './designMode/designSnapshotFrame'; // Design mode (experimental)
 
-// A Stacki app's frame (stacki-app:) is the app's own sandboxed document: it
-// gets neither half. It talks to Stacki only through postMessage and the RPC.
-if (location.protocol === 'stacki-app:') {
+// A Webstudio app's frame (webstudio-app:) is the app's own sandboxed document: it
+// gets neither half. It talks to Webstudio only through postMessage and the RPC.
+if (location.protocol === 'webstudio-app:') {
   // Nothing to install.
 } else if (!process.isMainFrame && isDesignFrameDocument()) {
   // Design mode (experimental): a frame on its canvas is a still copy of a page, so it gets neither half.

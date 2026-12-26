@@ -29,7 +29,7 @@ export const messages = {
   'assets.connect.bunny.button': 'חיבור עם Bunny',
   'assets.connect.bunny.choose': 'Storage zone', // same
   'assets.connect.bunny.explain':
-    'יש להדביק את מפתח ה-API של החשבון: Stacki מוצא באמצעותו את ה-storage zones שלכם, ואז שומר מוצפן רק את סיסמת ה-storage zone שנבחר. מפתח החשבון אינו נשמר.',
+    'יש להדביק את מפתח ה-API של החשבון: Webstudio מוצא באמצעותו את ה-storage zones שלכם, ואז שומר מוצפן רק את סיסמת ה-storage zone שנבחר. מפתח החשבון אינו נשמר.',
   'assets.connect.bunny.find': 'חיפוש storage zones',
   'assets.connect.bunny.keyLabel': 'מפתח API של חשבון Bunny',
   'assets.connect.bunny.noZones': 'בחשבון הזה עדיין אין storage zones.',
@@ -60,7 +60,7 @@ export const messages = {
   'assets.connect.r2.button': 'חיבור עם Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare נפתח עם אסימון קריאה וכתיבה של R2 שכבר מולא. יש ליצור אותו ואז להדביק אותו כאן: Stacki מוצא באמצעותו את ה-buckets שלכם ושומר מוצפן רק את המפתחות של ה-bucket הזה.',
+    'Cloudflare נפתח עם אסימון קריאה וכתיבה של R2 שכבר מולא. יש ליצור אותו ואז להדביק אותו כאן: Webstudio מוצא באמצעותו את ה-buckets שלכם ושומר מוצפן רק את המפתחות של ה-bucket הזה.',
   'assets.connect.r2.find': 'חיפוש buckets',
   'assets.connect.r2.keyLabel': 'אסימון API של Cloudflare',
   'assets.connect.r2.noBuckets': 'האסימון הזה לא מגיע לאף bucket של R2. יש ליצור קודם bucket, או לבדוק את החשבונות של האסימון.',
@@ -230,7 +230,7 @@ export const messages = {
   'assets.sort.type': 'סוג',
   'assets.source.addConnector': 'הוספת מחבר',
   'assets.source.project': 'פרויקט',
-  'assets.source.removeBody': 'Stacki שוכח את המארח הזה ואת המפתחות שלו. הקבצים במארח לא נוגעים, והקישורים אליהם ממשיכים לעבוד.',
+  'assets.source.removeBody': 'Webstudio שוכח את המארח הזה ואת המפתחות שלו. הקבצים במארח לא נוגעים, והקישורים אליהם ממשיכים לעבוד.',
   'assets.source.removeTitle': 'להסיר את {label}?',
   'assets.source.switch': 'החלפת מקור',
   'assets.tile.clickToEdit': '{path} — לחיצה לעריכה',

@@ -19,7 +19,7 @@ const SOURCE = '<section><p>Before</p></section>\n';
 const logger = new AstroLogger({ level: 'silent', destination: { write: () => {} } });
 
 async function fixture(context: TestContext) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-save-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-astro-save-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   const pages = path.join(root, 'src', 'pages');

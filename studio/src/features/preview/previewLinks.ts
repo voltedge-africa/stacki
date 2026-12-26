@@ -1,4 +1,4 @@
-import { installPreviewLinks } from '../../../vendor/stacki/electron/preload/frameInteraction';
+import { installPreviewLinks } from '../../../vendor/webstudio/electron/preload/frameInteraction';
 
 // Imported first by the frame client, so the preview's link listeners are on the
 // window before any other module's: the static demo's runtime (staticHot.ts) stands

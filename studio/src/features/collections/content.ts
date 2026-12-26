@@ -1,4 +1,4 @@
-import { CODE_INDENT_UNIT, CODE_TAB_WIDTH, indentUnitOf } from '../../../vendor/stacki/shared/core/indent';
+import { CODE_INDENT_UNIT, CODE_TAB_WIDTH, indentUnitOf } from '../../../vendor/webstudio/shared/core/indent';
 import { parseDocument } from 'yaml';
 import { parseTree, findNodeAtLocation, modify, applyEdits, type ParseError } from 'jsonc-parser';
 import { record } from '../../shared/validation';

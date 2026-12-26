@@ -160,7 +160,7 @@ export function tableGrid(shape: { readonly lead: boolean; readonly status: bool
 
 /** The columns chosen for one collection, remembered in this browser. */
 export function useColumnChoice(key: string): readonly [readonly RemoteColumn[], (columns: readonly RemoteColumn[]) => void] {
-  const storageKey = `stacki:cms-columns:${key}`;
+  const storageKey = `webstudio:cms-columns:${key}`;
   const [columns, setColumns] = useState<readonly RemoteColumn[]>(() => readColumns(storageKey));
   const choose = (next: readonly RemoteColumn[]) => {
     setColumns(next);

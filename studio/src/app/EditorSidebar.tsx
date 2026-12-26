@@ -1,4 +1,4 @@
-import { useTranslate } from '../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { GitPanel } from '../features/history/GitPanel';
 import type { useStudioDefaultsCanvas } from '../features/settings/useStudioDefaultsCanvas';
 import { CmsNavigation } from '../features/cms/CmsWorkspace';
@@ -17,7 +17,7 @@ import type { useEditor } from '../features/project/useEditor';
 import type { Panel } from './EditorRail';
 import { useMobileEditor } from './mobileEditor';
 import { PanelCloseButton } from './PanelCloseButton';
-import { usePanelResize } from '../../vendor/stacki/src/app/shell/ResizablePanel';
+import { usePanelResize } from '../../vendor/webstudio/src/app/shell/ResizablePanel';
 interface SidebarProps {
   readonly panel: Panel;
   readonly defaultsCanvas: ReturnType<typeof useStudioDefaultsCanvas>;

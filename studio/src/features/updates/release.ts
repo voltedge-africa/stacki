@@ -1,2 +1,2 @@
 // Both hosts use the same release protocol.
-export * from '../../../vendor/stacki/shared/ipc/studioRelease';
+export * from '../../../vendor/webstudio/shared/ipc/studioRelease';

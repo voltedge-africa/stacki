@@ -1,6 +1,6 @@
-import { elementsWithPath, inFocus, pathsOf, runsOf } from '../../../vendor/stacki/electron/preload/frameRegions';
+import { elementsWithPath, inFocus, pathsOf, runsOf } from '../../../vendor/webstudio/electron/preload/frameRegions';
 
-// Stacki queries marker runs as well as tagged elements: fragments, slots and
+// Webstudio queries marker runs as well as tagged elements: fragments, slots and
 // text nodes need the same rendered target that its measurement code sees.
 export function styleElements(path: string): Element[] {
   const elements = new Set<Element>();

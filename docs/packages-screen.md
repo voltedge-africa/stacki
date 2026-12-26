@@ -50,7 +50,7 @@ control with neither.
 
 One surface, no stacked cards (owner, 2026-12-03; `PackageDetailsDialog.tsx`, `PackageFacts.tsx`):
 
-- Head: logo, name, installed version, marks, close. The purpose is the lead line under it (Stacki's words, else the
+- Head: logo, name, installed version, marks, close. The purpose is the lead line under it (Webstudio's words, else the
   README's opening paragraph, else the package's own description).
 - One aligned two-column list (one label column, labels muted, values regular, versions in the code font), grouped
   by spacing: Version ("6.0.3 → 7.0.2" with a Major chip), Range (with its "?"), Used by (with "Not imported in your

@@ -14,7 +14,7 @@ const offline = async () => {
 };
 
 function parent(context: { readonly onTestFinished: (fn: () => void) => void }): string {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-clone-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-clone-'));
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   return directory;
 }

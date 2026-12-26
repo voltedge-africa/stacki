@@ -1,4 +1,4 @@
-// Goal: `.stacki/component-canvas.json` is tracked with the project, so a teammate on 1.4.20 reads what this version
+// Goal: `.webstudio/component-canvas.json` is tracked with the project, so a teammate on 1.4.20 reads what this version
 // writes. That version must open it, keep drawing what it understands, and give the newer settings back unharmed from
 // every way it rewrites the file.
 //

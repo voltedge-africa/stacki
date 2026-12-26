@@ -168,7 +168,7 @@ export async function nodePlatformHost(options: NodeHostOptions): Promise<Platfo
     // Only macOS keeps a microphone permission per application, and there it is the browser's to ask for.
     microphone: () => ({
       platform: process.platform,
-      appName: 'Stacki',
+      appName: 'Webstudio',
       mediaAccessStatus: () => 'unknown',
       askForAccess: async () => false,
       openExternal: async (url) => openWithSystem(url),

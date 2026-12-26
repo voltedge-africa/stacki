@@ -4,7 +4,7 @@
 // cell carries no mark of its own.
 //
 // The eye (`VariableVisibilityButton` below) is one click: an eye while the variable is offered in suggestions, an eye
-// with a line through it once hidden. It writes `.stacki/variables.json` once per click and never on hover or focus.
+// with a line through it once hidden. It writes `.webstudio/variables.json` once per click and never on hover or focus.
 //
 // Why its visibility is CSS and not React state: it used to follow `mouseenter`/`mouseleave` and `focus`/`blur` flags
 // and stuck on screen when focus left without a `blur`. Now the stylesheet decides, from states the browser keeps true

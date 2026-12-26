@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': '{label} verwijderen',
   'ui.multiSelect.typeToFilter': '{label}: typ om te filteren',
   'ui.open': 'Openen',
-  'ui.overrideNote.title': 'Opent in {owner}. Alt-klik voor de eigen kiezer van Stacki.',
+  'ui.overrideNote.title': 'Opent in {owner}. Alt-klik voor de eigen kiezer van Webstudio.',
   'ui.overrideNote.via': 'via {owner}', // same
   'ui.page.fallback': 'Pagina',
   'ui.page.home': 'Home', // same

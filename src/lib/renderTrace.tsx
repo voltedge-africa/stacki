@@ -1,7 +1,7 @@
 // Which editor panels render, how often and for how long: the measure behind docs/perf/edit-latency.md
 // ("Panel redraws"). Off unless asked for, like the edit trace (editTrace.ts): turn it on from the console with
-// `localStorage.setItem('stacki.trace', 'renders')` (or `'edits renders'` for both) and reload; read it with
-// `window.stackiRenderTrace.take()`, which hands over the renders recorded since the last take.
+// `localStorage.setItem('webstudio.trace', 'renders')` (or `'edits renders'` for both) and reload; read it with
+// `window.webstudioRenderTrace.take()`, which hands over the renders recorded since the last take.
 //
 // Why React's Profiler: it reports each committed render of a subtree with the time React spent in it
 // (`actualDuration`), so a panel's cost per edit is measured where it is paid, not guessed from a CPU profile.
@@ -25,7 +25,7 @@ export interface PanelRender {
 
 function requested(): boolean {
   try {
-    const value = window.localStorage.getItem('stacki.trace') ?? '';
+    const value = window.localStorage.getItem('webstudio.trace') ?? '';
     return value.split(/[\s,]+/).includes('renders');
   } catch {
     return false;
@@ -46,7 +46,7 @@ const record: ProfilerOnRenderCallback = (id, phase, actualDuration, _base, _sta
 };
 
 if (renderTraceOn) {
-  Object.defineProperty(window, 'stackiRenderTrace', {
+  Object.defineProperty(window, 'webstudioRenderTrace', {
     configurable: true,
     value: {
       take: (): { readonly renders: readonly PanelRender[]; readonly dropped: number } => {

@@ -5,8 +5,8 @@ import {
   parseSignInURL,
   type AccountRequest,
   type AccountState,
-} from '../../../vendor/stacki/shared/ipc/publishAccount';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+} from '../../../vendor/webstudio/shared/ipc/publishAccount';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { request } from '../project/projectClient';
 
 export async function publishingAccount(_project: string, input: AccountRequest): Promise<AccountState> {

@@ -41,7 +41,7 @@ import {
 } from '#dist/electron/handlers/ai/chatStore.js';
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-chatstore-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-chatstore-${name}-`));
 }
 
 function id(position: number): ChatId {

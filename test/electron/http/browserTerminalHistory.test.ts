@@ -1,12 +1,12 @@
 // Goal: nothing a terminal printed is out of a person's reach. Far more than its view draws is printed; scrolling up
 // past the top of the view shows the older lines, down to the first, and scrolling down returns to the newest.
-// Method: launchStacki with this computer's Chromium and a real shell; the wheel is turned as a person turns it.
+// Method: launchWebstudio with this computer's Chromium and a real shell; the wheel is turned as a person turns it.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 
 const posix = test.skipIf(process.platform === 'win32');
@@ -15,10 +15,10 @@ const DOCK_BUTTON = `document.querySelector('.titlebar button[aria-label*="ermin
 const ROWS = `[...(document.querySelector('.term-history') ?? document.querySelector('.term-host')).querySelectorAll('.xterm-rows > div')].map((row) => row.textContent.trimEnd())`;
 
 posix('scrolling up reaches the first line printed, far past what the view draws, and back', async (context) => {
-  const root = longTemporaryFolder('stacki-terminal-history-');
+  const root = longTemporaryFolder('webstudio-terminal-history-');
   const site = makeSite(root);
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const { page, until, send } = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until, send } = editorPage(webstudio.page);
   await until('the project is open', PROJECT_OPEN);
   await page.evaluate(`(window.suiteTyped = '', window.avb.onTerminalData((given) => { window.suiteTyped = given.data; }), true)`);
   await page.evaluate(`(${DOCK_BUTTON}.click(), true)`);
@@ -56,5 +56,5 @@ posix('scrolling up reaches the first line printed, far past what the view draws
   await wheelTo('row 1', -2_000);
   await wheelTo('row 30000', 2_000);
   await until('the live view again', `document.querySelector('.term-history') === null`);
-  await stacki.close();
+  await webstudio.close();
 });

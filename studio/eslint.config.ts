@@ -3,18 +3,18 @@ import tseslint from 'typescript-eslint';
 // AGENTS.md "Dropdowns", the same rule the Desktop config runs. The rule file is
 // vendored with the shared source (scripts/shared-source.json) and imports types
 // only, so it loads here on its own.
-import { noNativeSelect } from './vendor/stacki/scripts/eslintPlugin/noNativeSelect.mts';
-import { noNativeTitle } from './vendor/stacki/scripts/eslintPlugin/noNativeTitle.mts';
+import { noNativeSelect } from './vendor/webstudio/scripts/eslintPlugin/noNativeSelect.mts';
+import { noNativeTitle } from './vendor/webstudio/scripts/eslintPlugin/noNativeTitle.mts';
 // AGENTS.md rule 11, the same rule and allowlist the Desktop config runs, both vendored with the shared source.
-import { noFixedUserContentCap, type UserContentCapOptions } from './vendor/stacki/scripts/eslintPlugin/noFixedUserContentCap.mts';
+import { noFixedUserContentCap, type UserContentCapOptions } from './vendor/webstudio/scripts/eslintPlugin/noFixedUserContentCap.mts';
 import { readFileSync } from 'node:fs';
 
 // One plugin object for every block that names it: flat config refuses two different objects under one name.
-const stacki = {
+const webstudio = {
   rules: { 'no-native-select': noNativeSelect, 'no-native-title': noNativeTitle, 'no-fixed-user-content-cap': noFixedUserContentCap },
 };
 const userContentCapAllowlist: unknown = JSON.parse(
-  readFileSync(new URL('./vendor/stacki/test/helpers/userContentCapAllowlist.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./vendor/webstudio/test/helpers/userContentCapAllowlist.json', import.meta.url), 'utf8'),
 );
 export default tseslint.config(
   {
@@ -37,10 +37,10 @@ export default tseslint.config(
   },
   {
     // The editor and the stacki.build demo choose from lists with the custom
-    // dropdown (vendor/stacki/src/ui/Dropdown.tsx), never a native <select>.
+    // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>.
     files: ['src/**/*.{ts,tsx}', 'demo/**/*.{ts,tsx}'],
-    plugins: { stacki },
-    rules: { 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
+    plugins: { webstudio },
+    rules: { 'webstudio/no-native-select': 'error', 'webstudio/no-native-title': 'error' },
   },
   {
     files: ['src/**/*.ts', 'src/**/*.tsx', 'scripts/**/*.ts', 'test/**/*.ts'],
@@ -64,8 +64,8 @@ export default tseslint.config(
     // AGENTS.md rule 11: no fixed cap on user content in the folders that read, walk and write it; each
     // outside-world limit is listed with its reason. Sign-in, the worker's routes and storage take outside input.
     files: ['src/features/{bake,cms,componentProperties,components,navigator,pages,preview,project,roles,settings,source,variables}/**/*.{ts,tsx}'],
-    plugins: { stacki },
-    rules: { 'stacki/no-fixed-user-content-cap': ['error', userContentCapOptions(userContentCapAllowlist)] },
+    plugins: { webstudio },
+    rules: { 'webstudio/no-fixed-user-content-cap': ['error', userContentCapOptions(userContentCapAllowlist)] },
   },
 );
 

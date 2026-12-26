@@ -2,7 +2,7 @@
 // The Instructions panel's contract: which Markdown files a project keeps for
 // its coding agents and people, how each is sorted into a section, what a
 // skill's frontmatter must say, and the project's hidden paths
-// (`.stacki/instructions.json`, a tracked file shared by Desktop and Studio).
+// (`.webstudio/instructions.json`, a tracked file shared by Desktop and Studio).
 //
 // The main process walks the project (electron/project/instructionFiles.ts),
 // skipping build output and hidden paths, and answers a bounded listing; the
@@ -29,7 +29,7 @@ import { err, ok, type Result } from '../core/result';
 import { described, type Described } from './i18n/messageRef';
 
 /** The tracked project file that holds the hidden paths. */
-export const INSTRUCTIONS_FILE = '.stacki/instructions.json';
+export const INSTRUCTIONS_FILE = '.webstudio/instructions.json';
 
 // The bounds live beside the parser and the walker that enforce them (AGENTS.md §10).
 export const INSTRUCTION_LIMITS = {
@@ -97,7 +97,7 @@ export const EMPTY_INSTRUCTION_SETTINGS: InstructionSettings = { version: 1, hid
 
 /**
  * Directories the walker never opens, wherever they are: dependencies, version
- * control, Stacki's own metadata and the build output of the frameworks a site
+ * control, Webstudio's own metadata and the build output of the frameworks a site
  * uses. They hold Markdown nobody writes (package READMEs, changelogs, copies).
  */
 export const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
@@ -105,7 +105,7 @@ export const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
   '.git',
   '.hg',
   '.svn',
-  '.stacki',
+  '.webstudio',
   'dist',
   'build',
   'out',
@@ -392,7 +392,7 @@ export function parseHiddenPattern(input: unknown): string {
   return pattern;
 }
 
-/** `.stacki/instructions.json`, parsed and bounded. */
+/** `.webstudio/instructions.json`, parsed and bounded. */
 export function parseInstructionSettings(input: unknown): InstructionSettings {
   const fields = record(input);
   if (fields['version'] !== 1) {

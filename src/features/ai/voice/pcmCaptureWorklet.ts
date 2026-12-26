@@ -7,7 +7,7 @@
 // globals, absent from the DOM types, so they are read off `globalThis` and checked before use.
 import { DICTATION_LIMITS } from '../../../../shared/properties/voice/dictationLimits';
 
-export const PCM_CAPTURE_PROCESSOR = 'stacki-pcm-capture';
+export const PCM_CAPTURE_PROCESSOR = 'webstudio-pcm-capture';
 
 interface ProcessorInstance {
   readonly port: MessagePort;

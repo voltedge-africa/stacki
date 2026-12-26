@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 import { MEDIA_EXT } from '../assets/assetStateTypes';
 import { supportedPath, walk } from '../project/projectServer';
 import { BAKE_RUNTIME_DIRECTORY } from './bakeProtocol';

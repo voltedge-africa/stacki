@@ -1,7 +1,7 @@
 // Turns a built page into a baked one: stylesheets become one `<style>` per
 // authored source, and the page carries the baseline morph.js diffs against.
 // Pure string work, so the whole transformation is testable without a build.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { renderBaselineScript } from '../preview/renderBaseline';
 import { BAKE_RENDERING_GLOBAL, BAKE_SECTION_ATTRIBUTE, splitStyleSections, type StyleSection } from './bakeProtocol';
 

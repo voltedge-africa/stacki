@@ -1,5 +1,5 @@
-// Settings → Roles: who may use which parts of Stacki in this project
-// (`.stacki/roles.json`, shared/properties/projectRoles.ts). On Desktop everyone edits,
+// Settings → Roles: who may use which parts of Webstudio in this project
+// (`.webstudio/roles.json`, shared/properties/projectRoles.ts). On Desktop everyone edits,
 // even while viewing as another role: Desktop previews roles and only Studio enforces
 // them (Studio's own Roles view is read-only for a non-admin, enforced by its server).
 //

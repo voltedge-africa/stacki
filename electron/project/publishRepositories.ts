@@ -35,7 +35,7 @@ function repositoryFailure(cause: unknown): RepositoryFailure {
   return new RepositoryFailure({ cause });
 }
 
-// What a parser or a filesystem read refuses is about the repository, not a fault of Stacki's.
+// What a parser or a filesystem read refuses is about the repository, not a fault of Webstudio's.
 function reading<Value>(read: () => Value): Effect.Effect<Value, RepositoryFailure> {
   return Effect.try({ try: read, catch: repositoryFailure });
 }

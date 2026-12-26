@@ -2,7 +2,7 @@
 // decode never delays it. Each 512-sample window (32 ms) gets a speech probability; the model's recurrent
 // state and the samples left over from one message carry to the next within a session (`reset` starts
 // over). It runs on ONNX Runtime's WebAssembly backend, the same build and files Whisper uses, so it
-// ships nothing new: the runtime comes from Stacki's bundle and the model from `stacki-model://`.
+// ships nothing new: the runtime comes from Webstudio's bundle and the model from `webstudio-model://`.
 import * as ort from 'onnxruntime-web/webgpu';
 import ortModuleURL from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortBinaryURL from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';

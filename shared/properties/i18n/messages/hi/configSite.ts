@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': 'यहाँ की फ़ाइलें जैसी हैं वैसी ही साइट में कॉपी होती हैं, जैसे favicon.ico या robots.txt।',
   'configSite.redirectsHelp': 'ऐसे पते जो विज़िटर को दूसरे पेजों पर भेजते हैं।',
   'configSite.root': 'प्रोजेक्ट फ़ोल्डर',
-  'configSite.rootHelp': 'वह फ़ोल्डर जिसे Astro प्रोजेक्ट मानता है। Stacki प्रोजेक्ट को उसके अपने फ़ोल्डर से खोलता है।',
+  'configSite.rootHelp': 'वह फ़ोल्डर जिसे Astro प्रोजेक्ट मानता है। Webstudio प्रोजेक्ट को उसके अपने फ़ोल्डर से खोलता है।',
   'configSite.scopedStyleStrategy': 'कॉम्पोनेंट स्टाइल का तरीका',
   'configSite.scopedStyleStrategy.attribute': 'डेटा एट्रिब्यूट',
   'configSite.scopedStyleStrategy.class': 'क्लास के नाम',

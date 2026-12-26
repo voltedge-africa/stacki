@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import type { SharedDocument } from '../collaboration/useDocument';
 import type { usePreview } from '../preview/usePreview';
 import type { OpenFile } from './editorNavigation';

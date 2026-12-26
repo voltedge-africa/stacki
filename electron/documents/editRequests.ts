@@ -348,7 +348,7 @@ function contentDraft(
     return undefined;
   }
   // The content as the printer writes it, read between bare tags so no attribute can be mistaken for the end of one.
-  const bare = print({ ...next, props: {}, attrOrder: [] } as PageNode); // eslint-disable-line stacki/no-restricted-syntax -- the same node without its attributes: every field was validated when `next` was parsed.
+  const bare = print({ ...next, props: {}, attrOrder: [] } as PageNode); // eslint-disable-line webstudio/no-restricted-syntax -- the same node without its attributes: every field was validated when `next` was parsed.
   const opening = `<${next.name}>`;
   const closing = bare.lastIndexOf(`</${next.name}>`);
   if (!bare.startsWith(opening) || closing < opening.length) {

@@ -2,7 +2,7 @@
 //
 // Why: an app opened from the Dock or a launcher (macOS, Linux) never runs .zprofile, .zshrc or .profile, so
 // a token, a Codex key, a config folder or a company proxy set there is missing, although the same CLI works in a
-// terminal. Stacki asks the person's shell once, the way its own terminal starts it (a login shell that is
+// terminal. Webstudio asks the person's shell once, the way its own terminal starts it (a login shell that is
 // also interactive, so .zshrc counts), and takes only the names on the lists below.
 //
 // What keeps this narrow:
@@ -185,7 +185,7 @@ export interface LoginShellRequest {
 export function readLoginShell(request: LoginShellRequest): Promise<LoginShellRead> {
   assert(request.timeoutMs > 0, 'readLoginShell: the wait is bounded');
   assert(request.outputBytesMax > 0, 'readLoginShell: the output is bounded');
-  const mark = `__STACKI_${randomBytes(16).toString('hex')}__`;
+  const mark = `__WEBSTUDIO_${randomBytes(16).toString('hex')}__`;
   // The words every common shell reads the same way (sh, bash, zsh, fish).
   const script = `printf '%s' '${mark}'; /usr/bin/env -0; printf '%s' '${mark}'`;
   return new Promise((resolve) => {

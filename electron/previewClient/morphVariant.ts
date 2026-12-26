@@ -104,7 +104,7 @@ export function createVariantPreview(host: VariantPreviewHost) {
     shown = true;
     host.paint(html);
   };
-  // eslint-disable-next-line stacki/bounded-recursion -- Event re-entry after a render lands, one at a time; the queue only shrinks.
+  // eslint-disable-next-line webstudio/bounded-recursion -- Event re-entry after a render lands, one at a time; the queue only shrinks.
   const renderAhead = (): void => {
     if (ahead !== undefined || flight !== undefined) {
       return; // One at a time, and never started beside a hovered render.

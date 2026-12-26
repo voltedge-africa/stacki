@@ -1,4 +1,4 @@
-// The `stacki://` deep link: a link or button anywhere (a web page, another tool, `open stacki://…` in a terminal)
+// The `webstudio://` deep link: a link or button anywhere (a web page, another tool, `open webstudio://…` in a terminal)
 // that asks Desktop to open a project. The grammar is docs/deep-links.md; this file is its one parser and its one
 // builder, shared so the main process reads links with the same rules the app writes them with.
 //
@@ -9,14 +9,14 @@
 // whether the folder exists and what opening means are main's questions (electron/project/deepLink/).
 //
 // Version 1, in short:
-//   stacki://open?repo=<https or ssh remote>[&branch=<name>][&path=<subfolder>][&page=<route or file>][&v=1]
-//   stacki://open?folder=<absolute local path>[&page=<route or file>][&v=1]
+//   webstudio://open?repo=<https or ssh remote>[&branch=<name>][&path=<subfolder>][&page=<route or file>][&v=1]
+//   webstudio://open?folder=<absolute local path>[&page=<route or file>][&v=1]
 import { assert } from '../core/assert';
 import { err, ok, type Result } from '../core/result';
 
-export const DEEP_LINK_SCHEME = 'stacki';
+export const DEEP_LINK_SCHEME = 'webstudio';
 /** The only action, with the scheme: exactly this, lowercase. */
-export const DEEP_LINK_PREFIX = 'stacki://open?';
+export const DEEP_LINK_PREFIX = 'webstudio://open?';
 /** The grammar version this build reads; `v=` names it, and a link for a later version is refused, never guessed at. */
 export const DEEP_LINK_VERSION = 1;
 
@@ -45,7 +45,7 @@ export type DeepLinkKey = (typeof DEEP_LINK_KEYS)[number];
 /** Why a link was refused: each has its own sentence in the app (the `deepLink` messages). */
 export const DEEP_LINK_REJECTIONS = [
   'tooLong',
-  'notStackiLink',
+  'notWebstudioLink',
   'unknownAction',
   'badCharacters',
   'badEncoding',
@@ -78,7 +78,7 @@ export interface GitRemote {
 /** Where in the project to land: a route (`/about`) or a file under the pages folder (`blog/index.md`). */
 export type DeepLinkPage = { readonly kind: 'route'; readonly route: string } | { readonly kind: 'file'; readonly name: string };
 
-export type StackiLink =
+export type WebstudioLink =
   | {
       readonly kind: 'repo';
       readonly remote: GitRemote;
@@ -90,12 +90,12 @@ export type StackiLink =
   | { readonly kind: 'folder'; readonly folder: string; readonly page?: DeepLinkPage };
 
 /** Reads a link. Every refusal is a value; nothing here throws for any string. */
-export function parseStackiLink(raw: string): Result<StackiLink, DeepLinkRejection> {
+export function parseWebstudioLink(raw: string): Result<WebstudioLink, DeepLinkRejection> {
   if (raw.length > DEEP_LINK_LIMITS.linkCharsMax) {
     return err('tooLong');
   }
   if (!raw.startsWith(`${DEEP_LINK_SCHEME}://`)) {
-    return err('notStackiLink');
+    return err('notWebstudioLink');
   }
   // Printable ASCII only, as a browser sends a link: a space, a control character or a raw non-ASCII letter is refused
   // before anything is decoded. A fragment has no meaning here, so `#` is refused too.
@@ -119,7 +119,7 @@ export function parseStackiLink(raw: string): Result<StackiLink, DeepLinkRejecti
 }
 
 /** The canonical link for `link`, or undefined when it would not fit the grammar (a path past the length limit). */
-export function buildStackiLink(link: StackiLink): string | undefined {
+export function buildWebstudioLink(link: WebstudioLink): string | undefined {
   const pairs: Array<readonly [DeepLinkKey, string]> = [];
   if (link.kind === 'repo') {
     pairs.push(['repo', remoteUrl(link.remote)]);
@@ -136,12 +136,12 @@ export function buildStackiLink(link: StackiLink): string | undefined {
     pairs.push(['page', link.page.kind === 'route' ? link.page.route : link.page.name]);
   }
   const built = DEEP_LINK_PREFIX + pairs.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
-  const parsed = parseStackiLink(built);
+  const parsed = parseWebstudioLink(built);
   if (!parsed.ok) {
     return undefined;
   }
   // The postcondition the "Copy open link" item and other tools rely on: a link read back is the link written.
-  assert(JSON.stringify(parsed.value) === JSON.stringify(link), 'buildStackiLink: the link parses back to its inputs');
+  assert(JSON.stringify(parsed.value) === JSON.stringify(link), 'buildWebstudioLink: the link parses back to its inputs');
   return built;
 }
 
@@ -386,7 +386,7 @@ function readParameters(query: string): Result<Parameters, DeepLinkRejection> {
   return ok(fields);
 }
 
-function linkFromParameters(fields: Parameters): Result<StackiLink, DeepLinkRejection> {
+function linkFromParameters(fields: Parameters): Result<WebstudioLink, DeepLinkRejection> {
   const version = fields.get('v');
   if (version !== undefined) {
     if (version !== String(DEEP_LINK_VERSION)) {

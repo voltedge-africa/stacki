@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parseCommitDiffRequest } from '../../../vendor/stacki/shared/ipc/gitCommitDiff';
+import { parseCommitDiffRequest } from '../../../vendor/webstudio/shared/ipc/gitCommitDiff';
 import { record } from '../../shared/validation';
 import { HistoryRepository } from './historyRepository';
-import { createCommitAvatarResolver } from '../../../vendor/stacki/electron/git/commitAvatars';
-import { parseCommitAvatarRequest } from '../../../vendor/stacki/shared/ipc/commitAvatars';
+import { createCommitAvatarResolver } from '../../../vendor/webstudio/electron/git/commitAvatars';
+import { parseCommitAvatarRequest } from '../../../vendor/webstudio/shared/ipc/commitAvatars';
 import type { NativeRepository } from '../github/nativeRepository';
 import { errorWire } from '../../shared/referencedError';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 export function historyRoutes(root: string, repository: NativeRepository | undefined) {
   const history = new HistoryRepository(root, () =>

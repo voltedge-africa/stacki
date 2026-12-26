@@ -1,7 +1,7 @@
 // A short built-in glossary of packages a designer meets in an Astro site (plan, decision 12): a plain, translated
 // description and the group the package belongs to, so the list reads "Runs your website" or "Helps build it"
 // rather than raw names. Anything not here shows its own published text, untranslated and labelled as such. No
-// AI and no online description service. The integrations Stacki can switch on in astro.config are listed with the
+// AI and no online description service. The integrations Webstudio can switch on in astro.config are listed with the
 // name their docs import them by and the packages `astro add` brings with them.
 export const GLOSSARY_IDS = [
   'astro',
@@ -81,7 +81,7 @@ export function glossaryOf(name: string): GlossaryEntry | undefined {
   return Object.hasOwn(ENTRIES, name) ? ENTRIES[name] : undefined;
 }
 
-/** An Astro integration Stacki can switch on: imported by `importName` and called with no options. */
+/** An Astro integration Webstudio can switch on: imported by `importName` and called with no options. */
 export interface KnownIntegration {
   readonly name: string;
   readonly importName: string;

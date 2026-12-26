@@ -3,7 +3,7 @@
 // finishes. Each stage is one job's single step:
 //
 //   --stage=resolve --run-id=<id>           what finished: a Release run for a vX.Y.Z tag push, and how
-//   --stage=publish-npm --version=X --sha=S  dispatch publish-create-stacki.yml (or find the run already
+//   --stage=publish-npm --version=X --sha=S  dispatch publish-create-webstudio.yml (or find the run already
 //                                            going, or see the version already on npm) and wait for it
 //   --stage=deploy-site --version=X          dispatch the stacki.build deploy and wait, when the
 //                                            RELEASE_DISPATCH_TOKEN secret exists; otherwise a warning
@@ -108,7 +108,7 @@ export function resolveRun(runId: number, runner: CommandRunner): Result<Resolve
 function npmHasVersion(runner: CommandRunner, version: string): boolean {
   // E404 (not published yet) and a network failure both read as "not visible"; publishing then
   // either succeeds or npm refuses a duplicate, so neither case can publish twice.
-  const view = runner({ command: 'npm', argumentsList: ['view', `create-stacki@${version}`, 'version'], timeoutMs: 60_000 });
+  const view = runner({ command: 'npm', argumentsList: ['view', `create-webstudio@${version}`, 'version'], timeoutMs: 60_000 });
   return view.ok && view.value.trim() === version;
 }
 
@@ -117,9 +117,9 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
   assert(parseVersion(version).ok, 'publishNpm: a release version');
   assert(/^[0-9a-f]{40}$/.test(sha), 'publishNpm: a full SHA');
   if (npmHasVersion(dependencies.runner, version)) {
-    return ok(`create-stacki@${version} is already on npm; nothing to publish.`);
+    return ok(`create-webstudio@${version} is already on npm; nothing to publish.`);
   }
-  const query = { repository: SOURCE_REPOSITORY, workflow: 'publish-create-stacki.yml', event: 'workflow_dispatch', commit: sha };
+  const query = { repository: SOURCE_REPOSITORY, workflow: 'publish-create-webstudio.yml', event: 'workflow_dispatch', commit: sha };
   const existing = listRuns(dependencies.runner, query);
   if (!existing.ok) {
     return existing;
@@ -130,7 +130,7 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
     const since = new Date(dependencies.now() - POST_LIMITS.dispatchSkewMs).toISOString();
     const dispatch = dependencies.writer({
       command: 'gh',
-      argumentsList: ['workflow', 'run', 'publish-create-stacki.yml', '--repo', SOURCE_REPOSITORY, '--ref', `v${version}`],
+      argumentsList: ['workflow', 'run', 'publish-create-webstudio.yml', '--repo', SOURCE_REPOSITORY, '--ref', `v${version}`],
       output: 'capture',
     });
     if (!dispatch.ok) {
@@ -147,7 +147,7 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
   } else {
     run = reusable;
   }
-  console.log(`Publish create-stacki: ${run.url}`);
+  console.log(`Publish create-webstudio: ${run.url}`);
   const finished = await waitForRunToComplete({ minutesMax: POST_LIMITS.publishMinutes, delayMs: POST_LIMITS.waitDelayMs, sleeper: dependencies.sleeper }, dependencies.runner, SOURCE_REPOSITORY, run.id);
   if (!finished.ok) {
     return finished;
@@ -155,11 +155,11 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
   if (finished.value.conclusion !== 'success') {
     return fail(
       'publish-failed',
-      `Publish create-stacki ended ${finished.value.conclusion ?? 'without a conclusion'}: ${finished.value.url}. An E404 on PUT means npm's trusted publisher ` +
-        'for create-stacki no longer names flowtricks/stacki and publish-create-stacki.yml (docs/create-stacki.md).',
+      `Publish create-webstudio ended ${finished.value.conclusion ?? 'without a conclusion'}: ${finished.value.url}. An E404 on PUT means npm's trusted publisher ` +
+        'for create-webstudio no longer names flowtricks/stacki and publish-create-webstudio.yml (docs/create-webstudio.md).',
     );
   }
-  return ok(`Publish create-stacki succeeded: ${finished.value.url}`);
+  return ok(`Publish create-webstudio succeeded: ${finished.value.url}`);
 }
 
 // The final verify always checks the site, through public HTTP (verifyRelease.mts needs no token
@@ -275,8 +275,8 @@ export function renderFinalSummary(version: string, results: ReadonlyMap<string,
     ...rows,
     '',
     `- Release: https://github.com/flowtricks/stacki-releases/releases/tag/v${version}`,
-    `- npm: https://www.npmjs.com/package/create-stacki/v/${version}`,
-    '- Site: https://stacki.build (its /stacki-release.txt names the version it was built from)',
+    `- npm: https://www.npmjs.com/package/create-webstudio/v/${version}`,
+    '- Site: https://stacki.build (its /webstudio-release.txt names the version it was built from)',
     '',
     allGreen ? 'Next: restart a running `bun run dev` only if you ran the full gate locally.' : 'Next: open the first red stage above; docs/release-runbook.md "If it fails" has its single next step.',
   ].join('\n');
@@ -345,10 +345,10 @@ async function runStage(parsed: PostArguments, dependencies: PostDependencies, e
       const published = await publishNpm(version, sha, dependencies);
       if (!published.ok) {
         reporter.error(published.error.message);
-        reporter.summary(`## create-stacki ${version}: not published\n\n${published.error.message}`);
+        reporter.summary(`## create-webstudio ${version}: not published\n\n${published.error.message}`);
         return 1;
       }
-      reporter.summary(`## create-stacki ${version}\n\n${published.value}`);
+      reporter.summary(`## create-webstudio ${version}\n\n${published.value}`);
       return 0;
     }
     case 'deploy-site': {

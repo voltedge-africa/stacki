@@ -54,7 +54,7 @@ export const designModeFr: DesignCatalog = {
   'unlink.busy': 'La page est encore en cours de mise à jour. Réessayez de dissocier dans un instant.',
   'unlink.notInstance': 'Seul un composant placé sur cette page peut être dissocié.',
   'unlink.inList': 'Ce composant est répété par une liste, il ne peut donc pas être dissocié à lui seul.',
-  'unlink.unreadable': 'Stacki n’a pas pu lire le fichier de ce composant, il n’a donc pas été dissocié.',
+  'unlink.unreadable': 'Webstudio n’a pas pu lire le fichier de ce composant, il n’a donc pas été dissocié.',
   'unlink.notSame': 'Le dissocier changerait l’apparence de ce composant, il a donc été laissé tel quel.',
   'unlink.notRendered': 'Ce composant n’affiche rien sur cette page, il n’y a donc rien à dissocier.',
   'unlink.script': 'Ce composant exécute son propre script, que de simples éléments perdraient : il ne peut donc pas être dissocié.',

@@ -34,7 +34,7 @@ test('a project component module is guarded, and no column of it moves', () => {
     before.map((line) => line.length),
   );
   assert.match(after[0] ?? '', /renderComponent as \$\$avbRenderRawCmp/);
-  assert.match(guarded, /const \$\$renderComponent = typeof globalThis\["__stackiSectionGuard"\] === 'function'/);
+  assert.match(guarded, /const \$\$renderComponent = typeof globalThis\["__webstudioSectionGuard"\] === 'function'/);
   assert.match(guarded, /"src\/pages\/index\.astro"\) : \$\$avbRenderRawCmp;\n$/);
 });
 

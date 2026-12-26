@@ -106,7 +106,7 @@ function roleVariable(input: unknown): string {
   return cssVariable(input);
 }
 
-/** A font's new variable: the stricter shape Stacki writes (fontRename.ts), never the one it renames. */
+/** A font's new variable: the stricter shape Webstudio writes (fontRename.ts), never the one it renames. */
 function newVariable(input: unknown, from: string): string {
   const value = cssVariable(input);
   if (!isNewFontVariable(value)) {

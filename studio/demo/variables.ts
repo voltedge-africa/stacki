@@ -2,8 +2,8 @@
 // edits the stylesheets as the visitor has them, and every changed file is written
 // through its room, as the Style panel's writes are, so the canvas repaints and the
 // edit is saved with the others. CSS custom properties need no Astro to show.
-import { readVariables } from '../vendor/stacki/electron/project/cssVarModel';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { readVariables } from '../vendor/webstudio/electron/project/cssVarModel';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { applyVariableOperation } from '../src/features/variables/variableOperations';
 import { VARIABLE_ROOT, withVariableWorkspace } from '../src/features/variables/variableWorkspace';
 import { record, string } from '../src/shared/validation';

@@ -4,7 +4,7 @@
 // unsaved-edits, conflict and outside-change handling, and frontmatter kept line by line, so keys this
 // panel does not know are never rewritten. A Codex definition is TOML and opens as source.
 //
-// "New agent" writes one set of fields to `.stacki/agents/<name>.json` and a definition for each CLI from
+// "New agent" writes one set of fields to `.webstudio/agents/<name>.json` and a definition for each CLI from
 // them (shared/properties/projectAgents.ts). A generated file that someone edited, or that is gone, is
 // shown as such with Re-sync, which asks before overwriting an edit. Deleting moves the files to the Trash
 // after the custom confirm dialog. New agent and Edit fields open the agent dialog (AgentDialog.tsx), a modal over the

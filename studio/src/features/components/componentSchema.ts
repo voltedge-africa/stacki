@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import path from 'node:path';
-import { parsePropSchema, parsePropSchemaAndForwards } from '../../../vendor/stacki/electron/parse/astroPropSchema';
-import { withComputedDefaults } from '../../../vendor/stacki/electron/properties/computedDefaults';
+import { parsePropSchema, parsePropSchemaAndForwards } from '../../../vendor/webstudio/electron/parse/astroPropSchema';
+import { withComputedDefaults } from '../../../vendor/webstudio/electron/properties/computedDefaults';
 
 // Resolve imported declarations per component so an unrelated Props type cannot
 // shadow the component's own Props. TypeScript parses declarations; none execute.

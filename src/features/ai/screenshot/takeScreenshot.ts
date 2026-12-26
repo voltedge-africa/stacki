@@ -59,7 +59,7 @@ export async function takeScreenshot(request: ScreenshotRequest, translate: Tran
   };
 }
 
-/** A dragged region over the canvas is a canvas region at its breakpoint; anywhere else it shows Stacki's own panels. */
+/** A dragged region over the canvas is a canvas region at its breakpoint; anywhere else it shows Webstudio's own panels. */
 export function regionFacts(region: WindowRect, canvas: CanvasTarget | undefined, number: number): ScreenshotFacts {
   if (canvas !== undefined) {
     const centreX = region.x + region.width / 2;

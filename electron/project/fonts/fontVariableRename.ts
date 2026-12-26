@@ -118,7 +118,7 @@ function parses(css: string): boolean {
  * comment's prose, a longer name), and refused when the result does not check out.
  */
 export function renameVariableIn(file: string, text: string, from: string, to: string): Result<RenamedFile | undefined, FontError> {
-  assert(isNewFontVariable(to), 'A font is renamed to a variable Stacki may write');
+  assert(isNewFontVariable(to), 'A font is renamed to a variable Webstudio may write');
   assert(from !== to, 'A rename changes the name');
   const css = file.endsWith('.css');
   const reads = swap(text, readPattern(from), to);

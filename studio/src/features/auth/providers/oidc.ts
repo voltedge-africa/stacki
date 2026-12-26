@@ -5,7 +5,7 @@
 // Identity rule, one and final: `oidc:<verified lowercased email>` when the ID token carries `email` with `email_verified`
 // true, else `oidc:<sub>`. A `sub` that looks like an email is refused as a fallback, so an opaque id can never be mistaken
 // for someone else's verified address.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { IDENTITY_LIMITS, type AuthProvider } from '../authProvider';
 import { normalizeEmail, parseOidcConfig } from './authConfig';
 import type { BuiltInContext } from './builtIn';

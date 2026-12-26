@@ -3,7 +3,7 @@
 // sites draw (fontProviderMarks.tsx; sources and terms in resources/fontProviderLogos/NOTICE.md); Bunny Fonts wears
 // simple-icons' bunny.net mark from the app's brand set (resources/brandLogos/). Adobe Fonts wears Central's font icon:
 // Adobe's trademark guidelines forbid its logos in third-party software without a written licence. The non-brand rows
-// wear Central icons: a box for a package, an open folder for the project's own files, a plug for a provider Stacki
+// wear Central icons: a box for a package, an open folder for the project's own files, a plug for a provider Webstudio
 // cannot name. Keyed by every provider, so a provider without a mark does not compile; the registry test reads
 // `PROVIDER_LOGOS`.
 import type { FontProvider } from '../../../shared/properties/fonts/fontsContract';

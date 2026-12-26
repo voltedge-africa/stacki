@@ -1,7 +1,7 @@
 // A CSV source's table gestures, for the CMS table and list (RemoteCmsTable.tsx, RemoteCmsView.tsx): cells, new and
 // removed rows, a moved row, and the columns themselves. Each gesture is one write on the host and one step in the
 // app's undo history; a refusal (a page address that is not one, a name another column already has, a file changed
-// outside Stacki) is a toast, and the table reads its rows again either way. Columns are named in the app's own
+// outside Webstudio) is a toast, and the table reads its rows again either way. Columns are named in the app's own
 // dialog and deleted after the app's own confirmation, never the operating system's.
 import { useState, type ReactNode } from 'react';
 import type { RemoteDocumentList } from '../../../../../shared/properties/cmsRemote';

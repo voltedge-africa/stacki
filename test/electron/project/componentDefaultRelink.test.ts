@@ -1,7 +1,7 @@
 // Goal: renaming or moving an asset (the Assets panel, the Files panel, image
 // conversion) keeps component defaults pointing at it, so the next insert does
 // not lose it. Method: the real relink over a real temporary project's
-// `.stacki/components.json`, through the app's witnessed metadata writes. The
+// `.webstudio/components.json`, through the app's witnessed metadata writes. The
 // negative space: a move nothing names writes nothing, and a settings file that
 // does not read is left byte for byte.
 import assert from 'node:assert/strict';
@@ -12,10 +12,10 @@ import * as path from 'node:path';
 import { relinkMovedDefaultAssets } from '#dist/electron/project/componentDefaultRelink.js';
 
 function project(context: { readonly onTestFinished: (callback: () => void) => void }, source: string) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-default-relink-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-default-relink-')));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, '.stacki'));
-  const file = path.join(root, '.stacki/components.json');
+  fs.mkdirSync(path.join(root, '.webstudio'));
+  const file = path.join(root, '.webstudio/components.json');
   fs.writeFileSync(file, source);
   return { root, read: () => fs.readFileSync(file, 'utf8') };
 }

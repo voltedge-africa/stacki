@@ -18,8 +18,8 @@ const file = (path: string, text: string) => ({ path, bytes: encoder.encode(text
 const MANIFEST = { manifestVersion: 1, id: 'remote-check', name: 'Remote check', version: '1.0.0', entry: 'index.html' };
 const bundle = (...extra: ReadonlyArray<{ readonly path: string; readonly bytes: Uint8Array }>) =>
   writeStoredZip([
-    file('stacki-app.json', JSON.stringify(MANIFEST)),
-    file('index.html', '<!doctype html><script src="stacki-sdk.js"></script><script type="module" src="app.js"></script>'),
+    file('webstudio-app.json', JSON.stringify(MANIFEST)),
+    file('index.html', '<!doctype html><script src="webstudio-sdk.js"></script><script type="module" src="app.js"></script>'),
     file('app.js', "import { draw } from './draw.js';\nawait fetch('https://analyticsdata.example.com/v1');\n"),
     ...extra,
   ]);
@@ -70,7 +70,7 @@ test('runtime calls, passive content and the bundle’s own files are not remote
         '<a href="https://example.com/help">Help</a><img src="https://img.example.com/a.png">',
         '<img data-src="https://img.example.com/lazy.png"><script data-src="https://x.example.com/no.js" src="./app.js"></script>',
         '<!-- <script src="https://cdn.example.com/commented.js"></script> -->',
-        '<link rel="stylesheet" href="styles/app.css"><script src="stacki-sdk.js"></script>',
+        '<link rel="stylesheet" href="styles/app.css"><script src="webstudio-sdk.js"></script>',
       ].join('\n'),
     ),
     file(

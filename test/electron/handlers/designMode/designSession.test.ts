@@ -42,7 +42,7 @@ import {
 const REFUSAL = 'Not while you design';
 
 function scratch(): { readonly project: string; readonly appData: string; readonly root: string } {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-design-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-design-')));
   const project = path.join(root, 'site');
   const write = (rel: string, text: string) => {
     fs.mkdirSync(path.dirname(path.join(project, rel)), { recursive: true });
@@ -510,18 +510,18 @@ test('a copy the person cancels stops and leaves nothing', async () => {
 
 test("a canvas frame's messages and node marks are parsed: forged and malformed ones are ignored", () => {
   // A request that does not say the page may be walked leaves it where it is.
-  const asked = { type: 'stacki:design-snapshot', nonce: 'a' } as const;
+  const asked = { type: 'webstudio:design-snapshot', nonce: 'a' } as const;
   assert.deepEqual(parseDesignSnapshotRequest(asked), { ...asked, walking: 'held' });
   assert.deepEqual(parseDesignSnapshotRequest({ ...asked, walking: 'allowed' }), { ...asked, walking: 'allowed' });
   assert.deepEqual(parseDesignSnapshotRequest({ ...asked, walking: 'yes' }), { ...asked, walking: 'held' });
-  const heard = { type: 'stacki:design-snapshot-started', nonce: 'a' } as const;
+  const heard = { type: 'webstudio:design-snapshot-started', nonce: 'a' } as const;
   assert.deepEqual(parseDesignCanvasMessage(heard), heard);
   assert.equal(parseDesignCanvasMessage({ ...heard, nonce: 'a'.repeat(65) }), undefined);
   assert.equal(parseDesignCanvasMessage({ type: heard.type }), undefined);
-  assert.equal(parseDesignSnapshotRequest({ type: 'stacki:design-snapshot', nonce: 'a'.repeat(65) }), undefined);
+  assert.equal(parseDesignSnapshotRequest({ type: 'webstudio:design-snapshot', nonce: 'a'.repeat(65) }), undefined);
   assert.equal(parseDesignSnapshotRequest({ type: 'avb:render' }), undefined);
-  assert.equal(parseDesignCanvasMessage({ type: 'stacki:design-snapshot-reply', nonce: 'a', ok: true, snapshot: {} }), undefined);
-  assert.equal(parseDesignCanvasMessage('stacki:design-changed'), undefined);
+  assert.equal(parseDesignCanvasMessage({ type: 'webstudio:design-snapshot-reply', nonce: 'a', ok: true, snapshot: {} }), undefined);
+  assert.equal(parseDesignCanvasMessage('webstudio:design-changed'), undefined);
   const marks = [designNodeMark('0.1', 0), designNodeMark('0.1.2', 3)].join(' ');
   assert.deepEqual(deepestDesignNode(marks), { path: '0.1.2', copy: 3 });
   const spaced = designNodeMark('src/components/Hero Card.astro|0.1', 1);

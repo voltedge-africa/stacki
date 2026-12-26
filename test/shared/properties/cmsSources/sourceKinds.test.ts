@@ -78,10 +78,14 @@ test('a refreshable kind is never editable, and every generated kind needs the c
 });
 
 test('recognition rules: web kinds by loader name and file, the CSV kind by its parser and file', () => {
-  assert.deepEqual(sourceDescriptor('csv-file').loader, { kind: 'stacki-parser', loaderFile: 'src/loaders/table-file.ts' });
-  assert.deepEqual(sourceDescriptor('rest-api').loader, { kind: 'stacki-loader', loaderName: 'stacki-rest', loaderFile: 'src/loaders/rest-json.ts' });
-  assert.deepEqual(sourceDescriptor('sheet-link').loader, { kind: 'stacki-loader', loaderName: 'stacki-sheet', loaderFile: 'src/loaders/sheet-link.ts' });
-  assert.deepEqual(sourceDescriptor('rss-feed').loader, { kind: 'stacki-loader', loaderName: 'stacki-feed', loaderFile: 'src/loaders/stacki-feed.ts' });
+  assert.deepEqual(sourceDescriptor('csv-file').loader, { kind: 'webstudio-parser', loaderFile: 'src/loaders/table-file.ts' });
+  assert.deepEqual(sourceDescriptor('rest-api').loader, { kind: 'webstudio-loader', loaderName: 'webstudio-rest', loaderFile: 'src/loaders/rest-json.ts' });
+  assert.deepEqual(sourceDescriptor('sheet-link').loader, { kind: 'webstudio-loader', loaderName: 'webstudio-sheet', loaderFile: 'src/loaders/sheet-link.ts' });
+  assert.deepEqual(sourceDescriptor('rss-feed').loader, {
+    kind: 'webstudio-loader',
+    loaderName: 'webstudio-feed',
+    loaderFile: 'src/loaders/webstudio-feed.ts',
+  });
   assert.deepEqual(sourceDescriptor('code-loader').loader, { kind: 'any-custom' });
   assert.deepEqual(sourceDescriptor('connected-cms').loader, { kind: 'not-a-loader' });
 });

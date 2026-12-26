@@ -5,7 +5,7 @@
 //
 // What a frame says is untrusted: the site's own scripts could answer. It can only lie about itself.
 
-const DRAW_MESSAGE = 'stacki:draw';
+const DRAW_MESSAGE = 'webstudio:draw';
 /** A frame that has the script says it has begun at once; one that has said nothing by now has none. */
 const BEGIN_MS = 1_500;
 /** A large page with many pictures on a slow computer. */
@@ -50,7 +50,7 @@ export function answerPictureRequests(draw: (request: FrameDrawRequest) => Promi
     draw(request).then(
       (picture) => port.postMessage(picture),
       (error: unknown) => {
-        console.warn('[stacki] this page could not be drawn:', error);
+        console.warn('[webstudio] this page could not be drawn:', error);
         port.postMessage(undefined);
       },
     );

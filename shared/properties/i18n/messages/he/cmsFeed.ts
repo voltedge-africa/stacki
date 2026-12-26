@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} אינו מקור של פיד.',
   'cmsFeed.pageWithoutFeed': 'העמוד הזה לא מציין פיד. הדביקו במקום זאת את הכתובת של הפיד עצמו.',
   'cmsFeed.problem.badCharacter': 'בפיד הזה יש תו שאסור להשתמש בו בפיד (שורה {line}, עמודה {column}).',
-  'cmsFeed.problem.declarations': 'הפיד הזה מגדיר ישויות משלו, ו-Stacki לא קורא אותן מטעמי בטיחות.',
+  'cmsFeed.problem.declarations': 'הפיד הזה מגדיר ישויות משלו, ו-Webstudio לא קורא אותן מטעמי בטיחות.',
   'cmsFeed.problem.malformed': 'יש טעות בסימון של הפיד הזה (שורה {line}, עמודה {column}).',
   'cmsFeed.problem.notFeed': 'הקישור הזה פותח קובץ, אבל לא פיד RSS או Atom.',
   'cmsFeed.problem.notUtf8': 'הפיד הזה אינו טקסט UTF-8 תקין.',

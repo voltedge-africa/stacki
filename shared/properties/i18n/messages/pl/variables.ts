@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Ten nagłówek jest prefiksem nazwy, a nie komentarzem CSS.',
   'variables.error.rename': 'Nie udało się zmienić nazwy.',
   'variables.error.renamedTwice': 'Nazwa {name} jest zmieniana dwa razy naraz.',
-  'variables.error.restart': 'Stacki trzeba uruchomić ponownie, zanim będzie można tego użyć.',
+  'variables.error.restart': 'Webstudio trzeba uruchomić ponownie, zanim będzie można tego użyć.',
   'variables.error.restoreRename': 'Nie udało się przywrócić zmiany nazwy.',
   'variables.error.restoreStylesheet': 'Nie udało się przywrócić tego arkusza stylów.',
   'variables.error.ruleGone': '{selector} nie ma już w {file}.',

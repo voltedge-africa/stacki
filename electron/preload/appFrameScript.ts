@@ -1,4 +1,4 @@
-// What a Stacki app's document runs besides its own scripts in a browser (electron/handlers/appsHandlers.ts puts it in
+// What a Webstudio app's document runs besides its own scripts in a browser (electron/handlers/appsHandlers.ts puts it in
 // the document's head). In Electron the window can be photographed with the app in it, and the application menu has its
 // keys wherever focus is. In a browser the app's frame is a document of an origin of its own, so it draws itself when
 // the page asks for a picture, and passes on a menu key the app had no use for.

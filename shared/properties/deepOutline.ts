@@ -1,4 +1,4 @@
-// The canvas's deep outline mode (docs/apps.md, "Outline modes"): while a Stacki
+// The canvas's deep outline mode (docs/apps.md, "Outline modes"): while a Webstudio
 // app turns it on, hovering inside a closed component outlines exactly what the
 // editor would with that component open for editing: an instance in the green
 // component outline with its name, an element in the element outline with its

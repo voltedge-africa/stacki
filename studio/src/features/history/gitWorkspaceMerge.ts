@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
-import { isStudioLocalPath } from '../../../vendor/stacki/shared/properties/studioLocal';
+import { isStudioLocalPath } from '../../../vendor/webstudio/shared/properties/studioLocal';
 import { promisify } from 'node:util';
 import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { mergeBranch, resolveMerge } from '../../../vendor/stacki/electron/git/gitBranches';
-import type { Git } from '../../../vendor/stacki/electron/git/git';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { mergeBranch, resolveMerge } from '../../../vendor/webstudio/electron/git/gitBranches';
+import type { Git } from '../../../vendor/webstudio/electron/git/git';
 import { published } from '../publishing/publishFailure';
 import { publishTreeFiles } from '../publishing/publishSource';
 import { publishGit, publishGitEnvironment, type PublishGit } from '../publishing/publishGit';
@@ -40,7 +40,7 @@ export async function mergeGitWorkspace(state: GitWorkspaceState, branch: string
     };
   }
   await hydrateGitTrees(git, [draft, target, ...(await mergeBases(git, current.head, target))]);
-  const temporary = await mkdtemp(path.join(git.root, '.stacki/studio/state/merge-'));
+  const temporary = await mkdtemp(path.join(git.root, '.webstudio/studio/state/merge-'));
   try {
     const context = { ...git, root: temporary };
     await prepareMergeCheckout(context, current.head, draft);

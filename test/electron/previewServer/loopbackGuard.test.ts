@@ -1,5 +1,5 @@
 // Goal: with the preview open on the local network, a device on the Wi-Fi gets the site and nothing of
-// Stacki's: every /__avb route, the local /studio and Vite's /__open-in-editor answer 403 unless the
+// Webstudio's: every /__avb route, the local /studio and Vite's /__open-in-editor answer 403 unless the
 // connection comes from this computer, with a loopback Host and (when sent) a loopback Origin.
 // Method: the pure verdict (judgeRequest) is driven through a table of remote addresses (IPv4 and IPv6
 // loopback, IPv4-mapped IPv6, LAN, missing), Host headers (spoofed, bracketed IPv6, DNS-rebinding names)
@@ -83,7 +83,7 @@ test('the guarded routes, however the path is spelled; the site is not guarded',
   }
 });
 
-test('the verdict: the site passes from anywhere, Stacki routes only from this computer', () => {
+test('the verdict: the site passes from anywhere, Webstudio routes only from this computer', () => {
   assert.deepEqual(judgeRequest({ ...local, url: '/__avb/touch' }), { kind: 'pass' });
   assert.deepEqual(judgeRequest({ ...local, url: '/__avb/touch', remoteAddress: '::ffff:127.0.0.1' }), { kind: 'pass' });
   assert.deepEqual(judgeRequest({ ...local, url: '/__avb/touch', remoteAddress: '192.168.1.40' }), { kind: 'refuse', reason: 'remote' });
@@ -124,7 +124,7 @@ test('with a key, the network reaches the site only through the code or its cook
   assert.deepEqual(judgeRequest({ ...phone, url: '/', cookie: `${PREVIEW_KEY_COOKIE}=${OTHER_KEY}` }), { kind: 'refuse', reason: 'key' });
   assert.deepEqual(judgeRequest({ ...phone, url: '/', cookie: `other-${PREVIEW_KEY_COOKIE}=${KEY}` }), { kind: 'refuse', reason: 'key' });
   assert.deepEqual(judgeRequest({ ...phone, url: '/', remoteAddress: undefined }), { kind: 'refuse', reason: 'key' });
-  // Stacki's routes stay this computer's only: the key never opens them.
+  // Webstudio's routes stay this computer's only: the key never opens them.
   assert.deepEqual(judgeRequest({ ...phone, url: `/__avb/touch?${PREVIEW_KEY_PARAM}=${KEY}`, cookie: `${PREVIEW_KEY_COOKIE}=${KEY}` }), {
     kind: 'refuse',
     reason: 'remote',
@@ -184,7 +184,7 @@ test('the middleware answers 403 and never calls the next handler for a refused 
   assert.deepEqual(run({ url: '/blog', remoteAddress: '192.168.1.40', headers: { host: '192.168.1.23:4321' } }), { next: true, status: 0, body: '' });
 });
 
-test('a real server on every interface: loopback reaches Stacki routes, the network reaches only the site', async (context) => {
+test('a real server on every interface: loopback reaches Webstudio routes, the network reaches only the site', async (context) => {
   const server = http.createServer((request, response) => {
     loopbackGuardMiddleware(request, response, () => {
       response.writeHead(200, { 'content-type': 'text/plain' });
@@ -218,7 +218,7 @@ test('a real server on every interface: loopback reaches Stacki routes, the netw
     return;
   }
   assert.equal(await ask(lan.address, '/'), 200, 'the site, from the network');
-  assert.equal(await ask(lan.address, '/__avb/paths?p=x'), 403, 'a Stacki route, from the network');
+  assert.equal(await ask(lan.address, '/__avb/paths?p=x'), 403, 'a Webstudio route, from the network');
   assert.equal(await ask(lan.address, '/__avb/touch', { host: `127.0.0.1:${port}` }), 403, 'a spoofed loopback Host, from the network');
   assert.equal(await ask(lan.address, '/studio'), 403);
   assert.equal(await ask(lan.address, '/__open-in-editor?file=/etc/hosts'), 403);
@@ -291,7 +291,7 @@ test('a real server with a key: the code lets a device in with a cookie, every o
   assert.equal((await ask(lan.address, '/blog', { cookie })).status, 200, 'the scanned device, with its cookie');
   assert.match(await upgrade(lan.address, cookie), /101/, 'and its live reload');
   assert.equal((await ask(lan.address, '/blog', { cookie: `${PREVIEW_KEY_COOKIE}=${OTHER_KEY}` })).status, 403, 'an older code’s cookie');
-  assert.equal((await ask(lan.address, '/__avb/paths', { cookie })).status, 403, 'Stacki’s routes stay closed to it');
+  assert.equal((await ask(lan.address, '/__avb/paths', { cookie })).status, 403, 'Webstudio’s routes stay closed to it');
 });
 
 test('a device without the key reads how to get in, on a page sized for a phone, with nothing of its request in it', () => {

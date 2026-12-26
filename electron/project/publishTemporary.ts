@@ -17,10 +17,10 @@ import { publishFilesystemFailure } from './publishGitCommand';
 // EBUSY or EPERM, when git, antivirus or the indexer still holds index.lock. The directory is
 // retried with a bounded back-off, then logged and left for the next publish to sweep.
 
-export const PUBLISH_TEMPORARY_PREFIX = 'stacki-publish-';
+export const PUBLISH_TEMPORARY_PREFIX = 'webstudio-publish-';
 
 // The system call `mkdtemp` appends exactly six random characters; anything else with the prefix is not ours to delete.
-const PUBLISH_TEMPORARY_NAME = /^stacki-publish-[A-Za-z0-9]{6}$/;
+const PUBLISH_TEMPORARY_NAME = /^webstudio-publish-[A-Za-z0-9]{6}$/;
 
 // A hold that ends by itself reports one of these; any other code is a real failure and stops the retries.
 const TRANSIENT_CODES: ReadonlySet<string> = new Set(['EBUSY', 'EPERM', 'ENOTEMPTY', 'EACCES']);

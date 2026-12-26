@@ -61,11 +61,11 @@ async function bakeInChild(root: string, out: string): Promise<Readonly<Record<s
 test('a clean site bakes templates for its instances and exits', { timeout: BAKE_EXIT_MS_MAX + 30_000 }, async () => {
   const project = await makeProject();
   await ensureStudioBuilt();
-  const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-bake-components-'));
+  const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-bake-components-'));
   try {
     const result = await bakeInChild(project.root, out);
     assert.equal(result['ok'], true);
-    const snapshot = parseBakeSnapshot(await readFile(path.join(out, 'stacki-runtime/snapshot.json'), 'utf8'));
+    const snapshot = parseBakeSnapshot(await readFile(path.join(out, 'webstudio-runtime/snapshot.json'), 'utf8'));
     const index = snapshot.components.instances['src/pages/index.astro']?.['0.1.0.4'];
     assert.notEqual(index, undefined, 'The card on the page has its own template');
     const template = snapshot.components.templates[index ?? -1];
@@ -78,7 +78,7 @@ test('a clean site bakes templates for its instances and exits', { timeout: BAKE
       'The title fills its hole, escaped',
     );
     const html = await readFile(path.join(out, 'index.html'), 'utf8');
-    assert.doesNotMatch(html, /stacki-probe|stkpathsentinel|Sq\dx/, 'No probe output is left on the page');
+    assert.doesNotMatch(html, /webstudio-probe|stkpathsentinel|Sq\dx/, 'No probe output is left on the page');
     const content = snapshot.content;
     assert.ok(content, 'The content collections were read at bake time');
     assert.equal(Object.keys(content.remote.document).length, 1, 'Every entry is a document the panel can open');
@@ -98,7 +98,7 @@ test('a clean site bakes templates for its instances and exits', { timeout: BAKE
 test('a component that throws for a probe costs that page its probes, and the bake still exits', { timeout: BAKE_EXIT_MS_MAX + 30_000 }, async () => {
   const project = await makeProject();
   await ensureStudioBuilt();
-  const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-bake-throws-'));
+  const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-bake-throws-'));
   try {
     // An empty title throws: the probe for the "empty" state fails the page's render.
     await writeFile(
@@ -110,7 +110,7 @@ test('a component that throws for a probe costs that page its probes, and the ba
     const value = result['value'];
     assert.ok(typeof value === 'object' && value !== null && 'probeFailure' in value);
     assert.match(String(value.probeFailure), /rendering \/ /, 'The failure names the page whose probes were dropped');
-    const snapshot = parseBakeSnapshot(await readFile(path.join(out, 'stacki-runtime/snapshot.json'), 'utf8'));
+    const snapshot = parseBakeSnapshot(await readFile(path.join(out, 'webstudio-runtime/snapshot.json'), 'utf8'));
     assert.equal(snapshot.components.instances['src/pages/index.astro'], undefined, 'That page has no templates, so its edits refuse');
     assert.match(await readFile(path.join(out, 'index.html'), 'utf8'), /class="card"/, 'The page itself baked as written');
   } finally {

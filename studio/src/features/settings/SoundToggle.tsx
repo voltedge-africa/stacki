@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import './soundToggle.css';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { getSoundPreference, setSoundPreference, subscribeSoundPreference } from './soundPreference';
 
 export function SoundToggle() {

@@ -163,7 +163,7 @@ Repeated instances each get their own target (keyed by instance), so typing in o
 | Not editable | the refusal sentence above, its file followed by the line (`src/lib/content.ts:3`) when the trace knows it | toast, from `avb:text-refused` with `reason: 'source-blocked'` and the blocked text's `key` |
 
 While typing, the selection keeps its outline but its name tag above goes: an element's tag, a component
-instance's parent tag, and a text mark's tag alike (`styles.css`, keyed on the `#stacki-canvas-text-editor`
+instance's parent tag, and a text mark's tag alike (`styles.css`, keyed on the `#webstudio-canvas-text-editor`
 marker that `canvasTextOverlay.ts` adds on `avb:text-active` and removes on `avb:text-inactive`). The tag is
 back in the first frame after editing ends. Shared words (CMS, variable) keep the tag as their warning
 ("Shared CMS content · changes other uses too"), with the name left out.

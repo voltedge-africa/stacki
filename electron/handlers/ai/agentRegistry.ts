@@ -1,17 +1,17 @@
 // The agents the AI panel can drive and where each one's pieces are: the
 // person's own command-line tool (found on their PATH, signed in by them) and,
-// for a CLI that does not speak ACP itself, the ACP adapter Stacki installs for
+// for a CLI that does not speak ACP itself, the ACP adapter Webstudio installs for
 // it on demand (agentInstaller.ts).
 //
 // Two ways an agent is started (`agentLaunch`):
-// - `adapter` (Claude, Codex): Stacki runs a pinned npm adapter as Node, and the adapter runs the person's CLI.
+// - `adapter` (Claude, Codex): Webstudio runs a pinned npm adapter as Node, and the adapter runs the person's CLI.
 // - `native` (Gemini, Antigravity, OpenCode): the person's CLI is the ACP agent (`gemini --acp`, `agy acp`,
-//   `opencode acp`), so Stacki starts it directly and installs nothing. Why no pinned copy: these CLIs keep their own
+//   `opencode acp`), so Webstudio starts it directly and installs nothing. Why no pinned copy: these CLIs keep their own
 //   sign-in and update themselves, as Claude Code and Codex do; Antigravity is a proprietary native binary whose terms
-//   allow driving it over ACP but not redistributing it; and a second, Stacki-installed Gemini CLI (~99 MB) or
+//   allow driving it over ACP but not redistributing it; and a second, Webstudio-installed Gemini CLI (~99 MB) or
 //   OpenCode would be a copy the person never signed in to.
 //
-// Each adapter is pinned: an exact version, the lockfile Stacki ships for it
+// Each adapter is pinned: an exact version, the lockfile Webstudio ships for it
 // (resources/agents/, every tarball's integrity inside), the lockfile's SHA-256
 // and the SHA-256 of the adapter's entry file once installed. A version bump is
 // a deliberate change to this file, the lockfile and both digests together;
@@ -28,7 +28,7 @@ import { resourcePath } from '../../lib/runtimePaths';
 import { claudeInstalledVersion, isOlderVersion } from './cliVersion';
 import { pathExtensions } from './windowsCommand';
 
-/** The agents Stacki reaches through an ACP adapter. */
+/** The agents Webstudio reaches through an ACP adapter. */
 export type AdapterAgentId = Extract<AgentId, 'claude' | 'codex'>;
 
 /** The agents whose own CLI speaks ACP. */
@@ -64,7 +64,7 @@ export const ADAPTERS: Readonly<Record<AdapterAgentId, AdapterSpec>> = {
     packageName: '@agentclientprotocol/claude-agent-acp',
     version: '0.105.0',
     lockResource: 'agents/claude-agent-acp.lock.json',
-    lockSha256: '18711117babecc42223037f813c8ccb6ac64342f41e9aba86794eca4078b7613',
+    lockSha256: '3b98faca5ddca94ff95cfadb270723650f891569465c9c21eb85ba823c0d0a85',
     entry: 'node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js',
     entrySha256: 'f766071bfb432f79036ca90c67efc5306373be6b5129a240820d03146d2f4cb9',
     installMegabytes: 75,
@@ -77,7 +77,7 @@ export const ADAPTERS: Readonly<Record<AdapterAgentId, AdapterSpec>> = {
     packageName: '@agentclientprotocol/codex-acp',
     version: '2.6.0',
     lockResource: 'agents/codex-acp.lock.json',
-    lockSha256: 'a09ec17a87ded93b8b0836799a5361ed851c4a1e03632a7e84578f2ab75b9b2f',
+    lockSha256: '5ee9eddd419ed95dfbbb7a178eabda4875ace91ef6607c0f888f3f4d4f7d3842',
     entry: 'node_modules/@agentclientprotocol/codex-acp/dist/index.js',
     entrySha256: '733b7521c2a437a34ed016d45a6f46bebff2bac123a172467574ee827db98b99',
     installMegabytes: 21,
@@ -154,7 +154,7 @@ export function adapterDirectory(userData: string, spec: AdapterSpec): string {
 }
 
 /** The marker an install leaves once its entry's digest checked out. */
-export const INSTALL_MARKER = '.stacki-installed.json';
+export const INSTALL_MARKER = '.webstudio-installed.json';
 
 /**
  * The adapter's entry file when the pinned version is installed and still the
@@ -194,7 +194,7 @@ export function readPinnedLock(spec: AdapterSpec): Buffer {
 
 /** The package.json the lockfile was made for: one exact dependency. */
 export function adapterPackageJson(spec: AdapterSpec): string {
-  const manifest = { name: `stacki-agent-${spec.agent}`, private: true, version: '0.0.0', dependencies: { [spec.packageName]: spec.version } };
+  const manifest = { name: `webstudio-agent-${spec.agent}`, private: true, version: '0.0.0', dependencies: { [spec.packageName]: spec.version } };
   const source = `${JSON.stringify(manifest)}\n`;
   assert(source.includes(spec.version), 'adapterPackageJson: pins the version');
   return source;

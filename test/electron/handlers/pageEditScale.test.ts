@@ -72,8 +72,8 @@ function countNodes(nodes: readonly unknown[]): number {
 }
 
 test('a canvas edit on a large Lumos page writes it and answers with the whole page', async () => {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-')));
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-scale-user-'));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-edit-scale-')));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-edit-scale-user-'));
   const harness = serverHarness(userData);
   try {
     fs.mkdirSync(path.join(root, 'src', 'pages'), { recursive: true });

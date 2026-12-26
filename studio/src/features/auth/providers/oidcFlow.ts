@@ -5,7 +5,7 @@
 // the person is signing in, so both are derived from the one-time `state` with an HMAC keyed by the session secret. Only
 // this Worker can recompute them; the identity service sees only the verifier's hash and the nonce.
 // Never logged: codes, tokens, secrets, and the identity service's response bodies.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import type { SignInRefusal } from '../authProvider';
 import { encodeBase64url, hmacSha256, sha256, utf8Bytes } from './base64url';
 import { fetchJson, FETCH_LIMITS, type Fetcher } from './boundedFetch';
@@ -42,7 +42,7 @@ export interface OidcClient {
 
 /** A value only this Worker can recompute for this sign-in: 32 bytes as base64url (43 characters, a valid PKCE verifier). */
 export async function flowValue(client: Pick<OidcClient, 'providerId' | 'sessionSecret'>, purpose: 'verifier' | 'nonce', state: string): Promise<string> {
-  const key = await hmacSha256(client.sessionSecret, `stacki:oidc:${client.providerId}:${purpose}`);
+  const key = await hmacSha256(client.sessionSecret, `webstudio:oidc:${client.providerId}:${purpose}`);
   const derived = await hmacSha256(encodeBase64url(key), state);
   return encodeBase64url(derived);
 }

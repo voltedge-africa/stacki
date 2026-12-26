@@ -92,7 +92,7 @@ supports unsigned installers. The new workflow suite pins optional Windows signi
 Mac signing/notarization, and the absence of a mandatory Windows-secret preflight.
 
 The [AppImage failure][appimage] launched extracted AppRun without FUSE's `APPDIR`; it tried to
-execute `/stacki`. The new workflow test verifies the exported directory precedes the smoke
+execute `/webstudio`. The new workflow test verifies the exported directory precedes the smoke
 command. Native binary/header, executable-permission, unpacked-parser, and installer checks
 already exist in `test/scripts/release/` and remain part of the normal gate.
 
@@ -125,9 +125,9 @@ macOS notarization, certificate validity, GitHub credentials, registry permissio
 availability cannot be established by these offline checks. Keep the three-platform CI matrix
 and installer smoke jobs. Existing signing tests establish argument handling, not live credentials.
 
-Five separate create-stacki publication failures reached npm authentication after building;
+Five separate create-webstudio publication failures reached npm authentication after building;
 for example [0.1.65][npm-auth]. They are not Desktop compiler/installer failures and cannot be
-fixed by a local unit test. See [create-stacki.md](create-stacki.md) for the authentication path.
+fixed by a local unit test. See [create-webstudio.md](create-webstudio.md) for the authentication path.
 
 [sandbox-first]: https://github.com/flowtricks/stacki/actions/runs/37197495625
 [sandbox-last]: https://github.com/flowtricks/stacki/actions/runs/38410755516

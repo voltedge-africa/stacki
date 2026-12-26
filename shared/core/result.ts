@@ -7,7 +7,7 @@ export interface AppError {
   /** Stable machine code — the part a caller can switch on. */
   readonly code: string;
   readonly message: string;
-  /** The translatable form of `message` when Stacki wrote the sentence; absent for free-form tool output and older producers. */
+  /** The translatable form of `message` when Webstudio wrote the sentence; absent for free-form tool output and older producers. */
   readonly messageRef?: MessageRef | undefined;
 }
 

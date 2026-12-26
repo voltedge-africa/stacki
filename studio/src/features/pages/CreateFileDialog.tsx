@@ -1,8 +1,8 @@
-import { Input } from '../../../vendor/stacki/src/ui/Input';
-import { Button } from '../../../vendor/stacki/src/ui/Button';
-import Popup from '../../../vendor/stacki/src/ui/Popup';
+import { Input } from '../../../vendor/webstudio/src/ui/Input';
+import { Button } from '../../../vendor/webstudio/src/ui/Button';
+import Popup from '../../../vendor/webstudio/src/ui/Popup';
 import { useState } from 'react';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 
 interface Props {
   readonly create: (name: string, duplicate: boolean) => Promise<void>;

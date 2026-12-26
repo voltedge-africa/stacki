@@ -174,7 +174,7 @@ export function useHtmlImages(editor: ImageEditor, images: RichImages | undefine
       if (editor.host.current?.contains(element) !== true) {
         return;
       }
-      element.removeAttribute('data-stacki-src');
+      element.removeAttribute('data-webstudio-src');
       element.setAttribute('src', address);
       if (alt !== undefined) {
         element.setAttribute('alt', imageAltText(alt));

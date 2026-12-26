@@ -184,16 +184,17 @@ export const messages = {
   'git.error.mergeSelf': '„{branch}” to gałąź, na której jesteś — nie ma z czym scalać.',
   'git.error.messageTooLong': 'Ta wiadomość jest za długa. Skróć ją i spróbuj ponownie.',
   'git.error.noRemote': 'Ten projekt nie ma jeszcze połączonego repozytorium GitHub. Najpierw go opublikuj.',
-  'git.error.notInstalled': 'Git nie jest zainstalowany albo Stacki nie może go znaleźć. Zainstaluj Git, a potem otwórz projekt ponownie.',
+  'git.error.notInstalled': 'Git nie jest zainstalowany albo Webstudio nie może go znaleźć. Zainstaluj Git, a potem otwórz projekt ponownie.',
   'git.error.nothingToCommit': 'Nie ma nic nowego do zapisania.',
   'git.error.offline': 'Nie udało się połączyć z GitHubem. Sprawdź połączenie z internetem i spróbuj ponownie.',
   'git.error.operationInProgress':
     'W tym projekcie nie dokończono operacji {operation}. Dokończ ją lub przerwij (na przykład przez „git {operation} --abort”), a potem spróbuj ponownie.',
   'git.error.originExists': 'Ten projekt ma już zdalne repozytorium origin. Pozostawiono je bez zmian.',
   'git.error.outputTooLarge':
-    'Ten projekt ma więcej zmienionych plików, niż Stacki może wyświetlić. Dodaj wygenerowane foldery (takie jak node_modules) do .gitignore.',
+    'Ten projekt ma więcej zmienionych plików, niż Webstudio może wyświetlić. Dodaj wygenerowane foldery (takie jak node_modules) do .gitignore.',
   'git.error.pullBranchChanged': 'Bieżąca gałąź się zmieniła. Odśwież Git i spróbuj pobrać ponownie.',
-  'git.error.pushRejected': 'GitHub ma zmiany, których ten projekt jeszcze nie ma. Najpierw pobierz, potem wyślij ponownie — Stacki nigdy ich nie nadpisuje.',
+  'git.error.pushRejected':
+    'GitHub ma zmiany, których ten projekt jeszcze nie ma. Najpierw pobierz, potem wyślij ponownie — Webstudio nigdy ich nie nadpisuje.',
   'git.error.refInvalid': 'Nie znaleziono tej wersji.',
   'git.error.restoreMissing': 'Ta wersja nie ma tego pliku — został dodany później.',
   'git.error.restoreUnsaved': 'Są tu niezapisane zmiany. Najpierw je zapisz — powrót nadpisałby je.',

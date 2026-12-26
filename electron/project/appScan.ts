@@ -1,5 +1,5 @@
 // What is installed, read from the folder (shared/properties/appFolders.ts):
-// every `.stacki/apps/<folder>/` that holds a bundle is an installed app, merged
+// every `.webstudio/apps/<folder>/` that holds a bundle is an installed app, merged
 // with the lockfile's record of it. Desktop's main process and the Studio server
 // both list apps through here (by way of appStore.ts), so the two agree.
 //
@@ -37,7 +37,7 @@ import {
 import { bundleFromFiles, type AppBundle, type BundleFile } from '../../shared/properties/appBundle';
 import { APP_FOLDER_LIMITS, type AppFolderBroken, type AppFolderStamps } from '../../shared/properties/appFolders';
 
-/** One folder under `.stacki/apps/` as a scan read it: an app, with its digest, or the reason it is not one. */
+/** One folder under `.webstudio/apps/` as a scan read it: an app, with its digest, or the reason it is not one. */
 export type AppFolderRead =
   | {
       readonly kind: 'app';
@@ -123,7 +123,7 @@ function localLockEntry(read: Extract<AppFolderRead, { readonly kind: 'app' }>):
   return entry;
 }
 
-/** Every folder under `.stacki/apps/`, sorted by name; dotfiles and plain files are skipped. */
+/** Every folder under `.webstudio/apps/`, sorted by name; dotfiles and plain files are skipped. */
 export function readAppFolders(projectRoot: string): readonly AppFolderRead[] {
   const reads: AppFolderRead[] = [];
   let apps = 0;
@@ -237,7 +237,7 @@ interface FolderFile {
 
 type DirectoryEntry = { readonly kind: 'directory' | 'file' | 'link'; readonly name: string };
 
-// The visible entries of `.stacki/apps/`, sorted; none when the folder does not exist.
+// The visible entries of `.webstudio/apps/`, sorted; none when the folder does not exist.
 function appsDirectoryEntries(projectRoot: string): readonly DirectoryEntry[] {
   let entries: fs.Dirent[];
   try {
@@ -389,7 +389,7 @@ function digestLines(lines: readonly string[]): string {
 function appFolderPath(projectRoot: string, folder: string): string {
   const parent = path.join(projectRoot, APPS_DIRECTORY);
   const directory = path.join(parent, folder);
-  assert(path.dirname(directory) === parent, 'An app folder is one level inside .stacki/apps');
+  assert(path.dirname(directory) === parent, 'An app folder is one level inside .webstudio/apps');
   return directory;
 }
 

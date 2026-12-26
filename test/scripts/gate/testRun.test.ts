@@ -10,7 +10,7 @@ import { test, type TestContext } from 'vite-plus/test';
 import { outcomesFor, readOutcomes, readSelection, writeOutcomes, writeSelection } from '#dist/scripts/gate/testRun.js';
 
 function runFolder(context: TestContext): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-run-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-test-run-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }

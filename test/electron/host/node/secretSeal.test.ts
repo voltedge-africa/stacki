@@ -24,7 +24,7 @@ class Computer {
     context: TestContext,
     private readonly platform: NodeJS.Platform = 'linux',
   ) {
-    this.userData = longTemporaryFolder('stacki-secrets-');
+    this.userData = longTemporaryFolder('webstudio-secrets-');
     context.onTestFinished(() => fs.rmSync(this.userData, { recursive: true, force: true }));
   }
 
@@ -218,8 +218,8 @@ test('a changed or cut value does not open', async (context) => {
 
 test('a value Electron sealed is told from one of ours and from anything else', async (context) => {
   const sealer = await new Computer(context).start();
-  assert.equal(sealedFormat(seal(sealer, 'x')), 'stacki');
-  assert.equal(sealedFormat(sealer.crypt({ keyFile: 'accepted' }).encrypt('x')), 'stacki');
+  assert.equal(sealedFormat(seal(sealer, 'x')), 'webstudio');
+  assert.equal(sealedFormat(sealer.crypt({ keyFile: 'accepted' }).encrypt('x')), 'webstudio');
   for (const prefix of ['v10', 'v11']) {
     const old = Buffer.concat([Buffer.from(prefix), Buffer.alloc(16, 7)]);
     assert.equal(sealedFormat(old), 'electron');

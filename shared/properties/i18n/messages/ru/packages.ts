@@ -20,7 +20,7 @@ export const messages = {
     'Меньше {count} загрузок в неделю. Само по себе это не проблема, но проверьте, кто его делает, прежде чем ваш сайт начнёт на него полагаться.',
   'packages.add.installScripts': 'Запускает шаг настройки',
   'packages.add.installScriptsHelp':
-    'При установке этот пакет запускает собственную программу. Stacki блокирует это, пока вы не разрешите, потому что она работает на вашем компьютере с вашими правами.',
+    'При установке этот пакет запускает собственную программу. Webstudio блокирует это, пока вы не разрешите, потому что она работает на вашем компьютере с вашими правами.',
   'packages.add.integrationTag': 'Интеграция Astro',
   'packages.add.integrations': 'Интеграции Astro',
   'packages.add.lastPublished': 'Последняя публикация',
@@ -35,7 +35,7 @@ export const messages = {
   'packages.add.search': 'Поиск пакетов',
   'packages.add.size': 'Размер',
   'packages.add.switchOn': 'Включить в astro.config',
-  'packages.add.switchOnCodeHelp': 'Stacki не знает, как настраивается эта интеграция, поэтому показывает строки, которые нужно добавить самостоятельно.',
+  'packages.add.switchOnCodeHelp': 'Webstudio не знает, как настраивается эта интеграция, поэтому показывает строки, которые нужно добавить самостоятельно.',
   'packages.add.switchOnHelp': 'Добавляет её в список интеграций в astro.config. Сначала вы увидите точные строки.',
   'packages.add.title': 'Добавить пакет',
   'packages.add.unknown': 'Не указано',
@@ -65,7 +65,7 @@ export const messages = {
   'packages.block.lockConflictHelp':
     'В этом проекте есть lockfile от нескольких менеджеров пакетов. Оставьте тот, которым пользуетесь, и удалите остальные, после этого здесь можно будет вносить изменения.',
   'packages.block.lockUnreadable': 'Не удаётся прочитать lockfile',
-  'packages.block.lockUnreadableHelp': 'Lockfile слишком большой или повреждён, поэтому Stacki не будет менять здесь пакеты.',
+  'packages.block.lockUnreadableHelp': 'Lockfile слишком большой или повреждён, поэтому Webstudio не будет менять здесь пакеты.',
   'packages.block.manifestUnreadable': 'Не удаётся прочитать package.json',
   'packages.block.manifestUnreadableHelp': 'В package.json есть ошибка, или он слишком большой. Сначала исправьте его как код.',
   'packages.block.noLockfile': 'Нет lockfile',
@@ -77,9 +77,9 @@ export const messages = {
   'packages.block.notInstalledHelp': 'Сначала установите пакеты проекта. До этого экран можно только просматривать.',
   'packages.block.notNpm': 'Только просмотр для этого менеджера пакетов',
   'packages.block.notNpmHelp':
-    'Пока Stacki меняет пакеты только через npm. Этот проект использует другой менеджер пакетов, поэтому вносите изменения через него.',
+    'Пока Webstudio меняет пакеты только через npm. Этот проект использует другой менеджер пакетов, поэтому вносите изменения через него.',
   'packages.block.toolMissing': 'npm не найден',
-  'packages.block.toolMissingHelp': 'Stacki не находит npm на этом компьютере. Он устанавливается вместе с Node.js.',
+  'packages.block.toolMissingHelp': 'Webstudio не находит npm на этом компьютере. Он устанавливается вместе с Node.js.',
   'packages.block.workspace': 'Часть рабочего пространства',
   'packages.block.workspaceHelp': 'Этот сайт делит пакеты с другими сайтами в одном рабочем пространстве. Меняйте их там, чтобы проверялись все сайты.',
   'packages.cancel': 'Отмена',
@@ -90,7 +90,7 @@ export const messages = {
     'После включения сервис безопасности npm получит запрос о версиях установленных здесь пакетов — сейчас и при каждой новой проверке. Сначала вы увидите, что будет отправлено; больше ничего из вашего проекта не покинет ваш компьютер.',
   'packages.consent.allow': 'Разрешить',
   'packages.consent.notNow': 'Не сейчас',
-  'packages.consent.private': 'Служба видит ваш сетевой адрес. Stacki не отправляет файлы проекта, название проекта и пароли.',
+  'packages.consent.private': 'Служба видит ваш сетевой адрес. Webstudio не отправляет файлы проекта, название проекта и пароли.',
   'packages.consent.securityBody':
     'Проверка предупреждений безопасности спрашивает службу безопасности npm об установленных здесь пакетах, включая те, которые используют ваши пакеты, и об их версиях. Отправляются только общедоступные пакеты.',
   'packages.consent.securitySent': {
@@ -118,7 +118,7 @@ export const messages = {
   'packages.details.line': 'строка {line}',
   'packages.details.link.source': 'Исходный код',
   'packages.details.majorNote': 'Версия {version} может изменить работу вашего сайта.',
-  'packages.details.noDescription': 'Описания нет. Stacki не знает этот пакет, а сам он себя не описывает.',
+  'packages.details.noDescription': 'Описания нет. Webstudio не знает этот пакет, а сам он себя не описывает.',
   'packages.details.noMatch': 'Ничего не найдено',
   'packages.details.notImported': 'Не импортируется в вашем коде',
   'packages.details.openAt': 'Открыть {file} на строке {line}',
@@ -139,7 +139,7 @@ export const messages = {
   'packages.details.tab.scripts': 'Скрипты',
   'packages.details.tabsLabel': 'Виды файлов',
   'packages.details.updateNone': 'У вас уже новейшая версия.',
-  'packages.details.updatePrivate': 'Он не из публичного реестра, поэтому Stacki не может его обновить.',
+  'packages.details.updatePrivate': 'Он не из публичного реестра, поэтому Webstudio не может его обновить.',
   'packages.details.updateUnchecked': 'Сначала проверьте обновления в разделе «Следите за обновлениями».',
   'packages.details.usedIn': 'Где используется',
   'packages.details.usedInCount': {
@@ -153,7 +153,7 @@ export const messages = {
     'Версия {version} — крупное обновление. Оно может изменить работу вашего сайта, поэтому сначала посмотрите, что изменилось.',
   'packages.details.verdict.notChecked': 'Новая версия ещё не проверялась.',
   'packages.details.verdict.notInstalled': 'Указан в package.json, но ещё не установлен.',
-  'packages.details.verdict.private': 'Он не из публичного реестра, поэтому Stacki не может проверить наличие новой версии.',
+  'packages.details.verdict.private': 'Он не из публичного реестра, поэтому Webstudio не может проверить наличие новой версии.',
   'packages.details.verdict.small': 'Версия {version} — небольшое обновление, обычно его можно ставить без опаски.',
   'packages.details.verdict.upToDate': 'У вас новейшая версия.',
   'packages.done.brokenBefore': 'Ваш сайт не собирался и до этого изменения.',
@@ -175,7 +175,7 @@ export const messages = {
   'packages.error.notFound': 'Этот пакет не найден.',
   'packages.error.offline': 'Не удалось связаться с реестром npm. Проверьте подключение.',
   'packages.error.packageFilesChanged': 'В package.json или lockfile есть несохранённые изменения. Сначала сохраните их в Истории.',
-  'packages.error.registry': 'Реестр npm прислал данные, которые Stacki не смог прочитать.',
+  'packages.error.registry': 'Реестр npm прислал данные, которые Webstudio не смог прочитать.',
   'packages.error.undoGone': 'Это изменение больше нельзя отменить.',
   'packages.fact.kept': 'Нужен для',
   'packages.fact.newest': 'Новейшая',
@@ -232,14 +232,14 @@ export const messages = {
   'packages.health.managerMissingHelp': 'Установите {manager}, чтобы устанавливать и менять пакеты. npm устанавливается вместе с Node.js.',
   'packages.health.noLockfile': 'Нет lockfile',
   'packages.health.noLockfileHelp': 'Без него при каждой установке могут выбираться разные версии. Выполните {manager} install один раз, чтобы создать его.',
-  'packages.health.nodeMissing': 'Stacki не находит Node.js на этом компьютере',
-  'packages.health.nodeMissingHelp': 'Для просмотра и сборки сайту нужен Node.js. Stacki никогда не устанавливает его сам.',
+  'packages.health.nodeMissing': 'Webstudio не находит Node.js на этом компьютере',
+  'packages.health.nodeMissingHelp': 'Для просмотра и сборки сайту нужен Node.js. Webstudio никогда не устанавливает его сам.',
   'packages.health.nodeOld': 'На вашем компьютере Node.js {installed}. Для Astro нужна версия {needed} или новее.',
-  'packages.health.nodeOldHelp': 'Обновите Node.js и снова откройте Stacki. Stacki никогда не устанавливает его сам.',
+  'packages.health.nodeOldHelp': 'Обновите Node.js и снова откройте Webstudio. Webstudio никогда не устанавливает его сам.',
   'packages.health.notInstalled': 'Пакеты ещё не установлены',
   'packages.health.notInstalledHelp': 'Выполните {manager} install в папке проекта.',
   'packages.health.otherManager': 'Этот проект использует {manager}',
-  'packages.health.otherManagerHelp': 'Stacki показывает его пакеты, но пока меняет их только через npm.',
+  'packages.health.otherManagerHelp': 'Webstudio показывает его пакеты, но пока меняет их только через npm.',
   'packages.health.securityHelp': 'От службы безопасности npm. Предупреждение не всегда влияет на то, как ваш сайт использует пакет.',
   'packages.health.securityUnchecked': 'Проверка безопасности выключена',
   'packages.health.show': 'Показать',
@@ -261,13 +261,13 @@ export const messages = {
   'packages.help.integration':
     'Интеграция Astro подключается к самому Astro через astro.config, например чтобы добавить страницы MDX или карту сайта. Другие пакеты — это библиотеки, которые ваши страницы импортируют напрямую.',
   'packages.help.lockfile':
-    'Lockfile записывает точную версию каждого пакета, чтобы на всех компьютерах устанавливались одни и те же. Stacki использует его, чтобы отменить изменение.',
+    'Lockfile записывает точную версию каждого пакета, чтобы на всех компьютерах устанавливались одни и те же. Webstudio использует его, чтобы отменить изменение.',
   'packages.help.manager':
     'Менеджер пакетов — это программа, которая устанавливает пакеты: npm, pnpm, Yarn или Bun. Каждый проект использует один, и это видно по его lockfile.',
   'packages.help.offline':
     'Обновления, поиск и проверки безопасности обращаются к реестру npm через интернет. Всё, что прочитано из вашего проекта, работает и без сети.',
   'packages.help.other':
-    'Пакеты, которые Stacki не может отнести к какой-то цели. Откройте один, чтобы увидеть, что он о себе сообщает и где его использует ваш сайт.',
+    'Пакеты, которые Webstudio не может отнести к какой-то цели. Откройте один, чтобы увидеть, что он о себе сообщает и где его использует ваш сайт.',
   'packages.help.package':
     'Пакет — это готовый код, который кто-то опубликовал для других, например библиотека анимаций или набор иконок. Ваш сайт устанавливает его, а не копирует его код.',
   'packages.help.peer':
@@ -281,7 +281,7 @@ export const messages = {
   'packages.help.updateKinds':
     'В 3.12.5 первое число — мажорная версия. Небольшое обновление (3.13 или 3.12.6) приносит исправления и функции; мажорное (4.0) может изменить то, как всё работает.',
   'packages.help.updateRisk':
-    'Любое обновление может изменить поведение пакета. Stacki сначала сохраняет вашу работу, пробно собирает сайт и возвращает всё как было, если сборка не удалась.',
+    'Любое обновление может изменить поведение пакета. Webstudio сначала сохраняет вашу работу, пробно собирает сайт и возвращает всё как было, если сборка не удалась.',
   'packages.help.usedIn':
     'Файлы вашего проекта, которые используют этот пакет. Если удалить пакет, который ещё используется, сайт перестанет собираться, поэтому изменение будет отменено.',
   'packages.job.add': 'Добавляем {name}',
@@ -333,10 +333,10 @@ export const messages = {
   'packages.moreFiles': { one: 'и ещё {count} файл', few: 'и ещё {count} файла', many: 'и ещё {count} файлов', other: 'и ещё {count} файла' },
   'packages.noManifest': 'Нет package.json',
   'packages.noUse': 'Прямого использования не найдено',
-  'packages.noUseHelp': 'Это не значит, что пакет можно безопасно удалить: код и инструменты могут использовать его так, как Stacki не видит.',
+  'packages.noUseHelp': 'Это не значит, что пакет можно безопасно удалить: код и инструменты могут использовать его так, как Webstudio не видит.',
   'packages.node.stepDownload': 'Установите Node.js {version} или новее с nodejs.org.',
   'packages.node.stepManager': 'Или, если вы используете менеджер версий:',
-  'packages.node.stepRestart': 'Закройте Stacki и откройте снова.',
+  'packages.node.stepRestart': 'Закройте Webstudio и откройте снова.',
   'packages.notInstalledShort': 'не установлен',
   'packages.output.label': 'Вывод',
   'packages.output.show': 'Показать вывод',
@@ -371,10 +371,10 @@ export const messages = {
   'packages.review.remove': 'Удалить {name}',
   'packages.review.scripts': 'Разрешить скрипты установки',
   'packages.review.scriptsHelp':
-    'Некоторые пакеты при установке запускают программу настройки. Она работает на вашем компьютере с вашими правами, поэтому Stacki блокирует её, пока вы не разрешите для этой установки. Большинству пакетов это не нужно.',
+    'Некоторые пакеты при установке запускают программу настройки. Она работает на вашем компьютере с вашими правами, поэтому Webstudio блокирует её, пока вы не разрешите для этой установки. Большинству пакетов это не нужно.',
   'packages.review.setInCode': 'Задать в коде',
   'packages.review.setInCodeHelp':
-    'Stacki не может безопасно изменить ваш astro.config, поэтому устанавливает пакет и показывает строки, которые нужно добавить самостоятельно.',
+    'Webstudio не может безопасно изменить ваш astro.config, поэтому устанавливает пакет и показывает строки, которые нужно добавить самостоятельно.',
   'packages.review.snippet': 'Добавить в astro.config',
   'packages.review.stepBack': 'Если что-то пойдёт не так, всё вернётся как было.',
   'packages.review.stepBuild': 'Сайт собирается для проверки, и изменение сохраняется, только если сборка прошла.',
@@ -400,9 +400,9 @@ export const messages = {
   'packages.severity.low': 'Низкая',
   'packages.severity.moderate': 'Средняя',
   'packages.source.private': 'Не публичный реестр',
-  'packages.source.privateHelp': 'Локальный пакет, пакет из Git или из рабочего пространства. Stacki никуда не отправляет его для проверки.',
+  'packages.source.privateHelp': 'Локальный пакет, пакет из Git или из рабочего пространства. Webstudio никуда не отправляет его для проверки.',
   'packages.statusOnly': 'Только статус',
-  'packages.statusOnlyHelp': 'Здесь пакеты установить нельзя. Измените их в Stacki на своём компьютере, затем опубликуйте.',
+  'packages.statusOnlyHelp': 'Здесь пакеты установить нельзя. Измените их в Webstudio на своём компьютере, затем опубликуйте.',
   'packages.suggest.fonts': 'Добавляйте открытые шрифты, например Google Fonts, на экране «Шрифты»',
   'packages.suggest.fontsName': 'Шрифты',
   'packages.suggest.group.animation': 'Анимация',

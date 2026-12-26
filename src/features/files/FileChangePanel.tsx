@@ -1,6 +1,6 @@
 // The panel a change marker opens in the Files editor (fileChangeMarkers.ts): the change's old lines on red and its new
 // lines on green, between a few unchanged ones, each row with its line number before and after, colored as its file's
-// language and with the changed words marked, as every diff in Stacki draws them (`history-diff-*`, ui/DiffCode.tsx).
+// language and with the changed words marked, as every diff in Webstudio draws them (`history-diff-*`, ui/DiffCode.tsx).
 // The editor gives the element; this component fills it through a portal, so it keeps the app's language and tooltips.
 import { useMemo, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';

@@ -40,9 +40,9 @@ function completeRelease(): Map<string, AssetFile> {
   for (const name of requiredAssetNames(VERSION)) {
     files.set(name, { sizeBytes: 10, feedText: undefined });
   }
-  files.set('latest.yml', { sizeBytes: 10, feedText: feed(`Stacki-Setup-${VERSION}.exe`, 10) });
-  files.set('latest-mac.yml', { sizeBytes: 10, feedText: feed(`Stacki-${VERSION}-arm64.zip`, 10) });
-  files.set('latest-linux.yml', { sizeBytes: 10, feedText: feed(`Stacki-${VERSION}.AppImage`, 10) });
+  files.set('latest.yml', { sizeBytes: 10, feedText: feed(`Webstudio-Setup-${VERSION}.exe`, 10) });
+  files.set('latest-mac.yml', { sizeBytes: 10, feedText: feed(`Webstudio-${VERSION}-arm64.zip`, 10) });
+  files.set('latest-linux.yml', { sizeBytes: 10, feedText: feed(`Webstudio-${VERSION}.AppImage`, 10) });
   return files;
 }
 
@@ -57,11 +57,11 @@ test('the required list is the 1.4.5 release: every platform, its blockmaps, the
   const names = requiredAssetNames(VERSION);
   assert.equal(names.length, 16);
   assert.ok(names.includes('latest-mac.yml'));
-  assert.ok(names.includes(`Stacki-${VERSION}-arm64.dmg`));
-  assert.ok(names.includes(`Stacki-Setup-${VERSION}.exe.blockmap`));
-  assert.ok(names.includes(`stacki_${VERSION}_amd64.deb`));
-  assert.ok(names.includes(`stacki-studio-${VERSION}.json`));
-  assert.ok(!names.some((name) => name.startsWith('stacki-demo-')), 'the demo is optional');
+  assert.ok(names.includes(`Webstudio-${VERSION}-arm64.dmg`));
+  assert.ok(names.includes(`Webstudio-Setup-${VERSION}.exe.blockmap`));
+  assert.ok(names.includes(`webstudio_${VERSION}_amd64.deb`));
+  assert.ok(names.includes(`webstudio-studio-${VERSION}.json`));
+  assert.ok(!names.some((name) => name.startsWith('webstudio-demo-')), 'the demo is optional');
 });
 
 test('a complete release has no problems', () => {
@@ -78,30 +78,30 @@ test('each missing file, an empty file, a wrong feed version, a missing or resiz
     );
   }
   const empty = completeRelease();
-  empty.set(`Stacki-${VERSION}-x64.zip`, { sizeBytes: 0, feedText: undefined });
-  assert.deepEqual(candidateAssetProblems(VERSION, empty), [`Stacki-${VERSION}-x64.zip is empty`]);
+  empty.set(`Webstudio-${VERSION}-x64.zip`, { sizeBytes: 0, feedText: undefined });
+  assert.deepEqual(candidateAssetProblems(VERSION, empty), [`Webstudio-${VERSION}-x64.zip is empty`]);
   const files = completeRelease();
-  assert.deepEqual(updateFeedProblems('latest.yml', feed(`Stacki-Setup-${VERSION}.exe`, 10).replace(`version: ${VERSION}`, 'version: 1.4.7'), VERSION, files), [
+  assert.deepEqual(updateFeedProblems('latest.yml', feed(`Webstudio-Setup-${VERSION}.exe`, 10).replace(`version: ${VERSION}`, 'version: 1.4.7'), VERSION, files), [
     'latest.yml: version 1.4.7, expected 1.4.8',
   ]);
-  assert.deepEqual(updateFeedProblems('latest.yml', feed('Stacki-Setup-1.4.7.exe', 10), VERSION, files), [
-    'latest.yml: names Stacki-Setup-1.4.7.exe, which is not in the release',
-    'latest.yml: names Stacki-Setup-1.4.7.exe, which is not in the release',
+  assert.deepEqual(updateFeedProblems('latest.yml', feed('Webstudio-Setup-1.4.7.exe', 10), VERSION, files), [
+    'latest.yml: names Webstudio-Setup-1.4.7.exe, which is not in the release',
+    'latest.yml: names Webstudio-Setup-1.4.7.exe, which is not in the release',
   ]);
-  assert.deepEqual(updateFeedProblems('latest.yml', feed(`Stacki-Setup-${VERSION}.exe`, 11), VERSION, files), [`latest.yml: says Stacki-Setup-${VERSION}.exe is 11 bytes, the file is 10`]);
+  assert.deepEqual(updateFeedProblems('latest.yml', feed(`Webstudio-Setup-${VERSION}.exe`, 11), VERSION, files), [`latest.yml: says Webstudio-Setup-${VERSION}.exe is 11 bytes, the file is 10`]);
   assert.deepEqual(updateFeedProblems('latest.yml', 'files: []\n', VERSION, files), ['latest.yml: no version line', 'latest.yml: names no file']);
 });
 
 test('the folder reader finds files in nested artifact folders and refuses a name seen twice', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-candidate-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-candidate-test-'));
   try {
     fs.mkdirSync(path.join(root, 'candidate-mac'));
     fs.mkdirSync(path.join(root, 'candidate-windows'));
-    fs.writeFileSync(path.join(root, 'candidate-mac', 'latest-mac.yml'), feed(`Stacki-${VERSION}-arm64.zip`, 3));
-    fs.writeFileSync(path.join(root, 'candidate-mac', `Stacki-${VERSION}-arm64.zip`), 'zip');
+    fs.writeFileSync(path.join(root, 'candidate-mac', 'latest-mac.yml'), feed(`Webstudio-${VERSION}-arm64.zip`, 3));
+    fs.writeFileSync(path.join(root, 'candidate-mac', `Webstudio-${VERSION}-arm64.zip`), 'zip');
     const read = readAssetFolder(root);
     assert.ok(read.ok);
-    assert.equal(read.value.get(`Stacki-${VERSION}-arm64.zip`)?.sizeBytes, 3);
+    assert.equal(read.value.get(`Webstudio-${VERSION}-arm64.zip`)?.sizeBytes, 3);
     assert.ok(read.value.get('latest-mac.yml')?.feedText?.startsWith(`version: ${VERSION}`));
     fs.writeFileSync(path.join(root, 'candidate-windows', 'latest-mac.yml'), 'x');
     const twice = readAssetFolder(root);
@@ -140,20 +140,20 @@ test('the plan stage reads the checkout version and the tag on origin', () => {
 });
 
 test('the Windows installer takes the dashed name its update feed gives it (rehearsal 44206405239)', () => {
-  assert.equal(releaseAssetName('Stacki Setup 1.4.8.exe'), 'Stacki-Setup-1.4.8.exe');
-  assert.equal(releaseAssetName('Stacki Setup 1.4.8.exe.blockmap'), 'Stacki-Setup-1.4.8.exe.blockmap');
-  assert.equal(releaseAssetName('Stacki-1.4.8-arm64.dmg'), 'Stacki-1.4.8-arm64.dmg');
+  assert.equal(releaseAssetName('Webstudio Setup 1.4.8.exe'), 'Webstudio-Setup-1.4.8.exe');
+  assert.equal(releaseAssetName('Webstudio Setup 1.4.8.exe.blockmap'), 'Webstudio-Setup-1.4.8.exe.blockmap');
+  assert.equal(releaseAssetName('Webstudio-1.4.8-arm64.dmg'), 'Webstudio-1.4.8-arm64.dmg');
   assert.throws(() => releaseAssetName(''), /Assertion failed: releaseAssetName: a file name/);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-candidate-normalize-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-candidate-normalize-'));
   try {
-    fs.writeFileSync(path.join(root, 'Stacki Setup 1.4.8.exe'), 'exe');
-    fs.writeFileSync(path.join(root, 'latest.yml'), feed('Stacki-Setup-1.4.8.exe', 3));
-    assert.deepEqual(normalizeAssetFolder(root), ok(['Stacki Setup 1.4.8.exe -> Stacki-Setup-1.4.8.exe']));
-    assert.deepEqual(fs.readdirSync(root).sort(), ['Stacki-Setup-1.4.8.exe', 'latest.yml']);
+    fs.writeFileSync(path.join(root, 'Webstudio Setup 1.4.8.exe'), 'exe');
+    fs.writeFileSync(path.join(root, 'latest.yml'), feed('Webstudio-Setup-1.4.8.exe', 3));
+    assert.deepEqual(normalizeAssetFolder(root), ok(['Webstudio Setup 1.4.8.exe -> Webstudio-Setup-1.4.8.exe']));
+    assert.deepEqual(fs.readdirSync(root).sort(), ['Webstudio-Setup-1.4.8.exe', 'latest.yml']);
     const read = readAssetFolder(root);
     assert.ok(read.ok);
     assert.deepEqual(updateFeedProblems('latest.yml', read.value.get('latest.yml')?.feedText ?? '', VERSION, read.value), [], 'the feed now names a present file');
-    fs.writeFileSync(path.join(root, 'Stacki Setup 1.4.8.exe'), 'again');
+    fs.writeFileSync(path.join(root, 'Webstudio Setup 1.4.8.exe'), 'again');
     const clash = normalizeAssetFolder(root);
     assert.ok(!clash.ok && clash.error.code === 'assets-duplicate');
   } finally {

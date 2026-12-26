@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} bir akış kaynağı değil.',
   'cmsFeed.pageWithoutFeed': 'Bu sayfa bir akış belirtmiyor. Bunun yerine akışın kendi adresini yapıştırın.',
   'cmsFeed.problem.badCharacter': 'Bu akışta, akışlarda izin verilmeyen bir karakter var (satır {line}, sütun {column}).',
-  'cmsFeed.problem.declarations': 'Bu akış kendi varlık tanımlarını bildiriyor; Stacki bunları güvenlik için okumaz.',
+  'cmsFeed.problem.declarations': 'Bu akış kendi varlık tanımlarını bildiriyor; Webstudio bunları güvenlik için okumaz.',
   'cmsFeed.problem.malformed': 'Bu akışın işaretlemesinde bir hata var (satır {line}, sütun {column}).',
   'cmsFeed.problem.notFeed': 'Bu bağlantı bir dosya açıyor ama RSS veya Atom akışı değil.',
   'cmsFeed.problem.notUtf8': 'Bu akış geçerli bir UTF-8 metni değil.',

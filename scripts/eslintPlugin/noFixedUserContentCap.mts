@@ -1,4 +1,4 @@
-// AGENTS.md Non-negotiable 11: Stacki works with any size page, project, file,
+// AGENTS.md Non-negotiable 11: Webstudio works with any size page, project, file,
 // collection, tree or stylesheet, so code never rejects or truncates user
 // content because it exceeds a fixed count or size. This rule finds the shape
 // such a cap takes: an `assert(...)`, or an `if` that returns, throws or

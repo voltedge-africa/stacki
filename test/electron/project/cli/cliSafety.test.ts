@@ -13,8 +13,8 @@ import { configEdit, stage } from '#dist/electron/project/cli/cliPlan.js';
 import { runCommand, visibleCommands, type RunRequest } from '#dist/electron/project/cli/cliRun.js';
 import { resolveRoleContext } from '#dist/electron/project/cli/cliRole.js';
 import { helpText } from '#dist/electron/project/cli/cliMain.js';
-import { fileSchemaById } from '#dist/shared/properties/cli/stackiFiles.js';
-import { COMMANDS } from '#dist/shared/properties/cli/stackiCommands.js';
+import { fileSchemaById } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { COMMANDS } from '#dist/shared/properties/cli/webstudioCommands.js';
 import { makeProject, readText, removeProjects, ROLES_FIXTURE } from '../../../helpers/cliProject.ts';
 
 afterEach(removeProjects);
@@ -34,7 +34,7 @@ test('a failed write puts every file already written back, byte for byte', async
   const folders = fileSchemaById('folders');
   assert.ok(guide !== undefined && folders !== undefined);
   const before = '{\n  "version": 1,\n  "folders": {}\n}\n';
-  const root = makeProject({ '.stacki/folders.json': before });
+  const root = makeProject({ '.webstudio/folders.json': before });
   const staged = stage(root, [
     configEdit(guide, [{ kind: 'set', path: ['settings', 'visible'], value: true }]),
     configEdit(folders, [{ kind: 'set', path: ['folders', 'components'], value: ['src/ui'] }]),
@@ -55,8 +55,8 @@ test('a failed write puts every file already written back, byte for byte', async
   assert.ok(!result.ok);
   assert.equal(result.error.code, 'write-failed');
   assert.match(result.error.message, /put back/);
-  assert.equal(readText(root, '.stacki/guide.json'), undefined, 'the file created first is gone again');
-  assert.equal(readText(root, '.stacki/folders.json'), before, 'the second file is untouched');
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined, 'the file created first is gone again');
+  assert.equal(readText(root, '.webstudio/folders.json'), before, 'the second file is untouched');
 });
 
 test('a file changed after the plan is a conflict and nothing is written', async () => {
@@ -65,23 +65,23 @@ test('a file changed after the plan is a conflict and nothing is written', async
   const root = makeProject();
   const staged = stage(root, [configEdit(guide, [{ kind: 'set', path: ['settings', 'visible'], value: true }])]);
   assert.ok(staged.ok);
-  fs.mkdirSync(path.join(root, '.stacki'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.stacki/guide.json'), '{ "version": 1, "settings": {} }\n');
+  fs.mkdirSync(path.join(root, '.webstudio'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.webstudio/guide.json'), '{ "version": 1, "settings": {} }\n');
   const result = await applyStaged(root, 'test', staged.value, [], { waitSeconds: 0, writer: DEFAULT_WRITER });
   assert.ok(!result.ok);
   assert.equal(result.error.code, 'conflict');
-  assert.equal(readText(root, '.stacki/guide.json'), '{ "version": 1, "settings": {} }\n');
+  assert.equal(readText(root, '.webstudio/guide.json'), '{ "version": 1, "settings": {} }\n');
 });
 
 test('another live CLI writer holds the project: locked; an abandoned lock is broken', async () => {
   const root = makeProject();
-  const lock = path.join(root, '.stacki/io/cli-project.lock');
+  const lock = path.join(root, '.webstudio/io/cli-project.lock');
   fs.mkdirSync(path.dirname(lock), { recursive: true });
   fs.writeFileSync(lock, JSON.stringify({ pid: process.ppid, at: Date.now() }));
   const held = await runCommand(request(root, ['guides', 'set'], { visible: true }, undefined));
   assert.ok(!held.ok);
   assert.equal(held.error.code, 'locked');
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
   fs.writeFileSync(lock, JSON.stringify({ pid: 2_147_483_000, at: Date.now() }));
   const freed = await runCommand(request(root, ['guides', 'set'], { visible: true }, undefined));
   assert.ok(freed.ok, 'a lock whose owner is gone is taken over');
@@ -89,7 +89,7 @@ test('another live CLI writer holds the project: locked; an abandoned lock is br
 });
 
 test('roles: allow and deny per command, with no plan in a denial', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const editorGuide = await runCommand(request(root, ['guides', 'set'], { visible: true }, 'editor'));
   assert.ok(editorGuide.ok, 'the editor holds cli:guides and settings:editor');
   const editorBreakpoints = await runCommand(request(root, ['breakpoints', 'add'], { name: 'Wide', value: 100, unit: 'rem' }, 'editor'));
@@ -106,12 +106,12 @@ test('roles: allow and deny per command, with no plan in a denial', async () => 
 });
 
 test('roles: a restricted role cannot grant itself access by any route', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const attempts: ReadonlyArray<readonly [readonly string[], Record<string, unknown>]> = [
     [['roles', 'access', 'grant'], { role: 'editor', feature: 'cli:components' }],
     [['config', 'set'], { file: 'roles', path: 'roles[1].access', value: ['cli:roles'] }],
     [['config', 'add'], { file: 'roles', path: 'roles[1].access', value: 'cli:config' }],
-    [['config', 'set'], { file: '.stacki/roles.json', path: 'defaultRole', value: 'editor' }],
+    [['config', 'set'], { file: '.webstudio/roles.json', path: 'defaultRole', value: 'editor' }],
     [['roles', 'members', 'add'], { role: 'admin', login: 'ed' }],
     [['apps', 'enable'], { app: 'notes' }],
   ];
@@ -120,7 +120,7 @@ test('roles: a restricted role cannot grant itself access by any route', async (
     assert.ok(!result.ok, `${words.join(' ')} is refused for the editor`);
     assert.equal(result.error.code, 'role-denied', words.join(' '));
   }
-  assert.equal(readText(root, '.stacki/roles.json'), ROLES_FIXTURE, 'roles.json is untouched');
+  assert.equal(readText(root, '.webstudio/roles.json'), ROLES_FIXTURE, 'roles.json is untouched');
   const admin = await runCommand(request(root, ['roles', 'access', 'grant'], { role: 'viewer', feature: 'cli:guides' }, 'admin'));
   assert.ok(admin.ok, 'the admin can');
   const hidden = await runCommand(request(root, ['roles', 'access', 'grant'], { role: 'viewer', feature: 'cli:roles' }, 'admin'));
@@ -128,7 +128,7 @@ test('roles: a restricted role cannot grant itself access by any route', async (
 });
 
 test('roles: help and the command list show only what the role may run', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const viewer = resolveRoleContext(root, { role: 'viewer' });
   assert.ok(viewer.ok);
   const shown = visibleCommands(viewer.value, undefined).map((spec) => spec.words.join(' '));
@@ -143,10 +143,10 @@ test('roles: help and the command list show only what the role may run', async (
 });
 
 test('a role file with no admin entry cannot be written by the CLI', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const result = await runCommand(request(root, ['roles', 'members', 'remove'], { role: 'admin', login: 'owner' }, 'admin'));
   assert.ok(!result.ok, 'the app refuses a file with an admin and no members');
-  assert.equal(readText(root, '.stacki/roles.json'), ROLES_FIXTURE);
+  assert.equal(readText(root, '.webstudio/roles.json'), ROLES_FIXTURE);
 });
 
 // Unclaimed: a roles.json with no member in any role (a framework's shipped roles) grants as no file does, so an unnamed
@@ -165,7 +165,7 @@ test('an unclaimed roles file acts as no file until an admin is added', async ()
     undefined,
     2,
   )}\n`;
-  const root = makeProject({ '.stacki/roles.json': unclaimed });
+  const root = makeProject({ '.webstudio/roles.json': unclaimed });
   const required = resolveRoleContext(root, { unnamed: 'require' });
   assert.ok(required.ok, 'the MCP server needs no role while unclaimed');
   assert.equal(required.value.view.isAdmin, true);
@@ -182,7 +182,7 @@ test('an unclaimed roles file acts as no file until an admin is added', async ()
   const refused = await runCommand(request(root, ['roles', 'members', 'add'], { role: 'viewer', login: 'sam' }, undefined));
   assert.ok(!refused.ok, 'a member for another role before an admin is refused');
   assert.match(refused.error.message, /Add an admin before adding people to other roles/);
-  assert.equal(readText(root, '.stacki/roles.json'), unclaimed, 'nothing is written');
+  assert.equal(readText(root, '.webstudio/roles.json'), unclaimed, 'nothing is written');
 
   const claimed = await runCommand(request(root, ['roles', 'members', 'add'], { role: 'admin', login: 'owner' }, undefined));
   assert.ok(claimed.ok, 'adding an admin claims the file');

@@ -1,8 +1,8 @@
 import ts from 'typescript';
-import { indentUnitOf } from '../../../vendor/stacki/shared/core/indent';
-import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSerialize';
-import { parsePageTree } from '../../../vendor/stacki/shared/page/pageNode';
-import { namesUsedIn } from '../../../vendor/stacki/src/editor/frontmatterMove';
+import { indentUnitOf } from '../../../vendor/webstudio/shared/core/indent';
+import { serializeNodes } from '../../../vendor/webstudio/electron/parse/astroSerialize';
+import { parsePageTree } from '../../../vendor/webstudio/shared/page/pageNode';
+import { namesUsedIn } from '../../../vendor/webstudio/src/editor/frontmatterMove';
 import { frontmatterRange } from './frontmatter';
 import { relativeImport, resolveImport } from './imports';
 import { insertFragment } from './sourceOperations';

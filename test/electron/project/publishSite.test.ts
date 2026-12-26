@@ -179,7 +179,7 @@ test('ambiguous and failed linked discovery never guess a public URL', async () 
 });
 
 async function workerConfigFixture(context: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-site-domain-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-site-domain-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   return root;
 }
@@ -188,7 +188,7 @@ test('unsaved Wrangler custom domain opens without provider credentials', async 
   const root = await workerConfigFixture(context);
   await writeFile(
     path.join(root, 'wrangler.jsonc'),
-    '// Existing project with no .stacki settings.\n' +
+    '// Existing project with no .webstudio settings.\n' +
       JSON.stringify({
         name: 'site',
         account_id: 'account',

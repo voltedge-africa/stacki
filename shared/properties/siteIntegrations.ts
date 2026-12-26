@@ -26,7 +26,7 @@ export const SITE_INTEGRATIONS_LIMITS = {
   textCharsMax: 1_000_000,
 } as const satisfies Record<string, number>;
 
-/** A value Stacki can write back as the literal it replaces. */
+/** A value Webstudio can write back as the literal it replaces. */
 export type OptionValue = string | number | boolean | readonly string[];
 
 export type IntegrationOption =

@@ -1,7 +1,7 @@
 // What a template entry's props hold, as the binding picker reads them: a sample, not the
 // data. Long strings are clipped, long lists cut short, deep nesting stopped, and what JSON
 // cannot hold (a function, a symbol) dropped. These are Desktop's rules, from the sample in
-// its /__avb/paths route (electron/preview/markerConfig.ts), with its `__stacki` tags for a
+// its /__avb/paths route (electron/preview/markerConfig.ts), with its `__webstudio` tags for a
 // date, a value nested too deep, and the items a list had past the cut.
 //
 // The bake runs this function inside the site's own build, on each entry's Astro.props
@@ -25,10 +25,10 @@ export function sampleEntryProps(value: unknown, depth: number): unknown {
     return undefined; // Functions, symbols and bigints are not data a field shows.
   }
   if (value instanceof Date) {
-    return { __stacki: 'date', value: Number.isNaN(value.getTime()) ? null : value.toISOString() };
+    return { __webstudio: 'date', value: Number.isNaN(value.getTime()) ? null : value.toISOString() };
   }
   if (depth >= depthMax) {
-    return { __stacki: 'deep' };
+    return { __webstudio: 'deep' };
   }
   if (Array.isArray(value)) {
     const items: unknown[] = value.slice(0, itemsMax).map((item: unknown) => {
@@ -36,7 +36,7 @@ export function sampleEntryProps(value: unknown, depth: number): unknown {
       return sampled === undefined ? null : sampled;
     });
     if (value.length > itemsMax) {
-      items.push({ __stacki: 'more', count: value.length - itemsMax });
+      items.push({ __webstudio: 'more', count: value.length - itemsMax });
     }
     return items;
   }

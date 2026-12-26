@@ -3,7 +3,7 @@
 // install button does nothing (no npm), it is started directly with its ACP argument and no Electron variable, each
 // session is given the project's `.mcp.json` servers with their `${NAME}` references expanded (a server whose secret
 // has no value is left out, never sent with the reference's text), Gemini is pointed at AGENTS.md by a defaults
-// file Stacki keeps in its own folder, its session models become the composer's model option and a pick is sent
+// file Webstudio keeps in its own folder, its session models become the composer's model option and a pick is sent
 // with `session/set_model`, and "authentication required" turns the agent's availability to sign-in.
 // Negative space: no CLI on PATH is `missing-cli`, an unknown model is refused, Antigravity is given no servers.
 // Methodology: AgentHost from dist/ with the stand-in Gemini agent (test/fixtures/ai/fakeGeminiAgent.mts) behind the
@@ -26,7 +26,7 @@ import type { McpServerConfig } from '#dist/shared/properties/mcpConfig.js';
 const FAKE_GEMINI = path.resolve('test/fixtures/ai/fakeGeminiAgent.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-native-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-ai-native-${name}-`));
 }
 
 const plainFiles = {
@@ -104,7 +104,7 @@ function nativeHost(options: { readonly clis?: readonly string[]; readonly agent
       environment: Readonly<Record<string, string | undefined>>,
     ) => {
       started.push({ command: command.command, args: command.args, environment });
-      // The stand-in runs under this Node; the environment is the one Stacki built for the CLI.
+      // The stand-in runs under this Node; the environment is the one Webstudio built for the CLI.
       return spawn(process.execPath, [FAKE_GEMINI, ...command.args], { cwd, env: { ...environment }, stdio: ['pipe', 'pipe', 'pipe'] });
     },
   });

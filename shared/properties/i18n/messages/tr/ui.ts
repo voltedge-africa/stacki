@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': '{label} öğesini kaldır',
   'ui.multiSelect.typeToFilter': '{label}: filtrelemek için yazın',
   'ui.open': 'Aç',
-  'ui.overrideNote.title': '{owner} içinde açılır. Stacki’nin kendi seçicisi için Alt+tıklayın.',
+  'ui.overrideNote.title': '{owner} içinde açılır. Webstudio’nin kendi seçicisi için Alt+tıklayın.',
   'ui.overrideNote.via': '{owner} aracılığıyla',
   'ui.page.fallback': 'Sayfa',
   'ui.page.home': 'Ana sayfa',

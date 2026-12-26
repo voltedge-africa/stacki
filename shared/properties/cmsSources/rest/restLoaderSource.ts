@@ -1,19 +1,19 @@
-// The text of `src/loaders/rest-json.ts`, the loader Stacki writes into a project for a REST API source, so the
-// built site fetches the same rows Stacki shows, with no dependency but Astro and Node.
+// The text of `src/loaders/rest-json.ts`, the loader Webstudio writes into a project for a REST API source, so the
+// built site fetches the same rows Webstudio shows, with no dependency but Astro and Node.
 //
 // Astro facts this text relies on (docs/cms-sources-astro-facts.md, stage S0, Astro 5–7):
 //   - a key is read only inside load(), as import.meta.env[name] (works in dev and build, from .env and the shell);
-//     top-level import.meta.env breaks Stacki's config reader, and PUBLIC_ names are inlined into pages, so refused;
+//     top-level import.meta.env breaks Webstudio's config reader, and PUBLIC_ names are inlined into pages, so refused;
 //   - a loader that returns early keeps the store's entries, and `meta` survives between builds, but both are cleared
 //     on a clean build or any content config change: the committed snapshot covers that case;
-//   - `name` is 'stacki-rest' so Stacki's dev refresh (`/__avb/refresh` with { loaders }) refreshes only these.
+//   - `name` is 'webstudio-rest' so Webstudio's dev refresh (`/__avb/refresh` with { loaders }) refreshes only these.
 //
 // It is a second implementation of restPick.ts (list path, own-key reads, field kinds, slugs, ids, limits), written
-// as plain strict TypeScript, for the same reason as the CSV loader: a project cannot import Stacki's modules, and
+// as plain strict TypeScript, for the same reason as the CSV loader: a project cannot import Webstudio's modules, and
 // the file must stay readable for the person who owns it. restLoaderParity.test.ts runs both on one corpus and on
 // seeded random replies and requires the same rows, ids and counts, and type-checks this text in strict mode.
 //
-// What it cannot do that Stacki's own fetch does: check the address the host name resolves to (a private network,
+// What it cannot do that Webstudio's own fetch does: check the address the host name resolves to (a private network,
 // this computer). Site code has no hook into Node's connection without a dependency; it pins the host name chosen
 // when the source was added and refuses any redirect to another host instead (docs/cms-sources-rest.md).
 //
@@ -22,14 +22,14 @@
 /** Bumped whenever the text below changes in a way an existing project file should receive. */
 export const REST_LOADER_VERSION = 2;
 
-export const REST_LOADER_SOURCE = String.raw`// stacki:source rest-api v1. Written by Stacki; safe to edit.
+export const REST_LOADER_SOURCE = String.raw`// webstudio:source rest-api v1. Written by Webstudio; safe to edit.
 // Fetches a list of items from a web address that returns JSON, for Astro's content layer. This file is yours:
-// edit it freely. Stacki only updates it while it is unchanged. It needs nothing but Astro and Node.
+// edit it freely. Webstudio only updates it while it is unchanged. It needs nothing but Astro and Node.
 //
 // On every dev start and build it fetches the address (https only, the host it was added with, same-host redirects
 // only, 15 seconds, 8 MB), sends the key from .env by its variable's name, and keeps at most 5,000 items. When the
 // fetch fails it keeps the last good rows (Astro's cache, else the snapshot file); it fails only with no data at all.
-// It cannot check which network address the host name points to: Stacki checks that when the source is added.
+// It cannot check which network address the host name points to: Webstudio checks that when the source is added.
 
 import { readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
@@ -54,7 +54,7 @@ export interface RestField {
   readonly path: readonly string[];
   /** A plain value, a list of plain values, or nested data kept as JSON text. */
   readonly kind: 'value' | 'list' | 'json';
-  /** The field's type in Stacki; the schema in content.config.ts is what checks it. */
+  /** The field's type in Webstudio; the schema in content.config.ts is what checks it. */
   readonly type?: string;
 }
 
@@ -76,7 +76,7 @@ export interface RestRow {
   readonly data: Record<string, RestValue>;
 }
 
-// What a reply may be, as Stacki allows it: its size and its nesting. Every item and value in it is kept.
+// What a reply may be, as Webstudio allows it: its size and its nesting. Every item and value in it is kept.
 const LIMITS = {
   bytesMax: 8388608,
   timeoutMs: 15000,
@@ -96,7 +96,7 @@ export class RestSourceError extends Error {
 
 export function restLoader(options: RestOptions): Loader & { readonly source: Readonly<Record<string, unknown>> } {
   const source: Record<string, unknown> = {
-    stacki: 1,
+    webstudio: 1,
     kind: 'rest-api',
     url: options.url,
     itemsPath: options.itemsPath,
@@ -108,7 +108,7 @@ export function restLoader(options: RestOptions): Loader & { readonly source: Re
     source['snapshot'] = options.snapshot;
   }
   return {
-    name: 'stacki-rest',
+    name: 'webstudio-rest',
     source,
     load: async (context: LoaderContext) => {
       let fetched: Awaited<ReturnType<typeof fetchRows>>;
@@ -162,7 +162,7 @@ async function readSnapshot(file: string, context: LoaderContext): Promise<reado
   return snapshotRows(text);
 }
 
-/** A snapshot file's rows, or undefined when the file is not one Stacki wrote. */
+/** A snapshot file's rows, or undefined when the file is not one Webstudio wrote. */
 export function snapshotRows(text: string): readonly RestRow[] | undefined {
   if (depthOf(text) > LIMITS.depthMax) {
     return undefined;
@@ -174,7 +174,7 @@ export function snapshotRows(text: string): readonly RestRow[] | undefined {
     return undefined;
   }
   const items = ownValue(value, 'items');
-  if (ownValue(value, 'stacki') !== 1 || !Array.isArray(items)) {
+  if (ownValue(value, 'webstudio') !== 1 || !Array.isArray(items)) {
     return undefined;
   }
   const rows: RestRow[] = [];

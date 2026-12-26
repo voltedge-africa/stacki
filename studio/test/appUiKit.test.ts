@@ -1,9 +1,9 @@
-// Goal: Studio serves the Stacki UI kit from inside every app's origin, as
-// Desktop does (docs/apps.md, "Look and feel"): `__stacki/ui.css`,
-// `__stacki/ui.js` and `__stacki/tokens.css` answer on the app's own file route
+// Goal: Studio serves the Webstudio UI kit from inside every app's origin, as
+// Desktop does (docs/apps.md, "Look and feel"): `__webstudio/ui.css`,
+// `__webstudio/ui.js` and `__webstudio/tokens.css` answer on the app's own file route
 // under the app's sandboxing policy, any other reserved path is a 404, every
 // HTML page carries the tokens before its head closes, and an upload that ships
-// its own `__stacki/` folder is refused with the reason.
+// its own `__webstudio/` folder is refused with the reason.
 // Method: the real route handler (src/features/apps/appsServer.ts) on a local
 // HTTP server over a temporary project, driven with fetch; the repository's
 // example app, which links the kit, is zipped in memory as the upload.
@@ -16,7 +16,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { appsRoutes } from '../src/features/apps/appsServer';
 import { appFrameURL } from '../src/features/apps/appsClient';
-import { writeStoredZip } from '../vendor/stacki/shared/properties/appBundle';
+import { writeStoredZip } from '../vendor/webstudio/shared/properties/appBundle';
 
 const FIXTURE = path.resolve(import.meta.dirname, '../../test/fixtures/apps/selection-outline');
 
@@ -64,40 +64,40 @@ test('the kit is served on the app file route, and pages carry the tokens', asyn
     const installed = await json(await fetch(`${base}/studio/api/apps/commit`, { method: 'POST', body: JSON.stringify({ token }) }));
     assert.equal(installed.ok, true, installed.message);
 
-    const css = await fetch(`${base}${appFrameURL('selection-outline', '__stacki/ui.css')}`);
+    const css = await fetch(`${base}${appFrameURL('selection-outline', '__webstudio/ui.css')}`);
     assert.equal(css.status, 200);
     assert.match(css.headers.get('content-type') ?? '', /^text\/css/);
     assert.match(css.headers.get('content-security-policy') ?? '', /^sandbox allow-scripts/);
     const sheet = await css.text();
-    assert.match(sheet, /--stacki-accent: #3f7a2a;/);
-    assert.match(sheet, /^@scope \(\.stacki-ui\) \{/m, "the editor's component CSS, scoped to the kit");
+    assert.match(sheet, /--webstudio-accent: #3f7a2a;/);
+    assert.match(sheet, /^@scope \(\.webstudio-ui\) \{/m, "the editor's component CSS, scoped to the kit");
     assert.match(sheet, /\.dd-trigger \{/);
-    const script = await fetch(`${base}${appFrameURL('selection-outline', '__stacki/ui.js')}`);
+    const script = await fetch(`${base}${appFrameURL('selection-outline', '__webstudio/ui.js')}`);
     assert.equal(script.status, 200);
     assert.match(script.headers.get('content-type') ?? '', /^text\/javascript/);
-    assert.match(await script.text(), /stacki-dropdown/, "the editor's components as custom elements");
-    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', '__stacki/tokens.css')}`)).status, 200);
-    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', '__stacki/absent.css')}`)).status, 404);
+    assert.match(await script.text(), /webstudio-dropdown/, "the editor's components as custom elements");
+    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', '__webstudio/tokens.css')}`)).status, 200);
+    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', '__webstudio/absent.css')}`)).status, 404);
 
     const page = await (await fetch(`${base}${appFrameURL('selection-outline', 'index.html')}`)).text();
-    const tokensAt = page.indexOf('<style data-stacki-tokens>');
+    const tokensAt = page.indexOf('<style data-webstudio-tokens>');
     assert.ok(tokensAt > page.indexOf('<meta charset="utf-8" />'), 'after the charset');
     assert.ok(tokensAt < page.indexOf('</head>'), 'before the head closes');
-    assert.match(page, /<link rel="stylesheet" href="__stacki\/ui\.css" \/>/, 'the example app links the kit');
+    assert.match(page, /<link rel="stylesheet" href="__webstudio\/ui\.css" \/>/, 'the example app links the kit');
   } finally {
     server.close();
   }
 });
 
-test('an upload with its own __stacki/ folder is refused', async () => {
+test('an upload with its own __webstudio/ folder is refused', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-app-kit-refused-'));
   delete process.env['STUDIO_CONTAINER_TOKEN'];
   const { server, base } = await serve(root);
   try {
-    const files = [...(await fixtureFiles()), { path: '__stacki/ui.css', bytes: new TextEncoder().encode('body{}') }];
+    const files = [...(await fixtureFiles()), { path: '__webstudio/ui.css', bytes: new TextEncoder().encode('body{}') }];
     const answer = await json(await fetch(`${base}/studio/api/apps/upload?name=x.zip`, { method: 'POST', body: Buffer.from(writeStoredZip(files)) }));
     assert.equal(answer.ok, false);
-    assert.match(answer.message ?? '', /__stacki\/ is served by Stacki/);
+    assert.match(answer.message ?? '', /__webstudio\/ is served by Webstudio/);
   } finally {
     server.close();
   }

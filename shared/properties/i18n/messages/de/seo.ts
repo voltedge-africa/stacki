@@ -37,7 +37,7 @@ export const messages = {
     'Eine Integration in dieser Datei erstellt robots.txt aus ihren Optionen, deshalb wird sie schreibgeschützt angezeigt. Öffne den Code, um sie zu ändern.',
   'seo.file.readOnly.other': 'Code erstellt diese robots.txt, deshalb wird sie schreibgeschützt angezeigt. Öffne den Code, um sie zu ändern.',
   'seo.file.readOnly.route':
-    'Dieser Code erstellt robots.txt auf eine Weise, die Stacki nicht sicher ändern kann, deshalb wird sie schreibgeschützt angezeigt. Öffne den Code, um sie zu ändern.',
+    'Dieser Code erstellt robots.txt auf eine Weise, die Webstudio nicht sicher ändern kann, deshalb wird sie schreibgeschützt angezeigt. Öffne den Code, um sie zu ändern.',
   'seo.file.writes': 'Änderungen werden in diese Datei geschrieben.',
   'seo.generated.approximate': 'Ungefähr',
   'seo.generated.approximateHelp': 'Die Vorschau kann abweichen: Eigener Code ändert das.',
@@ -246,7 +246,7 @@ export const messages = {
   'seo.sitemap.block.code':
     'Der eigene Code deiner Website entscheidet, welche Seiten gelistet werden, daher lässt sich das hier nicht ändern. Öffne ihn als Code, um es zu ändern.',
   'seo.sitemap.block.entryUnwritable':
-    '{name} in {file} schreibt diese Seite auf eine Weise, die Stacki unangetastet lässt. Öffne {file}, um sie zu entfernen.',
+    '{name} in {file} schreibt diese Seite auf eine Weise, die Webstudio unangetastet lässt. Öffne {file}, um sie zu entfernen.',
   'seo.sitemap.block.groupRoot':
     'Diese Seiten liegen ganz oben in der Website, daher würde das gemeinsame Ausblenden jede Seite ausblenden. Blende sie einzeln aus.',
   'seo.sitemap.block.groupShared':

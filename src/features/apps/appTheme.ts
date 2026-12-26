@@ -1,4 +1,4 @@
-// The editor's theme as apps hear it: `stacki.ui.theme()` answers it and
+// The editor's theme as apps hear it: `webstudio.ui.theme()` answers it and
 // `theme.change` carries each change (docs/apps.md, "Look and feel"). The theme
 // is the editor root's `data-theme`, read through the kit's own parser, so it is
 // always one the UI kit has tokens for (shared/properties/appUiKit.ts); with no

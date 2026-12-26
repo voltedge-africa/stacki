@@ -240,7 +240,7 @@ test('each bad new payload is refused before main acts', () => {
     ['fork with a bad id', () => parseIpcPayload('ai:chatFork', { projectPath, chat: 'c1' })],
     ['move to a chat id as section', () => parseIpcPayload('ai:chatMove', { projectPath, chat, section: chat })],
     ['move before a section id', () => parseIpcPayload('ai:chatMove', { projectPath, chat, before: firstSection })],
-    ['null section', () => parseIpcPayload('ai:chatMove', { projectPath, chat, section: null })], // eslint-disable-line stacki/no-null -- the payload must refuse a null section
+    ['null section', () => parseIpcPayload('ai:chatMove', { projectPath, chat, section: null })], // eslint-disable-line webstudio/no-null -- the payload must refuse a null section
 
     ['empty section name', () => parseIpcPayload('ai:sections', { projectPath, action: { kind: 'create', name: '   ' } })],
     [
@@ -282,7 +282,7 @@ test('the new replies parse and their bad shapes are refused', () => {
   assert.throws(() => parseAiResult({ ok: false, error: { code: 'nope', message: 'm' } }, parseCompactStarted));
 });
 
-// Opening a session started outside Stacki: the listing and the import take an agent and an opaque, bounded session id,
+// Opening a session started outside Webstudio: the listing and the import take an agent and an opaque, bounded session id,
 // and the page that comes back is held to the same bounds main's own parser holds.
 test('earlier sessions: listing and importing take bounded ids, and the page reply is bounded', () => {
   assert.deepEqual(parseIpcPayload('ai:externalSessions', { projectPath, agent: 'claude' }), { projectPath, agent: 'claude' });

@@ -1,5 +1,5 @@
 // The lint audits' state, outside React so the panel, Settings and the runner read one value (as auditStore.ts does for
-// Stacki's own checks): the project's tools as main last reported them (setup, audits, recommended) and each tool's
+// Webstudio's own checks): the project's tools as main last reported them (setup, audits, recommended) and each tool's
 // newest run. The runner (useLintAuditRunner.ts) and the change flows (lintChanges.ts) are its writers.
 import { assert } from '../../../../shared/core/assert';
 import {
@@ -79,7 +79,7 @@ export function claimFirstLighthouseRun(projectPath: string): boolean {
 }
 
 /**
- * A newer status from main (a change made in Stacki, its Undo, or a config edited on disk). Findings of a rule that was
+ * A newer status from main (a change made in Webstudio, its Undo, or a config edited on disk). Findings of a rule that was
  * on and now is off or gone leave at once, before the tool runs again: Lighthouse CI does not rerun by itself, and a
  * whole-project lint can take a while. Only rules that changed are dropped; a finding no audit lists (a file the tool
  * could not read) stays until the next run.

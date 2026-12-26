@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Zbuduj aplikację',
   'palette.apps.action.connect': 'Wczytaj aplikację z GitHub',
   'palette.apps.by': 'autor: {login}',
-  'palette.apps.empty.note': 'Aplikacje dodają do Stacki narzędzia: audyty, mapy cieplne, pomocniki treści i nie tylko.',
+  'palette.apps.empty.note': 'Aplikacje dodają do Webstudio narzędzia: audyty, mapy cieplne, pomocniki treści i nie tylko.',
   'palette.apps.empty.title': 'Brak aplikacji',
   'palette.apps.loading': 'Wczytywanie aplikacji…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -75,7 +75,7 @@ export const messages = {
   'palette.manage.labelDelete': 'Usuń {name}',
   'palette.manage.labelDuplicate': 'Duplikuj {name}',
   'palette.manage.undoMetadataKept': 'Przywrócono pliki. Ustawienia projektu zmieniły się od tego czasu, więc ich wpisy pozostawiono bez zmian.',
-  'palette.remove.blocked': 'Te miejsca używają go w sposób, którego Stacki nie może przepisać. Najpierw je zmień; nic nie zostało usunięte.',
+  'palette.remove.blocked': 'Te miejsca używają go w sposób, którego Webstudio nie może przepisać. Najpierw je zmień; nic nie zostało usunięte.',
   'palette.remove.blockedTitle': '{name} nie może jeszcze zostać usunięty',
   'palette.remove.files': {
     one: '{name} trafia do Kosza.',

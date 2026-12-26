@@ -1,4 +1,4 @@
-// The settings of a host Stacki has no integration for. Only "How it deploys" shows at first; choosing a script or
+// The settings of a host Webstudio has no integration for. Only "How it deploys" shows at first; choosing a script or
 // a link reveals that one field, and the host's name and address stay behind their disclosure.
 import { CUSTOM_DEPLOYS, type CustomDeploy, type CustomHosting, type PublishConfig } from '../../../shared/properties/publishConfig';
 import Dropdown from '../../ui/Dropdown';

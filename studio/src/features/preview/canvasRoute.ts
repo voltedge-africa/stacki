@@ -1,4 +1,4 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 // The project route a canvas navigation landed on. A dev server serves pages at
 // the site root, but the static demo serves them under the bake base

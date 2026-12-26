@@ -1,7 +1,7 @@
 // The official app marketplace and the auto-update switch, from the renderer.
 // Desktop asks the main process, which fetches the index and downloads approved
 // versions (electron/handlers/appsHandlers.ts, electron/project/appMarketplace.ts);
-// Stacki Studio replaces this module with its HTTP client
+// Webstudio Studio replaces this module with its HTTP client
 // (studio/scripts/shared-source.json, studio/src/features/apps/marketplaceClient.ts).
 // Every reply is parsed before a component sees it.
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
@@ -47,7 +47,7 @@ export async function loadAppRepositoryPlace(projectPath: string, id: string): P
   return parseAppsResult(await window.avb.appRepositoryVisibility(input), parseAppRepositoryPlaceReply);
 }
 
-/** This Stacki's version, so a marketplace row can say an app needs a newer one; `unknown` when main cannot say. */
-export async function readStackiVersion(): Promise<string> {
+/** This Webstudio's version, so a marketplace row can say an app needs a newer one; `unknown` when main cannot say. */
+export async function readWebstudioVersion(): Promise<string> {
   return readHostVersion();
 }

@@ -9,7 +9,7 @@ import test from 'node:test';
 import { checkComponentImports, checkComponentInsert, importSpecifiers } from '../src/features/roles/componentAccess';
 import { assertComponentInsertAllowed, assertDocumentChangeAllowed } from '../src/features/roles/documentAccess';
 import { RoleRefusal } from '../src/features/roles/serverAccess';
-import { can, parseProjectRoles, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { can, parseProjectRoles, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 import type { TreeAction } from '../src/features/source/source';
 
 const roles = parseProjectRoles({

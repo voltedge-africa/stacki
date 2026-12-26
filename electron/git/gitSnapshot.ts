@@ -51,7 +51,7 @@ async function commit(
     readonly paths?: readonly unknown[];
   },
 ): Promise<{ ok: true; files: number | undefined }> {
-  const subject = message?.trim() || 'Update from Stacki';
+  const subject = message?.trim() || 'Update from Webstudio';
   assert(subject.length > 0, 'commit: the subject is never empty');
   if (subject.includes('\0')) {
     throw new ReferencedError('git.error.messageTooLong');
@@ -98,7 +98,7 @@ async function withMessage<Value>(message: string, work: (flags: readonly string
   if (message.length <= MAIN_LIMITS.commitMessageArgumentCharsMax) {
     return work(['-m', message]);
   }
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-message-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'webstudio-message-'));
   const file = path.join(directory, 'message');
   try {
     await fs.writeFile(file, message, 'utf8');
@@ -120,7 +120,7 @@ async function withPathspec<Value>(
   if (paths.length <= MAIN_LIMITS.pathspecArgumentsMax) {
     return work({ add: ['--', ...paths], commit: ['--', ...paths] });
   }
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'stacki-pathspec-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'webstudio-pathspec-'));
   const file = path.join(directory, 'paths');
   try {
     await fs.writeFile(file, paths.join('\0'), 'utf8');

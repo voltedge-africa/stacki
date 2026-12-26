@@ -3,16 +3,16 @@
 // through its main process; the hosted Worker has no such channel and no MCP endpoint, so those views state that
 // and point at Desktop instead of drawing controls that cannot work. Robots.txt and Sitemap work here too. Desktop's Instructions view is not ported,
 // so its link is not drawn here. Nothing here reads, writes or shows a secret.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import ProjectSettingsShell from '../../../vendor/stacki/src/features/projectSettings/ProjectSettingsShell';
-import type { SettingsViewId } from '../../../vendor/stacki/src/lib/settingsSections';
-import type { MessageKey } from '../../../vendor/stacki/src/lib/i18n/localeContext';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import ProjectSettingsShell from '../../../vendor/webstudio/src/features/projectSettings/ProjectSettingsShell';
+import type { SettingsViewId } from '../../../vendor/webstudio/src/lib/settingsSections';
+import type { MessageKey } from '../../../vendor/webstudio/src/lib/i18n/localeContext';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { useStudioRole } from '../roles/useEditorRole';
 import { RolesView } from '../roles/RolesView';
-import InfoHint from '../../../vendor/stacki/src/ui/InfoHint';
-import type { SeoUndo } from '../../../vendor/stacki/src/lib/seoHost';
+import InfoHint from '../../../vendor/webstudio/src/ui/InfoHint';
+import type { SeoUndo } from '../../../vendor/webstudio/src/lib/seoHost';
 import { StudioSearchFiles } from '../seo/StudioSearchFiles';
 
 interface ViewNotice {

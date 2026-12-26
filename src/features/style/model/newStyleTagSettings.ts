@@ -1,9 +1,9 @@
 // The project's new-style locations as the Style panel's writers read them.
 //
-// The setting lives in `.stacki/styles.json` (shared/properties/newStyleLocations.ts) and is read
+// The setting lives in `.webstudio/styles.json` (shared/properties/newStyleLocations.ts) and is read
 // asynchronously; the panel's writers are synchronous, so the last value read is held here, the
 // way host.ts holds the app state. Until a read lands, and in a project that never wrote the
-// section, it is Stacki's default: a `<style is:global>` tag holding just the rules, for a page and
+// section, it is Webstudio's default: a `<style is:global>` tag holding just the rules, for a page and
 // for a component. The Settings page publishes a change here as it saves it, so the next write
 // already uses it. The project's stylesheets are held beside it, because a chosen file is honoured
 // only while it exists (newStyleLocations.ts effectiveLocation).

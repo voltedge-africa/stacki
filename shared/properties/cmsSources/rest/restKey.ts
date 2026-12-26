@@ -1,6 +1,6 @@
 // How a REST source sends its API key, and the rules every name and value in it obeys. The key's value never sits
 // in a project file but `.env`, never in a descriptor, a plan, a log or an answer to the panel: the generated loader
-// reads it by its variable's name inside load() (docs/cms-sources-astro-facts.md §2), and Stacki's own fetch reads it
+// reads it by its variable's name inside load() (docs/cms-sources-astro-facts.md §2), and Webstudio's own fetch reads it
 // from `.env` in Node. These parsers are the boundary for every name a person types.
 import { assert } from '../../../core/assert';
 import { err, ok, type Result } from '../../../core/result';
@@ -29,7 +29,7 @@ const ENV_NAME_CHARS_MAX = 128;
 const PARAM_NAME = /^[A-Za-z0-9_.~-]+$/;
 // A key's value: visible ASCII and spaces. No CR, LF or NUL (header injection, a second line in `.env`), no tab.
 const KEY_VALUE = /^[\x20-\x7E]+$/;
-const ENV_PREFIX = 'STACKI_API_';
+const ENV_PREFIX = 'WEBSTUDIO_API_';
 
 /**
  * A header name a key may be sent in: an RFC 9110 token as safeFetch accepts it (`[A-Za-z][A-Za-z0-9-]*`, up to 64,
@@ -79,7 +79,7 @@ export function parseKeyValue(input: string): Result<string, KeyProblem> {
   return ok(value);
 }
 
-/** The variable a new source's key is saved as: `STACKI_API_<COLLECTION>`, with a number when that name is taken. */
+/** The variable a new source's key is saved as: `WEBSTUDIO_API_<COLLECTION>`, with a number when that name is taken. */
 export function keyEnvNameFor(collection: string, taken: ReadonlySet<string>): string {
   const stem = `${ENV_PREFIX}${collection
     .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
@@ -117,7 +117,7 @@ export function keyDescriptor(key: RestKey): { readonly headers: readonly Source
   }
 }
 
-/** The key a descriptor sends; v1 sends at most one. A descriptor Stacki did not write that way has none it knows. */
+/** The key a descriptor sends; v1 sends at most one. A descriptor Webstudio did not write that way has none it knows. */
 export function keyOfDescriptor(config: { readonly headers: readonly SourceHeaderSecret[]; readonly params: readonly SourceParamSecret[] }): RestKey {
   const [header] = config.headers;
   const [param] = config.params;

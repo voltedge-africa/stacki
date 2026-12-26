@@ -16,7 +16,7 @@ import { assertEditorRequest } from '../src/features/roles/editorRoutes';
 import { publishRoute } from '../src/features/publishing/publishRoutes';
 import { customRoute } from '../src/features/publishing/customRoutes';
 import { Publisher } from '../src/features/publishing/publish';
-import { can, parseProjectRoles, publishAction, roleViewOf, type EditorPart, type RoleView } from '../vendor/stacki/shared/properties/projectRoles';
+import { can, parseProjectRoles, publishAction, roleViewOf, type EditorPart, type RoleView } from '../vendor/webstudio/shared/properties/projectRoles';
 
 function role(access: readonly string[], off: readonly EditorPart[] = []): RoleView {
   const roles = parseProjectRoles({
@@ -62,7 +62,7 @@ test('only a role that may publish can publish or change publish settings', () =
 });
 
 test('the publish settings files take the same permission over the collaboration socket', () => {
-  for (const file of ['.stacki/publish.json', '.stacki/publish-destinations.json']) {
+  for (const file of ['.webstudio/publish.json', '.webstudio/publish-destinations.json']) {
     for (const view of [WITHOUT_PUBLISH, READ_ONLY]) {
       assert.throws(() => assertDocumentChangeAllowed(view, file, '{}', '{"version":1}'), RoleRefusal, file);
     }

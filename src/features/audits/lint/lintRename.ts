@@ -1,5 +1,5 @@
 // Renaming a lint audit (docs/lint-audits.md, "Renaming an audit"). Unlike every other change it shows no dry run: it
-// writes only Stacki's own `.stacki/audit-names.json`, never the tool's config, so the new name is drawn at once, written
+// writes only Webstudio's own `.webstudio/audit-names.json`, never the tool's config, so the new name is drawn at once, written
 // behind it, and offered back with Undo. A write that fails puts the old name back and says why in a toast.
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import type { LintAudit, LintOperation } from '../../../../shared/properties/lintAudits/lintAuditsTypes';

@@ -9,7 +9,7 @@
 // (src/lib/readStore.ts). Each cache keeps its most recently written entries,
 // up to a stated bound.
 //
-// Stacki works offline; a connected CMS is the one part that needs the
+// Webstudio works offline; a connected CMS is the one part that needs the
 // network. While the system says it is offline no request is made at all: a
 // view keeps what it has, or says it is offline, and refreshes when the
 // connection returns (useRemote in remoteCmsShared.tsx).

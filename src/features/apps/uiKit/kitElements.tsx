@@ -1,28 +1,28 @@
-// The app UI kit's elements: Stacki's own React components, compiled into
-// `__stacki/ui.js` by scripts/build/appUiKit.mts and served to apps
+// The app UI kit's elements: Webstudio's own React components, compiled into
+// `__webstudio/ui.js` by scripts/build/appUiKit.mts and served to apps
 // (shared/properties/appUiKit.ts). Each custom element renders the editor's
 // component, not a copy of it, so a change to Dropdown.tsx, Switch.tsx,
 // SegmentedTabs.tsx, SearchField.tsx, ResetLabel.tsx or Tooltip.tsx, or to the
 // CSS they import, reaches apps on the next build.
 //
-// Elements render into their light DOM (a `.stacki-ui` span), not a shadow root,
-// and the editor's popups portal to a `.stacki-ui` layer at the end of the body
+// Elements render into their light DOM (a `.webstudio-ui` span), not a shadow root,
+// and the editor's popups portal to a `.webstudio-ui` layer at the end of the body
 // (src/ui/popupLayer.ts): the kit's stylesheet, the editor's own sheets inside
-// `@scope (.stacki-ui)`, styles both as the editor's styles them. Each element reflects its state to an
+// `@scope (.webstudio-ui)`, styles both as the editor's styles them. Each element reflects its state to an
 // attribute (`value`, `checked`) and fires `change` (or `reset`) when the person
 // changes it; `input` events from fields bubble as they would from any input.
 //
 // What the author writes inside an element (a dropdown's options, the tabs, a
 // button's text) is data, kept apart from the mount React renders into. It is
 // read when the element connects and again whenever it changes, never once: a
-// plain `<script src="__stacki/ui.js">` in `<head>` defines the elements before
+// plain `<script src="__webstudio/ui.js">` in `<head>` defines the elements before
 // the parser has written their content, so content that arrives later is heard,
 // and an author who refills an element (`replaceChildren`, `textContent`) gets
 // the mount put back. The observer that hears it renders at most once per
 // batch of changes and drops the records its own moves made.
 //
 // The entry also follows the editor's theme: `data-theme` on the app's root,
-// from `stacki.ui.theme()` and each `theme.change`.
+// from `webstudio.ui.theme()` and each `theme.change`.
 import { createRoot, type Root } from 'react-dom/client';
 import type { ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
@@ -79,7 +79,7 @@ const CONFIRM_TEXT_CHARS_MAX = 2000;
 const CONFIRM_LABEL_DEFAULT = 'Continue';
 const CANCEL_LABEL_DEFAULT = 'Cancel';
 /** The class of the hidden span that holds a button's or reset label's own text. */
-const CONTENT_CLASS = 'stacki-kit-content';
+const CONTENT_CLASS = 'webstudio-kit-content';
 
 /**
  * The editor's icons an element can show by name (`icon="trash"`): a button's
@@ -167,7 +167,7 @@ abstract class KitElement extends HTMLElement {
     ensurePopupLayer();
     if (this.mount === undefined) {
       const mount = document.createElement('span');
-      mount.className = 'stacki-ui stacki-kit-mount';
+      mount.className = 'webstudio-ui webstudio-kit-mount';
       this.mount = mount;
       this.root = createRoot(mount);
       this.mounted(mount);
@@ -290,7 +290,7 @@ abstract class KitTextElement extends KitElement {
 }
 
 /**
- * `<stacki-dropdown value placeholder label searchable>` around `<option>`s and
+ * `<webstudio-dropdown value placeholder label searchable>` around `<option>`s and
  * `<optgroup>`s, or with its `options` property set: Dropdown.tsx. The options
  * are the element's children, never its rendered menu, so `replaceChildren`
  * with new options refills it. An option's `icon` (`<option icon>` or the
@@ -301,7 +301,7 @@ abstract class KitTextElement extends KitElement {
  * `detail: { value: undefined }` when the pointer leaves the rows or the menu
  * closes (Dropdown.tsx `onHighlight`).
  */
-class StackiDropdown extends KitElement {
+class WebstudioDropdown extends KitElement {
   private data: readonly KitOption[] | undefined;
   get value(): string {
     return this.getAttribute('value') ?? '';
@@ -357,12 +357,12 @@ class StackiDropdown extends KitElement {
   }
 }
 
-/** `<stacki-switch checked disabled label label-hidden>`: Switch.tsx, with its label beside it as the editor's switch rows draw it. */
-class StackiSwitch extends KitElement {
+/** `<webstudio-switch checked disabled label label-hidden>`: Switch.tsx, with its label beside it as the editor's switch rows draw it. */
+class WebstudioSwitch extends KitElement {
   get checked(): boolean {
     return this.hasAttribute('checked');
   }
-  // eslint-disable-next-line stacki/no-boolean-parameter -- A custom element's `checked` setter mirrors the platform's `HTMLInputElement.checked`.
+  // eslint-disable-next-line webstudio/no-boolean-parameter -- A custom element's `checked` setter mirrors the platform's `HTMLInputElement.checked`.
   set checked(value: boolean) {
     this.toggleAttribute('checked', Boolean(value));
   }
@@ -386,11 +386,11 @@ class StackiSwitch extends KitElement {
 }
 
 /**
- * `<stacki-tabs value label fill>` around `<button value>` tabs: SegmentedTabs.tsx,
+ * `<webstudio-tabs value label fill>` around `<button value>` tabs: SegmentedTabs.tsx,
  * the sliding pill. Each tab is as wide as its label; `fill` stretches the row to
  * its container in equal shares, for a two-way switch across a panel.
  */
-class StackiTabs extends KitElement {
+class WebstudioTabs extends KitElement {
   get value(): string {
     return this.getAttribute('value') ?? '';
   }
@@ -423,12 +423,12 @@ class StackiTabs extends KitElement {
 }
 
 /**
- * `<stacki-search value label placeholder>`: SearchField.tsx. Every change of its
+ * `<webstudio-search value label placeholder>`: SearchField.tsx. Every change of its
  * value (typing, the field's clear button, Escape) fires `input` and then
  * `change` from the element, once each; the field's own events stop at the mount
  * so none is heard twice.
  */
-class StackiSearch extends KitElement {
+class WebstudioSearch extends KitElement {
   get value(): string {
     return this.getAttribute('value') ?? '';
   }
@@ -461,8 +461,8 @@ class StackiSearch extends KitElement {
   }
 }
 
-/** `<stacki-input value placeholder type label>` and `<stacki-textarea>`: the editor's fields (controls.css). */
-class StackiInput extends KitElement {
+/** `<webstudio-input value placeholder type label>` and `<webstudio-textarea>`: the editor's fields (controls.css). */
+class WebstudioInput extends KitElement {
   get value(): string {
     return this.field()?.value ?? this.getAttribute('value') ?? '';
   }
@@ -488,7 +488,7 @@ class StackiInput extends KitElement {
     );
   }
 }
-class StackiTextarea extends StackiInput {
+class WebstudioTextarea extends WebstudioInput {
   protected override view(): ReactNode {
     return (
       <textarea
@@ -503,17 +503,17 @@ class StackiTextarea extends StackiInput {
 }
 
 /**
- * `<stacki-button variant="primary|ghost|danger" icon aria-label>Label</stacki-button>`: the editor's
+ * `<webstudio-button variant="primary|ghost|danger" icon aria-label>Label</webstudio-button>`: the editor's
  * buttons (controls.css). With an `icon` and no text it is an icon button, and its
  * accessible name is `aria-label`, else `label`; with text, `aria-label` overrides
  * the name the text gives.
  */
-class StackiButton extends KitTextElement {
+class WebstudioButton extends KitTextElement {
   /** A toggle button's state: `pressed` present and not `"false"`. */
   get pressed(): boolean {
     return this.hasAttribute('pressed') && this.getAttribute('pressed') !== 'false';
   }
-  // eslint-disable-next-line stacki/no-boolean-parameter -- A toggle's `pressed` setter mirrors the platform's `aria-pressed` state, as `checked` does.
+  // eslint-disable-next-line webstudio/no-boolean-parameter -- A toggle's `pressed` setter mirrors the platform's `aria-pressed` state, as `checked` does.
   set pressed(value: boolean) {
     this.setAttribute('pressed', value ? '' : 'false');
   }
@@ -523,7 +523,7 @@ class StackiButton extends KitTextElement {
     const ownText = this.ownText();
     const iconOnly = icon !== undefined && ownText === '';
     const name = this.attribute('aria-label') ?? (iconOnly ? this.attribute('label') : undefined);
-    const classes = [variant, iconOnly ? 'stacki-kit-icon-button' : undefined].filter((part) => part !== undefined).join(' ');
+    const classes = [variant, iconOnly ? 'webstudio-kit-icon-button' : undefined].filter((part) => part !== undefined).join(' ');
     // A toggle button (`pressed`): its state in aria-pressed, flipped by a click, which fires `change`.
     const toggle = this.hasAttribute('pressed');
     return (
@@ -551,13 +551,13 @@ class StackiButton extends KitTextElement {
 }
 
 /**
- * `<stacki-menu label icon>` around `<button value icon checked disabled danger>`
+ * `<webstudio-menu label icon>` around `<button value icon checked disabled danger>`
  * rows: a ⋯ button that opens the editor's menu (KitMenu.tsx). Choosing a row
  * fires `select` with `detail: { value }`. A row with `checked` (or
  * `checked="false"`) is a check row and shows its check at the end; a row
  * without it is an action.
  */
-class StackiMenu extends KitElement {
+class WebstudioMenu extends KitElement {
   private data: readonly KitMenuEntry[] | undefined;
   /** The rows shown: the ones set here, else the child `<button>`s, `<hr>`s and `<header>`s. */
   get items(): readonly KitMenuEntry[] {
@@ -605,17 +605,17 @@ class StackiMenu extends KitElement {
 }
 
 /**
- * `<stacki-popover label icon open disabled>` around the app's own markup: a
+ * `<webstudio-popover label icon open disabled>` around the app's own markup: a
  * button that opens that markup in the editor's popover beside it
  * (KitPopover.tsx). `open` reflects the state; every open and close fires
  * `toggle` with `detail: { open }`.
  */
-class StackiPopover extends KitElement {
+class WebstudioPopover extends KitElement {
   private panelBody: HTMLElement | undefined;
   get open(): boolean {
     return this.hasAttribute('open');
   }
-  // eslint-disable-next-line stacki/no-boolean-parameter -- Mirrors the platform's `HTMLDetailsElement.open`.
+  // eslint-disable-next-line webstudio/no-boolean-parameter -- Mirrors the platform's `HTMLDetailsElement.open`.
   set open(value: boolean) {
     this.toggleAttribute('open', Boolean(value));
   }
@@ -661,7 +661,7 @@ class StackiPopover extends KitElement {
   private bodyNode(): HTMLElement {
     if (this.panelBody === undefined) {
       const body = document.createElement('div');
-      body.className = 'stacki-kit-popover-body';
+      body.className = 'webstudio-kit-popover-body';
       this.panelBody = body;
       this.restore(body);
     }
@@ -670,16 +670,16 @@ class StackiPopover extends KitElement {
 }
 
 /**
- * `<stacki-confirm title message confirm-label cancel-label tone>`: a question
+ * `<webstudio-confirm title message confirm-label cancel-label tone>`: a question
  * asked inside the app (KitConfirm.tsx), never through the browser's
  * `confirm()`. The element draws nothing until `ask()` opens it; `ask({ anchor })`
  * opens it as a popover beside that control, else centred in the app's frame.
  * The answer is the promise's value, `true` for the confirm button and `false`
  * for Cancel, Escape or a click outside, and `close` fires with
  * `detail: { confirmed }`. The message is the `message` attribute, else the
- * element's text. `stackiConfirm(options)` asks without markup.
+ * element's text. `webstudioConfirm(options)` asks without markup.
  */
-class StackiConfirm extends KitTextElement {
+class WebstudioConfirm extends KitTextElement {
   private asking: { readonly answer: Promise<boolean>; readonly anchor: HTMLElement | undefined; readonly resolve: (confirmed: boolean) => void } | undefined;
   /** Whether a question is open. */
   get open(): boolean {
@@ -692,7 +692,7 @@ class StackiConfirm extends KitTextElement {
       return this.asking.answer;
     }
     if (!this.isConnected) {
-      return Promise.reject(new Error('stacki-confirm: add the element to the document before asking'));
+      return Promise.reject(new Error('webstudio-confirm: add the element to the document before asking'));
     }
     let resolve: ((confirmed: boolean) => void) | undefined;
     const answer = new Promise<boolean>((settle) => {
@@ -742,15 +742,15 @@ class StackiConfirm extends KitTextElement {
   }
 }
 
-/** `<stacki-reset-label active>Opacity</stacki-reset-label>`: ResetLabel.tsx, the blue label whose click offers Reset. */
-class StackiResetLabel extends KitTextElement {
+/** `<webstudio-reset-label active>Opacity</webstudio-reset-label>`: ResetLabel.tsx, the blue label whose click offers Reset. */
+class WebstudioResetLabel extends KitTextElement {
   protected view(): ReactNode {
     return <ResetLabel label={this.text()} active={this.hasAttribute('active')} onReset={() => this.changed('reset')} />;
   }
 }
 
 /**
- * `<stacki-tooltip text="…">`: Tooltip.tsx, the text with its full version on hover.
+ * `<webstudio-tooltip text="…">`: Tooltip.tsx, the text with its full version on hover.
  *
  * Tooltip.tsx closes on mouseleave alone, which an app's re-rendered list never
  * sends: the row is removed under the pointer and the popup stays. So the kit
@@ -760,7 +760,7 @@ class StackiResetLabel extends KitTextElement {
  * window blur or tab switch (dismissOpenTooltip). One kit tooltip is open at a
  * time: hovering another closes the first.
  */
-class StackiTooltip extends KitElement {
+class WebstudioTooltip extends KitElement {
   /** Bumped to close the tooltip: a new key remounts it idle. Bounded by Number.MAX_SAFE_INTEGER, far past any session's closes. */
   private generation = 0;
   override connectedCallback(): void {
@@ -812,7 +812,7 @@ class StackiTooltip extends KitElement {
 }
 
 /** The kit tooltip whose popup may be showing; at most one. */
-const tooltipShown: { current: StackiTooltip | undefined } = { current: undefined };
+const tooltipShown: { current: WebstudioTooltip | undefined } = { current: undefined };
 let tooltipDismissalHeard = false;
 
 /** Closes the open kit tooltip, if any: a press, scroll, Escape or leaving the window ends a hover. */
@@ -851,10 +851,10 @@ function listenForTooltipDismissal(): void {
  */
 function parseKitOptions(input: unknown): readonly KitOption[] {
   if (!Array.isArray(input)) {
-    throw new TypeError('stacki-dropdown options: expected an array');
+    throw new TypeError('webstudio-dropdown options: expected an array');
   }
   if (input.length > OPTIONS_MAX) {
-    throw new RangeError(`stacki-dropdown options: at most ${OPTIONS_MAX}`);
+    throw new RangeError(`webstudio-dropdown options: at most ${OPTIONS_MAX}`);
   }
   const options = input.map((entry: unknown, index): KitOption => {
     if (typeof entry === 'string') {
@@ -862,7 +862,7 @@ function parseKitOptions(input: unknown): readonly KitOption[] {
       return { value, label: value, disabled: false, group: undefined, icon: undefined };
     }
     if (typeof entry !== 'object' || entry === null) {
-      throw new TypeError(`stacki-dropdown options[${index}]: expected a string or an object`);
+      throw new TypeError(`webstudio-dropdown options[${index}]: expected a string or an object`);
     }
     const fields = new Map<string, unknown>(Object.entries(entry));
     const value = optionText(fields.get('value'), `options[${index}].value`);
@@ -871,7 +871,7 @@ function parseKitOptions(input: unknown): readonly KitOption[] {
     const group = fields.get('group');
     const icon = fields.get('icon');
     if (disabled !== undefined && typeof disabled !== 'boolean') {
-      throw new TypeError(`stacki-dropdown options[${index}].disabled: expected a boolean`);
+      throw new TypeError(`webstudio-dropdown options[${index}].disabled: expected a boolean`);
     }
     return {
       value,
@@ -893,14 +893,14 @@ function parseKitOptions(input: unknown): readonly KitOption[] {
  */
 function parseKitMenuEntries(input: unknown): readonly KitMenuEntry[] {
   if (!Array.isArray(input)) {
-    throw new TypeError('stacki-menu items: expected an array');
+    throw new TypeError('webstudio-menu items: expected an array');
   }
   if (input.length > KIT_MENU_ITEMS_MAX) {
-    throw new RangeError(`stacki-menu items: at most ${KIT_MENU_ITEMS_MAX}`);
+    throw new RangeError(`webstudio-menu items: at most ${KIT_MENU_ITEMS_MAX}`);
   }
   const entries = input.map((entry: unknown, index): KitMenuEntry => {
     if (typeof entry !== 'object' || entry === null) {
-      throw new TypeError(`stacki-menu items[${index}]: expected an object`);
+      throw new TypeError(`webstudio-menu items[${index}]: expected an object`);
     }
     const fields = new Map<string, unknown>(Object.entries(entry));
     const kind = fields.get('kind');
@@ -912,12 +912,12 @@ function parseKitMenuEntries(input: unknown): readonly KitMenuEntry[] {
       return { kind: 'heading', label: menuText(fields.get('label'), `${where}.label`) };
     }
     if (kind !== undefined && kind !== 'item') {
-      throw new TypeError(`stacki-menu ${where}.kind: expected 'item', 'separator' or 'heading'`);
+      throw new TypeError(`webstudio-menu ${where}.kind: expected 'item', 'separator' or 'heading'`);
     }
     const flag = (name: string): boolean => {
       const value = fields.get(name);
       if (value !== undefined && typeof value !== 'boolean') {
-        throw new TypeError(`stacki-menu ${where}.${name}: expected a boolean`);
+        throw new TypeError(`webstudio-menu ${where}.${name}: expected a boolean`);
       }
       return value === true;
     };
@@ -941,20 +941,20 @@ function parseKitMenuEntries(input: unknown): readonly KitMenuEntry[] {
 
 function menuText(input: unknown, what: string): string {
   if (typeof input !== 'string') {
-    throw new TypeError(`stacki-menu ${what}: expected a string`);
+    throw new TypeError(`webstudio-menu ${what}: expected a string`);
   }
   if (input.length > OPTION_TEXT_CHARS_MAX) {
-    throw new RangeError(`stacki-menu ${what}: at most ${OPTION_TEXT_CHARS_MAX} characters`);
+    throw new RangeError(`webstudio-menu ${what}: at most ${OPTION_TEXT_CHARS_MAX} characters`);
   }
   return input;
 }
 
 function optionIconText(input: unknown, what: string): string {
   if (typeof input !== 'string') {
-    throw new TypeError(`stacki-dropdown ${what}: expected a string`);
+    throw new TypeError(`webstudio-dropdown ${what}: expected a string`);
   }
   if (input.length > OPTION_ICON_CHARS_MAX) {
-    throw new RangeError(`stacki-dropdown ${what}: at most ${OPTION_ICON_CHARS_MAX} characters`);
+    throw new RangeError(`webstudio-dropdown ${what}: at most ${OPTION_ICON_CHARS_MAX} characters`);
   }
   return input;
 }
@@ -969,10 +969,10 @@ function childIcon(input: string | undefined): string | undefined {
 
 function optionText(input: unknown, what: string): string {
   if (typeof input !== 'string') {
-    throw new TypeError(`stacki-dropdown ${what}: expected a string`);
+    throw new TypeError(`webstudio-dropdown ${what}: expected a string`);
   }
   if (input.length > OPTION_TEXT_CHARS_MAX) {
-    throw new RangeError(`stacki-dropdown ${what}: at most ${OPTION_TEXT_CHARS_MAX} characters`);
+    throw new RangeError(`webstudio-dropdown ${what}: at most ${OPTION_TEXT_CHARS_MAX} characters`);
   }
   return input;
 }
@@ -986,14 +986,14 @@ function parseConfirmAnchor(input: unknown): HTMLElement | undefined {
     return undefined;
   }
   if (typeof input !== 'object') {
-    throw new TypeError('stacki-confirm ask: expected { anchor } or nothing');
+    throw new TypeError('webstudio-confirm ask: expected { anchor } or nothing');
   }
   const anchor: unknown = Reflect.get(input, 'anchor');
   if (anchor === undefined || anchor === null) {
     return undefined;
   }
   if (!(anchor instanceof HTMLElement)) {
-    throw new TypeError('stacki-confirm anchor: expected an element');
+    throw new TypeError('webstudio-confirm anchor: expected an element');
   }
   return focusableIn(anchor);
 }
@@ -1009,7 +1009,7 @@ function focusableIn(anchor: HTMLElement): HTMLElement {
 }
 
 /**
- * `stackiConfirm(options)`'s input: `{ title?, message?, confirmLabel?,
+ * `webstudioConfirm(options)`'s input: `{ title?, message?, confirmLabel?,
  * cancelLabel?, tone?, anchor? }`, each text a string within
  * CONFIRM_TEXT_CHARS_MAX and `tone` 'default' or 'danger'. Anything else throws.
  */
@@ -1018,7 +1018,7 @@ function parseConfirmOptions(input: unknown): {
   readonly anchor: HTMLElement | undefined;
 } {
   if (typeof input !== 'object' || input === null) {
-    throw new TypeError('stackiConfirm: expected an options object');
+    throw new TypeError('webstudioConfirm: expected an options object');
   }
   const fields = new Map<string, unknown>(Object.entries(input));
   const attributes: Array<readonly [string, string]> = [];
@@ -1033,7 +1033,7 @@ function parseConfirmOptions(input: unknown): {
     const value = fields.get(option);
     if (value !== undefined) {
       if (typeof value !== 'string') {
-        throw new TypeError(`stackiConfirm ${option}: expected a string`);
+        throw new TypeError(`webstudioConfirm ${option}: expected a string`);
       }
       attributes.push([attribute, confirmText(value, option)]);
     }
@@ -1048,7 +1048,7 @@ function parseConfirmOptions(input: unknown): {
 
 function confirmText(input: string, what: string): string {
   if (input.length > CONFIRM_TEXT_CHARS_MAX) {
-    throw new RangeError(`stacki-confirm ${what}: at most ${CONFIRM_TEXT_CHARS_MAX} characters`);
+    throw new RangeError(`webstudio-confirm ${what}: at most ${CONFIRM_TEXT_CHARS_MAX} characters`);
   }
   return input;
 }
@@ -1064,20 +1064,20 @@ function confirmTone(input: string | undefined): KitConfirmTone {
   }
   const tone = KIT_CONFIRM_TONES.find((candidate) => candidate === input);
   if (tone === undefined) {
-    throw new TypeError(`stacki-confirm tone: expected ${KIT_CONFIRM_TONES.join(' or ')}`);
+    throw new TypeError(`webstudio-confirm tone: expected ${KIT_CONFIRM_TONES.join(' or ')}`);
   }
   return tone;
 }
 
 /**
- * `stackiConfirm({ title, message, confirmLabel, cancelLabel, tone, anchor })`:
- * asks once, through a `<stacki-confirm>` added for the question and removed
+ * `webstudioConfirm({ title, message, confirmLabel, cancelLabel, tone, anchor })`:
+ * asks once, through a `<webstudio-confirm>` added for the question and removed
  * when it is answered. Resolves `true` or `false`.
  */
-function stackiConfirm(options: unknown): Promise<boolean> {
+function webstudioConfirm(options: unknown): Promise<boolean> {
   const { attributes, anchor } = parseConfirmOptions(options);
-  const element = document.createElement('stacki-confirm');
-  assert(element instanceof StackiConfirm, 'stacki-confirm is defined before the helper asks');
+  const element = document.createElement('webstudio-confirm');
+  assert(element instanceof WebstudioConfirm, 'webstudio-confirm is defined before the helper asks');
   for (const [name, value] of attributes) {
     element.setAttribute(name, value);
   }
@@ -1093,24 +1093,24 @@ function ensurePopupLayer(): void {
     return;
   }
   const layer = document.createElement('div');
-  layer.className = 'stacki-ui stacki-kit-layer';
+  layer.className = 'webstudio-ui webstudio-kit-layer';
   layer.setAttribute(POPUP_LAYER_ATTRIBUTE, '');
   document.body.appendChild(layer);
 }
 
 const ELEMENTS: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
-  ['stacki-dropdown', StackiDropdown],
-  ['stacki-switch', StackiSwitch],
-  ['stacki-tabs', StackiTabs],
-  ['stacki-search', StackiSearch],
-  ['stacki-input', StackiInput],
-  ['stacki-textarea', StackiTextarea],
-  ['stacki-button', StackiButton],
-  ['stacki-menu', StackiMenu],
-  ['stacki-popover', StackiPopover],
-  ['stacki-confirm', StackiConfirm],
-  ['stacki-reset-label', StackiResetLabel],
-  ['stacki-tooltip', StackiTooltip],
+  ['webstudio-dropdown', WebstudioDropdown],
+  ['webstudio-switch', WebstudioSwitch],
+  ['webstudio-tabs', WebstudioTabs],
+  ['webstudio-search', WebstudioSearch],
+  ['webstudio-input', WebstudioInput],
+  ['webstudio-textarea', WebstudioTextarea],
+  ['webstudio-button', WebstudioButton],
+  ['webstudio-menu', WebstudioMenu],
+  ['webstudio-popover', WebstudioPopover],
+  ['webstudio-confirm', WebstudioConfirm],
+  ['webstudio-reset-label', WebstudioResetLabel],
+  ['webstudio-tooltip', WebstudioTooltip],
 ];
 
 for (const [name, element] of ELEMENTS) {
@@ -1120,9 +1120,9 @@ for (const [name, element] of ELEMENTS) {
 }
 
 // The helper, after the elements it builds on are defined. An app never needs the browser's
-// alert(), confirm() or prompt(): they block the editor's window and look like none of Stacki.
-if (Reflect.get(window, 'stackiConfirm') === undefined) {
-  Reflect.set(window, 'stackiConfirm', stackiConfirm);
+// alert(), confirm() or prompt(): they block the editor's window and look like none of Webstudio.
+if (Reflect.get(window, 'webstudioConfirm') === undefined) {
+  Reflect.set(window, 'webstudioConfirm', webstudioConfirm);
 }
 
 // The editor's theme, on the document root as data-theme (the tokens key on it).
@@ -1157,7 +1157,7 @@ function themeHost(candidate: unknown): ThemeHost | undefined {
     },
   };
 }
-const host = themeHost(Reflect.get(window, 'stacki'));
+const host = themeHost(Reflect.get(window, 'webstudio'));
 if (host !== undefined) {
   void host.ui.theme().then(applyTheme, () => undefined);
   host.on('theme.change', applyTheme);

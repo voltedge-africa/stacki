@@ -1,4 +1,4 @@
-// Stacki reports only one daily count after a project opens. No project data,
+// Webstudio reports only one daily count after a project opens. No project data,
 // installation identifier, or interaction history leaves the app.
 
 import { assert } from '../../shared/core/assert';

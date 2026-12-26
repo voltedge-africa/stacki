@@ -1,18 +1,18 @@
 // First: the preview's link listeners go on before any other module's (previewLinks.ts).
-import { isCanvasTextEditing } from '../../../vendor/stacki/electron/preload/frameTextEditing';
+import { isCanvasTextEditing } from '../../../vendor/webstudio/electron/preload/frameTextEditing';
 import './previewLinks';
 import { parentOrigin } from './parentOrigin';
-import { receiveLiveVariables } from '../../../vendor/stacki/electron/preload/frameLiveVariables';
-import { receiveLiveRules } from '../../../vendor/stacki/electron/preload/frameLiveRules';
-import { receiveAppCursor } from '../../../vendor/stacki/electron/preload/frameAppCursor';
-import { receivePointQuery, type FramePointHit } from '../../../vendor/stacki/electron/preload/framePointQuery';
-import { deepHoverAt, receiveOutlineMode } from '../../../vendor/stacki/electron/preload/frameOutlineMode';
-import { HIGHLIGHT_MESSAGE, parseCanvasHighlight } from '../../../vendor/stacki/shared/properties/deepOutline';
-import { receiveAppScroll, receiveAppWheel } from '../../../vendor/stacki/electron/preload/frameAppScroll';
-import { installPageScrollReport, receiveCanvasScrollbar } from '../../../vendor/stacki/electron/preload/frameScrollbar';
-import { rectsForPath } from '../../../vendor/stacki/electron/preload/frameMeasure';
-import { installCanvasText } from '../../../vendor/stacki/electron/preload/frameText';
-import { parseCanvasInteraction, parseCanvasSitePages, type CanvasInteraction } from '../../../vendor/stacki/shared/properties/canvasInteraction';
+import { receiveLiveVariables } from '../../../vendor/webstudio/electron/preload/frameLiveVariables';
+import { receiveLiveRules } from '../../../vendor/webstudio/electron/preload/frameLiveRules';
+import { receiveAppCursor } from '../../../vendor/webstudio/electron/preload/frameAppCursor';
+import { receivePointQuery, type FramePointHit } from '../../../vendor/webstudio/electron/preload/framePointQuery';
+import { deepHoverAt, receiveOutlineMode } from '../../../vendor/webstudio/electron/preload/frameOutlineMode';
+import { HIGHLIGHT_MESSAGE, parseCanvasHighlight } from '../../../vendor/webstudio/shared/properties/deepOutline';
+import { receiveAppScroll, receiveAppWheel } from '../../../vendor/webstudio/electron/preload/frameAppScroll';
+import { installPageScrollReport, receiveCanvasScrollbar } from '../../../vendor/webstudio/electron/preload/frameScrollbar';
+import { rectsForPath } from '../../../vendor/webstudio/electron/preload/frameMeasure';
+import { installCanvasText } from '../../../vendor/webstudio/electron/preload/frameText';
+import { parseCanvasInteraction, parseCanvasSitePages, type CanvasInteraction } from '../../../vendor/webstudio/shared/properties/canvasInteraction';
 import {
   canvasCursorCSS,
   canvasDragged,
@@ -22,29 +22,29 @@ import {
   setCanvasInteraction,
   setCanvasSitePages,
   trackCanvasGesture,
-} from '../../../vendor/stacki/electron/preload/frameInteraction';
-import { freezeViewportHeight, report as reportPageHeight } from '../../../vendor/stacki/electron/preload/frameViewport';
+} from '../../../vendor/webstudio/electron/preload/frameInteraction';
+import { freezeViewportHeight, report as reportPageHeight } from '../../../vendor/webstudio/electron/preload/frameViewport';
 import { receiveLiveNumericStyles, applyLiveNumericStyles } from './liveNumericStyles';
 import { receiveLiveText, applyLiveText } from './liveTextClient';
 import { installCursorPresence } from '../collaboration/cursorClient';
 import { receiveRenderPush } from './renderPushClient';
-import { cancelReveal, revealPath } from '../../../vendor/stacki/electron/preload/frameReveal';
-import { forgetUnionBoxes, setWordHolders, unionTargetAt } from '../../../vendor/stacki/electron/preload/frameUnionTarget';
-import { startGuide } from '../../../vendor/stacki/electron/preload/frameGuide';
-import { reportSectionFailures } from '../../../vendor/stacki/electron/preload/frameSectionFailures';
-import { taggedPlaces, inFocus, setTracking, resetFocusCache } from '../../../vendor/stacki/electron/preload/frameRegions';
+import { cancelReveal, revealPath } from '../../../vendor/webstudio/electron/preload/frameReveal';
+import { forgetUnionBoxes, setWordHolders, unionTargetAt } from '../../../vendor/webstudio/electron/preload/frameUnionTarget';
+import { startGuide } from '../../../vendor/webstudio/electron/preload/frameGuide';
+import { reportSectionFailures } from '../../../vendor/webstudio/electron/preload/frameSectionFailures';
+import { taggedPlaces, inFocus, setTracking, resetFocusCache } from '../../../vendor/webstudio/electron/preload/frameRegions';
 import { forwardPreviewKeys } from './previewKeys';
 import { forwardStyleModifiers } from './styleModifiers';
 import { answerPreviewQuery } from './previewQueries';
 import { createHotContext } from '/@vite/client';
 import { createOutlines, type OutlineTarget } from './previewOutlines';
-import { canvasDragging, installCanvasDrag, receiveDragMessage } from '../../../vendor/stacki/electron/preload/frameDrag';
-import { installCanvasImage } from '../../../vendor/stacki/electron/preload/frameImage';
-import { listenForCanvasMoves, parsePendingBase, revertCanvasMoves, showCanvasMove } from '../../../vendor/stacki/electron/preload/frameMove';
-import { listenForCanvasInserts, revertCanvasInserts, showCanvasInsert } from '../../../vendor/stacki/electron/preload/framePendingInsert';
-import { clearPendingDeletes, hidePendingDelete, listenForPendingDeletes } from '../../../vendor/stacki/electron/preload/framePendingDelete';
-import { parseCanvasInsert } from '../../../vendor/stacki/shared/page/canvasInsert';
-import { parseCanvasMove, renumberedCanvasPath, type CanvasMove } from '../../../vendor/stacki/shared/page/canvasMove';
+import { canvasDragging, installCanvasDrag, receiveDragMessage } from '../../../vendor/webstudio/electron/preload/frameDrag';
+import { installCanvasImage } from '../../../vendor/webstudio/electron/preload/frameImage';
+import { listenForCanvasMoves, parsePendingBase, revertCanvasMoves, showCanvasMove } from '../../../vendor/webstudio/electron/preload/frameMove';
+import { listenForCanvasInserts, revertCanvasInserts, showCanvasInsert } from '../../../vendor/webstudio/electron/preload/framePendingInsert';
+import { clearPendingDeletes, hidePendingDelete, listenForPendingDeletes } from '../../../vendor/webstudio/electron/preload/framePendingDelete';
+import { parseCanvasInsert } from '../../../vendor/webstudio/shared/page/canvasInsert';
+import { parseCanvasMove, renumberedCanvasPath, type CanvasMove } from '../../../vendor/webstudio/shared/page/canvasMove';
 const studioOrigin = parentOrigin(document, location.origin);
 const post = (message: unknown) => window.parent.postMessage(message, studioOrigin);
 const cursorPresence = installCursorPresence(post);

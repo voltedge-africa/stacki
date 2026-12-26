@@ -1,6 +1,6 @@
 // The first posts of a feed as the site will have them: title, date and the start of the post's plain text. A post's
 // HTML is never drawn (v1 keeps feeds as plain text), and no picture is loaded from the feed's site: the preview
-// tells nobody that Stacki looked. Until the feed is read, skeleton rows hold the place; the box keeps its
+// tells nobody that Webstudio looked. Until the feed is read, skeleton rows hold the place; the box keeps its
 // scrollbar's room, so nothing shifts when the posts arrive.
 import type { FeedPreviewItem } from '../../../../../shared/properties/cmsSources/feedSourceContract';
 import { useFormat, useTranslate } from '../../../../lib/i18n/useTranslate';

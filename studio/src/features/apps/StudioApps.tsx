@@ -1,5 +1,5 @@
-// Stacki Apps in Studio's editor: the shared Apps panel, host and overlay layer
-// (vendor/stacki/src/features/apps) with Studio's commands. Selection, hover,
+// Webstudio Apps in Studio's editor: the shared Apps panel, host and overlay layer
+// (vendor/webstudio/src/features/apps) with Studio's commands. Selection, hover,
 // panels, device, scrolling, the page tree, inserting elements and components
 // (at the selection or a named place), removing and duplicating run Studio's own
 // editor actions, as do undo, redo and save (the shared document's history).
@@ -11,13 +11,13 @@
 import { readAppSettings } from './publishClient';
 import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
-import AppsPanel from '../../../vendor/stacki/src/features/apps/AppsPanel';
-import { AppsHost } from '../../../vendor/stacki/src/features/apps/AppsHost';
-import { AppOverlayLayer } from '../../../vendor/stacki/src/features/apps/AppOverlayLayer';
-import { useAppsRuntime, useRefTargetLookup } from '../../../vendor/stacki/src/features/apps/appsRuntime';
-import { setAppsPanelReveal } from '../../../vendor/stacki/src/features/apps/appsDirectory';
-import { overlayAnchorPaths, type MeasuredRects } from '../../../vendor/stacki/src/features/apps/overlayPlacement';
-import { able, unable, type AppHostCommands } from '../../../vendor/stacki/src/features/apps/appRpcHost';
+import AppsPanel from '../../../vendor/webstudio/src/features/apps/AppsPanel';
+import { AppsHost } from '../../../vendor/webstudio/src/features/apps/AppsHost';
+import { AppOverlayLayer } from '../../../vendor/webstudio/src/features/apps/AppOverlayLayer';
+import { useAppsRuntime, useRefTargetLookup } from '../../../vendor/webstudio/src/features/apps/appsRuntime';
+import { setAppsPanelReveal } from '../../../vendor/webstudio/src/features/apps/appsDirectory';
+import { overlayAnchorPaths, type MeasuredRects } from '../../../vendor/webstudio/src/features/apps/overlayPlacement';
+import { able, unable, type AppHostCommands } from '../../../vendor/webstudio/src/features/apps/appRpcHost';
 import {
   STUDIO_STORAGE_WRITER,
   listStudioAppStorageKeys,
@@ -40,8 +40,8 @@ import {
   runAppNetFetch,
   runAppNetStream,
 } from './accessClient';
-import { useCanvasCapture } from '../../../vendor/stacki/src/features/apps/useCanvasCapture';
-import { useMeasureRequests } from '../../../vendor/stacki/src/features/apps/overlayMeasure';
+import { useCanvasCapture } from '../../../vendor/webstudio/src/features/apps/useCanvasCapture';
+import { useMeasureRequests } from '../../../vendor/webstudio/src/features/apps/overlayMeasure';
 import type {
   AppEditOutcome,
   AppInsert,
@@ -50,18 +50,18 @@ import type {
   AppLeftPanel,
   AppNodeView,
   AppViewport,
-} from '../../../vendor/stacki/shared/properties/appsRpc';
+} from '../../../vendor/webstudio/shared/properties/appsRpc';
 import { insertedNodeId, planStudioInsert } from './studioAppInsert';
-import { APP_RPC_LIMITS } from '../../../vendor/stacki/shared/properties/appsRpc';
-import { githubLoginAvatar } from '../../../vendor/stacki/shared/ipc/commitAvatars';
-import CommitAvatar from '../../../vendor/stacki/src/features/history/CommitAvatar';
+import { APP_RPC_LIMITS } from '../../../vendor/webstudio/shared/properties/appsRpc';
+import { githubLoginAvatar } from '../../../vendor/webstudio/shared/ipc/commitAvatars';
+import CommitAvatar from '../../../vendor/webstudio/src/features/history/CommitAvatar';
 import type { ParserNode } from '../source/source';
 import { routeFor } from '../project/projectClient';
 import { useStudioRole } from '../roles/useEditorRole';
 import { canStudioPanel, getStudioRole } from '../roles/roleStore';
-import { registerAgentTaskHandler } from '../../../vendor/stacki/src/lib/agentTasks';
+import { registerAgentTaskHandler } from '../../../vendor/webstudio/src/lib/agentTasks';
 import { chatState, createChat, updateChat } from '../ai/chatState';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { pathFor } from '../project/previewSelection';
 import type { EditorProps } from '../../app/Editor';
 import type { Panel } from '../../app/EditorRail';
@@ -71,7 +71,7 @@ type EditorModel = ReturnType<typeof useEditor>;
 type AppViewportDevice = AppViewport['device'];
 
 /** Why an edit Studio's panels make through the shared document is not an app's yet. */
-const NOT_YET = 'This edit is not available to apps in Studio yet; it works in Stacki Desktop.';
+const NOT_YET = 'This edit is not available to apps in Studio yet; it works in Webstudio Desktop.';
 
 /** The canvas path of a Studio node id in the open file, as the outlines key it. */
 export function studioAppPath(file: string, nodeId: string): string {
@@ -207,7 +207,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
   const known = (nodeId: string) => findNode(model().nodes, nodeId) !== undefined;
   const act = async (nodeId: string, label: string | undefined, run: () => void): Promise<AppEditOutcome> => {
     if (!model().editable || !known(nodeId)) {
-      return { applied: false, reason: 'No editable element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+      return { applied: false, reason: 'No editable element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
     }
     labelled(model().document, label, run);
     await model().document?.whenSaved();
@@ -220,7 +220,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
   }): Promise<AppInsertOutcome> => {
     const document = model().document;
     if (document === undefined || !document.ready || !model().editable) {
-      return { applied: false, reason: 'The open page cannot be edited' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+      return { applied: false, reason: 'The open page cannot be edited' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
     }
     const page = { file: current.current.props.file, text: document.text.toString(), selected: model().selected };
     const plan = planStudioInsert(page, current.current.props.project, insert);
@@ -234,7 +234,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     });
     try {
       if (!(await sent)) {
-        return { applied: false, reason: 'Someone else has that element selected' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'Someone else has that element selected' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       // The server's answer carries the page change and, with it, the selection of what was inserted.
       await textChangedFrom(document, before);
@@ -251,10 +251,10 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     scrollTo: able((target) => {
       if (!('nodeId' in target)) {
         // A point scrolls through the frame's app-scroll message, which the dispatcher sends (appRpcHost.ts scrollCanvas).
-        return { applied: false, reason: 'A point is scrolled by the canvas itself' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'A point is scrolled by the canvas itself' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       if (!known(target.nodeId)) {
-        return { applied: false, reason: 'That element is not on the canvas' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'That element is not on the canvas' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       model().preview.reveal(target.nodeId, target.occurrence ?? 0, { replayOnLoad: false });
       return { applied: true };
@@ -266,7 +266,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     selection: () => ({ nodeId: model().selected || undefined }),
     select: (nodeId) => {
       if (nodeId !== undefined && !known(nodeId)) {
-        return { applied: false, reason: 'No element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'No element has that id on the open page' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       model().select(nodeId ?? '');
       return { applied: true };
@@ -275,7 +275,7 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     pages: () => current.current.props.project.pages.map((page) => ({ path: page, route: routeFor(page), title: undefined })),
     openPage: (path) => {
       if (!current.current.props.project.pages.includes(path)) {
-        return { applied: false, reason: 'This project has no page at that path' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'This project has no page at that path' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       current.current.props.open(path);
       return { applied: true };
@@ -284,19 +284,19 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     openComponent: able((path) => {
       const component = current.current.props.project.components.find((entry) => entry.file === path);
       if (component === undefined) {
-        return { applied: false, reason: 'This project has no component at that path' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'This project has no component at that path' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       if (component.origin?.kind === 'package') {
-        return { applied: false, reason: 'Package components are read-only' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'Package components are read-only' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       if (!can(getStudioRole(), 'component:edit')) {
-        return { applied: false, reason: 'Your role cannot edit components in this project' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'Your role cannot edit components in this project' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       current.current.props.open(path);
       return { applied: true };
     }),
     // Studio's canvas is a browser frame of another origin: the browser has no photograph of it to give.
-    snapshot: unable('Canvas snapshots are not available in Studio; they work in Stacki Desktop.'),
+    snapshot: unable('Canvas snapshots are not available in Studio; they work in Webstudio Desktop.'),
     node: (nodeId) => {
       const node = findNode(model().nodes, nodeId);
       return node === undefined ? undefined : nodeViews([node]).nodes[0];
@@ -308,8 +308,8 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     insertElement: able((insert) => insertWith(insert)),
     insertComponent: (insert) => insertWith(insert),
     // Studio's insert actions add a bare node, and removing the replaced node would be a second history step.
-    insertAttributes: unable('Giving a new node attributes or props is not available to apps in Studio yet; it works in Stacki Desktop.'),
-    insertReplace: unable('Replacing a node in one step is not available to apps in Studio yet; it works in Stacki Desktop.'),
+    insertAttributes: unable('Giving a new node attributes or props is not available to apps in Studio yet; it works in Webstudio Desktop.'),
+    insertReplace: unable('Replacing a node in one step is not available to apps in Studio yet; it works in Webstudio Desktop.'),
     remove: (nodeId, label) => act(nodeId, label, () => model().action({ kind: 'delete', node: nodeId })),
     duplicate: (nodeId, label) => act(nodeId, label, () => model().action({ kind: 'duplicate', node: nodeId })),
     // The shared document's history: what ⌘Z and ⇧⌘Z run in Studio (useEditorKeys.ts).
@@ -318,13 +318,13 @@ function studioAppHost(current: { readonly current: { readonly props: EditorProp
     save: async () => {
       const document = model().document;
       if (document === undefined) {
-        return { applied: false, reason: 'No page is open' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'No page is open' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       await document.whenSaved();
       return { applied: true };
     },
     // Studio's palette is local to its quick insert (QuickInsert.tsx), which apps do not reach yet.
-    openPalette: unable('Opening the insert palette is not available to apps in Studio yet; it works in Stacki Desktop.'),
+    openPalette: unable('Opening the insert palette is not available to apps in Studio yet; it works in Webstudio Desktop.'),
     // Escape, replayed on the editor's document: the handlers its own key reaches decide what it leaves.
     escape: () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
@@ -405,7 +405,7 @@ async function textChangedFrom(document: NonNullable<EditorModel['document']>, b
 
 async function stepHistory(document: EditorModel['document'], direction: 'undo' | 'redo'): Promise<AppEditOutcome> {
   if (document === undefined) {
-    return { applied: false, reason: 'No page is open' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+    return { applied: false, reason: 'No page is open' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
   }
   await document.history.step(direction);
   return { applied: true };

@@ -91,7 +91,7 @@
    values order the chrome only among itself: the layer as a whole stays under
    every popup, menu, dialog and tooltip of the editor, which open above the
    canvas in the shell's own z-index terms. App overlays (AppOverlayLayer.tsx)
-   are on top of Stacki's outlines, tags and bands: an app draws a pin or a
+   are on top of Webstudio's outlines, tags and bands: an app draws a pin or a
    label to be read and clicked, and a selection outline or name tag over it
    would hide it. Only an app's drawn parts take the pointer, so an outline's
    controls stay usable wherever no app item is drawn (appCanvasTools.css).

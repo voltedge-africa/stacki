@@ -1,13 +1,13 @@
 // Studio's side of the Page settings dialog's Rendering section. The page's mode is one edit to the open page's
 // shared document, so it is collaborators' live text and one step of the editor's own Undo, exactly as any other
-// edit in Studio; the edit is the same one Desktop writes (vendor/stacki/electron/project/rendering/pagePrerender.ts).
-// Studio installs no packages (as its SEO setup does not), so adding an adapter says it is done in Stacki Desktop.
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
-import type { ProjectRendering, RenderingMode } from '../../../vendor/stacki/shared/properties/pageRendering';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import type { ScanPage } from '../../../vendor/stacki/shared/properties/projectScan';
-import { hasStaticPaths, setPrerender } from '../../../vendor/stacki/electron/project/rendering/pagePrerender';
-import type { PageRenderingHost } from '../../../vendor/stacki/src/features/pages/rendering/renderingHost';
+// edit in Studio; the edit is the same one Desktop writes (vendor/webstudio/electron/project/rendering/pagePrerender.ts).
+// Studio installs no packages (as its SEO setup does not), so adding an adapter says it is done in Webstudio Desktop.
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
+import type { ProjectRendering, RenderingMode } from '../../../vendor/webstudio/shared/properties/pageRendering';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import type { ScanPage } from '../../../vendor/webstudio/shared/properties/projectScan';
+import { hasStaticPaths, setPrerender } from '../../../vendor/webstudio/electron/project/rendering/pagePrerender';
+import type { PageRenderingHost } from '../../../vendor/webstudio/src/features/pages/rendering/renderingHost';
 import type { SharedDocument } from '../collaboration/useDocument';
 
 export function studioRenderingHost(

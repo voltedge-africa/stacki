@@ -5,7 +5,7 @@ import { assert } from '../../../shared/core/assert';
 
 export type McpView = 'servers' | 'code';
 
-const STORAGE_KEY_PREFIX = 'stacki.settings.mcp.view:';
+const STORAGE_KEY_PREFIX = 'webstudio.settings.mcp.view:';
 /** Project paths longer than this are not remembered: the key would be out of all proportion to its one-word value. */
 const PROJECT_PATH_LENGTH_MAX = 4096;
 

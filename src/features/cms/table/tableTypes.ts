@@ -105,7 +105,7 @@ export interface ColumnEdits {
 }
 
 export interface TableAdapter {
-  /** The project, whose `.stacki/cms-views.json` keeps the table's saved views. */
+  /** The project, whose `.webstudio/cms-views.json` keeps the table's saved views. */
   readonly projectPath: string;
   readonly access: TableAccess;
   /** The collection's name in that file, the same on every machine: `local:<file>` or `remote:<connection>:<collection>`. */

@@ -1,10 +1,10 @@
 // Studio's place to add or remove CMS connections: the same screen Desktop shows
 // in Settings, in a dialog opened from the CMS panel's "Connect a CMS" row.
-import { Button } from '../../../vendor/stacki/src/ui/Button';
-import Popup from '../../../vendor/stacki/src/ui/Popup';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { CloseIcon } from '../../../vendor/stacki/src/ui/Icons';
-import { CmsConnections } from '../../../vendor/stacki/src/features/cmsConnections/CmsConnections';
+import { Button } from '../../../vendor/webstudio/src/ui/Button';
+import Popup from '../../../vendor/webstudio/src/ui/Popup';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { CloseIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import { CmsConnections } from '../../../vendor/webstudio/src/features/cmsConnections/CmsConnections';
 
 export function CmsConnectionsDialog(props: { readonly onClose: () => void }) {
   const translate = useTranslate();

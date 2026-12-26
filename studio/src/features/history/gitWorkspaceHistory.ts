@@ -11,7 +11,7 @@ export async function gitWorkspaceHistory(root: string, token: string) {
   if (!manifest) {
     return undefined;
   }
-  const parent = path.join(root, '.stacki/studio/state');
+  const parent = path.join(root, '.webstudio/studio/state');
   await mkdir(parent, { recursive: true });
   const directory = await mkdtemp(path.join(parent, 'history-'));
   const git = { root, directory, authorization: token };
@@ -36,7 +36,7 @@ export async function gitWorkspaceHistory(root: string, token: string) {
 }
 async function buildHistoryView(git: PublishGit, manifest: GitWorkspaceManifest) {
   const run = gitWorkspaceRun(git);
-  await run(['clone', '--bare', '--shared', '--quiet', path.join(git.root, '.stacki/studio/state/workspace.git'), git.directory]);
+  await run(['clone', '--bare', '--shared', '--quiet', path.join(git.root, '.webstudio/studio/state/workspace.git'), git.directory]);
   const references = (await run(['for-each-ref', '--format=%(refname)'])).split('\n').filter(Boolean);
   for (const reference of references) {
     await run(['update-ref', '-d', reference]);

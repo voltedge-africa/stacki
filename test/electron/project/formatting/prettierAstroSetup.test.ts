@@ -26,7 +26,7 @@ export const printers = { 'astro-stand-in': { print: (path) => path.node.text.sp
 `;
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-format-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-astro-format-'));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);
@@ -104,6 +104,6 @@ test('a failed install is an error value and leaves the config alone', async () 
 });
 
 test('not Prettier: nothing to add', async () => {
-  const root = project({ 'package.json': '{}', '.stacki/formatting.json': '{ "version": 1, "formatter": "none" }' });
+  const root = project({ 'package.json': '{}', '.webstudio/formatting.json': '{ "version": 1, "formatter": "none" }' });
   assert.deepEqual(await addPrettierAstroSupport(root, () => Promise.resolve('')), { ok: false, error: { code: 'not-prettier' } });
 });

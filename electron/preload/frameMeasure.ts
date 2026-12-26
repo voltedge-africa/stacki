@@ -285,8 +285,8 @@ export const rectsForPath = (nodePath: string): Rect[] | undefined => {
 // among the element's own: they would show up in the class picker, in the
 // selector well, and in the navigator's labels as if the project had written
 // them.
-export const STACKI_CLASSES = new Set(['stacki-opened', 'stacki-designer', 'stacki-preview']);
-export const ownClasses = (element: Element): string[] => Array.from(element.classList).filter((className) => !STACKI_CLASSES.has(className));
+export const WEBSTUDIO_CLASSES = new Set(['webstudio-opened', 'webstudio-designer', 'webstudio-preview']);
+export const ownClasses = (element: Element): string[] => Array.from(element.classList).filter((className) => !WEBSTUDIO_CLASSES.has(className));
 
 export const classesForPath = (nodePath: string): string[][] => {
   const out: string[][] = [];

@@ -3,7 +3,7 @@
 // other failure (a roles file that cannot be read, a garbled identity) is
 // thrown on to the transport, so an error can never widen access.
 import type { IncomingMessage } from 'node:http';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { assertEditorRequest, routeReadsBody } from './editorRoutes';
 import { assertRouteAllowed, requestRole, routeRule } from './serverAccess';
 

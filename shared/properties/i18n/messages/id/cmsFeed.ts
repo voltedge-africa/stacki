@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} bukan sumber feed.',
   'cmsFeed.pageWithoutFeed': 'Halaman itu tidak menyebutkan feed. Tempel alamat feed-nya langsung.',
   'cmsFeed.problem.badCharacter': 'Feed ini berisi karakter yang tidak diizinkan dalam feed (baris {line}, kolom {column}).',
-  'cmsFeed.problem.declarations': 'Feed ini mendeklarasikan entitasnya sendiri, yang tidak dibaca Stacki demi keamanan.',
+  'cmsFeed.problem.declarations': 'Feed ini mendeklarasikan entitasnya sendiri, yang tidak dibaca Webstudio demi keamanan.',
   'cmsFeed.problem.malformed': 'Feed ini memiliki kesalahan pada markup-nya (baris {line}, kolom {column}).',
   'cmsFeed.problem.notFeed': 'Tautan itu membuka sebuah file, tetapi bukan feed RSS atau Atom.',
   'cmsFeed.problem.notUtf8': 'Feed ini bukan teks UTF-8 yang valid.',

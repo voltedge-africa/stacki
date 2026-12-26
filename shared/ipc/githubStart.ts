@@ -138,7 +138,7 @@ export function parseGitHubStartRepositories(input: unknown): readonly GitHubSta
   return repositories;
 }
 
-/** The formatter a repository already uses, as the dialog offers it: one Stacki runs, another tool, or none. */
+/** The formatter a repository already uses, as the dialog offers it: one Webstudio runs, another tool, or none. */
 export type RepositoryFormatter =
   | { readonly kind: 'formatter'; readonly id: Exclude<CreateFormatter, 'none'> }
   | { readonly kind: 'other'; readonly name: 'dprint' | 'deno' }

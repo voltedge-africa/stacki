@@ -1,12 +1,12 @@
 // App storage: what an app keeps between runs (docs/apps.md, "Storage"), read and
-// written with `stacki.storage.*`. This module is the contract both hosts and
+// written with `webstudio.storage.*`. This module is the contract both hosts and
 // both stores share: the scopes, the key grammar, every bound, the on-disk file
 // format, and the change notice a store sends when a value moves.
 //
 // Two scopes:
 // - `project` values live in the project, one file per app at
-//   `.stacki/app-data/<id>.json`, so they commit, merge and pull with it. Not
-//   under `.stacki/apps/<id>/`: that folder is the app's bundle, replaced whole
+//   `.webstudio/app-data/<id>.json`, so they commit, merge and pull with it. Not
+//   under `.webstudio/apps/<id>/`: that folder is the app's bundle, replaced whole
 //   on every update (electron/project/appStore.ts installAppBundle) and read
 //   whole by a share, so data there would be lost on update or published with
 //   the app's code.
@@ -20,7 +20,7 @@ import { record, text } from '../core/boundary';
 import { parseAppId } from './apps';
 
 /** Where project-scoped values live: one file per app, beside (not inside) the bundles. */
-export const APP_DATA_DIRECTORY = '.stacki/app-data';
+export const APP_DATA_DIRECTORY = '.webstudio/app-data';
 
 export const APP_STORAGE_SCOPES = ['project', 'local'] as const;
 

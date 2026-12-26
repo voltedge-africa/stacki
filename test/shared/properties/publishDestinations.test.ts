@@ -1,12 +1,12 @@
 // Goal: the Custom host, destination and deploy link shapes accept what the app writes and refuse everything else, so a
 // deploy link cannot pass as a tracked setting, a command cannot pass as a script name, and a settings file from
-// this version keeps Stacki 1.4.21 publishing to GitHub only.
+// this version keeps Webstudio 1.4.21 publishing to GitHub only.
 // Method: parse known-good documents, then each known-bad shape, asserting a refusal never repeats the input.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import {
   DEFAULT_PUBLISH_CONFIG,
-  deploysFromStacki,
+  deploysFromWebstudio,
   parsePublishConfig,
   parsePublishTarget,
   publishDefaultTarget,
@@ -46,11 +46,11 @@ function refusal(work: () => unknown): string {
   assert.fail('Expected a refusal');
 }
 
-test('a custom host keeps hosting at none, the shape Stacki 1.4.21 reads as GitHub only', () => {
+test('a custom host keeps hosting at none, the shape Webstudio 1.4.21 reads as GitHub only', () => {
   const config = parsePublishConfig({ ...DEFAULT_PUBLISH_CONFIG, customHosting: { deploy: 'script', script: 'ship', hostName: ' My server ' } });
   assert.deepEqual(config.hosting, { provider: 'none' });
   assert.deepEqual(config.customHosting, { deploy: 'script', script: 'ship', hostName: 'My server' });
-  assert.equal(deploysFromStacki(config), true);
+  assert.equal(deploysFromWebstudio(config), true);
   assert.equal(withHosting(config, { provider: 'netlify', siteId: 'a' }).customHosting, undefined);
   // 1.4.21 knows only these targets and providers; nothing new is written where it would refuse it.
   assert.equal(parsePublishTarget(config.defaultTarget), 'all');
@@ -63,7 +63,7 @@ test('a project without a custom host is written exactly as before', () => {
 test('a host that deploys from GitHub makes GitHub the only thing Publish does', () => {
   const config = parsePublishConfig({ ...DEFAULT_PUBLISH_CONFIG, defaultTarget: 'hosting', customHosting: { deploy: 'github' } });
   assert.equal(publishDefaultTarget(config), 'github');
-  assert.equal(deploysFromStacki(config), false);
+  assert.equal(deploysFromWebstudio(config), false);
 });
 
 for (const [name, customHosting] of [
@@ -219,7 +219,7 @@ for (const [name, document] of [
   ['a name on a new destination', { version: 1, destinations: [{ ...STAGING, id: 'd-1', label: undefined, name: 'Two' }] }],
   ['the id production', { version: 1, destinations: [{ ...STAGING, id: 'production' }] }],
   ['the id all', { version: 1, destinations: [{ ...STAGING, id: 'all' }] }],
-  ['an id that is a path', { version: 1, destinations: [{ ...STAGING, id: '../../stacki-deployment' }] }],
+  ['an id that is a path', { version: 1, destinations: [{ ...STAGING, id: '../../webstudio-deployment' }] }],
   ['an id with capitals', { version: 1, destinations: [{ ...STAGING, id: 'Staging' }] }],
   ['a long id', { version: 1, destinations: [{ ...STAGING, id: 'a'.repeat(41) }] }],
   ['a link in a destination', { version: 1, destinations: [{ ...STAGING, link: LINK }] }],

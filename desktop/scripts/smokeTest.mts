@@ -27,10 +27,10 @@ const POLL_MS = 10;
 /** The webview goes on allocating for a moment after its first frame. */
 const SETTLE_MS = 3_000;
 
-const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-smoke-'));
+const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-smoke-'));
 const configFolder = path.join(workFolder, 'config');
 // Where the launcher keeps its data when it is not told otherwise, as a menu entry does not.
-const dataFolder = path.join(configFolder, 'Stacki');
+const dataFolder = path.join(configFolder, 'Webstudio');
 const messageFile = path.join(workFolder, 'message.txt');
 
 type Running = Extract<InstanceRecord, { state: 'running' }>;
@@ -213,7 +213,7 @@ async function moveWindow(instance: Running): Promise<void> {
   }
   const line = await waitFor('the title to change', () => {
     const current = windowLine(instance.shell.pid);
-    return current?.includes('Stacki smoke test') === true ? current : undefined;
+    return current?.includes('Webstudio smoke test') === true ? current : undefined;
   });
   console.log(`window: ${line}`);
   if (skipOnLockedScreen('that the window takes the size it was given')) {
@@ -240,12 +240,12 @@ async function main(): Promise<void> {
   assert.ok(windowIsMaximized(first), 'the first window opens maximized');
 
   await moveWindow(first);
-  runLauncher(app, 'stacki://open?folder=%2Fhome');
-  assert.deepEqual(await waitFor('the link to arrive', () => reports('asked')[0]), { kind: 'link', link: 'stacki://open?folder=%2Fhome' });
+  runLauncher(app, 'webstudio://open?folder=%2Fhome');
+  assert.deepEqual(await waitFor('the link to arrive', () => reports('asked')[0]), { kind: 'link', link: 'webstudio://open?folder=%2Fhome' });
   // The way a browser or a terminal opens it: the system finds the program that is registered for the scheme.
   runLauncher(app, '--integrate');
-  spawnSync('xdg-open', ['stacki://open?folder=%2Ftmp&page=%2Fabout'], { env: environment(), stdio: 'ignore', timeout: WAIT_MS_MAX });
-  assert.deepEqual(await waitFor('the link from xdg-open', () => reports('asked')[1]), { kind: 'link', link: 'stacki://open?folder=%2Ftmp&page=%2Fabout' });
+  spawnSync('xdg-open', ['webstudio://open?folder=%2Ftmp&page=%2Fabout'], { env: environment(), stdio: 'ignore', timeout: WAIT_MS_MAX });
+  assert.deepEqual(await waitFor('the link from xdg-open', () => reports('asked')[1]), { kind: 'link', link: 'webstudio://open?folder=%2Ftmp&page=%2Fabout' });
   console.log('links: a second launch and xdg-open both reached the running server');
   assert.equal(runningInstance()?.server.pid, first.server.pid, 'a second launch starts no second server');
 

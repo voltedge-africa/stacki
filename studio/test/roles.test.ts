@@ -16,8 +16,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { assertRouteAllowed, gatedRoutePaths, metadataFeatures, requestRole, RoleRefusal, routeRule } from '../src/features/roles/serverAccess';
 import { getEditorRole, getStudioRole, setEditorRole, setStudioRoles } from '../src/features/roles/roleStore';
-import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 const roles = {
   version: 1,
@@ -32,8 +32,8 @@ const roles = {
 async function project(file: string | undefined) {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-roles-'));
   if (file !== undefined) {
-    await mkdir(path.join(root, '.stacki'));
-    await writeFile(path.join(root, '.stacki/roles.json'), file);
+    await mkdir(path.join(root, '.webstudio'));
+    await writeFile(path.join(root, '.webstudio/roles.json'), file);
   }
   return root;
 }

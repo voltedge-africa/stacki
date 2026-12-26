@@ -1,5 +1,5 @@
-// i18n-ignore-file: the refusals below describe a hand-edited .stacki/component-canvas.json; they reach people through the generic error path and the CLI, which speak English.
-// `.stacki/component-canvas.json`: how the component canvas lays out each component (which props get their own frames)
+// i18n-ignore-file: the refusals below describe a hand-edited .webstudio/component-canvas.json; they reach people through the generic error path and the CLI, which speak English.
+// `.webstudio/component-canvas.json`: how the component canvas lays out each component (which props get their own frames)
 // and what each frame shows (the preview prop values last applied, its size and its background). Desktop, Studio and
 // the CLI read it through this one parser, so all three accept exactly the same file.
 //
@@ -13,10 +13,10 @@
 //
 // Preview values are only what the canvas renders with. Nothing here is written to the component or to its instances.
 //
-// A prop's preview value is held in one of three places, as `.stacki/components.json` holds its defaults
+// A prop's preview value is held in one of three places, as `.webstudio/components.json` holds its defaults
 // (componentDefaultValues.ts): `props` (text, numbers, on and off), `assets` (an imported file under src/) or
 // `literals` (a list or object of plain data, read token by token, never run). `content` is the default slot's markup.
-// Released Stacki versions have no component canvas and ignore this file. A development build from before `assets`,
+// Released Webstudio versions have no component canvas and ignore this file. A development build from before `assets`,
 // `literals` and `content` refuses a file that holds them, naming the key, rather than dropping them.
 import { assert } from '../core/assert';
 import { err, ok, type Result } from '../core/result';
@@ -37,7 +37,7 @@ import {
 } from './componentDefaultValues';
 import type { PropField, PropUnion } from './propSchema';
 
-export const COMPONENT_CANVAS_FILE = '.stacki/component-canvas.json';
+export const COMPONENT_CANVAS_FILE = '.webstudio/component-canvas.json';
 
 export const CANVAS_LIMITS = {
   // The file is the user's own project data, so none of its counts or lengths is capped (AGENTS.md rule 11): each
@@ -183,7 +183,7 @@ const COMPONENT_FILE = /^(?:src\/|node_modules\/)[^\0]*\.astro$/;
 const ENTRY_FIELDS = new Set(['props', 'unset', 'assets', 'literals', 'content', 'width', 'height', 'background']);
 const COMPONENT_FIELDS = new Set(['split', 'frames', 'root', 'arrange']);
 const ROOT_FIELDS = new Set(['background', 'classes']);
-// A class name as a selector can name it without escapes; `stacki-` is the canvas's own (`stacki-designer`).
+// A class name as a selector can name it without escapes; `webstudio-` is the canvas's own (`webstudio-designer`).
 const CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
 
 export function parseComponentCanvasSource(source: string): Result<ComponentCanvasFile> {
@@ -245,7 +245,7 @@ export function canvasRootClasses(input: unknown): readonly string[] {
     if (typeof name !== 'string' || name.length > CANVAS_LIMITS.classNameCharsMax || !CLASS_NAME.test(name)) {
       throw new Error(`Component canvas: ${String(name)} is not a class name of at most ${CANVAS_LIMITS.classNameCharsMax} characters`);
     }
-    if (name.startsWith('stacki-')) {
+    if (name.startsWith('webstudio-')) {
       throw new Error(`Component canvas: ${name} is a class the canvas keeps for itself`);
     }
     return name;
@@ -268,7 +268,7 @@ function parseCanvasRoot(input: unknown, file: string): CanvasRoot {
   return { ...(background === undefined ? {} : { background }), ...(classes === undefined ? {} : { classes }) };
 }
 
-/** A project-relative component path, as `.stacki/components.json` keys them. */
+/** A project-relative component path, as `.webstudio/components.json` keys them. */
 export function canvasComponentFile(input: unknown): string {
   if (typeof input !== 'string' || input.length === 0 || input.length > LIMITS.ipcPathCharsMax) {
     throw new Error('Component canvas: a component is a path');

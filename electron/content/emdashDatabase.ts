@@ -1,6 +1,6 @@
 // Reading a project's local EmDash database, and only reading it. EmDash keeps its content types and its
 // entries in SQLite for a local site (`data.db`); the person's customer content lives in a different,
-// production database that Stacki never sees. The file is opened with `readOnly: true`, so SQLite itself
+// production database that Webstudio never sees. The file is opened with `readOnly: true`, so SQLite itself
 // refuses a write, and every statement here is a fixed SELECT: the only text spliced into SQL is a table or
 // column name that `identifier` has proved is a plain EmDash slug.
 //

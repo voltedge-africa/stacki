@@ -18,7 +18,7 @@ import { parseFontInspection, parseFontsChanged, parseFontsResult, parseFontsSta
 import { woff2 } from '../../../helpers/fontFiles.ts';
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-handlers-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-handlers-')));
   const files: Readonly<Record<string, string | Buffer>> = {
     'package.json': '{}\n',
     'node_modules/astro/package.json': '{ "version": "7.4.13" }\n',

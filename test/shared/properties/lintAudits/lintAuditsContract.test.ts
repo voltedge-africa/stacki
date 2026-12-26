@@ -109,7 +109,7 @@ test('an add carries chosen severities only as error or warning, and only for th
   const bad: unknown[] = [
     // Off is not a severity a rule is added at: an unwanted rule is left out of `ids`.
     { kind: 'add-recommended', tool: 'eslint', ids: ['no-console'], severities: { 'no-console': 'off' } },
-    // The tool's own spelling is mapped by Stacki, never sent.
+    // The tool's own spelling is mapped by Webstudio, never sent.
     { kind: 'add-recommended', tool: 'eslint', ids: ['no-console'], severities: { 'no-console': 'warn' } },
     { kind: 'add-recommended', tool: 'eslint', ids: ['no-console'], severities: { 'no-console': 2 } },
     // A choice for a rule the add does not name.
@@ -151,7 +151,7 @@ const AUDIT = {
   severity: 'warning',
   enabled: true,
   options: [true],
-  source: { kind: 'stacki', file: 'stylelint.stacki.json' },
+  source: { kind: 'webstudio', file: 'stylelint.webstudio.json' },
   category: 'css',
   icon: 'droplet',
   priority: 'medium',
@@ -169,7 +169,7 @@ const STATUS = {
         state: 'needs-wiring',
         version: '18.2.0',
         configFile: 'stylelint.config.js',
-        wiring: { file: 'stylelint.config.js', managedFile: 'stylelint.stacki.json', snippet: 'extends', mode: 'manual' },
+        wiring: { file: 'stylelint.config.js', managedFile: 'stylelint.webstudio.json', snippet: 'extends', mode: 'manual' },
       },
       audits: [AUDIT],
       recommended: [
@@ -242,12 +242,12 @@ test('status, findings, runs, plans and applied writes read back; each corrupt f
     operation: { kind: 'add-recommended', tool: 'eslint', ids: ['image-alt-text'], severities: { 'image-alt-text': 'warning' } },
     revision: DIGEST,
     digest: DIGEST,
-    changes: [{ file: 'eslint.stacki.json', line: 1, removed: [], added: ['{'], created: true }],
+    changes: [{ file: 'eslint.webstudio.json', line: 1, removed: [], added: ['{'], created: true }],
     skipped: [{ ruleId: 'no-console', reason: 'already-set', severity: 'warning' }],
     wiring: {
       file: 'eslint.config.mjs',
-      managedFile: 'eslint.stacki.mjs',
-      snippet: "import stackiAudits from './eslint.stacki.mjs';",
+      managedFile: 'eslint.webstudio.mjs',
+      snippet: "import webstudioAudits from './eslint.webstudio.mjs';",
       mode: 'apply',
       change: { file: 'eslint.config.mjs', line: 1, removed: [], added: ['x'], created: false },
     },
@@ -264,7 +264,7 @@ test('the retired needs-update setup state is refused, as any unknown state', ()
     state: 'needs-update',
     version: '10.16.0',
     configFile: 'eslint.config.mjs',
-    managedFile: 'eslint.stacki.json',
+    managedFile: 'eslint.webstudio.json',
     recommendedIds: [],
     missingPackages: [],
   };

@@ -1,6 +1,6 @@
-import { layoutPageTitle } from '../../../vendor/stacki/shared/page/pageTitle';
-import { pageDisplayLabel } from '../../../vendor/stacki/src/lib/pageName';
-import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { layoutPageTitle } from '../../../vendor/webstudio/shared/page/pageTitle';
+import { pageDisplayLabel } from '../../../vendor/webstudio/src/lib/pageName';
+import type { Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import type { ParserNode } from '../source/source';
 import { routeFor, type Project } from './projectClient';
 

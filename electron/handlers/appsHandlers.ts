@@ -1,9 +1,9 @@
-// Stacki Apps over IPC, and the `stacki-app:` protocol app frames load from.
+// Webstudio Apps over IPC, and the `webstudio-app:` protocol app frames load from.
 // Every network call (GitHub releases) runs here in main, never in the renderer
 // (electron/project/appService.ts). The protocol serves an installed app's files
-// from the open project's `.stacki/apps/<id>/` only, each document under the
+// from the open project's `.webstudio/apps/<id>/` only, each document under the
 // sandboxing content security policy (shared/properties/appSdk.ts), plus the SDK
-// at `stacki-sdk.js`. `stacki-app://<id>/` is one origin per app.
+// at `webstudio-sdk.js`. `webstudio-app://<id>/` is one origin per app.
 import fs from 'node:fs';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
@@ -21,7 +21,7 @@ import { listInstalledApps, readAppFile, readInstalledManifest } from '../projec
 import { appConnectHosts } from '../../shared/properties/appAuth';
 import { forgetAppStorage } from '../project/appStorageStore';
 import { registerAppAccessHandlers } from './appAccessHandlers';
-import { stackiBrokerOrigin } from '../../shared/properties/appConnections';
+import { webstudioBrokerOrigin } from '../../shared/properties/appConnections';
 import { forgetAppSettings, readAppSettings, writeAppSettings, type SecretVault } from '../project/appSettingsStore';
 import type { GitHubFetch } from '../project/appGitHub';
 import { marketplaceCheckURL, marketplaceIndexURL, marketplaceSubmissionsURL, type MarketplaceBuild } from '../project/appMarketplace';
@@ -29,10 +29,10 @@ import { publishingGitEnvironment } from '../project/publishGitHub';
 import { DEFAULT_PUBLISH_CONFIG } from '../../shared/properties/publishConfig';
 import { translateMain } from '../lib/mainLocale';
 
-export const APP_SCHEME = 'stacki-app';
+export const APP_SCHEME = 'webstudio-app';
 
 /**
- * The `stacki-app:` scheme's privileges, registered before the app is ready
+ * The `webstudio-app:` scheme's privileges, registered before the app is ready
  * (main.ts). `corsEnabled` lets an app's opaque-origin frame fetch its own
  * files (`fetch('config.json')`), which serveAppRequest answers with
  * APP_FILE_CORS_HEADERS; the Electron test registers these same privileges.
@@ -59,7 +59,7 @@ export function registerAppsHandlers(
     readonly localStorageDirectory: (projectRoot: string) => string;
     /** Opens a sign-in's authorize page in the person's own browser (appAccessHandlers.ts). */
     readonly openBrowser: (url: string) => Promise<void>;
-    /** This Stacki's version: an app that needs a newer one is refused on install and update. */
+    /** This Webstudio's version: an app that needs a newer one is refused on install and update. */
     readonly version: () => string;
     /** Where request bodies uploaded by apps wait (appAccessHandlers.ts). */
     readonly uploads: () => string;
@@ -85,7 +85,7 @@ export function registerAppsHandlers(
     now: () => Date.now(),
     tokenFor,
     marketplaceIndexURL: marketplaceIndexURL(process.env, options.build),
-    stackiVersion: options.version(),
+    webstudioVersion: options.version(),
   });
   const publishing = createAppPublishService({
     fetch: fetcher,
@@ -119,7 +119,7 @@ export function registerAppsHandlers(
     root,
     vault: options.vault,
     openBrowser: options.openBrowser,
-    broker: stackiBrokerOrigin(process.env, options.build),
+    broker: webstudioBrokerOrigin(process.env, options.build),
     uploads: options.uploads,
   });
   ipcMain.handle('apps:list', (_event, input) => service.list(root(input.projectPath)));
@@ -258,10 +258,10 @@ function settingsAction<T>(project: string, id: string, run: (project: string, m
 }
 
 /** In the kit's reserved folder, so no bundle can hold a file of this name. */
-const FRAME_SCRIPT_FILE = '__stacki/frame.js';
+const FRAME_SCRIPT_FILE = '__webstudio/frame.js';
 
 /**
- * Answers one `stacki-app://<id>/<path>` request from the open project. `servedFrom` is where the app's frame
+ * Answers one `webstudio-app://<id>/<path>` request from the open project. `servedFrom` is where the app's frame
  * loads its files from when that is not the scheme itself (the server's signed route, electron/http/editorServer.ts):
  * the frame's policy names it, so the app's own scripts and styles load from there and from nowhere else.
  * `frameScript` is then what every document of the app also runs (preload/appFrameScript.ts).
@@ -325,7 +325,7 @@ export function serveAppRequest(
   if (file === undefined) {
     return new Response(undefined, { status: 404, headers });
   }
-  // Every HTML document carries the design tokens, so `var(--stacki-accent)` works without opting in.
+  // Every HTML document carries the design tokens, so `var(--webstudio-accent)` works without opting in.
   const script = browser === undefined ? '' : `<script src="${browser.servedFrom}${FRAME_SCRIPT_FILE}"></script>\n`;
   return new Response(new Blob([new Uint8Array(withAppTokens(file, script))]), { status: 200, headers: { ...headers, 'Content-Type': file.type } });
 }

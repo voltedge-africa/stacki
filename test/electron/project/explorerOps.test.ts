@@ -1,5 +1,5 @@
 // Goal: the Files panel's disk operations stay inside the project and never lose bytes. Paths that climb, links that
-// lead out, `.git` and `.stacki/io` are refused for writes; listings show every dotfile and dot-folder, `.git`
+// lead out, `.git` and `.webstudio/io` are refused for writes; listings show every dotfile and dot-folder, `.git`
 // included; taken names are never overwritten without an answer; a case-only rename works on any disk; a save keeps the
 // byte-order mark and the line breaks of lines it did not touch and is refused when the file changed since it was read;
 // deleting goes to a Trash (here a folder of the test's own) and never follows a link. A folder of any size is listed
@@ -31,7 +31,7 @@ import { measureSpeedFactor } from '../../helpers/scaleFixtures.ts';
 const at = toExplorerPath;
 
 function project(): { readonly root: string; readonly trash: string; readonly cleanup: () => void } {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-files-'));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-files-'));
   const root = path.join(base, 'site');
   const trash = path.join(base, 'trash');
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
@@ -134,7 +134,7 @@ test('a folder of 25,000 entries is listed whole, crosses the boundary whole, an
   }
 });
 
-test('.git and .stacki/io are read-only: no write, create, rename, move into or trash', async () => {
+test('.git and .webstudio/io are read-only: no write, create, rename, move into or trash', async () => {
   const site = project();
   try {
     const root = opened(site.root);
@@ -151,7 +151,7 @@ test('.git and .stacki/io are read-only: no write, create, rename, move into or 
     assert.ok(!trashed.ok && trashed.error.code === 'protected');
     const named = createEntry(root, at(''), '.GIT', 'directory');
     assert.ok(!named.ok, 'a differently cased .git is refused too');
-    const io = createEntry(root, at('.stacki'), 'io', 'directory');
+    const io = createEntry(root, at('.webstudio'), 'io', 'directory');
     assert.ok(!io.ok && io.error.code !== 'filesystem');
     assert.ok(fs.existsSync(path.join(site.root, '.git/HEAD')));
     assert.ok(fs.existsSync(path.join(site.root, '.env')));
@@ -274,7 +274,7 @@ test('moves and copies ask about taken names, keep both or replace through the T
 
 test('an import copies outside files in and leaves the originals', async () => {
   const site = project();
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-files-outside-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-files-outside-'));
   try {
     fs.writeFileSync(path.join(outside, 'logo.svg'), '<svg/>');
     const imported = await importEntries(
@@ -295,7 +295,7 @@ test('an import copies outside files in and leaves the originals', async () => {
 
 test('a link that leads out is listed but never read, written, expanded or followed by a delete', async (context) => {
   const site = project();
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-files-outside-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-files-outside-'));
   try {
     if (!linksAllowed(site.root)) {
       context.skip('this platform does not allow symbolic links here');

@@ -7,7 +7,7 @@
 //
 // Sharing puts an app installed from a file on GitHub under the person's account
 // or organization, private by default: create the repository, add the
-// `stacki-app` topic, commit the bundle, and release `v<version>` with the zip.
+// `webstudio-app` topic, commit the bundle, and release `v<version>` with the zip.
 // A public repository also gets an MIT `LICENSE`, the marketplace's one license.
 // Publishing to the marketplace is a separate step, once a repository is public.
 import { assert } from '../core/assert';
@@ -413,7 +413,7 @@ export function marketplaceReadiness(status: AppRepositoryStatus, scan: { readon
 
 /** What a person must accept before submitting: the web form's own wording, word for word. */
 export const MARKETPLACE_TERMS =
-  'I confirm this app is open source under the MIT license, I own the rights to publish it, and I understand Stacki does not review, vet or take responsibility for marketplace apps.';
+  'I confirm this app is open source under the MIT license, I own the rights to publish it, and I understand Webstudio does not review, vet or take responsibility for marketplace apps.';
 
 /** What the in-app submission sends, with the account whose token the Worker confirms the submitter by. */
 export interface MarketplaceSubmission {

@@ -33,25 +33,25 @@ async function probe(root: string, input: Record<string, unknown>): ReturnType<t
 
 test('the module sees no inherited variable, cannot read the project .env, cannot write a file and cannot start a program', async () => {
   const root = notesProject();
-  process.env['STACKI_TEST_SECRET'] = 'fixture-not-a-secret';
+  process.env['WEBSTUDIO_TEST_SECRET'] = 'fixture-not-a-secret';
   try {
     const result = await probe(root, { mode: 'probe', envPath: path.join(root, '.env') });
     assert.ok(result.ok, JSON.stringify(result));
     assert.equal(dig(result.result, 'secret'), 'absent', 'the parent secret is not inherited');
     assert.equal(dig(result.result, 'protocol'), '1');
     const keys = listOf(dig(result.result, 'envKeys')).map(String);
-    assert.ok(keys.includes('STACKI_CLI_PROTOCOL'));
+    assert.ok(keys.includes('WEBSTUDIO_CLI_PROTOCOL'));
     for (const key of keys) {
-      assert.ok(key === 'STACKI_CLI_PROTOCOL' || PLATFORM_ADDED_VARIABLES.includes(key.toUpperCase()), `unexpected variable ${key}`);
+      assert.ok(key === 'WEBSTUDIO_CLI_PROTOCOL' || PLATFORM_ADDED_VARIABLES.includes(key.toUpperCase()), `unexpected variable ${key}`);
     }
     assert.equal(JSON.stringify(result).includes('fixture-not-a-secret'), false, 'the secret reaches neither the env nor the .env read');
     assert.deepEqual(dig(result.result, 'dotenv'), { ok: false, code: 'ERR_ACCESS_DENIED' });
     assert.deepEqual(dig(result.result, 'write'), { ok: false, code: 'ERR_ACCESS_DENIED' });
     assert.deepEqual(dig(result.result, 'spawn'), { ok: false, code: 'ERR_ACCESS_DENIED' });
     assert.equal(dig(result.result, 'own', 'ok'), true, 'its own folder is readable');
-    assert.equal(fs.existsSync(path.join(root, '.stacki', 'apps', 'notes', 'probe-write.txt')), false);
+    assert.equal(fs.existsSync(path.join(root, '.webstudio', 'apps', 'notes', 'probe-write.txt')), false);
   } finally {
-    delete process.env['STACKI_TEST_SECRET'];
+    delete process.env['WEBSTUDIO_TEST_SECRET'];
   }
 });
 
@@ -93,7 +93,7 @@ test('an oversized answer, a failure, malformed output and a refusal each end th
 
 test('a link inside the app folder stops the module from running', async () => {
   const root = notesProject();
-  fs.symlinkSync(path.join(root, '.env'), path.join(root, '.stacki', 'apps', 'notes', 'leak.json'));
+  fs.symlinkSync(path.join(root, '.env'), path.join(root, '.webstudio', 'apps', 'notes', 'leak.json'));
   const result = await probe(root, { mode: 'probe', envPath: path.join(root, '.env') });
   assert.ok(!result.ok);
   assert.match(result.error.message, /link/);

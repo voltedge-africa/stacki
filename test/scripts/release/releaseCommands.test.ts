@@ -19,8 +19,8 @@ test('the commands the helpers use are read-only', () => {
     gh('api', 'repos/flowtricks/stacki/commits/abc/check-runs'),
     gh('auth', 'token', '--user', 'flowtricks'),
     { command: 'git', argumentsList: ['ls-remote', '--tags', 'origin'] },
-    { command: 'npm', argumentsList: ['view', 'create-stacki', 'version'] },
-    { command: 'npm', argumentsList: ['pack', 'create-stacki@1.4.4', '--dry-run', '--json'] },
+    { command: 'npm', argumentsList: ['view', 'create-webstudio', 'version'] },
+    { command: 'npm', argumentsList: ['pack', 'create-webstudio@1.4.4', '--dry-run', '--json'] },
   ];
   for (const request of accepted) {
     assert.equal(readOnlyViolation(request), undefined, request.argumentsList.join(' '));
@@ -32,7 +32,7 @@ test('anything that could write is refused', () => {
     gh('release', 'create', 'v1.4.4'),
     gh('release', 'edit', 'v1.4.4', '--draft=false'),
     gh('release', 'delete', 'v1.4.4'),
-    gh('workflow', 'run', 'publish-create-stacki.yml'),
+    gh('workflow', 'run', 'publish-create-webstudio.yml'),
     gh('run', 'rerun', '1'),
     gh('api', 'repos/x/y/git/refs', '-X', 'POST'),
     gh('api', 'repos/x/y/issues', '--method', 'POST'),
@@ -45,7 +45,7 @@ test('anything that could write is refused', () => {
     { command: 'git', argumentsList: ['commit', '-m', 'x'] },
     { command: 'git', argumentsList: [] },
     { command: 'npm', argumentsList: ['publish'] },
-    { command: 'npm', argumentsList: ['pack', 'create-stacki@1.4.4'] },
+    { command: 'npm', argumentsList: ['pack', 'create-webstudio@1.4.4'] },
     { command: 'npm', argumentsList: ['install'] },
   ];
   for (const request of refused) {

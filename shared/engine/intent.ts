@@ -168,11 +168,11 @@ export function describeRejection(reason: RejectionReason): string {
     case 'anchor-ambiguous':
       return 'The file changed and several elements now match the one you edited.';
     case 'region-externally-modified':
-      return 'That part of the file was changed outside Stacki.';
+      return 'That part of the file was changed outside Webstudio.';
     case 'source-invalid':
-      return 'The page contains a syntax error that Stacki needs resolved before saving this edit.';
+      return 'The page contains a syntax error that Webstudio needs resolved before saving this edit.';
     case 'unsupported-operation':
-      return 'Stacki encountered an editor error while applying the change.';
+      return 'Webstudio encountered an editor error while applying the change.';
     case 'resource-limit':
       return 'The change exceeds a size limit.';
     case 'write-failed':
@@ -184,7 +184,7 @@ export function describeRejection(reason: RejectionReason): string {
     case 'invalid-placement':
       return 'That change would put something where it cannot go and break the page, so nothing was written.';
     case 'would-break-page':
-      return 'Stacki didn’t make this change because it would break the page.';
+      return 'Webstudio didn’t make this change because it would break the page.';
     default: {
       const exhaustive: never = reason;
       return exhaustive;

@@ -102,7 +102,7 @@ function Chip(props: {
   return (
     <button
       type="button"
-      className="stacki-branch-chip"
+      className="webstudio-branch-chip"
       data-state={props.state}
       data-tooltip={title}
       aria-label={title}
@@ -111,7 +111,7 @@ function Chip(props: {
     >
       <BranchIcon size={12} />
       <span>{props.label}</span>
-      {props.reminder !== undefined && <i className="stacki-branch-reminder" aria-hidden="true" />}
+      {props.reminder !== undefined && <i className="webstudio-branch-reminder" aria-hidden="true" />}
     </button>
   );
 }

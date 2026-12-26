@@ -1,7 +1,7 @@
 // Which project files a running dev server never loads by itself, so a change to them needs a restart
 // (docs/preview-restart.md has the measurements this list is made from).
 //
-// Measured on Astro 7 as Stacki starts it (its generated config, which imports the project's): an edit to the
+// Measured on Astro 7 as Webstudio starts it (its generated config, which imports the project's): an edit to the
 // project's astro.config, an integration added to it, a tsconfig/jsconfig change (paths) and a dependency that
 // was upgraded are all missed until a restart. A `.env` change, a content config change, a new dependency named
 // in package.json and a package.json script change are picked up by Astro or Vite on their own, so none of them
@@ -11,7 +11,7 @@
 // marker a package manager writes into node_modules last (npm's `.package-lock.json`, pnpm's `.modules.yaml`,
 // Yarn's `.yarn-state.yml` and `.yarn-integrity`). Any other change to node_modules' own entries is install
 // activity: it holds a restart back until the install goes quiet, and restarts nothing by itself. Dot folders in
-// node_modules are caches (Vite's `.vite`, Stacki's own `.avb` the dev server is started with), never installs:
+// node_modules are caches (Vite's `.vite`, Webstudio's own `.avb` the dev server is started with), never installs:
 // counting them would make each restart cause the next.
 import { assert } from '../../shared/core/assert';
 import type { DevRestartTrigger } from '../../shared/ipc/devServerControl';

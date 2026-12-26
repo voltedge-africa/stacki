@@ -58,7 +58,7 @@ export const messages = {
   'frontmatter.query.collection': 'すべての{collection}',
   'frontmatter.query.entry': '{entry} {collection}', // same
   'frontmatter.query.openInCms': 'CMSで開く',
-  'frontmatter.query.tip': 'Stackiはページ上のプロパティのためにこれを読み込み、使われなくなると削除します。そのため、ここでは編集しません。',
+  'frontmatter.query.tip': 'Webstudioはページ上のプロパティのためにこれを読み込み、使われなくなると削除します。そのため、ここでは編集しません。',
   'frontmatter.remove': '削除',
   'frontmatter.rename': '変数名を変更',
   'frontmatter.renameLabel': '{name} の新しい名前',

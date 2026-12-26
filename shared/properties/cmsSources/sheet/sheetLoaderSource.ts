@@ -1,10 +1,10 @@
-// The text of `src/loaders/sheet-link.ts`, the loader Stacki writes into a project for a "Google Sheet or CSV link"
-// source. It fetches the sheet's CSV when Astro syncs content (dev start, build, Stacki's Refresh in dev) and reads
+// The text of `src/loaders/sheet-link.ts`, the loader Webstudio writes into a project for a "Google Sheet or CSV link"
+// source. It fetches the sheet's CSV when Astro syncs content (dev start, build, Webstudio's Refresh in dev) and reads
 // it with the CSV codec the table-file loader already holds (`./table-file`, csvLoaderSource.ts), so a sheet's rows
 // become entries exactly as a CSV file's do. It needs nothing but Astro and Node.
 //
 // Rules this text keeps, and why (docs/cms-sources-sheet.md):
-//   - It cannot use Stacki's safeFetch (the site does not have Stacki), so it carries its own small guard: https
+//   - It cannot use Webstudio's safeFetch (the site does not have Webstudio), so it carries its own small guard: https
 //     only, no user name or password, and redirects followed by hand (at most 3) only to the hosts the link allows:
 //     a Google link to docs.google.com and Google's CSV download hosts (*.googleusercontent.com), any other link to
 //     its own host. Private-address blocking is not repeated here: the site's owner chose the link.
@@ -24,9 +24,9 @@ export const SHEET_LOADER_VERSION = 1;
 
 export const SHEET_LOADER_PATH = 'src/loaders/sheet-link.ts';
 
-export const SHEET_LOADER_SOURCE = String.raw`// stacki:source sheet-link v1. Written by Stacki; safe to edit.
+export const SHEET_LOADER_SOURCE = String.raw`// webstudio:source sheet-link v1. Written by Webstudio; safe to edit.
 // Fetches a shared Google Sheet, or any public CSV link, when Astro syncs content, and reads it the
-// way Stacki does. This file is yours: edit it freely. Stacki only updates it while it is unchanged.
+// way Webstudio does. This file is yours: edit it freely. Webstudio only updates it while it is unchanged.
 // It needs nothing but Astro and Node.
 
 import { readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ import type { Loader, LoaderContext } from 'astro/loaders';
 import { readTable, tableEntries, type TableDelimiter, type TableHeader } from './table-file';
 
 export interface SheetLoaderOptions {
-  /** The CSV address Stacki made from the link you pasted. */
+  /** The CSV address Webstudio made from the link you pasted. */
   readonly url: string;
   /** The column whose values become each entry's id (as a slug). */
   readonly idColumn: string;
@@ -174,7 +174,7 @@ async function csvText(response: Response, first: URL): Promise<string> {
 /** The collection loader: sheetLoader({ url: 'https://docs.google.com/…/export?format=csv&gid=0', idColumn: 'slug' }). */
 export function sheetLoader(options: SheetLoaderOptions): Loader & { readonly source: ReturnType<typeof sourceOf> } {
   return {
-    name: 'stacki-sheet',
+    name: 'webstudio-sheet',
     source: sourceOf(options),
     load: (context) => loadSheet(options, context),
   };
@@ -255,10 +255,10 @@ function snapshotText(snapshot: string | undefined, context: LoaderContext): str
   }
 }
 
-// Lets Stacki tell its own loader from any other when it reads content.config.ts. Plain data only.
+// Lets Webstudio tell its own loader from any other when it reads content.config.ts. Plain data only.
 function sourceOf(options: SheetLoaderOptions) {
   return {
-    stacki: 1,
+    webstudio: 1,
     kind: 'sheet-link',
     url: options.url,
     idColumn: options.idColumn,

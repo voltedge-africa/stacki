@@ -27,7 +27,7 @@ permissions:
   actions: read
 
 # onnxruntime-node (through @huggingface/transformers) downloads its CUDA 12 providers from NuGet on every Linux x64
-# install. Stacki runs the speech model on onnxruntime-web and loads none of them; the download made every install
+# install. Webstudio runs the speech model on onnxruntime-web and loads none of them; the download made every install
 # depend on a host outside the npm registry, and one timeout failed a whole Check job (run 47051254279).
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -114,18 +114,18 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: npm --prefix studio ci
       # The browser suites drive the Chromium Studio's Playwright pins (test/helpers/browserPage.ts), and fail
-      # rather than skip without it (STACKI_REQUIRE_BROWSER=1). Ubuntu's AppArmor refuses the user namespaces
+      # rather than skip without it (WEBSTUDIO_REQUIRE_BROWSER=1). Ubuntu's AppArmor refuses the user namespaces
       # Chromium's own sandbox needs to unprivileged programs unless told otherwise.
       - if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npx playwright install --with-deps chromium
         working-directory: studio
-      - run: node -e "console.log('STACKI_BROWSER=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
+      - run: node -e "console.log('WEBSTUDIO_BROWSER=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
         working-directory: studio
         shell: bash
       - run: bun run test --shard=${{ matrix.shard }}/4
         env:
-          STACKI_REQUIRE_BROWSER: '1'
+          WEBSTUDIO_REQUIRE_BROWSER: '1'
 
   # One job per platform (`test (<os>)`). It passes only when its
   # platform's two checks jobs and all four shards passed in this run

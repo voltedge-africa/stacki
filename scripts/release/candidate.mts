@@ -60,19 +60,19 @@ export function requiredAssetNames(version: string): readonly string[] {
     'latest.yml',
     'latest-mac.yml',
     'latest-linux.yml',
-    `Stacki-${version}-arm64.dmg`,
-    `Stacki-${version}-arm64.dmg.blockmap`,
-    `Stacki-${version}-arm64.zip`,
-    `Stacki-${version}-arm64.zip.blockmap`,
-    `Stacki-${version}-x64.dmg`,
-    `Stacki-${version}-x64.dmg.blockmap`,
-    `Stacki-${version}-x64.zip`,
-    `Stacki-${version}-x64.zip.blockmap`,
-    `Stacki-${version}.AppImage`,
-    `Stacki-Setup-${version}.exe`,
-    `Stacki-Setup-${version}.exe.blockmap`,
-    `stacki_${version}_amd64.deb`,
-    `stacki-studio-${version}.json`,
+    `Webstudio-${version}-arm64.dmg`,
+    `Webstudio-${version}-arm64.dmg.blockmap`,
+    `Webstudio-${version}-arm64.zip`,
+    `Webstudio-${version}-arm64.zip.blockmap`,
+    `Webstudio-${version}-x64.dmg`,
+    `Webstudio-${version}-x64.dmg.blockmap`,
+    `Webstudio-${version}-x64.zip`,
+    `Webstudio-${version}-x64.zip.blockmap`,
+    `Webstudio-${version}.AppImage`,
+    `Webstudio-Setup-${version}.exe`,
+    `Webstudio-Setup-${version}.exe.blockmap`,
+    `webstudio_${version}_amd64.deb`,
+    `webstudio-studio-${version}.json`,
   ];
   assert(new Set(names).size === names.length, 'requiredAssetNames: no name twice');
   return names;
@@ -179,7 +179,7 @@ export function readAssetFolder(directory: string): Result<ReadonlyMap<string, A
 
 /**
  * The name GitHub gives an uploaded file, which every update feed already uses: electron-builder
- * names the Windows installer "Stacki Setup X.Y.Z.exe" but writes `url: Stacki-Setup-X.Y.Z.exe`
+ * names the Windows installer "Webstudio Setup X.Y.Z.exe" but writes `url: Webstudio-Setup-X.Y.Z.exe`
  * into latest.yml, because its own uploader replaced spaces with dashes. The candidate is uploaded
  * by release.yml instead, so the files take that name before they are kept (the first rehearsal,
  * run 44206405239, failed on exactly this).

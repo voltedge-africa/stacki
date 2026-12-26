@@ -1,9 +1,9 @@
 // Hosted Studio's robots.txt and sitemap views: Desktop's own editors, given Studio's way to the project.
 import { useMemo, useRef } from 'react';
-import RobotsEditor from '../../../vendor/stacki/src/features/robots/RobotsEditor';
-import SitemapEditor from '../../../vendor/stacki/src/features/sitemap/SitemapEditor';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
-import type { SeoUndo } from '../../../vendor/stacki/src/lib/seoHost';
+import RobotsEditor from '../../../vendor/webstudio/src/features/robots/RobotsEditor';
+import SitemapEditor from '../../../vendor/webstudio/src/features/sitemap/SitemapEditor';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import type { SeoUndo } from '../../../vendor/webstudio/src/lib/seoHost';
 import { useStudioRole } from '../roles/useEditorRole';
 import { studioSeoHost } from './seoClient';
 

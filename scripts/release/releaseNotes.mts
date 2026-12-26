@@ -124,7 +124,7 @@ export interface NotesInput {
 /** The whole entry: heading, the alignment line, then the grouped subjects or the override. */
 export function renderNotesEntry(input: NotesInput): string {
   assert(parseVersion(input.version).ok, 'renderNotesEntry: the version is MAJOR.MINOR.PATCH');
-  const lines = [`## ${input.version}`, '', `- Desktop, the Studio source bundle and \`create-stacki\` are aligned at ${input.version}.`];
+  const lines = [`## ${input.version}`, '', `- Desktop, the Studio source bundle and \`create-webstudio\` are aligned at ${input.version}.`];
   if (input.override !== undefined) {
     lines.push(...input.override.split('\n').map((line) => (line.length === 0 ? '' : line)));
     return `${lines.join('\n')}\n`;

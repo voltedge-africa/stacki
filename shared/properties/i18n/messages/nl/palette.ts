@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Een app bouwen',
   'palette.apps.action.connect': 'App laden vanaf GitHub',
   'palette.apps.by': 'door {login}',
-  'palette.apps.empty.note': 'Apps voegen tools toe aan Stacki: audits, heatmaps, inhoudshulpmiddelen en meer.',
+  'palette.apps.empty.note': 'Apps voegen tools toe aan Webstudio: audits, heatmaps, inhoudshulpmiddelen en meer.',
   'palette.apps.empty.title': 'Nog geen apps',
   'palette.apps.loading': 'Apps laden…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -68,7 +68,7 @@ export const messages = {
   'palette.manage.labelDelete': '{name} verwijderen',
   'palette.manage.labelDuplicate': '{name} dupliceren',
   'palette.manage.undoMetadataKept': 'De bestanden zijn hersteld. De projectinstellingen zijn sindsdien gewijzigd, dus hun items zijn gelaten zoals ze zijn.',
-  'palette.remove.blocked': 'Deze plekken gebruiken het op een manier die Stacki niet kan herschrijven. Wijzig ze eerst; er is niets verwijderd.',
+  'palette.remove.blocked': 'Deze plekken gebruiken het op een manier die Webstudio niet kan herschrijven. Wijzig ze eerst; er is niets verwijderd.',
   'palette.remove.blockedTitle': '{name} kan nog niet worden verwijderd',
   'palette.remove.files': { one: '{name} gaat naar de Prullenmand.', other: '{name} en zijn {count} componenten gaan naar de Prullenmand.' },
   'palette.remove.imports': { one: '{count} import ervan wordt verwijderd:', other: '{count} imports ervan worden verwijderd:' },

@@ -540,7 +540,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Valore usato (sorgente non elencato)',
   'style.provenanceList.usedValueIn': 'Valore usato da {condition} (sorgente non elencato)',
   'style.provenanceList.usedValueTip':
-    'La pagina usa questo valore, ma nessuna regola elencata qui lo produce. Potrebbe provenire dal browser, da uno script, da un’altra query o da una regola che Stacki non ha potuto leggere.',
+    'La pagina usa questo valore, ma nessuna regola elencata qui lo produce. Potrebbe provenire dal browser, da uno script, da un’altra query o da una regola che Webstudio non ha potuto leggere.',
   'style.radiusControl.borderRadius': 'Raggio del bordo',
   'style.radiusControl.bottomLeft': 'In basso a sinistra',
   'style.radiusControl.bottomRight': 'In basso a destra',

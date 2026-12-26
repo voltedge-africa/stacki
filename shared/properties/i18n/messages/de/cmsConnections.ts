@@ -17,7 +17,7 @@ export const messages = {
   'cmsConnections.form.dataset': 'Dataset', // same
   'cmsConnections.form.draftEndpoint': 'Endpunkt für Entwürfe',
   'cmsConnections.form.hint.custom':
-    'Stacki sendet jede Änderung auf der Canvas als JSON {{document, field, value, draft: true}} mit dem Header oben an diese Adresse.',
+    'Webstudio sendet jede Änderung auf der Canvas als JSON {{document, field, value, draft: true}} mit dem Header oben an diese Adresse.',
   'cmsConnections.form.hint.sanity':
     'Erstelle einen unter sanity.io/manage → dein Projekt → API → Tokens, mit der Rolle Editor. Er liest Entwürfe und schreibt sie.',
   'cmsConnections.form.keyHeader': 'Schlüssel-Header',
@@ -45,10 +45,10 @@ export const messages = {
   'cmsConnections.input.secret.paste': 'Füge den API-Schlüssel ein.',
   'cmsConnections.input.secret.printable': 'Ein API-Schlüssel besteht aus druckbaren Zeichen in einer Zeile.',
   'cmsConnections.kind.custom': 'Eigenes CMS',
-  'cmsConnections.list.noEncryption': 'Dieser Computer kann keine Schlüssel verschlüsseln, deshalb speichert Stacki keine.',
-  'cmsConnections.sanityDetected': 'Diese Website nutzt Sanity. Verbinde sie, um ihre Inhalte in Stacki zu bearbeiten.', // review
+  'cmsConnections.list.noEncryption': 'Dieser Computer kann keine Schlüssel verschlüsseln, deshalb speichert Webstudio keine.',
+  'cmsConnections.sanityDetected': 'Diese Website nutzt Sanity. Verbinde sie, um ihre Inhalte in Webstudio zu bearbeiten.', // review
   'cmsConnections.signIn.browser':
-    'Melde dich auf der Sanity-Seite in deinem Browser an und komm dann hierher zurück. Stacki erstellt einen Editor-Schlüssel für das Projekt dieser Website und behält nur diesen Schlüssel.',
+    'Melde dich auf der Sanity-Seite in deinem Browser an und komm dann hierher zurück. Webstudio erstellt einen Editor-Schlüssel für das Projekt dieser Website und behält nur diesen Schlüssel.',
   'cmsConnections.signIn.cancelled': 'Anmeldung abgebrochen.',
   'cmsConnections.signIn.complete': 'Verbunden.',
   'cmsConnections.signIn.connect': 'Verbinden',
@@ -67,7 +67,8 @@ export const messages = {
     other: '{count} Felder',
   },
   'cmsConnections.site.fieldsInCodeAll': 'Im Code erzeugte Felder',
-  'cmsConnections.site.fieldsInCodeHint': 'Das Schema erzeugt diese Felder per Code, den Stacki nicht ausführt. Sie erscheinen, sobald Sanity verbunden ist.',
+  'cmsConnections.site.fieldsInCodeHint':
+    'Das Schema erzeugt diese Felder per Code, den Webstudio nicht ausführt. Sie erscheinen, sobald Sanity verbunden ist.',
   'cmsConnections.site.fieldsInCodeSome': {
     one: '{count} weiteres Feld im Code erzeugt',
     other: '{count} weitere Felder im Code erzeugt',
@@ -79,13 +80,13 @@ export const messages = {
   'cmsConnections.site.projectDataset': 'Projekt {projectId}, Dataset {dataset}',
   'cmsConnections.site.rowHint': 'Aus dem Sanity-Schema dieser Website gelesen, ohne Anmeldung. Öffne sie, um ihre Sammlungen zu sehen.',
   'cmsConnections.site.unread': 'Nicht gelesen',
-  'cmsConnections.site.unreadNoDefineType': 'Diese Datei deklariert einen Dokumenttyp ohne defineType (Sanity-v2-Stil), den Stacki noch nicht liest.',
+  'cmsConnections.site.unreadNoDefineType': 'Diese Datei deklariert einen Dokumenttyp ohne defineType (Sanity-v2-Stil), den Webstudio noch nicht liest.',
   'cmsConnections.site.unreadTypeWithoutName': {
-    one: 'Ein Typ in dieser Datei wird per Code benannt, daher kann Stacki ihn nicht lesen, ohne den Code auszuführen.',
-    other: '{count} Typen in dieser Datei werden per Code benannt, daher kann Stacki sie nicht lesen, ohne den Code auszuführen.',
+    one: 'Ein Typ in dieser Datei wird per Code benannt, daher kann Webstudio ihn nicht lesen, ohne den Code auszuführen.',
+    other: '{count} Typen in dieser Datei werden per Code benannt, daher kann Webstudio sie nicht lesen, ohne den Code auszuführen.',
   },
   'cmsConnections.studio.pasteKey': 'Füge einen Sanity-Schlüssel ein, um dich von Studio aus zu verbinden.',
-  'cmsConnections.studio.payloadUnavailable': 'Das Testen einer Payload-Verbindung ist in Stacki Studio noch nicht verfügbar. Nutze Stacki Desktop.',
+  'cmsConnections.studio.payloadUnavailable': 'Das Testen einer Payload-Verbindung ist in Webstudio Studio noch nicht verfügbar. Nutze Webstudio Desktop.',
   'cmsConnections.studio.requestFailed': 'Die CMS-Anfrage ist fehlgeschlagen.',
   'cmsConnections.studio.saveFailed': 'Die Verbindung konnte nicht gespeichert werden.',
   'cmsConnections.title': 'CMS-Verbindungen',

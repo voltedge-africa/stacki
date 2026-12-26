@@ -88,7 +88,7 @@ function moveFile(source: string, target: string): Result<void> {
     }
     fs.mkdirSync(path.dirname(target), { recursive: true });
     if (caseOnly) {
-      const temporary = path.join(path.dirname(source), `.stacki-rename-${process.pid}-${Date.now()}`);
+      const temporary = path.join(path.dirname(source), `.webstudio-rename-${process.pid}-${Date.now()}`);
       fs.renameSync(source, temporary);
       fs.renameSync(temporary, target);
     } else {

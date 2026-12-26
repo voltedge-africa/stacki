@@ -142,7 +142,7 @@ test('the shared baseline is byte-for-byte what the dev middleware always sent',
 
 test('a real build is baked with markers, sections and a valid snapshot', async () => {
   const project = await makeProject();
-  const scratch = await mkdtemp(path.join(os.tmpdir(), 'stacki-bake-test-'));
+  const scratch = await mkdtemp(path.join(os.tmpdir(), 'webstudio-bake-test-'));
   const out = path.join(scratch, 'out');
   const runtime = path.join(scratch, 'runtime');
   await mkdir(runtime);
@@ -159,9 +159,9 @@ test('a real build is baked with markers, sections and a valid snapshot', async 
       assert.ok(tokens.has(pathFor(node.id ?? '')), `${node.name ?? node.kind} can be selected on the page`);
     }
     assert.match(html, /<!--avb-s:/, 'Comment markers survive');
-    assert.match(html, /stacki-runtime\/preview\.js/);
+    assert.match(html, /webstudio-runtime\/preview\.js/);
     assert.doesNotMatch(html, /@vite\/client/);
-    assert.doesNotMatch(html, /stacki-s-/, 'No fence reaches a page');
+    assert.doesNotMatch(html, /webstudio-s-/, 'No fence reaches a page');
     assert.deepEqual(await readdir(path.join(out, BAKE_RUNTIME_DIRECTORY)).then((files) => files.sort()), [
       'asset-urls.json',
       'morph.js',
@@ -198,7 +198,7 @@ async function checkScopeParity(
 }
 
 test('a bake refuses to clear a folder that is not an earlier bake', async () => {
-  const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-bake-keep-'));
+  const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-bake-keep-'));
   await writeFile(path.join(out, 'precious.txt'), 'keep me');
   try {
     const result = await bakeSite({ root: '/nowhere', out, base: '/demo/site/', runtime: '/nowhere', studioVersion: '0' });
@@ -211,7 +211,7 @@ test('a bake refuses to clear a folder that is not an earlier bake', async () =>
 });
 
 test('a bake reports a bad base and a missing Astro as values', async () => {
-  const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-bake-empty-'));
+  const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-bake-empty-'));
   try {
     const base = await bakeSite({ root: '/nowhere', out, base: 'demo', runtime: '/nowhere', studioVersion: '0' });
     assert.equal(base.ok ? '' : base.error.code, 'invalid-base');

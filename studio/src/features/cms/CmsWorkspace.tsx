@@ -1,17 +1,17 @@
 import { isMobileEditor } from '../../app/mobileEditor';
 import './cms.css';
 import { useCallback, useState } from 'react';
-import CmsPanel from '../../../vendor/stacki/src/features/cms/CmsPanel';
-import CmsView from '../../../vendor/stacki/src/features/cms/CmsView';
-import ContentView from '../../../vendor/stacki/src/features/content/ContentView';
-import { RemoteCmsView } from '../../../vendor/stacki/src/features/cms/RemoteCmsView';
-import type { RemoteCmsSelection } from '../../../vendor/stacki/src/features/cms/remoteCmsShared';
+import CmsPanel from '../../../vendor/webstudio/src/features/cms/CmsPanel';
+import CmsView from '../../../vendor/webstudio/src/features/cms/CmsView';
+import ContentView from '../../../vendor/webstudio/src/features/content/ContentView';
+import { RemoteCmsView } from '../../../vendor/webstudio/src/features/cms/RemoteCmsView';
+import type { RemoteCmsSelection } from '../../../vendor/webstudio/src/features/cms/remoteCmsShared';
 import { CmsConnectionsDialog } from './CmsConnectionsDialog';
 import { AssetsPanel } from '../assets/AssetsPanel';
-import { AssetPickOverlay } from '../../../vendor/stacki/src/ui/AssetPickOverlay';
-import { clearAssetRequest } from '../../../vendor/stacki/src/ui/assetPick';
-import type { CmsUndo } from '../../../vendor/stacki/src/features/cms/cmsWriter';
-import type { RecordSourceUndo } from '../../../vendor/stacki/src/features/cms/sources/sourceUndo';
+import { AssetPickOverlay } from '../../../vendor/webstudio/src/ui/AssetPickOverlay';
+import { clearAssetRequest } from '../../../vendor/webstudio/src/ui/assetPick';
+import type { CmsUndo } from '../../../vendor/webstudio/src/features/cms/cmsWriter';
+import type { RecordSourceUndo } from '../../../vendor/webstudio/src/features/cms/sources/sourceUndo';
 import type { EditorProps } from '../../app/Editor';
 import type { SharedDocument } from '../collaboration/useDocument';
 

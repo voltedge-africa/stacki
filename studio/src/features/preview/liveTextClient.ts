@@ -1,5 +1,5 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { runsOf, elementsWithPath } from '../../../vendor/stacki/electron/preload/frameRegions';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { runsOf, elementsWithPath } from '../../../vendor/webstudio/electron/preload/frameRegions';
 import { record, string } from '../../shared/validation';
 import { renderedText } from './renderedText';
 interface TextChange {

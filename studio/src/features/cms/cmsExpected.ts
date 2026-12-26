@@ -1,6 +1,6 @@
-import { formatFor } from '../../../vendor/stacki/electron/content/contentEntries';
-import { parse as frontmatter } from '../../../vendor/stacki/electron/content/formats/markdownEntry';
-import { parseIpcPayload } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
+import { formatFor } from '../../../vendor/webstudio/electron/content/contentEntries';
+import { parse as frontmatter } from '../../../vendor/webstudio/electron/content/formats/markdownEntry';
+import { parseIpcPayload } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
 import { record } from '../../shared/validation';
 
 export function checkContentExpected(sources: ReadonlyMap<string, string>, payload: unknown, expected: unknown) {

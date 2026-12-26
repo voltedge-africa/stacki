@@ -1,12 +1,12 @@
 // Who the Desktop user is in a project, and the roles file as Desktop reads it.
 //
 // Desktop does NOT enforce roles: it previews them ("View as"). The local user
-// owns the files on disk and can edit `.stacki/roles.json` or the site directly,
+// owns the files on disk and can edit `.webstudio/roles.json` or the site directly,
 // so a refusal here would only get in the owner's way. Only Studio, where the
 // server is the boundary, enforces roles (docs/contracts.md, "Project roles").
 //
 // Identity: the GitHub account Desktop publishes with. That is the project's
-// chosen publishing account (`.stacki/publish.json` `githubAccount`) when it is
+// chosen publishing account (`.webstudio/publish.json` `githubAccount`) when it is
 // signed in on this machine, else the GitHub CLI's active account. It names the
 // person in apps and a first admin in a new roles file; it grants nothing.
 import { assert } from '../../shared/core/assert';

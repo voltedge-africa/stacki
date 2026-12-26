@@ -1,7 +1,7 @@
-// The content config's text for a sheet source: the collection declared with Stacki's sheetLoader({ … }) call (the
+// The content config's text for a sheet source: the collection declared with Webstudio's sheetLoader({ … }) call (the
 // shared engine in csvConfigPatch.ts writes it, imports included), and the link in that call replaced. The config is
 // parsed, never run; every edit is a span the parser found, so the rest of the file comes back byte for byte. A
-// config Stacki cannot follow is refused as `config-code`, never guessed at.
+// config Webstudio cannot follow is refused as `config-code`, never guessed at.
 import ts from 'typescript';
 
 import { err, ok, type Result } from '../../../../shared/core/result';

@@ -42,7 +42,7 @@ export function registerMediaHostingHandlers(
     }
     const secret = saved.secret;
     if (secret === undefined) {
-      throw new Error('Stacki could not read this connection’s keys. Connect it again in the Assets panel.');
+      throw new Error('Webstudio could not read this connection’s keys. Connect it again in the Assets panel.');
     }
     return { connection: saved.connection, secret };
   };

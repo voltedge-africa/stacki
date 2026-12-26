@@ -20,7 +20,7 @@ assert.ok(has(headless));
 const { Terminal } = headless;
 
 const SIZE = { cols: 40, rows: 10 };
-const FOLDER = longTemporaryFolder('stacki-terminal-record-');
+const FOLDER = longTemporaryFolder('webstudio-terminal-record-');
 const PAGE_CHARS = 64 * 1024;
 const numbered = (from: number, count: number): string => Array.from({ length: count }, (_, index) => `line ${from + index}\r\n`).join('');
 const silent = { answer: () => undefined, titled: () => undefined };
@@ -83,7 +83,7 @@ test('output far past what stays in memory is all read back, from a file that go
 });
 
 test('what a server that no longer runs left behind is removed, and what a running one holds is not', () => {
-  const folder = longTemporaryFolder('stacki-terminal-sweep-');
+  const folder = longTemporaryFolder('webstudio-terminal-sweep-');
   const ended = spawnSync(process.execPath, ['-e', '']).pid;
   fs.writeFileSync(path.join(folder, `${ended}-1-1.utf16`), 'left');
   const held = path.basename(scrollbackFile(folder));

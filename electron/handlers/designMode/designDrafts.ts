@@ -1,7 +1,7 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): drafts, the frames kept between sessions.
 //
 // When the mode ends, each frame's changed files and its place on the canvas (its snapshot beside them,
-// designSnapshots.ts) are kept in Stacki's own data folder,
+// designSnapshots.ts) are kept in Webstudio's own data folder,
 // `design-drafts/<project hash>/`, readable by the person only, and come back the next time the mode begins on
 // the same project. Never in the project. Secrets are never kept: a frame's change to `.env` or a key file is
 // dropped from its draft (the sandbox that held it is deleted with the session).

@@ -8,18 +8,18 @@ import path from 'node:path';
 import type { ParserNode } from '../source/source';
 import { defaultInstance } from '../source/instanceDefaults';
 import { loadInsertionDefaults } from '../settings/loadDefaults';
-import { defaultAssetUses } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
+import { defaultAssetUses } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
 import { scanProject } from '../project/projectServer';
 import { filledSlots } from './componentTemplates';
 import { localName, pageInstances, planProbes, probeSpec, PROBE_LIMITS, requiredProps, type ProbePlan, type ProbeSpec, type ScanField } from './bakeProbes';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 const RECIPE_NODES_MAX = 64;
 
 /** Recipes no page imports render on pages of their own, one per component, injected
  * into the build and pruned after it, so no real page gains their styles, and one that
  * throws costs only its own page. The plan keys them by their route. */
-export const RECIPE_ROUTE = '/__stacki-recipes/';
+export const RECIPE_ROUTE = '/__webstudio-recipes/';
 
 export interface ComponentProbes {
   readonly plan: ProbePlan;
@@ -51,7 +51,7 @@ export async function componentProbePlan(root: string): Promise<ComponentProbes>
     if (host !== undefined && name !== undefined) {
       specs.get(host[0])?.push({ ...spec, name });
     } else {
-      orphans.set(spec.file, [...(orphans.get(spec.file) ?? []), { ...spec, name: 'StackiProbe' }]);
+      orphans.set(spec.file, [...(orphans.get(spec.file) ?? []), { ...spec, name: 'WebstudioProbe' }]);
     }
   }
   const imports = new Map<string, string>();
@@ -65,7 +65,7 @@ export async function componentProbePlan(root: string): Promise<ComponentProbes>
   for (const [route, file] of imports) {
     const markup = plan.pages.get(route)?.markup;
     if (markup !== undefined) {
-      recipePages.set(route, `---\nimport StackiProbe from ${JSON.stringify(path.join(root, file))};\n---\n${markup}`);
+      recipePages.set(route, `---\nimport WebstudioProbe from ${JSON.stringify(path.join(root, file))};\n---\n${markup}`);
     }
   }
   return { plan, recipePages };

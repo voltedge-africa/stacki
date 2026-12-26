@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'Pengaturan editor',
   'roles.feature.settingsFolders': 'Folder',
   'roles.feature.settingsCms': 'Koneksi CMS dan media',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'Instruksi tersembunyi',
   'roles.feature.settingsAudits': 'Pemeriksaan audit',
   'roles.delete.noMembers': 'Peran ini tidak memiliki anggota.',
@@ -92,9 +92,9 @@ export const messages = {
   'roles.studio.role': 'Peran',
   'roles.studio.submit': 'Undang',
   'roles.studio.cancel': 'Batal',
-  'roles.studio.noEmail': 'Stacki tidak mengirim email. Salin tautan lalu kirim sendiri.',
+  'roles.studio.noEmail': 'Webstudio tidak mengirim email. Salin tautan lalu kirim sendiri.',
   'roles.studio.signIn': 'Mereka masuk di {link} dengan akun {provider} tersebut.',
-  'roles.studio.accessReminder': 'Izinkan juga orang ini di kebijakan Cloudflare Zero Trust Access Anda. Stacki tidak dapat mengeditnya.',
+  'roles.studio.accessReminder': 'Izinkan juga orang ini di kebijakan Cloudflare Zero Trust Access Anda. Webstudio tidak dapat mengeditnya.',
   'roles.studio.passkeyLink': 'Tautan undangan sekali pakai, berlaku sampai {date}. Hanya ditampilkan sekarang.',
   'roles.studio.copy': 'Salin tautan',
   'roles.studio.copied': 'Tersalin',

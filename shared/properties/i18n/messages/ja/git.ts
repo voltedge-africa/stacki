@@ -169,17 +169,17 @@ export const messages = {
   'git.error.mergeSelf': '「{branch}」は現在のブランチです。マージ先がありません。',
   'git.error.messageTooLong': 'メッセージが長すぎます。短くしてからもう一度お試しください。',
   'git.error.noRemote': 'このプロジェクトにはまだ GitHub リポジトリが接続されていません。先に公開してください。',
-  'git.error.notInstalled': 'Git がインストールされていないか、Stacki が見つけられません。Git をインストールしてから、プロジェクトを開き直してください。',
+  'git.error.notInstalled': 'Git がインストールされていないか、Webstudio が見つけられません。Git をインストールしてから、プロジェクトを開き直してください。',
   'git.error.nothingToCommit': '保存する新しい変更はありません。',
   'git.error.offline': 'GitHub に接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'git.error.operationInProgress':
     'このプロジェクトで {operation} が未完了です。先に完了するか中止してから（たとえば「git {operation} --abort」）、もう一度お試しください。',
   'git.error.originExists': 'このプロジェクトにはすでに origin リモートがあります。変更せずにそのままにしました。',
   'git.error.outputTooLarge':
-    'このプロジェクトは、Stacki が一覧表示できる数より多くのファイルが変更されています。生成されたフォルダー（node_modules など）を .gitignore に追加してください。',
+    'このプロジェクトは、Webstudio が一覧表示できる数より多くのファイルが変更されています。生成されたフォルダー（node_modules など）を .gitignore に追加してください。',
   'git.error.pullBranchChanged': '現在のブランチが変更されました。Git を更新して、もう一度プルしてください。',
   'git.error.pushRejected':
-    'GitHub には、このプロジェクトにまだない変更があります。先に取得してから、もう一度送信してください。Stacki がそれらを上書きすることはありません。',
+    'GitHub には、このプロジェクトにまだない変更があります。先に取得してから、もう一度送信してください。Webstudio がそれらを上書きすることはありません。',
   'git.error.refInvalid': 'そのバージョンが見つかりませんでした。',
   'git.error.restoreMissing': 'そのバージョンにはこのファイルがありません。後から追加されたファイルです。',
   'git.error.restoreUnsaved': '未保存の変更があります。先に保存してください。戻すと上書きされます。',

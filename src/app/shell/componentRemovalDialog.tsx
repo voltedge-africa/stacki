@@ -1,7 +1,7 @@
 // The question asked before a component (or a folder of them) is deleted from the Components panel (docs/components.md,
 // "Deleting a component"). Main reads the site and says what the deletion would take out; the dialog says it back in
 // short lines: the file going to the Trash, the instances and imports leaving which files, the settings cleaned, and that
-// one Undo restores all of it. A use Stacki cannot rewrite blocks the deletion, and the dialog lists those places by line.
+// one Undo restores all of it. A use Webstudio cannot rewrite blocks the deletion, and the dialog lists those places by line.
 //
 // It is the window's own confirmation (ConfirmDialog.tsx), never a native one.
 import { assert } from '../../../shared/core/assert';

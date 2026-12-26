@@ -1,6 +1,6 @@
 // The bounds of the lint-audits feature (docs/lint-audits.md). None of them caps the person's content: a run reports
 // every finding the tool prints and every rule the project sets (AGENTS.md rule 11). What is bounded here is what
-// the outside world imposes or what Stacki itself keeps: how long a tool may run, how many undo steps stay in memory.
+// the outside world imposes or what Webstudio itself keeps: how long a tool may run, how many undo steps stay in memory.
 
 export const LINT_AUDITS_LIMITS = {
   /** The shortest deadline a caller may give a run: below this no tool starts and answers. */

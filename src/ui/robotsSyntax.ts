@@ -17,7 +17,7 @@ export const robotsLanguage: Language = StreamLanguage.define<{ afterColon: bool
       state.afterColon = false;
     }
     if (stream.eatSpace()) {
-      // eslint-disable-next-line stacki/no-null -- StreamParser spells "no style" as null.
+      // eslint-disable-next-line webstudio/no-null -- StreamParser spells "no style" as null.
       return null;
     }
     if (stream.eat('#')) {
@@ -37,7 +37,7 @@ export const robotsLanguage: Language = StreamLanguage.define<{ afterColon: bool
       return 'property';
     }
     stream.skipToEnd();
-    // eslint-disable-next-line stacki/no-null -- StreamParser spells "no style" as null.
+    // eslint-disable-next-line webstudio/no-null -- StreamParser spells "no style" as null.
     return null;
   },
   tokenTable: TOKEN_TAGS,

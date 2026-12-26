@@ -66,7 +66,7 @@ const FILES: Readonly<Record<string, string>> = {
 };
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scan-uses-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-scan-uses-')));
   for (const [relative, text] of Object.entries(FILES)) {
     const file = path.join(root, ...relative.split('/'));
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -77,7 +77,7 @@ function project(): string {
 
 test('project:scan writes each component’s per-file shares, and each file’s live count agrees', async (context) => {
   const root = project();
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scan-uses-data-'));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-scan-uses-data-'));
   const harness = serverHarness(userData);
   context.onTestFinished(() => {
     harness.dispose();

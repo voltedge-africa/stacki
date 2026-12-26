@@ -57,7 +57,7 @@ export const messages = {
   'assets.connect.bunny.button': 'الاتصال عبر Bunny',
   'assets.connect.bunny.choose': 'منطقة التخزين',
   'assets.connect.bunny.explain':
-    'الصق مفتاح API الخاص بحسابك: يستخدمه Stacki للعثور على مناطق التخزين لديك، ثم يحتفظ فقط بكلمة مرور التخزين للمنطقة المختارة، مشفّرة. لا يُحتفظ بمفتاح الحساب.',
+    'الصق مفتاح API الخاص بحسابك: يستخدمه Webstudio للعثور على مناطق التخزين لديك، ثم يحتفظ فقط بكلمة مرور التخزين للمنطقة المختارة، مشفّرة. لا يُحتفظ بمفتاح الحساب.',
   'assets.connect.bunny.find': 'العثور على مناطق التخزين',
   'assets.connect.bunny.keyLabel': 'مفتاح API لحساب Bunny',
   'assets.connect.bunny.noZones': 'لا توجد مناطق تخزين في هذا الحساب بعد.',
@@ -88,7 +88,7 @@ export const messages = {
   'assets.connect.r2.button': 'الاتصال عبر Cloudflare',
   'assets.connect.r2.choose': 'الحاوية',
   'assets.connect.r2.explain':
-    'يفتح Cloudflare ورمز R2 للقراءة والكتابة معبّأ مسبقًا. أنشئه ثم الصقه هنا: يستخدمه Stacki للعثور على حاوياتك ويحتفظ فقط بمفاتيح تلك الحاوية، مشفّرة.',
+    'يفتح Cloudflare ورمز R2 للقراءة والكتابة معبّأ مسبقًا. أنشئه ثم الصقه هنا: يستخدمه Webstudio للعثور على حاوياتك ويحتفظ فقط بمفاتيح تلك الحاوية، مشفّرة.',
   'assets.connect.r2.find': 'العثور على الحاويات',
   'assets.connect.r2.keyLabel': 'رمز Cloudflare API',
   'assets.connect.r2.noBuckets': 'لا يصل هذا الرمز إلى أي حاوية R2. أنشئ حاوية أولًا، أو افحص حسابات الرمز.',
@@ -268,7 +268,7 @@ export const messages = {
   'assets.sort.type': 'النوع',
   'assets.source.addConnector': 'إضافة موصّل',
   'assets.source.project': 'المشروع',
-  'assets.source.removeBody': 'ينسى Stacki هذا المضيف ومفاتيحه. لا تُمسّ الملفات الموجودة على المضيف، وتظل الروابط إليها تعمل.',
+  'assets.source.removeBody': 'ينسى Webstudio هذا المضيف ومفاتيحه. لا تُمسّ الملفات الموجودة على المضيف، وتظل الروابط إليها تعمل.',
   'assets.source.removeTitle': 'إزالة {label}؟',
   'assets.source.switch': 'تبديل المصدر',
   'assets.tile.clickToEdit': '{path} — انقر للتعديل',

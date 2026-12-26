@@ -23,7 +23,7 @@ export const messages = {
   'shell.canvas.tooLarge':
     'Ta strona jest większa, niż canvas potrafi dopasować do jej plików, więc kliknięcia na niej nie zaznaczają elementów. Zaznaczaj elementy w Nawigatorze.',
   'shell.canvas.unmarked':
-    'Canvas wyrenderował {file} bez znaczników Stacki, więc kliknięcia zaznaczają stronę zamiast jej elementów. Inna wtyczka w projekcie może wczytywać pliki .astro, zanim Stacki je oznaczy. Wczytaj canvas ponownie i użyj Kopiuj szczegóły, jeśli problem się powtarza.',
+    'Canvas wyrenderował {file} bez znaczników Webstudio, więc kliknięcia zaznaczają stronę zamiast jej elementów. Inna wtyczka w projekcie może wczytywać pliki .astro, zanim Webstudio je oznaczy. Wczytaj canvas ponownie i użyj Kopiuj szczegóły, jeśli problem się powtarza.',
   'shell.canvas.unreachable': 'Canvas przestał odpowiadać, więc to kliknięcie niczego nie zaznaczyło. Wczytaj canvas ponownie, aby go uruchomić.',
   'shell.canvasText.componentText': 'Tekst komponentu · ta instancja',
   'shell.canvasText.sharedContent': 'Współdzielona treść CMS · zmienia też inne użycia',
@@ -52,7 +52,7 @@ export const messages = {
   'shell.styleMove.title': 'Przenoszenie stylów zostało przerwane',
   'shell.styleMove.interrupted': 'Tworzenie komponentu {name} zatrzymało się w połowie. Żaden styl nie został utracony.',
   'shell.styleMove.changed':
-    'Tworzenie komponentu {name} zatrzymało się w połowie, a niektóre jego pliki zmieniły się od tego czasu, więc Stacki nie może go dokładnie dokończyć ani cofnąć. Nic nie zostanie nadpisane.',
+    'Tworzenie komponentu {name} zatrzymało się w połowie, a niektóre jego pliki zmieniły się od tego czasu, więc Webstudio nie może go dokładnie dokończyć ani cofnąć. Nic nie zostanie nadpisane.',
   'shell.styleMove.files': 'Zobacz pliki',
   'shell.styleMove.left': 'Jeszcze nie zrobiono:',
   'shell.styleMove.done': 'Zrobiono:',
@@ -154,7 +154,7 @@ export const messages = {
   'shell.publish.commitMessage': 'Komunikat commita',
   'shell.publish.commitPlaceholder': 'Opisz zmiany',
   'shell.publish.commitTitle': 'Zatwierdź zmiany',
-  'shell.refusal.classAdd': 'Stacki nie mógł dodać klasy „{name}”. Sprawdź nazwę klasy i spróbuj ponownie.',
+  'shell.refusal.classAdd': 'Webstudio nie mógł dodać klasy „{name}”. Sprawdź nazwę klasy i spróbuj ponownie.',
   'shell.refusal.elementGone': 'Elementu już nie ma',
   'shell.refusal.noElement': 'Nie zaznaczono żadnego elementu',
   'shell.refusal.notQueued': 'Nie można umieścić edycji w kolejce',
@@ -162,13 +162,13 @@ export const messages = {
   'shell.codeWindow.closingTag': 'Usuń {tag}, aby zapisać. Zamyka blok zbyt wcześnie, więc zmiany nie zostaną zapisane, dopóki go nie usuniesz.',
   'shell.rejection.anchorAmbiguous': 'Plik się zmienił i teraz pasuje kilka elementów do edytowanego.',
   'shell.rejection.anchorMoved': 'Edytowany element nie znajduje się już tam, gdzie był.',
-  'shell.rejection.couldntApply': 'Stacki nie mógł zastosować tej edycji. {reason}',
+  'shell.rejection.couldntApply': 'Webstudio nie mógł zastosować tej edycji. {reason}',
   'shell.rejection.invalidPlacement': 'Ta zmiana umieściłaby coś w miejscu, w którym nie może być, i zepsuła stronę, więc nic nie zapisano.',
   'shell.rejection.mergeConflict': 'Twoja edycja kodu nakłada się na inną zmianę w pliku, więc nie została scalona.',
-  'shell.rejection.regionExternallyModified': 'Ta część pliku została zmieniona poza Stacki.',
+  'shell.rejection.regionExternallyModified': 'Ta część pliku została zmieniona poza Webstudio.',
   'shell.rejection.resourceLimit': 'Zmiana przekracza limit rozmiaru.',
   'shell.rejection.sourceInvalid': 'Strona zawiera błąd składni, który trzeba naprawić, aby zapisać tę edycję.',
-  'shell.rejection.unsupportedOperation': 'Stacki napotkał błąd edytora podczas stosowania zmiany.',
+  'shell.rejection.unsupportedOperation': 'Webstudio napotkał błąd edytora podczas stosowania zmiany.',
   'shell.rejection.writeFailed': 'Nie można zapisać pliku.',
   'shell.rejection.writeRace': 'Inny program zapisał plik w tej samej chwili.',
   'shell.remove.alsoRemoved': {

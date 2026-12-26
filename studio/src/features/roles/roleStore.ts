@@ -1,12 +1,12 @@
-// Studio's role, on the shared role store (vendor/stacki/src/lib/currentRole.ts):
-// the project's roles (`.stacki/roles.json`) resolved for the signed-in GitHub
+// Studio's role, on the shared role store (vendor/webstudio/src/lib/currentRole.ts):
+// the project's roles (`.webstudio/roles.json`) resolved for the signed-in GitHub
 // user (useStudioRoles.ts), plus an admin's "View as" choice kept for the tab in
 // sessionStorage. "developer" and the old stored value "designer" read as admin.
 //
 // `EditorRole` is the editing mode the collaboration code checks: `client` is
 // Client mode's layout-only editing, held by any role without `page:layout`.
 // Panels and actions ask `can()` for their own feature instead.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import {
   ADMIN_ROLE_ID,
   DEFAULT_PROJECT_ROLES,
@@ -15,9 +15,9 @@ import {
   roleViewOf,
   type ProjectRoles,
   type RoleView,
-} from '../../../vendor/stacki/shared/properties/projectRoles';
-import { actualRole, currentRole, onRoleChange, setActualRole, setViewAs } from '../../../vendor/stacki/src/lib/currentRole';
-import { canPanel } from '../../../vendor/stacki/src/lib/roleAccess';
+} from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { actualRole, currentRole, onRoleChange, setActualRole, setViewAs } from '../../../vendor/webstudio/src/lib/currentRole';
+import { canPanel } from '../../../vendor/webstudio/src/lib/roleAccess';
 
 export type EditorRole = 'admin' | 'client';
 

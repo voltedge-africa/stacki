@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Deze kop is een naamvoorvoegsel, geen CSS-opmerking.',
   'variables.error.rename': 'Dat kon niet worden hernoemd.',
   'variables.error.renamedTwice': '{name} wordt in één keer twee keer hernoemd.',
-  'variables.error.restart': 'Stacki moet opnieuw worden gestart voordat dit kan worden gebruikt.',
+  'variables.error.restart': 'Webstudio moet opnieuw worden gestart voordat dit kan worden gebruikt.',
   'variables.error.restoreRename': 'De hernoeming kon niet worden hersteld.',
   'variables.error.restoreStylesheet': 'Die stylesheet kon niet worden hersteld.',
   'variables.error.ruleGone': '{selector} staat niet meer in {file}.',

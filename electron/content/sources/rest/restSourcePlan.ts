@@ -1,11 +1,11 @@
 // The files adding, changing or removing a REST API source writes, worked out before anything is written; Review
 // changes shows exactly these and Add writes exactly these (the revision names them, as for the CSV source,
 // csvSourcePlan.ts). Three things are shown but written another way, because they must not sit in an undo step:
-//   - `.env`: the key's line, masked (`STACKI_API_PRODUCTS=••••••••`), saved through the Secrets store when the
+//   - `.env`: the key's line, masked (`WEBSTUDIO_API_PRODUCTS=••••••••`), saved through the Secrets store when the
 //     person adds; never the file's text, which holds other secrets;
 //   - the snapshot: shown as its shape, written with the rows fetched when the source is added (its content is not
 //     part of the revision; its presence is);
-// Adding writes the collection into the content config, the loader file Stacki owns (src/loaders/rest-json.ts, once,
+// Adding writes the collection into the content config, the loader file Webstudio owns (src/loaders/rest-json.ts, once,
 // kept when edited), `.env.example`'s line when the project keeps that file, and the snapshot when asked.
 import { assert } from '../../../../shared/core/assert';
 import { err, ok, type Result } from '../../../../shared/core/result';
@@ -115,7 +115,7 @@ export function shownRestPlan(request: RestPlanRequest, planned: RestPlanned): E
 /** What the review shows for a snapshot before its rows are fetched: its shape. */
 const SNAPSHOT_SHAPE = [
   '{',
-  '  "stacki": 1,',
+  '  "webstudio": 1,',
   '  "kind": "rest-api",',
   '  "fetchedAt": "…",',
   '  "items": [',
@@ -183,7 +183,7 @@ function planRemove(context: RestPlanContext, request: Extract<RestPlanRequest, 
   }
   const changes: FileChange[] = [{ file: context.configPath, before, after: removed.value.text }];
   const loader = readProjectFile(context.projectPath, REST_LOADER);
-  // Only a loader nothing uses, still exactly as Stacki wrote it, goes; an edited one is the person's.
+  // Only a loader nothing uses, still exactly as Webstudio wrote it, goes; an edited one is the person's.
   if (removed.value.loaderUnused && loader !== undefined && (loader === REST_LOADER_SOURCE || isEarlierLoader(loader))) {
     changes.push({ file: REST_LOADER, before: loader, after: undefined });
   }
@@ -219,7 +219,7 @@ function configAdd(context: RestPlanContext, spec: RestSourceSpec): Result<FileC
   return ok({ file: path, before, after: added.value });
 }
 
-// Written when absent, left alone when it is Stacki's (as written or edited), refused when the path holds another file.
+// Written when absent, left alone when it is Webstudio's (as written or edited), refused when the path holds another file.
 function loaderChange(projectPath: string): Result<FileChange, RestRefused> {
   const current = readProjectFile(projectPath, REST_LOADER);
   if (current === undefined) {

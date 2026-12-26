@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
-  "applicationId": "com.stacki.editor",
+  "applicationId": "com.webstudio.editor",
   "version": "0.0.0",
   "defaultMode": "window",
   "enableServer": true,
@@ -12,7 +12,7 @@
   "storageLocation": "system",
   "logging": { "enabled": false, "writeToLogFile": false },
   "enableExtensions": true,
-  "extensions": [{ "id": "stackiServer" }],
+  "extensions": [{ "id": "webstudioServer" }],
   "nativeAllowList": [
     "app.exit",
     "clipboard.readText",
@@ -39,7 +39,7 @@
   ],
   "modes": {
     "window": {
-      "title": "Stacki",
+      "title": "Voltedge Webstudio",
       "icon": "/icon.png",
       "resizable": true,
       "exitProcessOnClose": false,

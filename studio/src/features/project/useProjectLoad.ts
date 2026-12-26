@@ -1,7 +1,7 @@
 import { studioTranslate } from '../../shared/studioTranslate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadProject, type Project } from './projectClient';
-import { onWindowReturn } from '../../../vendor/stacki/src/lib/windowReturn';
+import { onWindowReturn } from '../../../vendor/webstudio/src/lib/windowReturn';
 import { StudioRequestError } from './responseError';
 
 export function useProjectLoad(report: (error: unknown) => void) {

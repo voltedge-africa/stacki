@@ -1,4 +1,4 @@
-// Project files as an app reads and writes them (`stacki.files.*`, docs/apps.md
+// Project files as an app reads and writes them (`webstudio.files.*`, docs/apps.md
 // "Project files"). This module is the contract both hosts share: which paths an
 // app may name, every bound, the params of each call, and the answers that cross
 // IPC or HTTP. The file system work itself is electron/project/appFilesStore.ts,
@@ -11,9 +11,9 @@
 //   installed packages are not the project's source;
 // - `.env` files: the project's own secrets, which an app reads through its
 //   settings instead;
-// - `.stacki/apps/` outside the app's own folder (the lockfile, the settings
+// - `.webstudio/apps/` outside the app's own folder (the lockfile, the settings
 //   file, other apps' bundles), and other apps' stored data in
-//   `.stacki/app-data/`.
+//   `.webstudio/app-data/`.
 //
 // What an app may read but never change, outside its own folder: files that make
 // the computer run code just by being there (`appFileChangeRefusal`). Why: an
@@ -185,17 +185,17 @@ export function appFilePathRefusal(path: string, appId: string | undefined): str
   const folded = segments.join('/');
   const appsPrefix = `${APPS_DIRECTORY}/`;
   if (folded === APPS_DIRECTORY) {
-    return 'Apps can reach only their own folder in .stacki/apps/'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
+    return 'Apps can reach only their own folder in .webstudio/apps/'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
   }
   if (folded.startsWith(appsPrefix)) {
     const owner = folded.slice(appsPrefix.length).split('/')[0];
     if (owner !== id) {
-      return 'Apps can reach only their own folder in .stacki/apps/'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
+      return 'Apps can reach only their own folder in .webstudio/apps/'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
     }
   }
-  const dataPrefix = '.stacki/app-data/';
+  const dataPrefix = '.webstudio/app-data/';
   if (folded.startsWith(dataPrefix) && folded !== `${dataPrefix}${id}.json`) {
-    return 'Apps cannot read or change another app’s stored data; use stacki.storage'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
+    return 'Apps cannot read or change another app’s stored data; use webstudio.storage'; // i18n-ignore: refusal returned to the app over the SDK for its developer.
   }
   return undefined;
 }
@@ -221,17 +221,17 @@ const RUN_FOLDERS: ReadonlySet<string> = new Set([
   '.githooks',
   '.yarn',
 ]);
-// The same, at one place in the project: CI workflows, and what Stacki generates or trusts there (the dev
+// The same, at one place in the project: CI workflows, and what Webstudio generates or trusts there (the dev
 // server's preview and canvas files, write staging and the CLI undo journal, Studio's server state).
 const RUN_PATHS = [
   '.github/workflows',
   '.github/actions',
   '.github/hooks',
-  '.stacki/cli.json',
-  '.stacki/preview',
-  '.stacki/canvas',
-  '.stacki/io',
-  '.stacki/studio',
+  '.webstudio/cli.json',
+  '.webstudio/preview',
+  '.webstudio/canvas',
+  '.webstudio/io',
+  '.webstudio/studio',
 ] as const;
 
 // Files tools run, or that say what to run: package manifests and lockfiles (install and run scripts),

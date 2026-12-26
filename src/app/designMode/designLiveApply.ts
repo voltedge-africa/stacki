@@ -3,7 +3,7 @@
 // scrubbing a number shows in the frame as it does on the editor's own canvas, with nothing saved.
 import { DESIGN_ID_ATTRIBUTE, type DesignCanvasMessage } from '../../../shared/ipc/designSnapshot';
 
-type LiveReport = Extract<DesignCanvasMessage, { readonly type: 'stacki:design-live' }>;
+type LiveReport = Extract<DesignCanvasMessage, { readonly type: 'webstudio:design-live' }>;
 
 const VARIABLES_ID = 'dm-live-variables';
 const FONT_FACE = /@font-face\s*\{[^}]*\}/g;

@@ -183,7 +183,7 @@ async function queryCommitAuthors(input: {
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
         // i18n-ignore: HTTP User-Agent, not shown to a person.
-        'User-Agent': 'Stacki',
+        'User-Agent': 'Webstudio',
       },
       body: JSON.stringify({ query: commitAuthorsQuery(input.commits), variables: { owner, name } }),
       redirect: 'error',

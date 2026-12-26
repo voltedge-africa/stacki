@@ -1,9 +1,9 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/components.json`: what a component brings with it when it is inserted (props, text or children), keyed by the
+// `.webstudio/components.json`: what a component brings with it when it is inserted (props, text or children), keyed by the
 // component's file. The parser is shared/properties/componentDefaults.ts.
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { DEFAULT_VALUE_LIMITS } from '../../componentDefaultValues';
-import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FieldSchema, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FieldSchema, type FileSchema, type ValueSchema } from '../webstudioSchema';
 
 const COMPONENT_PATH = '^(?:src/|node_modules/(?:@[\\w.-]+/)?[\\w.-]+/)[\\w./ -]+\\.astro$';
 // componentFile() in componentDefaults.ts bounds a path at this many characters but keeps the number inline, so it is mirrored here.
@@ -115,7 +115,7 @@ const childSchema = buildChildSchema();
 
 export const COMPONENTS_FILE: FileSchema = {
   id: 'components',
-  file: '.stacki/components.json',
+  file: '.webstudio/components.json',
   description:
     'What each component brings along when it is inserted (default props, text or children) and how each field is typed in (editing: lineBreaks, richText). Shared by Desktop and Studio.',
   requires: 'component:edit',

@@ -37,7 +37,7 @@ export const messages = {
   'selectors.filter.unknown': '판단 불가',
   'selectors.filter.unused': '사용 안 함',
   'selectors.folder.root': '프로젝트 루트',
-  'selectors.keepList.readError': '.stacki/styles.json을 읽을 수 없습니다: {error}',
+  'selectors.keepList.readError': '.webstudio/styles.json을 읽을 수 없습니다: {error}',
   'selectors.lock.changeSheet': '스타일시트 잠금 변경',
   'selectors.lock.unlockStyle': '스타일 잠금 해제',
   'selectors.more': '더 보기',

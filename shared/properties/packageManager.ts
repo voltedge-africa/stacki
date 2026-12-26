@@ -1,4 +1,4 @@
-// The package managers Stacki runs for a project, and how package.json names one
+// The package managers Webstudio runs for a project, and how package.json names one
 // in its packageManager field: "pnpm@9.12.0", optionally followed by "+sha512.…".
 
 export const PACKAGE_MANAGERS = ['npm', 'pnpm', 'yarn', 'bun'] as const;
@@ -46,7 +46,7 @@ export function packageManagerLabel(manager: PackageManager): string {
 }
 
 // The manager the field names, or undefined when it is absent, malformed or names
-// one Stacki does not run, so detection falls back to the project's lockfile.
+// one Webstudio does not run, so detection falls back to the project's lockfile.
 export function parsePackageManagerField(input: unknown): PackageManager | undefined {
   if (typeof input !== 'string') {
     return undefined;

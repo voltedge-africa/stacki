@@ -1,6 +1,6 @@
 // Sharing apps to GitHub, publishing them to the marketplace, and app settings,
 // from the renderer. Desktop asks the main process, which holds the GitHub
-// sign-in and the secret vault (electron/handlers/appsHandlers.ts); Stacki Studio
+// sign-in and the secret vault (electron/handlers/appsHandlers.ts); Webstudio Studio
 // replaces this module with its HTTP client (studio/scripts/shared-source.json,
 // studio/src/features/apps/publishClient.ts). Every reply is parsed before a
 // component sees it.
@@ -89,7 +89,7 @@ export async function submitMarketplaceApp(projectPath: string, submission: Mark
   return parseAppsResult(await window.avb.submitMarketplaceApp(input), parseSubmissionOutcome);
 }
 
-/** One app's settings, secrets included, for its details panel and `stacki.settings.get()`. */
+/** One app's settings, secrets included, for its details panel and `webstudio.settings.get()`. */
 export async function readAppSettings(projectPath: string, id: string): Promise<AppsResult<AppSettingValues>> {
   if (typeof window.avb.readAppSettings !== 'function') {
     return APPS_UNAVAILABLE_FAILURE;

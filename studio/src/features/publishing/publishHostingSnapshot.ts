@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { copyFile, mkdir, realpath, symlink, constants } from 'node:fs/promises';
 import path from 'node:path';
 import { Effect } from 'effect';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 import { inventoryFiles, requireDisk } from './publishInventory';
 import { attempt, studioRefused, toResult, type StudioFailure } from './publishFailure';
 import { STUDIO_PUBLISH_LIMITS as limits } from './publishLimits';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 /** Copy sequentially; reflinks save disk where available without sharing mutable file contents. */
 export const hostingSnapshot = Effect.fnUntraced(function* (root: string, destination: string): Effect.fn.Return<void, StudioFailure> {

@@ -72,7 +72,7 @@ export function createCanvasCapture(deps: CanvasCaptureDeps): CanvasCapture {
     set: (app, on, { cursor, mode, reason }) => {
       if (on) {
         if (!deps.running(app.id)) {
-          return { applied: false, reason: 'Only a running app captures the canvas' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+          return { applied: false, reason: 'Only a running app captures the canvas' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
         }
         const previous = owner;
         publish({ appId: app.id, appName: app.name, cursor, mode, reason });

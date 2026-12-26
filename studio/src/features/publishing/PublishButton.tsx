@@ -1,15 +1,15 @@
 import { showPublishingFavicon } from './publishFavicon';
 import { usePublishAvailability } from './usePublishAvailability';
-import { PublishControl } from '../../../vendor/stacki/src/features/publishing/PublishControl';
-import type { PublishAction } from '../../../vendor/stacki/shared/properties/projectRoles';
-import type { PublishRequestTarget } from '../../../vendor/stacki/shared/properties/publishDestinations';
+import { PublishControl } from '../../../vendor/webstudio/src/features/publishing/PublishControl';
+import type { PublishAction } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import type { PublishRequestTarget } from '../../../vendor/webstudio/shared/properties/publishDestinations';
 import { useEffect, useRef, useState } from 'react';
 import { publishProject } from './publishClient';
 import type { PublishState } from './publish';
-import { PublishStatus } from '../../../vendor/stacki/src/features/publishing/PublishStatus';
+import { PublishStatus } from '../../../vendor/webstudio/src/features/publishing/PublishStatus';
 import { publishStatusView, STUDIO_PUBLISH_RUNNING_NOTE_KEY } from './publishStatusView';
-import { useTranslate, useTranslateDescribed } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import type { Described, Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { useTranslate, useTranslateDescribed } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import type { Described, Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { useSharedPublish } from './sharedPublish';
 import './publish.css';
 

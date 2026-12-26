@@ -1,5 +1,5 @@
-// Goal: ⌘R and ⇧⌘R always refresh the site preview, wherever focus is, and never reload Stacki; ⇧⌘R clears the HTTP cache first.
-// Stacki's own reload is a separate View item (⌥⌘R in dev, no accelerator when packaged).
+// Goal: ⌘R and ⇧⌘R always refresh the site preview, wherever focus is, and never reload Webstudio; ⇧⌘R clears the HTTP cache first.
+// Webstudio's own reload is a separate View item (⌥⌘R in dev, no accelerator when packaged).
 // Method: the pure decision (preview open or not) is checked directly, including the negative space (no preview: nothing happens).
 // Then the real menu template is built for a dev and a packaged run, the items are found by accelerator or label and clicked, and
 // each reports the command it asked to run, so the pairing of accelerator and command is pinned for both modes.
@@ -47,7 +47,7 @@ function viewItems(mode: 'dev' | 'packaged'): ViewItem[] {
   for (const item of items) {
     if (typeof item.click === 'function') {
       asked = undefined;
-      assert.equal(item.role, undefined, 'a reload item is not a stock role that reloads Stacki whatever has focus');
+      assert.equal(item.role, undefined, 'a reload item is not a stock role that reloads Webstudio whatever has focus');
       Reflect.apply(item.click, undefined, []);
       found.push({ label: item.label, accelerator: typeof item.accelerator === 'string' ? item.accelerator : undefined, asked });
     }
@@ -63,18 +63,18 @@ for (const mode of ['dev', 'packaged'] as const) {
   });
 }
 
-test('a dev run reloads Stacki on ⌥⌘R only', () => {
+test('a dev run reloads Webstudio on ⌥⌘R only', () => {
   const items = viewItems('dev');
-  const reloading = items.filter((item) => item.asked === 'reloadStacki');
+  const reloading = items.filter((item) => item.asked === 'reloadWebstudio');
   assert.equal(reloading.length, 1);
   assert.equal(reloading[0]?.accelerator, 'Alt+CmdOrCtrl+R');
-  assert.equal(reloading[0]?.label, 'Reload Stacki');
+  assert.equal(reloading[0]?.label, 'Reload Webstudio');
 });
 
-test('a packaged run offers Reload Stacki by menu only, with no accelerator', () => {
+test('a packaged run offers Reload Webstudio by menu only, with no accelerator', () => {
   const items = viewItems('packaged');
-  const reloading = items.filter((item) => item.asked === 'reloadStacki');
+  const reloading = items.filter((item) => item.asked === 'reloadWebstudio');
   assert.equal(reloading.length, 1);
   assert.equal(reloading[0]?.accelerator, undefined);
-  assert.equal(reloading[0]?.label, 'Reload Stacki');
+  assert.equal(reloading[0]?.label, 'Reload Webstudio');
 });

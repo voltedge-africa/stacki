@@ -102,7 +102,7 @@ function canvasFocus(selectedId: string | undefined, pathFor: (id: string) => st
 }
 
 // A component's parsed template, for the prop text it prints. A component
-// Stacki cannot edit visually prints nothing it can find.
+// Webstudio cannot edit visually prints nothing it can find.
 async function readComponent(path: string): Promise<ComponentSource | undefined> {
   const read = await readPage(path);
   if (!read.editable || !('imports' in read.model)) {

@@ -1,13 +1,13 @@
 /*
  * Whether the Variables panel lists its files flat or as a tree of folders, remembered per project the way the
  * Assets panel remembers By folder / All assets (assetScopePreferences.ts): a person's way of looking at the files,
- * so it lives in this app's local storage (projectPreference.ts), never in a tracked `.stacki/` file. Missing, full or
+ * so it lives in this app's local storage (projectPreference.ts), never in a tracked `.webstudio/` file. Missing, full or
  * blocked storage, or a value this build does not know, reads as the list.
  */
 import { useCallback, useState } from 'react';
 import { loadProjectPreference, saveProjectPreference, type PreferenceStorage, type ProjectPreferenceSpec } from '../../lib/projectPreference';
 
-export const VARIABLE_VIEWS_KEY = 'stacki.variablesPanel.view';
+export const VARIABLE_VIEWS_KEY = 'webstudio.variablesPanel.view';
 
 /** Projects whose choice is remembered; the least recently changed is forgotten first. */
 export const VARIABLE_VIEW_PROJECTS_MAX = 50;

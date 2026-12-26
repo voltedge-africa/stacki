@@ -36,7 +36,7 @@ export function createCanvasTextOverlay(options: {
       }
       active = { session: message.session, label: target.label };
       const containerElement = document.createElement('div');
-      containerElement.id = 'stacki-canvas-text-editor';
+      containerElement.id = 'webstudio-canvas-text-editor';
       containerElement.hidden = true;
       if (message.blocks) {
         containerElement.dataset['blocks'] = '';

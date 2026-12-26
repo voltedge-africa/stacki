@@ -1,4 +1,4 @@
-import { assert } from '../../vendor/stacki/shared/core/assert';
+import { assert } from '../../vendor/webstudio/shared/core/assert';
 
 // Share overlapping reads without retaining a cache after they finish. A change
 // during a read queues one fresh read; new consumers cannot join the old revision.

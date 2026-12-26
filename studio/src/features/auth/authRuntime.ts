@@ -2,7 +2,7 @@
 // Core code (worker.ts, authRoutes.ts, the container authorization route) depends on this and on the
 // interface in authProvider.ts, never on GitHub. Every provider answer is checked here before it is used,
 // so a provider cannot skip a permission check, widen what core allows, or sign anyone in as another person.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import {
   identityProvider,
   parseAliases,

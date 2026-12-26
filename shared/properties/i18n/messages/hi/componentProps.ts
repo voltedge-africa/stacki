@@ -142,7 +142,7 @@ export const messages = {
   'componentProps.variants.badValue': 'बिना उद्धरण चिह्न या बैकस्लैश वाला छोटा नाम इस्तेमाल करें।',
   'componentProps.variants.booleanOptions': '{name} true या false है: इसके दोनों विकल्प जोड़े, नाम बदले या हटाए नहीं जा सकते।',
   'componentProps.variants.cannotAttach': '{name} उन प्रॉप्स में घोषित नहीं है जो हर विकल्प में साझा हैं, इसलिए यहाँ इसे वेरिएंट नियम नहीं मिल सकते।',
-  'componentProps.variants.cannotGroup': 'Props ऐसे टाइप के रूप में नहीं लिखा है जिसमें Stacki वेरिएंट नियम जोड़ सके।',
+  'componentProps.variants.cannotGroup': 'Props ऐसे टाइप के रूप में नहीं लिखा है जिसमें Webstudio वेरिएंट नियम जोड़ सके।',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'शर्तानुसार',
   'componentProps.variants.duplicateOption': 'विकल्प {value} पहले से मौजूद है।',
@@ -155,7 +155,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'कंपोनेंट का रनटाइम टाइप यहाँ नई प्रॉपर्टी नहीं ले सकता।',
   'componentProps.variants.noType': '{name} का कोई टाइप नहीं है जिसे अनुमति दी जा सके। पहले उसे एक टाइप दें।',
   'componentProps.variants.notAllowedThere': '{name} को {value} के लिए अनुमति नहीं है।',
-  'componentProps.variants.optionInCode': 'कंपोनेंट का कोड {value} को ऐसे उपयोग करता है जिसे Stacki अपडेट नहीं कर सकता। इसे सोर्स में बदलें।',
+  'componentProps.variants.optionInCode': 'कंपोनेंट का कोड {value} को ऐसे उपयोग करता है जिसे Webstudio अपडेट नहीं कर सकता। इसे सोर्स में बदलें।',
   'componentProps.variants.optionPassed': '{file} {value} को {name} के रूप में पास करती है। पहले उस इंस्टेंस को बदलें।',
   'componentProps.variants.optionsLimit': 'एक प्रॉपर्टी में अधिकतम {max} विकल्प हो सकते हैं।',
   'componentProps.variants.readOnly': '{name} से नियंत्रित वेरिएंट नियम सिर्फ़ सोर्स में बदले जा सकते हैं।',

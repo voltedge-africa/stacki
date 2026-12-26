@@ -6,7 +6,7 @@
 // to DATA_FILE_REQUEST_BYTES_MAX (dataFileLimit.ts). Its refusal is the data-file sentence, the same one the editor shows when it
 // catches the file before sending.
 import type { IncomingMessage } from 'node:http';
-import { assert } from '../../vendor/stacki/shared/core/assert';
+import { assert } from '../../vendor/webstudio/shared/core/assert';
 import { DATA_FILE_REQUEST_BYTES_MAX, SOURCE_REQUEST_BYTES_MAX } from '../shared/dataFileLimit';
 import { dataFileTooLarge } from '../shared/dataFileRefusal';
 

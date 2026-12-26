@@ -1,9 +1,9 @@
 import { homedir } from 'node:os';
-import { setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
-import { parseGitHubRepository } from '../../../vendor/stacki/shared/ipc/githubRepository';
+import { setToolPathHome } from '../../../vendor/webstudio/electron/lib/nodeTools';
+import { parseGitHubRepository } from '../../../vendor/webstudio/shared/ipc/githubRepository';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { discoverPublishing } from '../../../vendor/stacki/electron/project/publishDiscovery';
-import { parseDiscoveryRequest } from '../../../vendor/stacki/shared/properties/publishDiscovery';
+import { discoverPublishing } from '../../../vendor/webstudio/electron/project/publishDiscovery';
+import { parseDiscoveryRequest } from '../../../vendor/webstudio/shared/properties/publishDiscovery';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

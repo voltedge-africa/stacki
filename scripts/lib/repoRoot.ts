@@ -6,7 +6,7 @@
 import fs = require('node:fs');
 import path = require('node:path');
 
-const PACKAGE_NAME = 'stacki';
+const PACKAGE_NAME = 'webstudio';
 // Folders between a script and the root: dist/scripts/<area>/ is three.
 const ROOT_SEARCH_DEPTH_MAX = 8;
 

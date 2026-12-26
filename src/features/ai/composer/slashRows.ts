@@ -1,12 +1,12 @@
-// The rows of the composer's `/` menu: Stacki's commands, the active agent's skills and the commands the
+// The rows of the composer's `/` menu: Webstudio's commands, the active agent's skills and the commands the
 // agent advertised, narrowed by what follows the `/` and ranked so the closest names come first. Pure: the
 // skill list comes from useSlashSkills.ts, the menu is drawn by SlashMenu.tsx.
 //
 // Ranking: a name equal to the query, then names that start with it, then names that contain it. Within
-// one rank Stacki's commands come first (they act here), then skills (the person's own), then the agent's
+// one rank Webstudio's commands come first (they act here), then skills (the person's own), then the agent's
 // commands; skills keep their alphabetical order and commands the order they were given. A skill hides an
 // agent command of the same name (an agent advertises its skills as commands, without the source), and a
-// Stacki command hides both (it is what the name does here).
+// Webstudio command hides both (it is what the name does here).
 import { assert } from '../../../../shared/core/assert';
 import type { AgentId } from '../../../../shared/properties/ai/agentIds';
 import type { ChatCommand } from '../../../../shared/properties/ai/chatModel';
@@ -96,7 +96,7 @@ export function slashRowName(row: SlashRow): string {
   }
 }
 
-/** Every row before filtering: each name once, a Stacki command over a skill over an agent command. */
+/** Every row before filtering: each name once, a Webstudio command over a skill over an agent command. */
 function candidateRows(commands: readonly ChatCommand[], skills: readonly SlashSkill[]): readonly SlashRow[] {
   const builtins = commands.filter((command) => builtinCommandNamed(command.name) !== undefined);
   const taken = new Set(builtins.map((command) => command.name));

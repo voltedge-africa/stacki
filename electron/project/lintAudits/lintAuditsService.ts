@@ -136,7 +136,7 @@ export class LintAuditsService {
     return runToolProcess({ command: node, argv, cwd, deadlineMs, signal });
   };
 
-  /** A digest of every file whose change would change a plan: each tool's config, Stacki's files and package.json. */
+  /** A digest of every file whose change would change a plan: each tool's config, Webstudio's files and package.json. */
   private revisionOf(root: string, detections: readonly ToolDetection[]): string {
     const parts: string[] = [
       `package.json\n${readOptional(root, 'package.json') ?? ''}`,
@@ -164,7 +164,7 @@ export class LintAuditsService {
 
   async status(root: string): Promise<LintResult<LintAuditsStatus>> {
     const detections = this.detectAll(root);
-    // A names file Stacki cannot read renames nothing: every audit shows its own title (a rename then says so).
+    // A names file Webstudio cannot read renames nothing: every audit shows its own title (a rename then says so).
     const names = namesOf(readOptional(root, LINT_AUDIT_NAMES_FILE)) ?? new Map();
     const all: LintToolStatus[] = [];
     for (const detection of detections) {
@@ -212,8 +212,8 @@ export class LintAuditsService {
     if (wiring !== undefined) {
       return { state: 'needs-wiring', version, configFile, wiring: wiring.wiring };
     }
-    // An include written by an older Stacki, or one whose recommended rules miss a package, is used as it is: the project
-    // has its own setup, so Stacki never asks to update it (owner's decision). Its next change rewrites the include.
+    // An include written by an older Webstudio, or one whose recommended rules miss a package, is used as it is: the project
+    // has its own setup, so Webstudio never asks to update it (owner's decision). Its next change rewrites the include.
     if (detection.tool === 'lighthouse' && !this.host.chromeInstalled()) {
       return { state: 'needs-chrome', version, configFile };
     }
@@ -251,7 +251,7 @@ export class LintAuditsService {
     });
   }
 
-  /** The wiring step for a config that does not read Stacki's include yet, with the config's text afterwards. */
+  /** The wiring step for a config that does not read Webstudio's include yet, with the config's text afterwards. */
   private wiringFor(root: string, detection: ToolDetection): { readonly wiring: LintWiring; readonly change?: TextChange } | undefined {
     const config = detection.config;
     if (config === undefined) {
@@ -263,7 +263,7 @@ export class LintAuditsService {
     }
     const tool = detection.tool;
     if (tool === 'oxlint') {
-      // Oxlint keeps no include file of Stacki's, so nothing is ever wired.
+      // Oxlint keeps no include file of Webstudio's, so nothing is ever wired.
       return undefined;
     }
     if (config.form === 'code') {
@@ -363,7 +363,7 @@ export class LintAuditsService {
         return this.parsed(parseEslintReport(jsonOf(stdout.value), this.roots(root)));
       }
       case 'stylelint': {
-        const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-stylelint-'));
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-stylelint-'));
         const outputFile = path.join(folder, 'report.json');
         try {
           const outcome = await this.runNode([entry, ...stylelintRunArguments(request.scope, outputFile)], root, request.deadlineMs, signal);
@@ -487,7 +487,7 @@ export class LintAuditsService {
       return this.prepareSilence(root, revision, operation);
     }
     if (operation.kind === 'set-name') {
-      // No tool is run for it: a name is Stacki's own, so the rename is planned at once, whatever state the config is in.
+      // No tool is run for it: a name is Webstudio's own, so the rename is planned at once, whatever state the config is in.
       return this.prepareName(root, revision, operation);
     }
     const reading = await readTool(root, detection, this.runNode, new AbortController().signal);
@@ -554,7 +554,7 @@ export class LintAuditsService {
     });
   }
 
-  /** Naming an audit, or taking the name back: `.stacki/audit-names.json` alone, created or removed as needed. */
+  /** Naming an audit, or taking the name back: `.webstudio/audit-names.json` alone, created or removed as needed. */
   private prepareName(root: string, revision: string, operation: Extract<LintOperation, { kind: 'set-name' }>): LintResult<Prepared> {
     let before: string | undefined;
     try {
@@ -582,7 +582,7 @@ export class LintAuditsService {
   }
 
   /**
-   * Turning a tool's build step on or off: package.json's scripts and Stacki's record, as one step. The other tools'
+   * Turning a tool's build step on or off: package.json's scripts and Webstudio's record, as one step. The other tools'
    * setup comes from their files alone (the one the operation names was read): their state only decides their own gate.
    */
   private prepareBuildGate(
@@ -750,7 +750,7 @@ function jsonOf(text: string): unknown {
   }
 }
 
-/** The names the file holds (none when there is no file); undefined when it is not one Stacki can read. */
+/** The names the file holds (none when there is no file); undefined when it is not one Webstudio can read. */
 function namesOf(text: string | undefined): LintAuditNames | undefined {
   if (text === undefined) {
     return new Map();

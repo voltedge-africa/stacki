@@ -1,4 +1,4 @@
-// Where an IP address leads: the public internet, this computer, or somewhere Stacki must never fetch from (a
+// Where an IP address leads: the public internet, this computer, or somewhere Webstudio must never fetch from (a
 // private network, link-local, cloud metadata, multicast, reserved and documentation ranges). safeFetch asks this
 // of every IP literal in a link and of every address a name resolves to (docs/safe-fetch.md).
 //

@@ -14,7 +14,7 @@ const registrations = new Map<string, Probe>();
 // Every probe name takes the next numbers from this counter, so the custom-property probes and the
 // property probes never share one and `authoredStyleMutation` recognizes both by their digits.
 let probeCounter = 0;
-const prefix = `--stacki-inspect-${Math.random().toString(36).slice(2)}-`;
+const prefix = `--webstudio-inspect-${Math.random().toString(36).slice(2)}-`;
 type InlineStyle = { readonly element: HTMLElement | SVGElement; readonly text: string };
 type CollectedStyles = {
   readonly declarations: readonly CSSStyleDeclaration[];
@@ -573,7 +573,7 @@ function elementLabel(element: Element): string {
   if (element.id) {
     return `#${element.id}`;
   }
-  // The canvas's own classes (`stacki-opened`, `stacki-designer`) are not the project's: a label
+  // The canvas's own classes (`webstudio-opened`, `webstudio-designer`) are not the project's: a label
   // that named them would show them in the picker as something the project wrote.
   const classes = ownClasses(element).map((name) => `.${name}`);
   return classes.length > 0 ? classes.join('') : element.tagName.toLowerCase();

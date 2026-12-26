@@ -402,7 +402,7 @@ function optionalText(input: unknown): string | undefined {
   return typeof input === 'string' && input.length > 0 ? input : undefined;
 }
 
-// Asks the project's dev server (Stacki's own preview, on this computer) to sync the named loaders' collections
+// Asks the project's dev server (Webstudio's own preview, on this computer) to sync the named loaders' collections
 // again (`/__avb/refresh`, electron/preview/markerConfig.ts). No dev server running: nothing to refresh.
 async function refreshDevLoaders(devUrl: string | undefined, loaders: readonly string[]): Promise<void> {
   if (devUrl === undefined) {
@@ -420,5 +420,5 @@ async function refreshDevLoaders(devUrl: string | undefined, loaders: readonly s
   }
 }
 
-/** A dev server's content sync refetches remote sources: bounded like any fetch Stacki makes. */
+/** A dev server's content sync refetches remote sources: bounded like any fetch Webstudio makes. */
 const DEV_REFRESH_TIMEOUT_MS = 30_000;

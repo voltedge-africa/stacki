@@ -1,11 +1,11 @@
-import type { PublishRequestTarget } from '../../../vendor/stacki/shared/properties/publishDestinations';
+import type { PublishRequestTarget } from '../../../vendor/webstudio/shared/properties/publishDestinations';
 import type { PublishState } from './publish';
 import { request } from '../project/projectClient';
 import { StudioRequestError } from '../project/responseError';
 import { beginOperation } from '../session/activity';
 import { record, string } from '../../shared/validation';
-import { parseOptionalMessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
-import { parseReviewReceipt } from '../../../vendor/stacki/shared/properties/publishReview';
+import { parseOptionalMessageRef } from '../../../vendor/webstudio/shared/core/i18n/messageReference';
+import { parseReviewReceipt } from '../../../vendor/webstudio/shared/properties/publishReview';
 
 export function parsePublishState(value: unknown): PublishState {
   const data = record(value);

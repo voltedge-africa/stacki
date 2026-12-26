@@ -37,7 +37,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Bunnyで接続',
   'assets.connect.bunny.choose': 'ストレージゾーン',
   'assets.connect.bunny.explain':
-    'アカウントのAPIキーを貼り付けてください。Stackiはそのキーでストレージゾーンを検索し、選択したゾーンのストレージパスワードのみを暗号化して保存します。アカウントキーは保存されません。',
+    'アカウントのAPIキーを貼り付けてください。Webstudioはそのキーでストレージゾーンを検索し、選択したゾーンのストレージパスワードのみを暗号化して保存します。アカウントキーは保存されません。',
   'assets.connect.bunny.find': 'ストレージゾーンを検索',
   'assets.connect.bunny.keyLabel': 'BunnyアカウントのAPIキー',
   'assets.connect.bunny.noZones': 'このアカウントにはまだストレージゾーンがありません。',
@@ -68,7 +68,7 @@ export const messages = {
   'assets.connect.r2.button': 'Cloudflareで接続',
   'assets.connect.r2.choose': 'バケット',
   'assets.connect.r2.explain':
-    'R2の読み書きトークンが入力された状態でCloudflareが開きます。トークンを作成してここに貼り付けてください。Stackiはそのトークンでバケットを検索し、そのバケットのキーのみを暗号化して保存します。',
+    'R2の読み書きトークンが入力された状態でCloudflareが開きます。トークンを作成してここに貼り付けてください。Webstudioはそのトークンでバケットを検索し、そのバケットのキーのみを暗号化して保存します。',
   'assets.connect.r2.find': 'バケットを検索',
   'assets.connect.r2.keyLabel': 'Cloudflare APIトークン',
   'assets.connect.r2.noBuckets': 'このトークンでアクセスできるR2バケットはありません。先にバケットを作成するか、トークンのアカウントを確認してください。',
@@ -239,7 +239,7 @@ export const messages = {
   'assets.sort.type': '種類',
   'assets.source.addConnector': 'コネクターを追加',
   'assets.source.project': 'プロジェクト',
-  'assets.source.removeBody': 'Stackiはこのホストとキーの情報を破棄します。ホスト上のファイルには影響せず、ファイルへのリンクも引き続き機能します。',
+  'assets.source.removeBody': 'Webstudioはこのホストとキーの情報を破棄します。ホスト上のファイルには影響せず、ファイルへのリンクも引き続き機能します。',
   'assets.source.removeTitle': '{label}を削除しますか？',
   'assets.source.switch': 'ソースを切り替え',
   'assets.tile.clickToEdit': '{path} — クリックして編集',

@@ -3,15 +3,15 @@
 // baked page. Anything Astro would have to re-render lands in `notShown` instead of
 // the plan, because a demo that guesses a rendering would be showing something the
 // real product would not.
-import { assert } from '../vendor/stacki/shared/core/assert';
-import { withoutRawTextElements } from '../vendor/stacki/shared/core/markupStrip';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import { withoutRawTextElements } from '../vendor/webstudio/shared/core/markupStrip';
 import { pathFor } from '../src/features/project/previewSelection';
 import { frontmatterRange } from '../src/features/source/frontmatter';
 import { flatten, parsePage, type ParserNode } from '../src/features/source/source';
 import { componentFileOf, filledSlots, type ComponentCatalog } from '../src/features/bake/componentTemplates';
-import type { Attr } from '../vendor/stacki/shared/page/pageNodeTypes';
+import type { Attr } from '../vendor/webstudio/shared/page/pageNodeTypes';
 import { loopRun } from './loopOrder';
-import { connectedPath } from '../vendor/stacki/src/features/props/textConnect';
+import { connectedPath } from '../vendor/webstudio/src/features/props/textConnect';
 import { canRenderEdit, canRenderUse, type ComponentEdit, type ComponentUse } from './componentRender';
 
 export const PAGE_CHANGE_LIMITS = {

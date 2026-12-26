@@ -57,7 +57,7 @@ function makeRoom(key: string, slot: string | undefined): void {
 async function register(key: string, given: readonly FaceBytes[]): Promise<string | undefined> {
   assert(given.length > 0, 'A preview has at least one face');
   counter += 1;
-  const name = `stacki-preview-${counter}`;
+  const name = `webstudio-preview-${counter}`;
   const made: FontFace[] = [];
   for (const face of given) {
     // A copy: the browser takes the buffer, and the bytes may be a view into a larger one.

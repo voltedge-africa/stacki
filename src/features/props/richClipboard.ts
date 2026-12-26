@@ -14,9 +14,9 @@ import { toArray, toRecord } from '../../../shared/core/record';
 import type { Attr } from '../../../shared/page/pageNode';
 import { INLINE_TAGS, type InlineNode } from './richContentModel';
 
-/** The clipboard type Stacki's inline payload travels under. */
-export const RICH_CLIPBOARD_TYPE = 'application/x-stacki-inline+json';
-const RICH_CLIPBOARD_FORMAT = 'stacki-inline';
+/** The clipboard type Webstudio's inline payload travels under. */
+export const RICH_CLIPBOARD_TYPE = 'application/x-webstudio-inline+json';
+const RICH_CLIPBOARD_FORMAT = 'webstudio-inline';
 const RICH_CLIPBOARD_VERSION = 1;
 
 export const RICH_CLIPBOARD_LIMITS = {

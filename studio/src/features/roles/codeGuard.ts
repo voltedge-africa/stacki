@@ -8,15 +8,15 @@
 // only data (codeExpression.ts, codeModule.ts). This runs on the server only; documentAccess.ts, which the browser
 // demo also type-checks, answers which files a role may write at all.
 import { createHash } from 'node:crypto';
-import { can, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { messageRef, type TypedMessageRef } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { can, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { messageRef, type TypedMessageRef } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { readSource, safePath, supportedPath, walk } from '../project/projectServer';
 import { batchedRead } from '../../shared/batchedRead';
 import { MAX_SOURCE } from '../../shared/validation';
 import { stat } from 'node:fs/promises';
 import ts from 'typescript';
-import { packageComponentFiles, packageComponentImport } from '../../../vendor/stacki/electron/lib/componentSources';
+import { packageComponentFiles, packageComponentImport } from '../../../vendor/webstudio/electron/lib/componentSources';
 import { RoleRefusal } from './documentAccess';
 import { innerScope, parseExpression, safeExpression, type CodeScope } from './codeExpression';
 import {

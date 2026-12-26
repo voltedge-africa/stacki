@@ -2,7 +2,7 @@ import { readWorkspaceId } from './projectIdentity';
 import path from 'node:path';
 import { ComponentAnalysis } from './componentAnalysis';
 import type { ViteDevServer } from 'vite';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { CoalescedRead } from '../../shared/coalescedRead';
 import { assetCatalog } from '../assets/assetCatalog';
 import { scanProject } from './projectServer';
@@ -20,7 +20,7 @@ export function projectCatalogs(server: ViteDevServer, root: string) {
   };
   const changed = (_event: string, file: string) => {
     const relative = path.relative(root, file).split(path.sep).join('/');
-    if (/^(src|public|\.stacki)(\/|$)/.test(relative)) {
+    if (/^(src|public|\.webstudio)(\/|$)/.test(relative)) {
       invalidate();
     }
   };

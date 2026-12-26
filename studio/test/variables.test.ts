@@ -9,15 +9,15 @@ import { createRooms } from '../src/features/collaboration/rooms';
 import { variableRoutes } from '../src/features/variables/variableServer';
 import { applyVariableOperation } from '../src/features/variables/variableOperations';
 import { VARIABLE_ROOT, withVariableWorkspace } from '../src/features/variables/variableWorkspace';
-import { readVariables } from '../vendor/stacki/electron/project/cssVarModel';
-import { parseCSSVariables } from '../vendor/stacki/src/ipc/variablesBridge';
+import { readVariables } from '../vendor/webstudio/electron/project/cssVarModel';
+import { parseCSSVariables } from '../vendor/webstudio/src/ipc/variablesBridge';
 import { record } from '../src/shared/validation';
 
 const file = 'src/styles/tokens.css';
 const source = ':root {\r\n  /* Colors 🌱 */\r\n  --brand: #123456;\r\n  --space: 1rem;\r\n}\r\n';
 const payload = { projectPath: 'studio', file };
 
-test('Stacki models survive JSON, sparse modes, comments and exact value edits', () => {
+test('Webstudio models survive JSON, sparse modes, comments and exact value edits', () => {
   const files = new Map([[file, source + '.dark { --brand: black; --space: 2rem; --extra: 0; }']]);
   withVariableWorkspace(files, () => {
     const model = readVariables(VARIABLE_ROOT);

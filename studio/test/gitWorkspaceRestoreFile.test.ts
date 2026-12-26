@@ -31,8 +31,8 @@ async function command(origin: string, name: string, data: unknown, person?: str
 
 async function withProject(run: (setup: Awaited<ReturnType<typeof createGitWorkspaceFixture>>, origin: string, rooms: Rooms) => Promise<void>) {
   const setup = await createGitWorkspaceFixture();
-  await mkdir(path.join(setup.root, '.stacki'), { recursive: true });
-  await writeFile(path.join(setup.root, '.stacki/roles.json'), JSON.stringify(ROLES));
+  await mkdir(path.join(setup.root, '.webstudio'), { recursive: true });
+  await writeFile(path.join(setup.root, '.webstudio/roles.json'), JSON.stringify(ROLES));
   const server = await startGitWorkspaceHTTP(setup.root, setup.connection);
   try {
     await run(setup, server.origin, server.rooms);
@@ -112,13 +112,13 @@ test('a role with editing switched off, one without a user, and a client asking 
   await withProject(async (setup, origin, rooms) => {
     process.env['STUDIO_CONTAINER_TOKEN'] = 'test-token';
     assert.equal((await command(origin, 'commit', { message: 'Second' }, 'owner')).status, 200);
-    const roles = await rooms.get('.stacki/roles.json');
+    const roles = await rooms.get('.webstudio/roles.json');
     const edited = JSON.stringify(ROLES, null, 2);
     await roles.setSource(edited);
     await (await rooms.get('src/pages/index.astro')).setSource('<h1>Typo</h1>');
     const viewer = await command(origin, 'restoreFile', { ref: 'HEAD', path: 'src/pages/index.astro' }, 'vic');
     assert.equal(viewer.status, 409);
-    const settings = record(await (await command(origin, 'restoreFile', { ref: 'HEAD', path: '.stacki/roles.json' }, 'acme')).json());
+    const settings = record(await (await command(origin, 'restoreFile', { ref: 'HEAD', path: '.webstudio/roles.json' }, 'acme')).json());
     assert.match(String(settings['error']), /Your role \(Client\)/, 'a client cannot rewrite the roles file through Git');
     assert.equal(roles.text.toString(), edited);
     const unsigned = await command(origin, 'restoreFile', { ref: 'HEAD', path: 'src/pages/index.astro' });

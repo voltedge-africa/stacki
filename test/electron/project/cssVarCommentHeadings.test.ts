@@ -20,7 +20,7 @@ type Block = Model['files'][number]['groups'][number]['blocks'][number];
 const FILE = 'src/styles/base.css';
 
 function project(context: TestContext, text: string): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-comment-headings-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-comment-headings-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.dirname(path.join(root, FILE)), { recursive: true });
   fs.writeFileSync(path.join(root, FILE), text);

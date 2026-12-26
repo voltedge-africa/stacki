@@ -1,7 +1,7 @@
 // Goal: an installed app adds commands to the CLI only when it is installed, enabled, trusted and unchanged, and its commands then behave exactly like
 // core ones: a dry run by default, the same envelope, role gating through the existing roles, atomic apply and undo. A bad or hostile `cli` section
 // switches off that app's commands and nothing else.
-// Method: generated fixture projects with a fixture app under `.stacki/apps/notes/` and a lock entry written by the app's own serializer. Commands
+// Method: generated fixture projects with a fixture app under `.webstudio/apps/notes/` and a lock entry written by the app's own serializer. Commands
 // run through `runCommand` with the provider `loadExtensions` builds, as the shell and the MCP server do. Declarative and module commands are planned
 // then applied; trust states (not enabled, not trusted, digest changed, enabled by `apps enable`) are asserted by error code; namespace collisions
 // with a core command and with another app, a malformed section and an unknown apiVersion are refused without breaking core commands; roles are
@@ -42,8 +42,8 @@ test('a declarative command plans first, then applies the declared operation to 
   const plan = await run(root, ['notes', 'set-title'], { title: 'Ideas' });
   assert.ok(plan.ok);
   assert.equal(plan.mode, 'plan');
-  assert.equal(plan.files[0]?.file, '.stacki/apps/notes/settings.json');
-  assert.equal(readText(root, '.stacki/apps/notes/settings.json'), undefined, 'a plan leaves the disk alone');
+  assert.equal(plan.files[0]?.file, '.webstudio/apps/notes/settings.json');
+  assert.equal(readText(root, '.webstudio/apps/notes/settings.json'), undefined, 'a plan leaves the disk alone');
   assert.ok(
     plan.notes.some((note) => note.includes('It may touch only: notes.settings (title)')),
     'the plan says what the command may touch',
@@ -52,10 +52,10 @@ test('a declarative command plans first, then applies the declared operation to 
   const applied = await run(root, ['notes', 'set-title'], { title: 'Ideas' }, { apply: 'apply' });
   assert.ok(applied.ok);
   assert.equal(applied.applied, true);
-  assert.equal(dig(parseJson(readText(root, '.stacki/apps/notes/settings.json')), 'title'), 'Ideas');
+  assert.equal(dig(parseJson(readText(root, '.webstudio/apps/notes/settings.json')), 'title'), 'Ideas');
   const undone = await run(root, ['undo'], { id: applied.undoId }, { apply: 'apply' });
   assert.ok(undone.ok);
-  assert.equal(readText(root, '.stacki/apps/notes/settings.json'), undefined);
+  assert.equal(readText(root, '.webstudio/apps/notes/settings.json'), undefined);
 });
 
 test('an input is checked against its declared bounds, and a value the registry refuses never reaches a file', async () => {
@@ -64,7 +64,7 @@ test('an input is checked against its declared bounds, and a value the registry 
   assert.ok(!tooLong.ok);
   assert.equal(tooLong.error.code, 'invalid-value');
   const missing = await run(root, ['notes', 'set-title'], {}, { apply: 'apply' });
-  assert.equal(readText(root, '.stacki/apps/notes/settings.json'), undefined);
+  assert.equal(readText(root, '.webstudio/apps/notes/settings.json'), undefined);
   assert.ok(!missing.ok || missing.mode === 'plan');
 });
 
@@ -72,14 +72,14 @@ test('a declarative command may edit a core file it owns, and a destructive one 
   const root = notesProject();
   const guide = await run(root, ['notes', 'hide-guide'], {}, { apply: 'apply' });
   assert.ok(guide.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/guide.json')), 'settings', 'visible'), false);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/guide.json')), 'settings', 'visible'), false);
   await run(root, ['notes', 'set-title'], { title: 'Ideas' }, { apply: 'apply' });
   const refused = await run(root, ['notes', 'clear-title'], {}, { apply: 'apply' });
   assert.ok(!refused.ok);
   assert.equal(refused.error.code, 'confirmation-required');
   const cleared = await run(root, ['notes', 'clear-title'], {}, { apply: 'apply', yes: 'yes' });
   assert.ok(cleared.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/apps/notes/settings.json')), 'title'), undefined);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/apps/notes/settings.json')), 'title'), undefined);
 });
 
 test('a module command is planned from the module answer and applied atomically by the CLI, never by the module', async () => {
@@ -88,14 +88,14 @@ test('a module command is planned from the module answer and applied atomically 
   const plan = await run(root, ['notes', 'shout'], {});
   assert.ok(plan.ok);
   assert.equal(plan.mode, 'plan');
-  assert.equal(dig(parseJson(readText(root, '.stacki/apps/notes/settings.json')), 'title'), 'quiet', 'the module wrote nothing');
+  assert.equal(dig(parseJson(readText(root, '.webstudio/apps/notes/settings.json')), 'title'), 'quiet', 'the module wrote nothing');
   assert.ok(
     plan.notes.some((note) => note.includes('runs code from the notes app')),
     'the plan says app code runs',
   );
   const applied = await run(root, ['notes', 'shout'], {}, { apply: 'apply' });
   assert.ok(applied.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/apps/notes/settings.json')), 'title'), 'QUIET');
+  assert.equal(dig(parseJson(readText(root, '.webstudio/apps/notes/settings.json')), 'title'), 'QUIET');
 });
 
 test('a module answer outside the keys the command owns is refused and nothing changes', async () => {
@@ -105,7 +105,7 @@ test('a module answer outside the keys the command owns is refused and nothing c
   const result = await run(root, ['notes', 'escape'], { mode: 'escape' }, { apply: 'apply' });
   assert.ok(!result.ok);
   assert.match(result.error.message, /outside the keys this command owns/);
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
 });
 
 function moduleCommand(name: string): Record<string, unknown> {
@@ -144,12 +144,12 @@ test('an app that is not enabled, is not trusted, or changed since it was truste
   );
   const again = await run(root, ['apps', 'enable'], { app: 'notes' }, { apply: 'apply' });
   assert.ok(again.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/cli.json')), 'apps', 'notes', 'sha256'), DIGEST_TWO);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/cli.json')), 'apps', 'notes', 'sha256'), DIGEST_TWO);
 });
 
 test('an app marked enabled but not trusted adds no tools', async () => {
   const root = notesProject({
-    extra: { '.stacki/cli.json': `${JSON.stringify({ version: 1, apps: { notes: { enabled: true, trusted: false, sha256: 'a'.repeat(64) } } })}\n` },
+    extra: { '.webstudio/cli.json': `${JSON.stringify({ version: 1, apps: { notes: { enabled: true, trusted: false, sha256: 'a'.repeat(64) } } })}\n` },
   });
   const result = await run(root, ['notes', 'set-title'], { title: 'x' });
   assert.ok(!result.ok);
@@ -171,14 +171,14 @@ test('apps enable plans what it grants: the commands, the files they may touch, 
   assert.ok(plan.ok);
   assert.equal(plan.mode, 'plan');
   const notes = plan.notes.join('\n');
-  assert.match(notes, /stacki notes set-title/);
-  assert.match(notes, /stacki notes shout.*runs app code/);
+  assert.match(notes, /webstudio notes set-title/);
+  assert.match(notes, /webstudio notes shout.*runs app code/);
   assert.match(notes, /guide settings\.visible/);
   assert.match(notes, /NOT approved/);
-  assert.equal(readText(root, '.stacki/cli.json'), undefined);
+  assert.equal(readText(root, '.webstudio/cli.json'), undefined);
   const withNetwork = await run(root, ['apps', 'enable'], { app: 'notes', network: true }, { apply: 'apply' });
   assert.ok(withNetwork.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/cli.json')), 'apps', 'notes', 'network'), true);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/cli.json')), 'apps', 'notes', 'network'), true);
 });
 
 test('a module command of an app that declares network use refuses until the admin approved it', async () => {
@@ -196,7 +196,7 @@ test('apps disable turns the commands and the file off, and apps commands report
   const listed = await run(root, ['apps', 'commands'], {});
   assert.ok(listed.ok);
   assert.equal(dig(listed.result, 'apps', 0, 'state'), 'active');
-  assert.equal(dig(listed.result, 'apps', 0, 'commands', 0, 'tool'), 'stacki_notes_set-title');
+  assert.equal(dig(listed.result, 'apps', 0, 'commands', 0, 'tool'), 'webstudio_notes_set-title');
   const disabled = await run(root, ['apps', 'disable'], { app: 'notes' }, { apply: 'apply' });
   assert.ok(disabled.ok);
   const after = await run(root, ['apps', 'commands'], {});
@@ -216,7 +216,7 @@ test('a command whose words collide with a core command namespace, or with anoth
   assert.ok(listed.ok);
   const states = byApp(dig(listed.result, 'apps'));
   assert.equal(states['guides']?.state, 'refused');
-  assert.match(states['guides']?.reason ?? '', /guides.*core command "stacki guides/s);
+  assert.match(states['guides']?.reason ?? '', /guides.*core command "webstudio guides/s);
   assert.equal(states['dup']?.state, 'disabled', 'a unique namespace is fine');
   assert.ok((await run(root, ['guides', 'set'], { visible: true }, { apply: 'apply' })).ok, 'the core command is unharmed');
   const enable = await run(root, ['apps', 'enable'], { app: 'guides' }, { apply: 'apply' });
@@ -271,13 +271,13 @@ test('config on an app file is validated by the declared schema: a known key is 
   const root = notesProject();
   const listed = await run(root, ['schema'], {});
   assert.ok(listed.ok);
-  assert.ok(JSON.stringify(listed.result).includes('notes.settings'), 'stacki schema lists the app file');
+  assert.ok(JSON.stringify(listed.result).includes('notes.settings'), 'webstudio schema lists the app file');
   const reference = await run(root, ['schema'], { file: 'notes.settings' });
   assert.ok(reference.ok);
   assert.equal(dig(reference.result, 'keys', 'pageSize', 'type'), 'integer 1..100');
   const set = await run(root, ['config', 'set'], { file: 'notes.settings', path: 'pageSize', value: 30 }, { apply: 'apply' });
   assert.ok(set.ok);
-  assert.equal(dig(parseJson(readText(root, '.stacki/apps/notes/settings.json')), 'pageSize'), 30);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/apps/notes/settings.json')), 'pageSize'), 30);
   const unknown = await run(root, ['config', 'set'], { file: 'notes.settings', path: 'pagesize', value: 30 }, { apply: 'apply' });
   assert.ok(!unknown.ok);
   assert.equal(unknown.error.code, 'unknown-key');
@@ -287,12 +287,12 @@ test('config on an app file is validated by the declared schema: a known key is 
   const doctor = await run(root, ['doctor'], {});
   assert.ok(doctor.ok);
   assert.equal(dig(doctor.result, 'healthy'), true);
-  const byPath = await run(root, ['config', 'get'], { file: '.stacki/apps/notes/settings.json' });
+  const byPath = await run(root, ['config', 'get'], { file: '.webstudio/apps/notes/settings.json' });
   assert.ok(byPath.ok);
 });
 
 test('roles: a viewer neither sees nor runs an app command; an editor with cli:apps, app:notes and the permission switch on can', async () => {
-  const root = notesProject({ extra: { '.stacki/roles.json': APP_ROLES_FIXTURE } });
+  const root = notesProject({ extra: { '.webstudio/roles.json': APP_ROLES_FIXTURE } });
   const extensions = await loadExtensions(root);
   const names = (role: string): string[] =>
     visibleCommands(unwrapRole(resolveRoleContext(root, { role })), extensions)
@@ -349,12 +349,12 @@ test('an app cannot own the files that decide who may do what', async () => {
 
 test("an app file may not claim a core path or another app's settings", async () => {
   for (const path of [
-    '.stacki/guide.json',
-    '.stacki/cli.json',
-    '.stacki/apps/other/x.json',
-    '.stacki/apps/notes/stacki-app.json',
-    '.stacki/apps/notes/../../guide.json',
-    '.stacki/preview/x.json',
+    '.webstudio/guide.json',
+    '.webstudio/cli.json',
+    '.webstudio/apps/other/x.json',
+    '.webstudio/apps/notes/webstudio-app.json',
+    '.webstudio/apps/notes/../../guide.json',
+    '.webstudio/preview/x.json',
   ]) {
     const cli = notesCli();
     const root = notesProject({ trust: 'none', cli: { ...cli, commands: [], files: [{ ...Object(dig(cli, 'files', 0)), path }] } });

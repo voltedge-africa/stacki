@@ -1,4 +1,4 @@
-// Goal: connecting Cloudflare without Wrangler installs Stacki's pinned copy once, then login starts in the same
+// Goal: connecting Cloudflare without Wrangler installs Webstudio's pinned copy once, then login starts in the same
 // session. A clean installer exit is verified (finish) before login; any other ending discards the staging folder.
 // Installation stays bounded, cancelling skips login without interrupting the installer, and every failure is a
 // designer-worded sentence that names Cloudflare, never npm, Wrangler or installer output.
@@ -177,7 +177,7 @@ test('missing Node (no npm) asks for Node.js and discards the staging folder', (
 });
 
 test('a missing npm found after launch reports Node.js too', async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-missing-npm-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-missing-npm-'));
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const child = spawn(path.join(directory, 'missing-npm'), [], { stdio: 'pipe', shell: false });
   const events: string[] = [];
@@ -254,7 +254,7 @@ test('installation discards and bounds output', async (context) => {
 });
 
 test('Wrangler detection supports project and workspace dependencies', async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-install-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-account-install-'));
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   assert.equal(projectHasWrangler(directory), false);
   const dependency = path.join(directory, 'node_modules/wrangler');
@@ -264,8 +264,8 @@ test('Wrangler detection supports project and workspace dependencies', async (co
   assert.equal(projectHasWrangler(path.join(directory, 'packages/site')), true);
 });
 
-test('Wrangler removed while Stacki runs is detected as missing again', async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-removed-'));
+test('Wrangler removed while Webstudio runs is detected as missing again', async (context) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-account-removed-'));
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const dependency = path.join(directory, 'node_modules/wrangler');
   await mkdir(dependency, { recursive: true });
@@ -277,8 +277,8 @@ test('Wrangler removed while Stacki runs is detected as missing again', async (c
 });
 
 test('default launch runs npm in a staging folder under the app tools, never in the site', async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-account-command-'));
-  const tools = await mkdtemp(path.join(tmpdir(), 'stacki-account-tools-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-account-command-'));
+  const tools = await mkdtemp(path.join(tmpdir(), 'webstudio-account-tools-'));
   context.onTestFinished(async () => {
     setAppToolsDirectory(undefined);
     await rm(directory, { recursive: true, force: true });

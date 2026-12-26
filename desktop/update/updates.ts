@@ -5,7 +5,7 @@
 //
 // The feed is one static JSON file, so any web host will do:
 //
-//   { "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<hex>",
+//   { "version": "1.5.0", "files": { "linux-x64": { "url": "webstudio-1.5.0-linux-x64.tar.gz", "sha512": "<hex>",
 //                                                  "signature": "<base64>" } } }
 //
 // Each entry is signed (signature.ts): the app carries the public key, so whoever can change the feed or the server it

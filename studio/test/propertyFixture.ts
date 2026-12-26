@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createRooms } from '../src/features/collaboration/rooms';
 import { propertyRoutes } from '../src/features/componentProperties/propertyServer';
 import { record } from '../src/shared/validation';
-import { parseComponentProperties, parsePropertiesResult } from '../vendor/stacki/shared/properties/propertyEditing';
+import { parseComponentProperties, parsePropertiesResult } from '../vendor/webstudio/shared/properties/propertyEditing';
 
 export const component = 'src/components/Card.astro';
 export const consumer = 'src/pages/index.astro';

@@ -1,4 +1,4 @@
-// `.stacki/breakpoint-sync.json`: what a breakpoint's sync has been told, per breakpoint.
+// `.webstudio/breakpoint-sync.json`: what a breakpoint's sync has been told, per breakpoint.
 //
 //   { "version": 1,
 //     "laptop": { "excluded": [{ "file": "src/pages/index.astro", "locator": "2d535645:0" }],
@@ -10,7 +10,7 @@
 // unless they check it again. A bound that was changed is `linked`, with when. A bound is named by its file (a project-relative
 // path with `/`) and its locator, which survives the number changing and lines moving.
 //
-// It is a tracked project file beside `.stacki/breakpoints.json`, read by Desktop and Studio and committed with the project. A
+// It is a tracked project file beside `.webstudio/breakpoints.json`, read by Desktop and Studio and committed with the project. A
 // missing file is an empty record. A hand-edited or truncated file is an error value: callers sync with nothing excluded, say
 // so, and never write over it. Writes are canonical (sorted, deduplicated, two-space indent, trailing newline), so equal records
 // are equal bytes, and an unchanged record is not written.
@@ -18,7 +18,7 @@ import { assert } from '../core/assert';
 import { LIMITS, PLATFORM_LIMITS } from '../core/limits';
 import { err, ok, type AppError, type Result } from '../core/result';
 
-export const BREAKPOINT_SYNC_FILE = '.stacki/breakpoint-sync.json';
+export const BREAKPOINT_SYNC_FILE = '.webstudio/breakpoint-sync.json';
 
 export const SYNC_RECORD_LIMITS = {
   /**
@@ -134,7 +134,7 @@ function parseRefs(key: string, field: string, input: unknown): Result<readonly 
   for (const item of input) {
     const ref = parseRef(item);
     if (!ref.ok) {
-      return failure(ref.error.code.replace('breakpoint-sync-', ''), `${key}.${field}: ${ref.error.message.replace('.stacki/breakpoint-sync.json: ', '')}`);
+      return failure(ref.error.code.replace('breakpoint-sync-', ''), `${key}.${field}: ${ref.error.message.replace('.webstudio/breakpoint-sync.json: ', '')}`);
     }
     refs.push(ref.value);
   }
@@ -228,5 +228,5 @@ function compareText(first: string, second: string): number {
 }
 
 function failure(code: string, detail: string): Result<never, AppError> {
-  return err({ code: `breakpoint-sync-${code}`, message: `.stacki/breakpoint-sync.json: ${detail}` });
+  return err({ code: `breakpoint-sync-${code}`, message: `.webstudio/breakpoint-sync.json: ${detail}` });
 }

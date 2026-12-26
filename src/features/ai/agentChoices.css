@@ -1,5 +1,5 @@
 /* The AI panel's agent choice (AgentChoices.tsx): a small dialog of one row per surface, and the chat's
-   notice line. Backgrounds, never borders, as everywhere in Stacki. */
+   notice line. Backgrounds, never borders, as everywhere in Webstudio. */
 .ai-agent-choices {
   width: min(420px, calc(100vw - 32px));
 }

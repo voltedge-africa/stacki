@@ -23,9 +23,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 /** The variable the server sets for a site's own programs (electron/lib/nodeTools.ts SITE_PROGRAM_VARIABLE); a suite holds the two equal. */
-export const SITE_PROGRAM_VARIABLE = 'STACKI_SITE_PROGRAM';
+export const SITE_PROGRAM_VARIABLE = 'WEBSTUDIO_SITE_PROGRAM';
 /** The variable that holds a server's mark (desktop/bridge/processes.ts SERVER_MARK_VARIABLE); a suite holds the two equal. */
-export const SERVER_MARK_VARIABLE = 'STACKI_SERVER_MARK';
+export const SERVER_MARK_VARIABLE = 'WEBSTUDIO_SERVER_MARK';
 
 export interface ProcessRow {
   readonly pid: number;

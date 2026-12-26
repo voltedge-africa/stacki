@@ -40,7 +40,7 @@ function board(images: readonly string[]): PinBoard {
 }
 
 function setup() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-pins-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-pins-'));
   const store = new PinBoardStore(() => path.join(root, 'projects', 'digest'));
   const folder = path.join(root, 'projects', 'digest', 'pins');
   return { root, store, folder };

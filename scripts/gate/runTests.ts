@@ -518,7 +518,7 @@ interface VitestRun {
 // a run by name selects only some (`--passWithNoTests`), and a suite that was never reported is still
 // counted failed by `outcomesFor`.
 async function runVitest(projects: readonly string[], projectJobs: number, options: VitestOptions): Promise<VitestRun> {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-test-run-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-test-run-'));
   try {
     writeSelection(
       folder,
@@ -531,11 +531,11 @@ async function runVitest(projects: readonly string[], projectJobs: number, optio
         ...environment,
         [TEST_RUN_FOLDER]: folder,
         // A module cache of its own for each Vitest process (testConfig.mts says why).
-        STACKI_TEST_CACHE: projects.join('-'),
-        STACKI_TEST_JOBS: String(Math.max(projectJobs, electronJobs, browserJobs)),
-        STACKI_TEST_ELECTRON_JOBS: String(electronJobs),
-        STACKI_TEST_BROWSER_JOBS: String(browserJobs),
-        ...(projects.includes('pool') ? { STACKI_TEST_POOL_JOBS: String(projectJobs) } : {}),
+        WEBSTUDIO_TEST_CACHE: projects.join('-'),
+        WEBSTUDIO_TEST_JOBS: String(Math.max(projectJobs, electronJobs, browserJobs)),
+        WEBSTUDIO_TEST_ELECTRON_JOBS: String(electronJobs),
+        WEBSTUDIO_TEST_BROWSER_JOBS: String(browserJobs),
+        ...(projects.includes('pool') ? { WEBSTUDIO_TEST_POOL_JOBS: String(projectJobs) } : {}),
       },
       stdio: ['ignore', 'inherit', 'inherit'],
       // Windows has no process groups; there the run stays in the gate's tree.

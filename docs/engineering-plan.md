@@ -7,7 +7,7 @@ number below was measured; the method is named next to it. Section 6 lists what 
 
 **What is good**
 
-- Desktop's features are already well separated: the lint rule `stacki/source-layers` lets one
+- Desktop's features are already well separated: the lint rule `webstudio/source-layers` lets one
   Desktop feature import another only along 32 listed imports, and Desktop has no folder-level
   import cycles.
 - The real limits are real: the Studio release sizes match what installed apps accept, and the
@@ -179,7 +179,7 @@ Long but focused (leave them): `shared/engine/planTree.ts`, `shared/page/markdow
 
 | What | Today | Checked? |
 |---|---|---|
-| Desktop feature → Desktop feature | 32 imports, all on listed edges | **yes** (`stacki/source-layers`) |
+| Desktop feature → Desktop feature | 32 imports, all on listed edges | **yes** (`webstudio/source-layers`) |
 | Desktop renderer layers, Electron areas, `shared/` areas | ordered | **yes** |
 | `src/app` → inside a Desktop feature | **395 imports from 101 files** | no |
 | Studio feature → Studio feature | **522 imports** | **no: Studio has no layer rule** |

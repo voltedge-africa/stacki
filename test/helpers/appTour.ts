@@ -31,7 +31,7 @@ export function tourHostAnswer(url: URL, body: RequestInit['body']): Response {
 export function installTourApp(site: string): void {
   fs.mkdirSync(path.join(site, 'src', 'components'), { recursive: true });
   fs.writeFileSync(path.join(site, 'src', 'components', 'Card.astro'), '<article class="card"><slot /></article>\n');
-  fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.stacki', 'apps', 'api-tour'), { recursive: true });
+  fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), path.join(site, '.webstudio', 'apps', 'api-tour'), { recursive: true });
 }
 
 /** Every method the app was asked to call, over both clients: each client's run makes them all. */
@@ -97,7 +97,7 @@ export async function runAppTour(editor: TourPage, site: string, host: TourHost)
   await until('the app is open', `${APP_FRAME} !== null`);
   await until('the app has run', `window.suiteReady`);
 
-  // It is drawn with Stacki's own controls and tokens.
+  // It is drawn with Webstudio's own controls and tokens.
   // The kit's elements draw after the document has loaded, so they are looked at until they have.
   const kit = await waitFor({
     what: 'the kit is drawn',
@@ -127,7 +127,7 @@ async function answersAboutItself(editor: TourPage): Promise<void> {
   assert.deepEqual(await value(editor, 'auth.status'), []);
   assert.deepEqual(await value(editor, 'app.badge', { count: 3 }), { applied: true });
   // The app reads its own files, which its frame's opaque origin asks for as another origin does.
-  assert.match(String(await value(editor, 'suite.file', { path: 'stacki-app.json' })), /"id": "api-tour"/);
+  assert.match(String(await value(editor, 'suite.file', { path: 'webstudio-app.json' })), /"id": "api-tour"/);
 }
 
 async function answersAboutTheCanvas(editor: TourPage, site: string): Promise<void> {

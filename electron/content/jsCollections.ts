@@ -334,7 +334,7 @@ function parseWord(source: string, at: number): Parsed | undefined {
   if (wordText === 'false') {
     return { value: false, next };
   }
-  // eslint-disable-next-line stacki/no-null -- The file's own null: data it holds, not absence.
+  // eslint-disable-next-line webstudio/no-null -- The file's own null: data it holds, not absence.
   return { value: null, next };
 }
 

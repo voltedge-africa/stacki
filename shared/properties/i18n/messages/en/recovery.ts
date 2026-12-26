@@ -3,14 +3,14 @@
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
-  'recovery.connection.body': 'What you change now isn’t saved. It goes on by itself once Stacki answers.',
-  'recovery.connection.title': 'Stacki isn’t answering',
+  'recovery.connection.body': 'What you change now isn’t saved. It goes on by itself once Webstudio answers.',
+  'recovery.connection.title': 'Webstudio isn’t answering',
   'recovery.pane.canvas': 'The canvas',
   'recovery.pane.codeView': 'The code view',
   'recovery.pane.leftPanel': 'This panel',
   'recovery.pane.rightPanel': 'This panel',
   'recovery.reason.loadFailed': 'The app window could not load ({description}, code {code}).',
-  'recovery.reason.loopGuard': 'It was reloaded {count} times and kept failing, so Stacki stopped trying.',
+  'recovery.reason.loopGuard': 'It was reloaded {count} times and kept failing, so Webstudio stopped trying.',
   'recovery.reason.renderError': 'The interface crashed while drawing: {message}',
   'recovery.reason.rendererGone': 'The app window stopped unexpectedly ({reason}).',
   'recovery.screen.copied': 'Copied',
@@ -18,7 +18,7 @@ export const messages = {
   'recovery.screen.filesSafe': 'Your project files on disk were not changed.',
   'recovery.screen.openProject': 'Open another project',
   'recovery.screen.reload': 'Reload',
-  'recovery.screen.title': 'Stacki needs to recover',
+  'recovery.screen.title': 'Webstudio needs to recover',
 } as const satisfies CatalogOf<`recovery.${string}`>;
 
 export type MessageKey = keyof typeof messages;

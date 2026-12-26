@@ -25,10 +25,10 @@ if (process.send !== undefined) {
   channel.once('disconnect', () => process.exit(0));
 }
 
-const title = process.env['STACKI_SERVICE_NAME'];
+const title = process.env['WEBSTUDIO_SERVICE_NAME'];
 if (title !== undefined) {
   // For this process alone, not for what it starts.
-  delete process.env['STACKI_SERVICE_NAME'];
+  delete process.env['WEBSTUDIO_SERVICE_NAME'];
   if (title !== '') {
     process.title = title;
   }

@@ -1,4 +1,4 @@
-// `stacki-model://whisper/<model>/<revision>/<file>`: how the Whisper worker reads the downloaded
+// `webstudio-model://whisper/<model>/<revision>/<file>`: how the Whisper worker reads the downloaded
 // model. A scheme instead of IPC because the worker streams 80 MB straight into the runtime; through
 // IPC it would be copied twice into the renderer first. The scheme serves only the files the
 // manifest pins, of an installed model, read-only: any page can ask (a preview frame included), but
@@ -10,7 +10,7 @@ import { WHISPER_MODELS, parseWhisperModelId, type WhisperModel } from '../../sh
 import { fileTarget } from './dictationDownload';
 import { modelDirectory, readInstall } from './dictationStore';
 
-export const MODEL_SCHEME = 'stacki-model';
+export const MODEL_SCHEME = 'webstudio-model';
 
 /** `standard` gives the scheme an origin, `supportFetchAPI` lets a worker fetch it, `corsEnabled` lets the file:// page's worker read it. */
 export const MODEL_SCHEME_PRIVILEGES = { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } as const;

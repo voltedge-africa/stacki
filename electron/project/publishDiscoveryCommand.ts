@@ -18,7 +18,7 @@ export class ProviderReplyFailure extends Data.TaggedError('ProviderReplyFailure
 
 export type ProviderFailure = DiscoveryCommandError | ProviderReplyFailure;
 
-/** Reads a provider's answer: what a parser refuses is that provider's failure, not a fault of Stacki's. */
+/** Reads a provider's answer: what a parser refuses is that provider's failure, not a fault of Webstudio's. */
 export function readReply<Value>(parse: () => Value): Effect.Effect<Value, ProviderReplyFailure> {
   return Effect.try({ try: parse, catch: (cause: unknown) => new ProviderReplyFailure({ cause }) });
 }

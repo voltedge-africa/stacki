@@ -54,9 +54,9 @@ const BREAKDOWN_RUNS = 5;
 const FIXTURES_MAX = 16;
 const MANIFEST = path.resolve('test/fixtures/large/manifest.json');
 
-const SEEDS = boundedEnvironment('STACKI_SPIKE_SEEDS', 400, 100_000);
-const SAMPLES = boundedEnvironment('STACKI_SPIKE_SAMPLES', 30, 1_000);
-const KEYSTROKE_SAMPLES = boundedEnvironment('STACKI_SPIKE_KEYSTROKES', 20, 1_000);
+const SEEDS = boundedEnvironment('WEBSTUDIO_SPIKE_SEEDS', 400, 100_000);
+const SAMPLES = boundedEnvironment('WEBSTUDIO_SPIKE_SAMPLES', 30, 1_000);
+const KEYSTROKE_SAMPLES = boundedEnvironment('WEBSTUDIO_SPIKE_KEYSTROKES', 20, 1_000);
 
 interface FixtureEntry {
   readonly name: string;
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
   console.log(mappingReport());
   const manifest: unknown = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
   const fixtures = parseManifest(manifest);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-spike-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-spike-'));
   try {
     const rows: string[] = [];
     const breakdown: string[] = [];

@@ -1,12 +1,12 @@
-// Goal: the registry of `.stacki/roles.json` accepts exactly what the app writes and refuses what it would silently ignore or reject.
+// Goal: the registry of `.webstudio/roles.json` accepts exactly what the app writes and refuses what it would silently ignore or reject.
 // Method: a realistic document in the shape serializeProjectRoles writes must pass both the registry (checkValue) and the app's
 // parser (refusalOfSource); then one known-bad document per failure class (unknown key, wrong type, out of bounds, missing
 // required, ungrantable feature) must be refused by the registry.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { ROLES_FILE } from '#dist/shared/properties/cli/files/rolesFile.js';
-import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const registryRefusal = (document: unknown): string | undefined => checkValue({ kind: 'object', fields: ROLES_FILE.fields }, document, 'roles');
 

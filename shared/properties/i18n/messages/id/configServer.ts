@@ -19,7 +19,7 @@ export const messages = {
   'configServer.islandBodySize': 'Permintaan server island terbesar',
   'configServer.islandBodySizeHelp': 'Data terbanyak, dalam byte, yang boleh dikirim balik server island. Bawaannya 1 MB.',
   'configServer.open': 'Buka tab browser',
-  'configServer.openHelp': 'Membuka browser Anda saat server Astro sendiri mulai. Pratinjau Stacki tidak memerlukannya.',
+  'configServer.openHelp': 'Membuka browser Anda saat server Astro sendiri mulai. Pratinjau Webstudio tidak memerlukannya.',
   'configServer.toolbarPlacement': 'Posisi bilah alat',
   'configServer.toolbarPlacement.center': 'Bawah tengah',
   'configServer.toolbarPlacement.left': 'Bawah kiri',

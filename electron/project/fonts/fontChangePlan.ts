@@ -346,7 +346,7 @@ function planAdvanced(
       return refuse('set-in-code');
     }
   }
-  assert(family.provider !== 'other', 'A provider Stacki cannot name has no advanced settings offered');
+  assert(family.provider !== 'other', 'A provider Webstudio cannot name has no advanced settings offered');
   if (edits.length === 1) {
     return editConfig(context, plan, family.cssVariable, { kind: 'advanced', edit: request.edit });
   }

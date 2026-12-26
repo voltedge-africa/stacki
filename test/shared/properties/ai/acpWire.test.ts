@@ -1,4 +1,4 @@
-// Goal: Stacki reads exactly the ACP messages the real adapters send, refuses
+// Goal: Webstudio reads exactly the ACP messages the real adapters send, refuses
 // each malformed shape as a value (never a crash), holds every bound, and keeps
 // an update kind it does not know as `unknown-update`.
 // Methodology: replay lines recorded from @agentclientprotocol/claude-agent-acp
@@ -56,7 +56,7 @@ function update(name: string) {
   return notification.value.update;
 }
 
-test('every recorded line is JSON-RPC Stacki understands', () => {
+test('every recorded line is JSON-RPC Webstudio understands', () => {
   assert.ok(fixtures.size >= 15);
   for (const [name, line] of fixtures) {
     const parsed = parseAcpLine(line);
@@ -77,7 +77,7 @@ test('initialize answers carry what the host decides by', () => {
   assert.equal(claudeInit.value.protocolVersion, 1);
   assert.equal(claudeInit.value.loadSession, true);
   assert.equal(claudeInit.value.resumeSession, true);
-  // Listing and loading together are what opening a session started outside Stacki needs.
+  // Listing and loading together are what opening a session started outside Webstudio needs.
   assert.equal(claudeInit.value.list, true);
   assert.equal(claudeInit.value.images, true);
   const codex = message('codex-initialize');
@@ -87,7 +87,7 @@ test('initialize answers carry what the host decides by', () => {
   assert.equal(codexInit.value.agentName, '@agentclientprotocol/codex-acp');
 });
 
-test('session/list: the rows Stacki can open, newest first, with the cursor of the next page', () => {
+test('session/list: the rows Webstudio can open, newest first, with the cursor of the next page', () => {
   // The shape claude-agent-acp 0.105.0 answers (acp-agent.js `listSessions`), read from JSON as it arrives, nulls included.
   const page = parseSessionListResult(
     fromWire(
@@ -230,7 +230,7 @@ test('usage, commands and config updates', () => {
   assert.ok(config.options.some((option) => option.id === 'mode' && option.currentValue === 'read-only'));
 });
 
-test('an update kind Stacki does not know is kept, named, as unknown-update', () => {
+test('an update kind Webstudio does not know is kept, named, as unknown-update', () => {
   const parsed = parseSessionNotification({ sessionId: 's', update: { sessionUpdate: 'hologram_update', depth: 3 } });
   assert.ok(parsed.ok);
   assert.deepEqual(parsed.value.update, { kind: 'unknown-update', sessionUpdate: 'hologram_update' });

@@ -14,7 +14,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 | Closing, minimising and zooming the window from the menu | A page cannot close or resize a window the person opened. | The menu rows stay and name the browser’s key, where it has one. |
 | Hiding the application, the Services menu, bringing all windows forward (macOS) | These belong to an installed application; a tab is not one. | The menu rows stay and say the system does this itself. |
 | The path of a dropped file or folder | A browser gives a page a dropped file’s bytes and name, never where it lies. | The bytes are sent to the server. A dropped project folder is looked for on disk and opened where it lies, or copied, which the page says. |
-| Being the target of `stacki://` links and of “Open with” in the file manager | The system hands these to an installed program, not to a tab. | The installed launcher passes them to the running server, which shows them in the open tab. |
+| Being the target of `webstudio://` links and of “Open with” in the file manager | The system hands these to an installed program, not to a tab. | The installed launcher passes them to the running server, which shows them in the open tab. |
 | Holding the window open with a question of the app’s own | A browser shows only its own “Leave site?” question, with its own words. | The browser’s question, while the Files editor holds unsaved text. |
 
 ## What a call needs of the computer
@@ -52,7 +52,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 | restartPreview | runs | — | — |
 | refreshSite | runs | — | — |
 | hardRefreshSite | runs | — | — |
-| reloadStacki | runs | — | — |
+| reloadWebstudio | runs | — | — |
 | toggleDevTools | the browser does it (F12) | — | — |
 | resetZoom | the browser does it (Ctrl+0) | — | — |
 | zoomIn | the browser does it (Ctrl++) | — | — |
@@ -583,7 +583,7 @@ no browser suite makes it (the server's registration of its channel is checked b
 | onFilesChanged | files:changed | server | — | browserApps |
 | onFilesCloseRequested | files:closeRequested | page | — | — |
 
-## Stacki apps
+## Webstudio apps
 
 The suites run the shell’s page in the same headless Chromium as the tab, with no window behind it. The Apps API
 steps of `browserApps` were also run once in the real shell (`node scripts/reports/shellApps.mts`, the packaged app
@@ -600,7 +600,7 @@ were not run in the system webview.
 | Docked panel, extra frames, overlays, canvas calls, screenshots | `browserApps`, tab and shell |
 | The app’s own storage | `browserApps` and `browserAppsLifecycle`, tab and shell |
 | Command-line apps (`--permission`) | `cliApps.test.ts`, `cliAppsInstall.test.ts`, `cliAppModule.test.ts`; no window involved |
-| Apps installed in the Electron app | they live in the project (`.stacki/apps`), and per-person values in the same data folder (`hostPaths.test.ts`) |
+| Apps installed in the Electron app | they live in the project (`.webstudio/apps`), and per-person values in the same data folder (`hostPaths.test.ts`) |
 
 ### The Apps API
 

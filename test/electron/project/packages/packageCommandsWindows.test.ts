@@ -87,9 +87,9 @@ function resolveNpm(files: readonly string[]): string {
     { command: 'npm', args: ['install', '--prefer-offline'] },
     {
       platform: 'win32',
-      environment: { Path: 'C:\\Temp\\stacki-packages-1\\bin;C:\\Program Files\\nodejs', PATHEXT: '.COM;.EXE;.BAT;.CMD' },
+      environment: { Path: 'C:\\Temp\\webstudio-packages-1\\bin;C:\\Program Files\\nodejs', PATHEXT: '.COM;.EXE;.BAT;.CMD' },
       home: 'C:\\Users\\person',
-      execPath: 'C:\\Stacki\\Stacki.exe',
+      execPath: 'C:\\Webstudio\\Webstudio.exe',
       fileSystem: fakeFileSystem(files),
     },
   );
@@ -98,7 +98,7 @@ function resolveNpm(files: readonly string[]): string {
 }
 
 test('the stand-in npm is the npm Windows finds first on PATH; a bare npm file never was', () => {
-  const bin = 'C:\\Temp\\stacki-packages-1\\bin';
+  const bin = 'C:\\Temp\\webstudio-packages-1\\bin';
   const realNpm = win.join('C:\\Program Files\\nodejs', 'npm.cmd');
   const launchers = standInLaunchers('npm', 'process.exit(0);\n', 'win32', 'C:\\node\\node.exe');
   assert.deepEqual(
@@ -108,11 +108,11 @@ test('the stand-in npm is the npm Windows finds first on PATH; a bare npm file n
   const shim = launchers.find((launcher) => launcher.file === 'npm.cmd');
   assert.equal(shim?.text, '@"C:\\node\\node.exe" "%~dp0npm.cjs" %*\r\n', 'the shim runs the script beside it, every argument passed on');
   const found = resolveNpm([realNpm, ...launchers.map((launcher) => win.join(bin, launcher.file))]);
-  assert.match(found, /"C:\\Temp\\stacki-packages-1\\bin\\npm\.cmd" install --prefer-offline/);
+  assert.match(found, /"C:\\Temp\\webstudio-packages-1\\bin\\npm\.cmd" install --prefer-offline/);
   // The earlier stand-in: one extensionless `npm`, which PATHEXT never names, so the real npm ran.
   const bare = resolveNpm([realNpm, win.join(bin, 'npm')]);
   assert.match(bare, /Program Files\\nodejs\\npm\.cmd/);
-  assert.doesNotMatch(bare, /stacki-packages-1/);
+  assert.doesNotMatch(bare, /webstudio-packages-1/);
 });
 
 test('off Windows the stand-in is one executable script with a shebang', () => {
@@ -121,7 +121,7 @@ test('off Windows the stand-in is one executable script with a shebang', () => {
 });
 
 test('the stand-in site refuses to start when the npm found first is not its stand-in', () => {
-  const bin = 'C:\\Temp\\stacki-packages-1\\bin';
+  const bin = 'C:\\Temp\\webstudio-packages-1\\bin';
   const realNpm = 'C:\\Program Files\\nodejs\\npm.cmd';
   const environment = { Path: `${bin};C:\\Program Files\\nodejs`, PATHEXT: '.COM;.EXE;.BAT;.CMD' };
   const exists = (files: readonly string[]) => (file: string) => files.some((known) => known.toLowerCase() === file.toLowerCase());

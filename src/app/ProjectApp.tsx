@@ -35,7 +35,7 @@ export default function ProjectApp({ opening, toasts }: ProjectAppProps) {
   const { project } = scope;
   assert(project !== undefined, 'ProjectApp: the window has a project from its first render');
   const componentEditing = useComponentEditing(project.path, scope.scan.components);
-  // The project's role (.stacki/roles.json and the signed-in GitHub user) drives what the UI shows.
+  // The project's role (.webstudio/roles.json and the signed-in GitHub user) drives what the UI shows.
   useProjectRoles(project.path);
   // Keeps the next session's first frame real (src/app/boot): the page list, the open page and the left panel.
   useBootSnapshotWriter({ project, scan: scope.scan, pageName: scope.currentPage?.name, leftTab: scope.leftTab });
@@ -78,7 +78,7 @@ type AppScope = ReturnType<typeof useAppScope>;
 export type AppView = AppScope &
   ReturnType<typeof useUiActions> & {
     readonly defaultsCanvas: ReturnType<typeof useDesktopDefaultsCanvas>;
-    /** How each component's text is edited (.stacki/components.json lineBreaks, richText). */
+    /** How each component's text is edited (.webstudio/components.json lineBreaks, richText). */
     readonly componentEditing: ComponentEditingLookup;
   };
 export type ShellView = AppView &

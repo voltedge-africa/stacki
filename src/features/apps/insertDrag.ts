@@ -2,7 +2,7 @@
 // component from its own UI onto the canvas. A native drag out of a sandboxed
 // frame is unreliable, so the app's frame keeps the pointer (the browser sends a
 // pressed pointer's moves to the frame it went down in, wherever it goes) and its
-// SDK reports each move here (`canvas.insertDrag`); Stacki works out the place
+// SDK reports each move here (`canvas.insertDrag`); Webstudio works out the place
 // under the pointer and draws it, and the drop inserts there through `node.insert`'s
 // own path, one undo step.
 //
@@ -120,16 +120,16 @@ export function createInsertDrag(deps: InsertDragDeps): InsertDrag {
     move: async (appId, x, y) => (await aim(appId, x, y))?.view.target !== undefined,
     drop: async (appId, x, y) => {
       if (state?.appId !== appId) {
-        return { kind: 'refused', reason: 'The drag was cancelled' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { kind: 'refused', reason: 'The drag was cancelled' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       const aimed = await aim(appId, x, y);
       if (aimed === undefined) {
-        return { kind: 'refused', reason: 'The drag was cancelled' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { kind: 'refused', reason: 'The drag was cancelled' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       become(undefined);
       const target = aimed.view.target;
       if (target === undefined) {
-        return { kind: 'refused', reason: 'Nothing on the canvas there takes the drop' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { kind: 'refused', reason: 'Nothing on the canvas there takes the drop' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       assert(state === undefined, 'A drop ends the drag');
       return { kind: 'insert', item: aimed.item, label: aimed.label, place: target.place };

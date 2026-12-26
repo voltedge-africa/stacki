@@ -25,7 +25,7 @@ export async function cleanUpAfterServer(dataFolder: string): Promise<'nothing' 
   }
   await clearCrashedInstance(record);
   removeStaleLock(dataFolder, text);
-  await showMessage(`Stacki stopped unexpectedly, so its window was closed. Start Stacki again to continue.\n\nDetails: ${serverLogFile(dataFolder)}`);
+  await showMessage(`Webstudio stopped unexpectedly, so its window was closed. Start Webstudio again to continue.\n\nDetails: ${serverLogFile(dataFolder)}`);
   return 'crashed';
 }
 

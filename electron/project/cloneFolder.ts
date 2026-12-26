@@ -1,6 +1,6 @@
 // The folder a clone goes into: made first, exclusively, so an existing project (even an empty folder) is never
 // cloned over; taken away again when the clone wrote nothing. Shared by the welcome screen's clone
-// (handlers/gitRepositoryHandlers.ts) and a `stacki://` link's download (deepLink/deepLinkClone.ts).
+// (handlers/gitRepositoryHandlers.ts) and a `webstudio://` link's download (deepLink/deepLinkClone.ts).
 import { mkdirSync, readdirSync, rmdirSync } from 'node:fs';
 
 /**

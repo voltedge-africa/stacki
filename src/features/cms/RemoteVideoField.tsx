@@ -1,10 +1,10 @@
-// A video field (a string marked `stackiVideo` in the site's schema): the
+// A video field (a string marked `webstudioVideo` in the site's schema): the
 // video's link, uploaded the way an image is. Click the empty tile or drop a
 // file on it, and the file goes from this browser straight to the project's
 // Bunny Stream library by TUS (src/lib/tusUpload.ts), with its progress and a
 // Cancel; the field then holds the link Bunny serves the video at. The main
 // process (or the Studio server) only makes the video and signs its upload, so
-// a film of any size never passes through Stacki itself. The link can also be
+// a film of any size never passes through Webstudio itself. The link can also be
 // pasted or edited by hand.
 
 import { useEffect, useRef, useState } from 'react';

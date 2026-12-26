@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Judul ini adalah awalan nama, bukan komentar CSS.',
   'variables.error.rename': 'Tidak dapat mengganti namanya.',
   'variables.error.renamedTwice': '{name} diganti namanya dua kali sekaligus.',
-  'variables.error.restart': 'Stacki perlu dimulai ulang sebelum ini dapat digunakan.',
+  'variables.error.restart': 'Webstudio perlu dimulai ulang sebelum ini dapat digunakan.',
   'variables.error.restoreRename': 'Tidak dapat memulihkan penggantian nama.',
   'variables.error.restoreStylesheet': 'Tidak dapat memulihkan stylesheet itu.',
   'variables.error.ruleGone': '{selector} tidak lagi ada di {file}.',

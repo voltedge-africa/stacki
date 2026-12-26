@@ -24,7 +24,7 @@
 
 - D6 Third-party agent programs (`agy acp`, `opencode`, the Claude and Codex adapters and what
   they start) are counted the way the Astro dev server is: outside the limits and listed
-  separately, because their memory is not ours to change. This holds only because Stacki starts
+  separately, because their memory is not ours to change. This holds only because Webstudio starts
   none before the person's first message; the report fails if one is alive at idle. The owner was
   told and can overrule.
 - D7 The server stays on Node: Bun saved 15 to 60 MB but silently ignores `--permission` for app

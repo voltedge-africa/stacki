@@ -19,7 +19,7 @@ const CONFIG = [
 ].join('\n');
 
 function problemsFor(css: string, template = '<p>Hi</p>'): readonly string[] {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-finder-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-finder-')));
   const files: Readonly<Record<string, string>> = {
     'package.json': '{}\n',
     'node_modules/astro/package.json': '{ "version": "7.4.13" }\n',

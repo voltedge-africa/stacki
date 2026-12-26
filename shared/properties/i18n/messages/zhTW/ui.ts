@@ -162,7 +162,7 @@ export const messages = {
   'ui.multiSelect.remove': '移除 {label}',
   'ui.multiSelect.typeToFilter': '{label}：輸入以篩選',
   'ui.open': '開啟',
-  'ui.overrideNote.title': '在 {owner} 中開啟。按住 Alt 並按一下可使用 Stacki 自己的選擇器。',
+  'ui.overrideNote.title': '在 {owner} 中開啟。按住 Alt 並按一下可使用 Webstudio 自己的選擇器。',
   'ui.overrideNote.via': '透過 {owner}',
   'ui.page.fallback': '頁面',
   'ui.page.home': '首頁',

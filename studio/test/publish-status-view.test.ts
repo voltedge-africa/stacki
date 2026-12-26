@@ -4,7 +4,7 @@
 // the shared contract parser.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseDesktopPublishState } from '../vendor/stacki/shared/properties/publishState';
+import { parseDesktopPublishState } from '../vendor/webstudio/shared/properties/publishState';
 import { DemoPublish } from '../demo/publish';
 import { publishStatusView, PUBLISH_INTERRUPTED_MESSAGE } from '../src/features/publishing/publishStatusView';
 

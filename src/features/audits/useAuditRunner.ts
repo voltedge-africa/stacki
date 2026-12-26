@@ -48,7 +48,7 @@ export function useAuditRunner(input: AuditRunnerInput): void {
     cachedSave = undefined;
     resetAuditState(projectPath);
     void readAuditIgnores(projectPath).then((read) => {
-      updateAuditState((current) => (read.ok ? { ...current, ignores: read.value } : { ...current, problem: `.stacki/audits.json: ${read.error}` }));
+      updateAuditState((current) => (read.ok ? { ...current, ignores: read.value } : { ...current, problem: `.webstudio/audits.json: ${read.error}` }));
     });
   }, [projectPath]);
 
@@ -83,7 +83,7 @@ async function run(input: AuditRunnerInput): Promise<void> {
     cachedRequest = request; // Re-audit, a fix or a settings change: read everything afresh.
     cache = auditCache();
   }
-  // Stacki's own saves raise no change event (the watcher skips self writes), and one save can
+  // Webstudio's own saves raise no change event (the watcher skips self writes), and one save can
   // write several files: a save of the open page drops the cached reads.
   const save = input.pageState?.save.tag === 'clean' ? input.pageState.save.checksum : undefined;
   if (save !== undefined && save !== cachedSave) {
@@ -122,7 +122,7 @@ async function run(input: AuditRunnerInput): Promise<void> {
   }
 }
 
-// `.stacki/audits.json` can change outside the panel (`stacki audits add`, a pull, an editor) and
+// `.webstudio/audits.json` can change outside the panel (`webstudio audits add`, a pull, an editor) and
 // no watcher announces it, so every run reads it again: the run uses what the file says now, and
 // the panel's next write is checked against these bytes instead of failing on stale ones. A file
 // that does not read keeps the last good settings, and so does a read overtaken by the panel's own

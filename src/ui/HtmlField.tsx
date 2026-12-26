@@ -1,4 +1,4 @@
-// Stacki's rich text editor: a contentEditable kept to the HTML a site's
+// Webstudio's rich text editor: a contentEditable kept to the HTML a site's
 // content uses. The toolbar shows what the caret is in; Markdown typed at the
 // start of a line or around a word becomes the formatting it stands for; a
 // paste keeps its headings, lists and links but none of its styles; a link

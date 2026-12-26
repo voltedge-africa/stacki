@@ -350,7 +350,7 @@ export function FieldDataPicker({
         className="dd-popup bind-menu"
         style={{ left: position.left, top: position.top, width: position.width }}
       >
-        <BindOverrideWaiting owner={override.owner} onStacki={override.useStacki} />
+        <BindOverrideWaiting owner={override.owner} onWebstudio={override.useWebstudio} />
       </Popup>
     );
   }

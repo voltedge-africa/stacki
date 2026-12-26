@@ -1,4 +1,4 @@
-// Goal: `.stacki/component-canvas.json` keys follow their components. A rename or a move rewrites the key in the same plan
+// Goal: `.webstudio/component-canvas.json` keys follow their components. A rename or a move rewrites the key in the same plan
 // as every other reference, a deletion plans the key's removal with the other settings it cleans, other components are
 // untouched, and a canvas file the parser refuses never blocks either operation (it is reported and left as it is).
 // Method: build a small project in a temp directory, run the real rename planner and apply it with the real writer, plan a
@@ -28,13 +28,13 @@ const CANVAS = `${JSON.stringify(
 )}\n`;
 
 function project(canvas: string): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-canvas-upkeep-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-canvas-upkeep-')));
   const files: Record<string, string> = {
     'package.json': '{"name":"fixture"}',
     'src/components/Button.astro': '---\nconst { variant } = Astro.props;\n---\n<button>{variant}</button>\n',
     'src/components/Card.astro': '<div><slot /></div>\n',
     'src/pages/index.astro': '---\nimport Card from "../components/Card.astro";\n---\n<Card />\n',
-    '.stacki/component-canvas.json': canvas,
+    '.webstudio/component-canvas.json': canvas,
   };
   for (const [rel, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -44,7 +44,7 @@ function project(canvas: string): string {
 }
 
 const readCanvas = (root: string) => {
-  const parsed = parseComponentCanvasSource(fs.readFileSync(path.join(root, '.stacki/component-canvas.json'), 'utf8'));
+  const parsed = parseComponentCanvasSource(fs.readFileSync(path.join(root, '.webstudio/component-canvas.json'), 'utf8'));
   assert.ok(parsed.ok);
   return parsed.value;
 };
@@ -54,7 +54,7 @@ test('a rename moves the canvas key with the file and keeps its settings', (cont
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Button.astro', to: 'src/components/ui/Action.astro' }));
   assert.ok(planned.ok, planned.ok ? '' : planned.error.message);
-  assert.ok(planned.value.summary.files.some((file) => file.file === '.stacki/component-canvas.json' && file.kind === 'settings'));
+  assert.ok(planned.value.summary.files.some((file) => file.file === '.webstudio/component-canvas.json' && file.kind === 'settings'));
   assert.ok(applyComponentRename(planned.value, desktopRenameWriter()).ok);
   const canvas = readCanvas(root);
   assert.deepEqual(Object.keys(canvas.components).sort(), ['src/components/Card.astro', 'src/components/ui/Action.astro']);
@@ -68,7 +68,7 @@ test('a rename of a component without canvas settings leaves the file byte for b
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Badge.astro', to: 'src/components/Tag.astro' }));
   assert.ok(planned.ok);
   assert.equal(
-    planned.value.texts.some((text) => text.file === '.stacki/component-canvas.json'),
+    planned.value.texts.some((text) => text.file === '.webstudio/component-canvas.json'),
     false,
   );
 });
@@ -79,9 +79,9 @@ test('a canvas file the parser refuses is reported, never blocks the rename, and
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const planned = runSync(planComponentRenameWork(root, { from: 'src/components/Button.astro', to: 'src/components/Action.astro' }));
   assert.ok(planned.ok);
-  assert.ok(planned.value.summary.notices.some((notice) => notice.file === '.stacki/component-canvas.json' && notice.kind === 'unparsed'));
+  assert.ok(planned.value.summary.notices.some((notice) => notice.file === '.webstudio/component-canvas.json' && notice.kind === 'unparsed'));
   assert.ok(applyComponentRename(planned.value, desktopRenameWriter()).ok);
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/component-canvas.json'), 'utf8'), broken);
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/component-canvas.json'), 'utf8'), broken);
 });
 
 test('a deletion plans the removal of its canvas key and nothing else', (context) => {
@@ -102,7 +102,7 @@ test('a deletion plans the removal of its canvas key and nothing else', (context
     untouched.value.some((candidate) => candidate.kind === 'componentCanvas'),
     false,
   );
-  fs.writeFileSync(path.join(root, '.stacki/component-canvas.json'), '{broken');
+  fs.writeFileSync(path.join(root, '.webstudio/component-canvas.json'), '{broken');
   const unreadable = planMetadataChanges(root, { kind: 'component', path: 'src/components/Button.astro' });
   assert.ok(unreadable.ok);
   assert.equal(

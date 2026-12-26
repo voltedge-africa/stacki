@@ -33,7 +33,7 @@ function memoryStore(initial: Readonly<Record<string, string>> = {}) {
         const slash = rest.indexOf('/');
         if (slash >= 0) {
           folders.add(rest.slice(0, slash));
-        } else if (rest !== '.stacki-order.json') {
+        } else if (rest !== '.webstudio-order.json') {
           files.push({ name: rest, sizeBytes: bytes.length, modified: undefined });
         }
       }
@@ -101,7 +101,7 @@ test('a saved order lists first, survives a rename and loses a deleted file', as
     ordered.files.map((file) => file.name),
     ['c.png', 'a.png', 'b.png'],
   );
-  assert.deepEqual(JSON.parse(text('.stacki-order.json')), { version: 1, order: ['c.png', 'a.png'] });
+  assert.deepEqual(JSON.parse(text('.webstudio-order.json')), { version: 1, order: ['c.png', 'a.png'] });
   const renamed = await service.rename('', { entry: 'file', from: 'c.png', to: 'z.png' });
   assert.deepEqual(
     renamed.files.map((file) => file.name),
@@ -117,7 +117,7 @@ test('a saved order lists first, survives a rename and loses a deleted file', as
 });
 
 test('folders: made, renamed with everything below them, and deleted whole', async () => {
-  const { store, objects } = memoryStore({ 'old/a.png': '1', 'old/deep/b.png': '2', 'old/.stacki-order.json': '{"version":1,"order":["a.png"]}' });
+  const { store, objects } = memoryStore({ 'old/a.png': '1', 'old/deep/b.png': '2', 'old/.webstudio-order.json': '{"version":1,"order":["a.png"]}' });
   const service = mediaService(store);
   await service.createFolder('', 'empty');
   assert.ok(objects.has('empty/'));
@@ -127,7 +127,7 @@ test('folders: made, renamed with everything below them, and deleted whole', asy
     listing.folders.map((folder) => folder.path),
     ['empty', 'new'],
   );
-  assert.deepEqual([...objects.keys()].filter((key) => key.startsWith('new/')).sort(), ['new/', 'new/.stacki-order.json', 'new/a.png', 'new/deep/b.png']);
+  assert.deepEqual([...objects.keys()].filter((key) => key.startsWith('new/')).sort(), ['new/', 'new/.webstudio-order.json', 'new/a.png', 'new/deep/b.png']);
   assert.equal(
     [...objects.keys()].some((key) => key.startsWith('old/')),
     false,
@@ -166,7 +166,7 @@ test('order helpers: names people sort, renames, damaged manifests', () => {
 });
 
 test('connections are kept encrypted, listed without keys, and read back in main only', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-media-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-media-'));
   try {
     const crypt = {
       available: () => true,

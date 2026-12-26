@@ -1,11 +1,11 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/publish.json`: where and how the project publishes (GitHub, hosting, build script, hooks).
+// `.webstudio/publish.json`: where and how the project publishes (GitHub, hosting, build script, hooks).
 // It holds identifiers only (account, project and organisation ids, a GitHub username, a public site URL). Tokens and credentials are
 // never stored here: the parser refuses a githubAccount that is not a username, and no key of this file carries a secret, so nothing
 // is listed as unsettable. Credentials live outside the project.
 import { LIMITS, PLATFORM_LIMITS } from '../../../core/limits';
 import { PUBLISH_LIMITS, parsePublishConfig, type PublishConfig } from '../../publishConfig';
-import { arrayOf, field, literal, objectOf, oneOf, text, variantOf, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, oneOf, text, variantOf, type FileSchema } from '../webstudioSchema';
 
 // The parser's own patterns (shared/properties/publishConfig.ts), restated so a registry check refuses what the parser refuses.
 const IDENTIFIER = '^[a-zA-Z0-9][a-zA-Z0-9_:.-]*$';
@@ -51,7 +51,7 @@ const customDetails = {
 
 export const PUBLISH_FILE: FileSchema = {
   id: 'publish',
-  file: '.stacki/publish.json',
+  file: '.webstudio/publish.json',
   description:
     'Publishing settings: GitHub account, hosting destination, build script, publish hooks and the published site address. Identifiers only, never credentials.',
   requires: 'publish',
@@ -81,7 +81,7 @@ export const PUBLISH_FILE: FileSchema = {
         },
         link: customDetails,
       }),
-      'A host Stacki has no integration for; hosting must stay none. github: the host deploys from GitHub. script: Stacki builds, then runs a script. link: Stacki sends a request to a deploy link, which each person adds in the app and which is never stored in this file.',
+      'A host Webstudio has no integration for; hosting must stay none. github: the host deploys from GitHub. script: Webstudio builds, then runs a script. link: Webstudio sends a request to a deploy link, which each person adds in the app and which is never stored in this file.',
       { default: 'none' },
     ),
     buildScript: field(identifier, 'The package.json script that builds the site, a name and never a command.', { required: true, default: 'build' }),

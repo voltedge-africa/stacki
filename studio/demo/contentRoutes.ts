@@ -3,20 +3,20 @@
 // entry edited since reads back from its room, parsed by the same format modules the
 // server writes through, and a save is those modules' edit applied to the room's text,
 // so the file changes exactly as it would on disk. What needs the project's own code
-// — validating against its zod schema, renaming an id every reference holds, Stacki's
+// — validating against its zod schema, renaming an id every reference holds, Webstudio's
 // JSON data files — answers plainly instead of pretending.
 import type { SnapshotContent } from '../src/features/bake/bakeSnapshot';
-import * as frontmatter from '../vendor/stacki/electron/content/formats/markdownEntry';
-import * as jsonFormat from '../vendor/stacki/electron/content/formats/json';
-import * as yamlFormat from '../vendor/stacki/electron/content/formats/yaml';
-import { entryTitleOf, titleFieldsOf } from '../vendor/stacki/shared/properties/entryTitle';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import * as frontmatter from '../vendor/webstudio/electron/content/formats/markdownEntry';
+import * as jsonFormat from '../vendor/webstudio/electron/content/formats/json';
+import * as yamlFormat from '../vendor/webstudio/electron/content/formats/yaml';
+import { entryTitleOf, titleFieldsOf } from '../vendor/webstudio/shared/properties/entryTitle';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { record, sourcePath, string } from '../src/shared/validation';
 
 export const CONTENT_ROUTE_REASONS = {
-  rename: 'Renaming an entry changes every reference to it, so it is in the full Stacki app.',
-  create: 'New entries and files are in the full Stacki app.',
-  other: 'This needs the full Stacki app.',
+  rename: 'Renaming an entry changes every reference to it, so it is in the full Webstudio app.',
+  create: 'New entries and files are in the full Webstudio app.',
+  other: 'This needs the full Webstudio app.',
 } as const;
 
 const EDITS_MAX = 500;

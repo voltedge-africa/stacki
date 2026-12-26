@@ -2,7 +2,7 @@
 // Method: exercise exact-fit, overflow reservation, priority, and invalid measurements.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { toolbarOverflow } from '../vendor/stacki/src/features/preview/toolbarFit';
+import { toolbarOverflow } from '../vendor/webstudio/src/features/preview/toolbarFit';
 
 const items = [
   { id: 'sizing', width: 160, priority: 20 },

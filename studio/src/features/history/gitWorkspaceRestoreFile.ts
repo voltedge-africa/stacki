@@ -7,9 +7,9 @@
 // rules as any other write from this role: a role that may not write code cannot get code in through the Git panel.
 import { publishGit, type PublishGit } from '../publishing/publishGit';
 import { published } from '../publishing/publishFailure';
-import { limitsEditing, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { limitsEditing, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import type { createRooms } from '../collaboration/rooms';
 import { assertDocumentChangeAllowed, assertEditorContentAllowed } from '../roles/documentAccess';
 import { CodeRefusal, fileKind, writesCode } from '../roles/codeGuard';

@@ -33,7 +33,7 @@ import { appOpeningMode } from './appWindowPreferences';
 
 /** `command.run` events one app may have waiting for its frame to listen. */
 const QUEUED_RUNS_MAX = 4;
-const STORAGE_PREFIX = 'stacki.apps.commands:';
+const STORAGE_PREFIX = 'webstudio.apps.commands:';
 
 /** A person's rebind: another reserved key, or no key. */
 export type CommandRebind = AppReservedShortcut | 'none';

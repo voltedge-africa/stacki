@@ -1,4 +1,4 @@
-// Goal: Stacki's own template reader (electron/parse/astroTemplateTree.ts)
+// Goal: Webstudio's own template reader (electron/parse/astroTemplateTree.ts)
 // reads an .astro template as the Astro compiler does wherever the Properties
 // panel's walks look: every tag's type and name, every attribute's kind, name,
 // value and offset, every expression, and the code text inside each expression
@@ -121,7 +121,7 @@ function compilerSignature(source: string, root: Node): string[] {
   return lines;
 }
 
-function stackiSignature(root: TemplateNode): string[] {
+function webstudioSignature(root: TemplateNode): string[] {
   const lines: string[] = [];
   const pending: TemplateNode[] = [root];
   while (pending.length > 0) {
@@ -162,7 +162,7 @@ function assertSameAsCompiler(label: string, source: string): void {
     false,
     `${label}: the compiler reads it`,
   );
-  assert.deepEqual(stackiSignature(tree(source)), compilerSignature(source, compiled.ast), label);
+  assert.deepEqual(webstudioSignature(tree(source)), compilerSignature(source, compiled.ast), label);
 }
 
 test('every fixture and corpus page reads as the compiler reads it', () => {
@@ -175,7 +175,7 @@ test('every fixture and corpus page reads as the compiler reads it', () => {
 
 test('hard cases read as the compiler reads them', () => {
   assertSameAsCompiler('hard cases', HARD_CASES);
-  const signature = stackiSignature(tree(HARD_CASES));
+  const signature = webstudioSignature(tree(HARD_CASES));
   const mapAt = HARD_CASES.indexOf('items.map((item) => ');
   assert.ok(signature.includes(`code:"items.map((item) => "@${mapAt}`), 'code before markup inside an expression is its own text');
   assert.ok(signature.includes(`element:pre[empty:is:raw=@${HARD_CASES.indexOf('is:raw')}]`), 'is:raw is read as an attribute');

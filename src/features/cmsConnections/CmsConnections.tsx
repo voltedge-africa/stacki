@@ -1,8 +1,8 @@
 import { Button } from '../../ui/Button';
 import { ChevronDownIcon } from '../../ui/Icons';
 // The project's CMS connections, in Settings: which hosted CMS its content comes
-// from, and the key Stacki saves drafts with. Shown the same in Desktop and in
-// Stacki Studio; only the bridge underneath differs (src/ipc/cmsConnectionsBridge.ts).
+// from, and the key Webstudio saves drafts with. Shown the same in Desktop and in
+// Webstudio Studio; only the bridge underneath differs (src/ipc/cmsConnectionsBridge.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './cmsConnections.css';
 import Popup from '../../ui/Popup';
@@ -102,7 +102,7 @@ function ConnectionRows(props: {
 
 // Sanity as a split button, like Publish: its login where the host has one, a
 // pasted key behind the arrow (and in front where there is no login, as in
-// Studio until Sanity registers Stacki for OAuth). Payload and custom CMSs sit
+// Studio until Sanity registers Webstudio for OAuth). Payload and custom CMSs sit
 // beside it as buttons of their own; EmDash (detected from the project, nothing to paste) opens its status popup, and
 // Custom CMS, the catch-all, stays last.
 function ConnectionActions({ projectPath, onOpen }: { readonly projectPath: string; readonly onOpen: (dialog: Dialog) => void }) {

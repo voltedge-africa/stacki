@@ -4,7 +4,7 @@
 // folder opens where it lies; the menu bar runs its commands and the address bar shows the site's own address; copying
 // the selection reaches the browser's clipboard; a preference is there after a relaunch on another port; and a lost
 // server is said on screen, and gone from it when the server is back for this page.
-// Method: launchStacki, and for the relaunch the built server as processes of its own, with this computer's Chromium. Files are dropped as the browser delivers
+// Method: launchWebstudio, and for the relaunch the built server as processes of its own, with this computer's Chromium. Files are dropped as the browser delivers
 // a real drop, from paths on disk (DevTools' Input.dispatchDragEvent), so the page meets what a person's drop gives
 // it. What reached the project is read from disk. Every wait polls the state it is about.
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ import {
 import { openBrowserPage } from '../../helpers/browserPage.ts';
 import { startServeProcess } from '../../helpers/serveProcess.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 
 const PRIMARY = { ctrlKey: process.platform !== 'darwin', metaKey: process.platform === 'darwin' };
@@ -83,15 +83,15 @@ async function chooseInMenu({ page, until }: EditorPage, menu: string, item: str
 }
 
 test('a project is opened with the folder browser, by keys alone, and the site’s own address is shown', async (context) => {
-  const root = longTemporaryFolder('stacki-parity-open-');
+  const root = longTemporaryFolder('webstudio-parity-open-');
   const site = makeSite(root);
   // Beside the site, so many folders that the list is drawn a window at a time and arrives in pages.
   const many = path.join(root, 'many');
   for (let index = 0; index < 1_200; index += 1) {
     fs.mkdirSync(path.join(many, `folder ${String(index)}`), { recursive: true });
   }
-  const stacki = await launchStacki(context, { userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, questions: 'page' });
-  const editor = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, questions: 'page' });
+  const editor = editorPage(webstudio.page);
   const { page, until, text } = editor;
   await chooseInMenu(editor, 'File', 'Open Project…');
   await until('the folder browser lists a folder', `document.querySelectorAll('.folder-browser-row').length > 0`);
@@ -132,11 +132,11 @@ test('a project is opened with the folder browser, by keys alone, and the site�
   );
   const shown = await text('the address bar has the site’s address', `document.querySelector('.url').value`);
   assert.equal((await fetch(shown)).status, 200, 'and it answers there');
-  await stacki.close();
+  await webstudio.close();
 });
 
 test('files and folders dropped on the page land in the project, and a dropped project folder opens where it lies', async (context) => {
-  const root = longTemporaryFolder('stacki-parity-drop-');
+  const root = longTemporaryFolder('webstudio-parity-drop-');
   const site = makeSite(root);
   const outside = path.join(root, 'outside');
   fs.mkdirSync(path.join(outside, 'kit', 'icons', 'empty'), { recursive: true });
@@ -149,8 +149,8 @@ test('files and folders dropped on the page land in the project, and a dropped p
   fs.mkdirSync(path.join(site, 'public'));
   fs.writeFileSync(path.join(site, 'public', 'here.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>');
   const shop = makeSite(root, { folder: 'shop' });
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const editor = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const editor = editorPage(webstudio.page);
   const { page, until, send } = editor;
   await until('the project is open', PROJECT_OPEN);
   await page.evaluate(`(${railButton('Files')}.click(), true)`);
@@ -168,7 +168,7 @@ test('files and folders dropped on the page land in the project, and a dropped p
   assert.ok(fs.existsSync(landed('kit/icons/a b.svg')));
   assert.ok(fs.statSync(landed('kit/icons/empty')).isDirectory());
   // The server's own copies are let go once they have been read.
-  const uploads = stacki.server.uploadsRoot;
+  const uploads = webstudio.server.uploadsRoot;
   await waitFor({
     what: 'no copy is left',
     read: () => copies(uploads).length,
@@ -215,14 +215,14 @@ test('files and folders dropped on the page land in the project, and a dropped p
 
   // A project folder dropped on the window opens where it is: found beside the open project by what is in it.
   await dropOn(editor, '.titlebar', [shop]);
-  await until('the dropped project is the one that is open', `window.stackiBoot?.seed?.pendingProject === ${JSON.stringify(shop)}`);
+  await until('the dropped project is the one that is open', `window.webstudioBoot?.seed?.pendingProject === ${JSON.stringify(shop)}`);
   await until('and its page is shown', PROJECT_OPEN);
   assert.equal(fs.readdirSync(root).includes('uploads'), false, 'nothing was copied to open it');
-  await stacki.close();
+  await webstudio.close();
 });
 
 test('a preference outlives a relaunch on another port, and the page says when its server is gone', async (context) => {
-  const root = longTemporaryFolder('stacki-parity-keep-');
+  const root = longTemporaryFolder('webstudio-parity-keep-');
   const site = makeSite(root);
   // Servers of their own processes: one is killed, and the other is a relaunch.
   const first = await startServeProcess(context, { root, project: site });
@@ -230,7 +230,7 @@ test('a preference outlives a relaunch on another port, and the page says when i
   const { page, until } = editorPage(visit.page);
   await page.load(first.url.href);
   await until('the project is open', PROJECT_OPEN);
-  await page.evaluate(`(localStorage.setItem('stacki.panel.width.left', '333'), localStorage.setItem('someone.elses', 'x'), true)`);
+  await page.evaluate(`(localStorage.setItem('webstudio.panel.width.left', '333'), localStorage.setItem('someone.elses', 'x'), true)`);
   const file = path.join(root, 'data', 'preferences.json');
   await waitFor({
     what: 'the preference is on disk',
@@ -252,22 +252,22 @@ test('a preference outlives a relaunch on another port, and the page says when i
   const relaunched = editorPage(later.page);
   await later.page.load(second.url.href);
   await relaunched.until('the project is open', PROJECT_OPEN);
-  assert.equal(await later.page.evaluate(`localStorage.getItem('stacki.panel.width.left')`), '333');
+  assert.equal(await later.page.evaluate(`localStorage.getItem('webstudio.panel.width.left')`), '333');
   assert.equal(await later.page.evaluate(`document.querySelector('.panel.left').style.width`), '333px', 'the panel is as wide as it was left');
   await later.close();
 });
 
 test('Copy Selection puts the selection’s place on the browser’s clipboard, by menu and by key', async (context) => {
-  const root = longTemporaryFolder('stacki-parity-copy-');
+  const root = longTemporaryFolder('webstudio-parity-copy-');
   const site = makeSite(root);
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, questions: 'page' });
-  const editor = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT, questions: 'page' });
+  const editor = editorPage(webstudio.page);
   const { page, until, send } = editor;
-  await send('Browser.grantPermissions', { origin: stacki.server.url.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] }).catch(
+  await send('Browser.grantPermissions', { origin: webstudio.server.url.origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] }).catch(
     () => undefined,
   );
   await until('the project is open', PROJECT_OPEN);
-  const canvas = await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  const canvas = await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
   // The clipboard of a headless browser is its own; what the page wrote is what matters.
   await page.evaluate(
     `(() => { window.suiteCopied = []; const write = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = (text) => { window.suiteCopied.push(text); return write(text).catch(() => undefined); }; return true; })()`,
@@ -279,15 +279,15 @@ test('Copy Selection puts the selection’s place on the browser’s clipboard, 
     `(document.body.dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify({ key: 'C', shiftKey: true, ...PRIMARY, bubbles: true, cancelable: true, composed: true })})), true)`,
   );
   await until('and copied again by its key, pressed on the canvas', `window.suiteCopied.length === 2`);
-  await stacki.close();
+  await webstudio.close();
 });
 
 test('a tab asks before it closes while the Files editor holds text that is not saved', async (context) => {
-  const root = longTemporaryFolder('stacki-parity-close-');
+  const root = longTemporaryFolder('webstudio-parity-close-');
   const site = makeSite(root);
   fs.writeFileSync(path.join(site, 'notes.txt'), 'kept');
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const { page, until, send } = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until, send } = editorPage(webstudio.page);
   // The browser shows its question exactly when the event it offers the page is cancelled.
   const asks = `(() => { const leaving = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(leaving); return leaving.defaultPrevented; })()`;
   await until('the project is open', PROJECT_OPEN);
@@ -301,5 +301,5 @@ test('a tab asks before it closes while the Files editor holds text that is not 
   await send('Input.insertText', { text: 'typed ' });
   await until('the tab holds the close', asks);
   assert.equal(fs.readFileSync(path.join(site, 'notes.txt'), 'utf8'), 'kept', 'the text is still only in the editor');
-  await stacki.close();
+  await webstudio.close();
 });

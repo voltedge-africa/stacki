@@ -2,7 +2,7 @@
 // process for the project's env files, one file at a time. The list carries names only. A value crosses once,
 // in a `secrets:read` reply, when a person reveals or edits it, and is never part of a
 // listing, an error or a log line. Every change names the revision (a digest of the file's
-// exact bytes) it was authored against, so a file edited outside Stacki is refused with
+// exact bytes) it was authored against, so a file edited outside Webstudio is refused with
 // `changed` rather than overwritten.
 //
 // The file itself is read and printed by `envFile.ts`; this module is the wire shape

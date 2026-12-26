@@ -24,7 +24,7 @@ export async function automaticStudio(input: string, environment: StudioReleaseE
   }
   // Development versions may not be published. Only the app's own generated
   // bundle is eligible; the open website must never supply executable installer code.
-  const file = path.join(environment.appPath, 'studio/release', `stacki-studio-${version}.json`);
+  const file = path.join(environment.appPath, 'studio/release', `webstudio-studio-${version}.json`);
   const info = await lstat(file).catch((error: unknown) => {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return undefined;

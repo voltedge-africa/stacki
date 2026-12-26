@@ -25,7 +25,7 @@ import {
   APP_LIMITS,
   appsFailure,
   compareAppVersions,
-  stackiVersionProblem,
+  webstudioVersionProblem,
   type AppAvailableUpdate,
   appManifestAdditions,
   type AppGitHubSource,
@@ -76,10 +76,10 @@ export interface AppServiceOptions {
   /** The marketplace index address (electron/project/appMarketplace.ts `marketplaceIndexURL`); absent is the official one. */
   readonly marketplaceIndexURL?: string;
   /**
-   * The running Stacki's version: a bundle whose manifest needs a newer one (`"stacki": ">=1.1.0"`)
+   * The running Webstudio's version: a bundle whose manifest needs a newer one (`"webstudio": ">=1.1.0"`)
    * is refused on install and update. Passed explicitly by every host, so no host forgets the check.
    */
-  readonly stackiVersion: string;
+  readonly webstudioVersion: string;
 }
 
 /** How fresh a marketplace index must be: browsing may reuse a recent one; installing never does. */
@@ -122,17 +122,17 @@ export function createAppService(options: AppServiceOptions) {
     }
   };
 
-  // Refuses a bundle this Stacki is too old to run, before it is held or written (docs/apps.md).
-  const requireStackiVersion = (manifest: AppManifest): void => {
-    if (stackiVersionProblem(manifest.stackiVersionMin, options.stackiVersion) !== undefined) {
-      assert(manifest.stackiVersionMin !== undefined, 'A version problem names the version needed');
-      throw new ReferencedError('apps.error.versionTooOld', { name: manifest.name, version: manifest.version, minimum: manifest.stackiVersionMin });
+  // Refuses a bundle this Webstudio is too old to run, before it is held or written (docs/apps.md).
+  const requireWebstudioVersion = (manifest: AppManifest): void => {
+    if (webstudioVersionProblem(manifest.webstudioVersionMin, options.webstudioVersion) !== undefined) {
+      assert(manifest.webstudioVersionMin !== undefined, 'A version problem names the version needed');
+      throw new ReferencedError('apps.error.versionTooOld', { name: manifest.name, version: manifest.version, minimum: manifest.webstudioVersionMin });
     }
   };
 
   const hold = (projectRoot: string, archive: Uint8Array, source: AppInstallSource, sha256: string): AppStaged => {
     const bundle = readAppBundle(archive, inflate);
-    requireStackiVersion(bundle.manifest);
+    requireWebstudioVersion(bundle.manifest);
     const lock = readAppsLock(projectRoot);
     const installed = lock.apps.find((app) => app.id === bundle.manifest.id);
     if (installed === undefined && lock.apps.length >= APP_LIMITS.appsMax) {
@@ -160,7 +160,7 @@ export function createAppService(options: AppServiceOptions) {
     autoUpdate: { readonly autoUpdate: boolean },
   ): AppSummary => {
     // Every install path ends here (commit, update, auto-update, marketplace), so none skips the check.
-    requireStackiVersion(bundle.manifest);
+    requireWebstudioVersion(bundle.manifest);
     return installAppBundle(projectRoot, bundle, {
       id: bundle.manifest.id,
       version: bundle.manifest.version,
@@ -226,9 +226,9 @@ export function createAppService(options: AppServiceOptions) {
     if (next === undefined) {
       return { kind: 'current', id };
     }
-    // The index says which Stacki the version needs, so an update this Stacki cannot run is never offered.
-    if (stackiVersionProblem(next.stackiVersionMin, options.stackiVersion) !== undefined && next.stackiVersionMin !== undefined) {
-      return { kind: 'failed', id, ...described('apps.error.versionTooOld', { name: app.name, version: next.version, minimum: next.stackiVersionMin }) };
+    // The index says which Webstudio the version needs, so an update this Webstudio cannot run is never offered.
+    if (webstudioVersionProblem(next.webstudioVersionMin, options.webstudioVersion) !== undefined && next.webstudioVersionMin !== undefined) {
+      return { kind: 'failed', id, ...described('apps.error.versionTooOld', { name: app.name, version: next.version, minimum: next.webstudioVersionMin }) };
     }
     if (lock.update !== undefined && recordedStillWaits(lock)) {
       if (lock.update.version === next.version && lock.update.sha256 === next.sha256) {
@@ -270,14 +270,17 @@ export function createAppService(options: AppServiceOptions) {
     if (compareAppVersions(bundle.manifest.version, lock.version) <= 0) {
       return { kind: 'current', id };
     }
-    if (stackiVersionProblem(bundle.manifest.stackiVersionMin, options.stackiVersion) !== undefined && bundle.manifest.stackiVersionMin !== undefined) {
+    if (
+      webstudioVersionProblem(bundle.manifest.webstudioVersionMin, options.webstudioVersion) !== undefined &&
+      bundle.manifest.webstudioVersionMin !== undefined
+    ) {
       return {
         kind: 'failed',
         id,
         ...described('apps.error.versionTooOld', {
           name: bundle.manifest.name,
           version: bundle.manifest.version,
-          minimum: bundle.manifest.stackiVersionMin,
+          minimum: bundle.manifest.webstudioVersionMin,
         }),
       };
     }
@@ -316,7 +319,7 @@ export function createAppService(options: AppServiceOptions) {
   return {
     list: (projectRoot: string): AppsResult<readonly AppSummary[]> => attemptSync(() => listInstalledApps(projectRoot)),
 
-    /** The folders under `.stacki/apps/` that do not read as an app, each with the reason (docs/apps.md). */
+    /** The folders under `.webstudio/apps/` that do not read as an app, each with the reason (docs/apps.md). */
     folders: (projectRoot: string): AppsResult<readonly AppFolderBroken[]> => attemptSync(() => listInstalledFolders(projectRoot).broken),
 
     /** Checks an uploaded zip and holds it for confirmation. */
@@ -465,10 +468,10 @@ export function createAppService(options: AppServiceOptions) {
         if (approved === undefined) {
           throw new ReferencedError('apps.error.notApprovedVersion', { name: app.name, version });
         }
-        // Refused before the download: the index says which Stacki the version needs.
-        if (stackiVersionProblem(approved.stackiVersionMin, options.stackiVersion) !== undefined) {
-          assert(approved.stackiVersionMin !== undefined, 'A version problem names the version needed');
-          throw new ReferencedError('apps.error.versionTooOld', { name: app.name, version, minimum: approved.stackiVersionMin });
+        // Refused before the download: the index says which Webstudio the version needs.
+        if (webstudioVersionProblem(approved.webstudioVersionMin, options.webstudioVersion) !== undefined) {
+          assert(approved.webstudioVersionMin !== undefined, 'A version problem names the version needed');
+          throw new ReferencedError('apps.error.versionTooOld', { name: app.name, version, minimum: approved.webstudioVersionMin });
         }
         const previous = readAppsLock(projectRoot).apps.find((entry) => entry.id === id);
         if (previous !== undefined && previous.source.kind !== 'marketplace') {

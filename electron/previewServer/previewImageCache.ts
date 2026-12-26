@@ -21,7 +21,7 @@
 // an image (`Sec-Fetch-Dest: image`, which it sends to loopback addresses), since Vite serves
 // `public/` and source images with `no-cache` too. The rest of the dev server keeps its headers.
 //
-// It applies to `serve` only, and exists only in the configs Stacki generates under
+// It applies to `serve` only, and exists only in the configs Webstudio generates under
 // node_modules/.avb: the project's build and its own config file are never touched. It runs inside
 // the project's dev server, a plain Node process, so it requires only unpacked modules
 // (package.json build.asarUnpack).
@@ -136,7 +136,7 @@ interface PreviewServer {
 export function previewImageCachePlugin(image: unknown) {
   const routes = imageRoutesOf(image);
   return {
-    name: 'stacki-preview-image-cache',
+    name: 'webstudio-preview-image-cache',
     apply: 'serve' as const,
     enforce: 'pre' as const,
     configureServer(server: PreviewServer): void {

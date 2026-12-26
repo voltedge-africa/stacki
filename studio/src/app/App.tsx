@@ -12,7 +12,7 @@ import { useEditorView } from './useEditorView';
 import { useSession } from '../features/auth/useSession';
 import { useStudioRoles } from '../features/roles/useStudioRoles';
 import { Toast } from '../features/notifications/Toast';
-import { ConfirmHost } from '../../vendor/stacki/src/ui/ConfirmDialog';
+import { ConfirmHost } from '../../vendor/webstudio/src/ui/ConfirmDialog';
 import { useNotifications } from '../features/notifications/useNotifications';
 
 export function App() {
@@ -25,7 +25,7 @@ export function App() {
   useEffect(() => {
     // A host that keeps the address in step also keeps the title: the open page's own.
     if (pageAddressHost() === undefined) {
-      document.title = project ? `Stacki - ${project.name}` : 'Stacki';
+      document.title = project ? `Voltedge Webstudio - ${project.name}` : 'Voltedge Webstudio';
     }
   }, [project]);
   // While the project is not here the container may be cold: ask the Worker what it is doing.

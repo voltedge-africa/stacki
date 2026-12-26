@@ -41,7 +41,7 @@ export function collectionSourceOf(projectPath: string, collection: ContentColle
   const info = webSourceInfoOf(projectPath, collection.name, recognized);
   const web = info === undefined ? {} : { web: info };
   if (access.kind === 'edit' && listed.readOnly) {
-    // An editable kind whose rows Stacki cannot safely write right now (the build reads the file differently).
+    // An editable kind whose rows Webstudio cannot safely write right now (the build reads the file differently).
     return { kind: recognized.kind, access: { kind: 'read', reason: 'differs-from-build' }, skippedRows, ...address };
   }
   return { kind: recognized.kind, access, skippedRows, ...address, ...web };
@@ -54,7 +54,7 @@ export function isListedSource(projectPath: string, collection: ContentCollectio
 
 /**
  * The collections with the build's rows attached to every file() collection that has a parser. Without a runner (a
- * host that cannot run the config, a test) the collections come back as they were and Stacki's own reading stands.
+ * host that cannot run the config, a test) the collections come back as they were and Webstudio's own reading stands.
  */
 export async function withBuildChecks(
   projectPath: string,
@@ -79,7 +79,7 @@ export async function withBuildChecks(
   return checked;
 }
 
-// Whether the loader file Stacki writes for `kind` opens with its marker. Only the file's first bytes are read.
+// Whether the loader file Webstudio writes for `kind` opens with its marker. Only the file's first bytes are read.
 function markerIn(projectPath: string, relative: string, kind: GeneratedSourceKind): boolean {
   const absolute = path.join(projectPath, relative);
   assert(absolute.startsWith(projectPath), 'A loader file sits inside its project');

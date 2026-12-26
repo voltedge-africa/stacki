@@ -57,7 +57,7 @@ export interface AppPublishServiceOptions {
 
 export type AppPublishService = ReturnType<typeof createAppPublishService>;
 
-/** Whether an app from this source is shared from Stacki: an uploaded file, or a folder added to the project. */
+/** Whether an app from this source is shared from Webstudio: an uploaded file, or a folder added to the project. */
 function shareableSource(source: AppLockEntry['source']): boolean {
   switch (source.kind) {
     case 'file':
@@ -138,7 +138,7 @@ export function createAppPublishService(options: AppPublishServiceOptions) {
   };
 
   return {
-    /** Scans an installed app's files in `.stacki/apps/<id>/`. */
+    /** Scans an installed app's files in `.webstudio/apps/<id>/`. */
     scanInstalled: (projectRoot: string, id: string): AppsResult<AppSecretScan> => attemptSync(() => scanBundle(readInstalledBundle(projectRoot, id))),
 
     /** Scans a repository's latest release bundle. */
@@ -209,7 +209,7 @@ export function createAppPublishService(options: AppPublishServiceOptions) {
             name: request.name,
             visibility: request.visibility,
             // i18n-ignore: text written into the repository description on GitHub, not interface text.
-            description: bundle.manifest.description || `${bundle.manifest.name}, a Stacki app`,
+            description: bundle.manifest.description || `${bundle.manifest.name}, a Webstudio app`,
             files: bundle.files,
             tag: shareReleaseTag(bundle.manifest.version),
             releaseName: bundle.manifest.name,
@@ -271,7 +271,7 @@ export function createAppPublishService(options: AppPublishServiceOptions) {
         try {
           response = await options.fetch(marketplaceCheckAddress(options.checkURL, owner, repository), {
             // i18n-ignore: HTTP header value or request path, protocol text.
-            headers: { Accept: 'application/json', 'User-Agent': 'Stacki' },
+            headers: { Accept: 'application/json', 'User-Agent': 'Webstudio' },
             redirect: 'error',
             signal: AbortSignal.timeout(APP_PUBLISH_SERVICE_LIMITS.submissionMsMax),
           });
@@ -305,7 +305,7 @@ export function createAppPublishService(options: AppPublishServiceOptions) {
           response = await options.fetch(options.submissionsURL, {
             method: 'POST',
             // i18n-ignore: HTTP header value or request path, protocol text.
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'Stacki', Authorization: `Bearer ${auth}` },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'Webstudio', Authorization: `Bearer ${auth}` },
             body: submissionBody(submission, status.release),
             redirect: 'error',
             signal: AbortSignal.timeout(APP_PUBLISH_SERVICE_LIMITS.submissionMsMax),

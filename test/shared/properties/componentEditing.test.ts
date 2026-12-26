@@ -1,4 +1,4 @@
-// Goal: a component field's editing settings (lineBreaks, richText) live in .stacki/components.json only while on,
+// Goal: a component field's editing settings (lineBreaks, richText) live in .webstudio/components.json only while on,
 // under the component's recipe by prop name or `slot:<name>`, read the same in every host, follow a component rename
 // and a prop rename or delete, and are offered only where the field can render them.
 // Method: parse known-good and each known-bad shape, switch settings on and off and compare the file byte for byte,
@@ -19,7 +19,7 @@ import {
   withFieldEditing,
 } from '#dist/shared/properties/componentDefaults.js';
 import { COMPONENTS_FILE } from '#dist/shared/properties/cli/files/componentsFile.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const paragraph = 'src/components/Paragraph.astro';
 const rich = 'src/components/RichText.astro';

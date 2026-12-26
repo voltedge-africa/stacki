@@ -227,7 +227,7 @@ export const messages = {
   'props.dataHome.opened': '{name} открыто в {place}',
   'props.dataHome.showCode': 'Показать код для {name}',
   'props.dataHome.tip.cms': 'Открывает тип {collection} в {system} на панели CMS. Запрос находится в {file}.',
-  'props.dataHome.tip.code': 'Stacki не может определить по коду, где хранится {name}, поэтому открывает код в {file}.',
+  'props.dataHome.tip.code': 'Webstudio не может определить по коду, где хранится {name}, поэтому открывает код в {file}.',
   'props.dataHome.tip.collection': 'Открывает коллекцию {collection} на панели CMS, где можно добавлять, удалять и изменять её записи. Она читается в {file}.',
   'props.dataHome.tip.dataFile': 'Открывает {file} на панели CMS.',
   'props.dataHome.tip.frontmatter': 'Открывает {name} в настройках Frontmatter файла {file}.',
@@ -289,7 +289,7 @@ export const messages = {
   'props.dynamic.addTitle': 'Добавить {name} в этот элемент?',
   'props.dynamic.notData': '{name} здесь является кодом. Файл данных хранит текст, числа и списки, поэтому сохранить это туда нельзя.',
   'props.dynamic.readOnly':
-    'Значения этого раздела находятся не в файле данных, в который Stacki может сохранять, например в записи Markdown или списке, написанном на странице. Измените их там, где они записаны.',
+    'Значения этого раздела находятся не в файле данных, в который Webstudio может сохранять, например в записи Markdown или списке, написанном на странице. Измените их там, где они записаны.',
   'props.dynamic.undoAdd': 'добавление {name}',
   'props.dynamic.writeFailed': 'Не удалось сохранить {name} в {file}: {reason}',
   'props.edit.badPath': 'Выберите компонент Astro внутри папки src этого проекта.',
@@ -454,7 +454,7 @@ export const messages = {
   'props.loop.lineage.savedIt': 'Фильтры, сортировка и ограничение ниже сохраняются в {file} и действуют везде, где он используется.',
   'props.loop.lineage.sortedBy': 'Сортировка: {sort}',
   'props.loop.lineage.thisPage': 'Эта страница',
-  'props.loop.lineage.unrecognised': 'Код не читает коллекцию, которую распознаёт Stacki.',
+  'props.loop.lineage.unrecognised': 'Код не читает коллекцию, которую распознаёт Webstudio.',
   'props.loop.literal.areCode': 'Эти элементы заданы кодом',
   'props.loop.literal.empty': 'Элементов пока нет.',
   'props.loop.literal.item': 'Элемент',
@@ -576,7 +576,7 @@ export const messages = {
   'props.loop.note.kept':
     'В этом списке уже есть код, который элементы управления не могут показать. Он остаётся как написан; то, что вы зададите здесь, применяется после него.',
   'props.loop.note.unknownShape':
-    'Stacki не видит, что содержит этот список. Введите имена полей для фильтрации и сортировки; сам список остаётся как написан.',
+    'Webstudio не видит, что содержит этот список. Введите имена полей для фильтрации и сортировки; сам список остаётся как написан.',
   'props.loop.typed.boolean': 'Вкл. или выкл.',
   'props.loop.typed.date': 'Дата',
   'props.loop.typed.invalid': 'Используйте имя поля, например title или author.name.',
@@ -594,7 +594,7 @@ export const messages = {
   'props.map.tail.filter': 'Пустые элементы пропущены',
   'props.map.tail.join': 'Соединены через {separator}',
   'props.map.tail.joinSpace': 'Соединены пробелом',
-  'props.map.tail.tip': 'Код после цикла, обрабатывающий его отрисованные элементы. Stacki сохраняет его как есть; меняйте его в коде.',
+  'props.map.tail.tip': 'Код после цикла, обрабатывающий его отрисованные элементы. Webstudio сохраняет его как есть; меняйте его в коде.',
   'props.map.then': 'Затем',
   'props.map.tooLong': 'Этот код слишком длинный.',
   'props.map.why.nestedPattern':
@@ -648,11 +648,11 @@ export const messages = {
   'props.number.increase': 'Увеличить',
   'props.number.increaseTitle': 'Увеличить — ⇧ на 10, ⌥ на 0,1',
   'props.override.choosing': 'Выбор в {owner}…',
-  'props.override.useStacki': 'Использовать выбор Stacki',
+  'props.override.useWebstudio': 'Использовать выбор Webstudio',
   'props.panel.noAttributes': 'У этого HTML-элемента нет заданных атрибутов.',
   'props.panel.noProps': 'Этот компонент не объявляет свойств (добавьте interface Props или деструктуризацию Astro.props, чтобы открыть некоторые).',
   'props.remove.blockedTitle': '{name} пока нельзя удалить',
-  'props.remove.checkFailed': 'Stacki не смог проверить, где используется {name}:',
+  'props.remove.checkFailed': 'Webstudio не смог проверить, где используется {name}:',
   'props.remove.component': 'Удаляет {name} из {component}, включая все варианты.',
   'props.remove.confirm': 'Удалить свойство',
   'props.remove.kept': {

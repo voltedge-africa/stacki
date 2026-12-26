@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePage } from '../src/features/source/source';
-import { parsePageModel } from '../vendor/stacki/shared/page/pageNode';
-import { sourceRangeForSelection, sourceNodeAtOffset } from '../vendor/stacki/src/features/code/codePanelModel';
+import { parsePageModel } from '../vendor/webstudio/shared/page/pageNode';
+import { sourceRangeForSelection, sourceNodeAtOffset } from '../vendor/webstudio/src/features/code/codePanelModel';
 
 const source = '---\r\nconst title = "🌱";\r\n---\r\n<main>\r\n  <Heading tag="h1">Hello 🌱</Heading>\r\n</main>\r\n';
 

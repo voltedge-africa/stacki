@@ -1,10 +1,10 @@
-// A task handed to the coding agent built into Stacki: a title, the prompt it
+// A task handed to the coding agent built into Webstudio: a title, the prompt it
 // should act on, and the context the prompt is about (files, element
 // locations, the findings it came from). Any panel can ask for one; whoever
 // handles it — the AI panel once it exists, the terminal dock's agent until
 // then, or the clipboard — receives the same value (src/lib/agentTasks.ts).
 //
-// A task is built by Stacki's own code, but a handler may send it to another
+// A task is built by Webstudio's own code, but a handler may send it to another
 // process or a person's clipboard, so its size is bounded here, where it is made.
 import { assert } from '../core/assert';
 import type { BuiltinChipId } from './ai/mentions';

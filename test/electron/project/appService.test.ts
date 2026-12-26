@@ -1,14 +1,14 @@
-// Goal: installing, serving, updating and removing Stacki apps behaves as
+// Goal: installing, serving, updating and removing Webstudio apps behaves as
 // docs/apps.md says. An uploaded zip is staged and installed once confirmed;
-// files land in .stacki/apps/<id>/ with a lockfile recording the SHA-256; the
-// stacki-app: protocol serves those files only, under the sandboxing policy,
+// files land in .webstudio/apps/<id>/ with a lockfile recording the SHA-256; the
+// webstudio-app: protocol serves those files only, under the sandboxing policy,
 // and nothing outside the app's folder. A GitHub app installs a release asset
 // (the latest, or a chosen tag) after its size and digest check out; a private
 // repository is read with the signed-in account's token, which goes to GitHub's
 // API only and never follows a redirect to storage; an update check records a
 // newer release as available, and Update installs only the bytes that were
 // checked. The chooser lists the account's repositories and a repository's releases;
-// the ones carrying the `stacki-app` topic are marked, found by a repository search
+// the ones carrying the `webstudio-app` topic are marked, found by a repository search
 // over the account and its organizations whose query stays within GitHub's limit.
 // Method: temporary projects on a real disk, and a fake GitHub (a fetch that
 // answers the release API and serves assets through one redirect) whose
@@ -21,23 +21,23 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { writeStoredZip } from '#dist/shared/properties/appBundle.js';
 import { createAppService } from '#dist/electron/project/appService.js';
-import { rateLimitReset, stackiAppSearchQuery } from '#dist/electron/project/appGitHub.js';
+import { rateLimitReset, webstudioAppSearchQuery } from '#dist/electron/project/appGitHub.js';
 import { readAppsLock } from '#dist/electron/project/appStore.js';
 import { serveAppRequest } from '#dist/electron/handlers/appsHandlers.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 const encoder = new TextEncoder();
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-apps-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-apps-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
 
 function appZip(version: string, extra: Readonly<Record<string, string>> = {}): Uint8Array {
   const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version, entry: 'index.html' };
-  const files = { 'stacki-app.json': JSON.stringify(manifest), 'index.html': `<p>v${version}</p>`, ...extra };
+  const files = { 'webstudio-app.json': JSON.stringify(manifest), 'index.html': `<p>v${version}</p>`, ...extra };
   return writeStoredZip(Object.entries(files).map(([filePath, text]) => ({ path: filePath, bytes: encoder.encode(text) })));
 }
 
@@ -89,7 +89,7 @@ function fakeGitHub(release: { current: Release }) {
     if (url.startsWith('https://api.github.com/user/repos?')) {
       return Response.json([
         { owner: { login: 'octocat', type: 'User' }, name: 'heat-map', private: true, pushed_at: '2026-11-01T00:00:00Z' },
-        { owner: { login: 'acme', type: 'Organization' }, name: 'notes', private: false, pushed_at: '2026-10-01T00:00:00Z', topics: ['stacki-app'] },
+        { owner: { login: 'acme', type: 'Organization' }, name: 'notes', private: false, pushed_at: '2026-10-01T00:00:00Z', topics: ['webstudio-app'] },
         { owner: { login: 'acme', type: 'Organization' }, name: 'website', private: false, pushed_at: '2026-09-01T00:00:00Z', topics: ['astro'] },
       ]);
     }
@@ -116,59 +116,59 @@ function fakeGitHub(release: { current: Release }) {
 test('an uploaded app installs once confirmed, and serves its files sandboxed', () => {
   const root = project();
   const service = createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: async () => new Response('', { status: 500 }),
     now: () => Date.parse('2026-11-10T00:00:00Z'),
   });
-  const zip = appZip('1.0.0', { 'app.js': 'stacki.selection.get()' });
+  const zip = appZip('1.0.0', { 'app.js': 'webstudio.selection.get()' });
   const staged = service.stageFile(root, zip, '/Users/me/Downloads/heat-map.zip');
   assert.ok(staged.ok);
   assert.equal(staged.value.manifest.id, 'heat-map');
   assert.equal(staged.value.sha256, sha256(zip));
   assert.deepEqual(staged.value.source, { kind: 'file', fileName: 'heat-map.zip' });
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps/heat-map')), false, 'staging writes nothing');
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps/heat-map')), false, 'staging writes nothing');
 
   const installed = service.commit(root, staged.value.token);
   assert.ok(installed.ok);
   assert.equal(service.commit(root, staged.value.token).ok, false, 'a token installs once');
   assert.equal(readAppsLock(root).apps[0]?.sha256, sha256(zip));
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/apps/heat-map/app.js'), 'utf8'), 'stacki.selection.get()');
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/apps/heat-map/app.js'), 'utf8'), 'webstudio.selection.get()');
 
-  const page = serveAppRequest('stacki-app://heat-map/index.html', root);
+  const page = serveAppRequest('webstudio-app://heat-map/index.html', root);
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-security-policy') ?? '', /^sandbox allow-scripts/);
   assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
-  assert.equal(serveAppRequest('stacki-app://heat-map/stacki-sdk.js', root).status, 200);
-  assert.equal(serveAppRequest('stacki-app://heat-map/missing.js', root).status, 404);
-  assert.equal(serveAppRequest('stacki-app://heat-map/..%2Fapps.json', root).status, 404);
-  assert.equal(serveAppRequest('stacki-app://other/index.html', root).status, 404);
-  assert.equal(serveAppRequest('stacki-app://heat-map/index.html', undefined).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://heat-map/webstudio-sdk.js', root).status, 200);
+  assert.equal(serveAppRequest('webstudio-app://heat-map/missing.js', root).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://heat-map/..%2Fapps.json', root).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://other/index.html', root).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://heat-map/index.html', undefined).status, 404);
   // A link planted by hand inside the folder does not reach outside it.
   fs.writeFileSync(path.join(root, 'secret.txt'), 'secret');
-  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.stacki/apps/heat-map/leak.txt'));
-  assert.equal(serveAppRequest('stacki-app://heat-map/leak.txt', root).status, 404);
+  fs.symlinkSync(path.join(root, 'secret.txt'), path.join(root, '.webstudio/apps/heat-map/leak.txt'));
+  assert.equal(serveAppRequest('webstudio-app://heat-map/leak.txt', root).status, 404);
 
   const removed = service.uninstall(root, 'heat-map');
   assert.ok(removed.ok);
   assert.deepEqual(removed.value, []);
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps/heat-map')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps/heat-map')), false);
 });
 
 test('a bad upload is refused with its reason and installs nothing', () => {
   const root = project();
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: async () => new Response(''), now: () => 0 });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: async () => new Response(''), now: () => 0 });
   const staged = service.stageFile(root, encoder.encode('not a zip'), 'x.zip');
   assert.equal(staged.ok, false);
   assert.match(staged.ok ? '' : staged.message, /not a zip/);
   const traversal = writeStoredZip([{ path: '../../evil.js', bytes: encoder.encode('x') }]);
   assert.equal(service.stageFile(root, traversal, 'evil.zip').ok, false);
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 });
 
 test('a staged upload expires', () => {
   const root = project();
   let now = 0;
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: async () => new Response(''), now: () => now });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: async () => new Response(''), now: () => now });
   const staged = service.stageFile(root, appZip('1.0.0'), 'a.zip');
   assert.ok(staged.ok);
   now = 11 * 60_000;
@@ -182,7 +182,7 @@ test('GitHub: install, find an update, Update installs only the checked bytes', 
   const release = { current: initial };
   const github = fakeGitHub(release);
   let now = 0;
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: github.fetcher, now: () => now });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: github.fetcher, now: () => now });
   const source = { kind: 'github' as const, owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' };
 
   const staged = await service.stageGitHub(root, source, undefined);
@@ -223,33 +223,33 @@ test('GitHub: install, find an update, Update installs only the checked bytes', 
   assert.equal(updated.value.lock.update, undefined);
 });
 
-// A bundle whose manifest says `"stacki": ">=<minimum>"`.
+// A bundle whose manifest says `"webstudio": ">=<minimum>"`.
 function appZipNeeding(version: string, minimum: string): Uint8Array {
-  const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version, entry: 'index.html', stacki: `>=${minimum}` };
-  return appZip(version, { 'stacki-app.json': JSON.stringify(manifest) });
+  const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version, entry: 'index.html', webstudio: `>=${minimum}` };
+  return appZip(version, { 'webstudio-app.json': JSON.stringify(manifest) });
 }
 
-test('an app that needs a newer Stacki is refused on upload, install and update; a new enough Stacki takes it', async () => {
+test('an app that needs a newer Webstudio is refused on upload, install and update; a new enough Webstudio takes it', async () => {
   const root = project();
   const needs = appZipNeeding('1.0.0', '1.1.0');
-  const old = createAppService({ stackiVersion: '1.0.24', fetch: async () => new Response(''), now: () => 0 });
+  const old = createAppService({ webstudioVersion: '1.0.24', fetch: async () => new Response(''), now: () => 0 });
   const refused = old.stageFile(root, needs, 'heat-map.zip');
   assert.equal(refused.ok, false);
-  assert.equal(refused.ok ? '' : refused.message, 'Heat map 1.0.0: Needs Stacki 1.1.0 or later. Update Stacki.');
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(refused.ok ? '' : refused.message, 'Heat map 1.0.0: Needs Webstudio 1.1.0 or later. Update Webstudio.');
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 
   // The exact minimum is enough, and a host that cannot say its version is not judged.
-  const exact = createAppService({ stackiVersion: '1.1.0', fetch: async () => new Response(''), now: () => 0 });
+  const exact = createAppService({ webstudioVersion: '1.1.0', fetch: async () => new Response(''), now: () => 0 });
   assert.ok(exact.stageFile(root, needs, 'heat-map.zip').ok);
-  const unknown = createAppService({ stackiVersion: 'unknown', fetch: async () => new Response(''), now: () => 0 });
+  const unknown = createAppService({ webstudioVersion: 'unknown', fetch: async () => new Response(''), now: () => 0 });
   assert.ok(unknown.stageFile(root, needs, 'heat-map.zip').ok);
 
-  // An update a GitHub check finds is reported, not offered, on a Stacki too old for it; the installed version stays.
+  // An update a GitHub check finds is reported, not offered, on a Webstudio too old for it; the installed version stays.
   const first = appZip('1.0.0');
   const initial: Release = { tag: 'v1.0.0', bytes: first, digest: `sha256:${sha256(first)}` };
   const release = { current: initial };
   const github = fakeGitHub(release);
-  const service = createAppService({ stackiVersion: '1.0.24', fetch: github.fetcher, now: () => 0 });
+  const service = createAppService({ webstudioVersion: '1.0.24', fetch: github.fetcher, now: () => 0 });
   const source = { kind: 'github' as const, owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' };
   const staged = await service.stageGitHub(root, source, undefined);
   assert.ok(staged.ok, staged.ok ? '' : staged.message);
@@ -261,7 +261,7 @@ test('an app that needs a newer Stacki is refused on upload, install and update;
     {
       kind: 'failed',
       id: 'heat-map',
-      message: 'Heat map 1.1.0: Needs Stacki 1.1.0 or later. Update Stacki.',
+      message: 'Heat map 1.1.0: Needs Webstudio 1.1.0 or later. Update Webstudio.',
       messageRef: { key: 'apps.error.versionTooOld', params: { name: 'Heat map', version: '1.1.0', minimum: '1.1.0' } },
     },
   ]);
@@ -275,7 +275,7 @@ test('GitHub: a private repository is read with the account token, which never f
   const github = fakeGitHub({ current: initial });
   const tokens: string[] = [];
   const service = createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: github.fetcher,
     now: () => 0,
     tokenFor: async (account: string) => {
@@ -285,15 +285,15 @@ test('GitHub: a private repository is read with the account token, which never f
   });
   const repositories = await service.repositories('octocat');
   assert.deepEqual(repositories.ok ? repositories.value : repositories.message, [
-    { owner: 'octocat', name: 'heat-map', private: true, updatedAt: '2026-11-01T00:00:00Z', stackiApp: true, organization: false },
-    { owner: 'acme', name: 'notes', private: false, updatedAt: '2026-10-01T00:00:00Z', stackiApp: true, organization: true },
-    { owner: 'acme', name: 'website', private: false, updatedAt: '2026-09-01T00:00:00Z', stackiApp: false, organization: true },
-    { owner: 'acme', name: 'charts', private: true, updatedAt: '2026-08-01T00:00:00Z', stackiApp: true, organization: false },
+    { owner: 'octocat', name: 'heat-map', private: true, updatedAt: '2026-11-01T00:00:00Z', webstudioApp: true, organization: false },
+    { owner: 'acme', name: 'notes', private: false, updatedAt: '2026-10-01T00:00:00Z', webstudioApp: true, organization: true },
+    { owner: 'acme', name: 'website', private: false, updatedAt: '2026-09-01T00:00:00Z', webstudioApp: false, organization: true },
+    { owner: 'acme', name: 'charts', private: true, updatedAt: '2026-08-01T00:00:00Z', webstudioApp: true, organization: false },
   ]);
   const search = github.calls.find((call) => call.url.startsWith('https://api.github.com/search/repositories?'));
   assert.ok(search !== undefined, 'the tagged repositories come from a search');
   const searched = new URL(search.url).searchParams;
-  assert.equal(searched.get('q'), 'topic:stacki-app user:octocat org:acme');
+  assert.equal(searched.get('q'), 'topic:webstudio-app user:octocat org:acme');
   assert.equal(searched.get('sort'), 'updated');
   const releases = await service.releases('octocat', 'heat-map', 'octocat');
   assert.deepEqual(releases.ok ? releases.value.map((entry) => entry.tag) : releases.message, ['v2.0.0'], 'drafts are left out');
@@ -306,7 +306,7 @@ test('GitHub: a private repository is read with the account token, which never f
     assert.equal(call.authorization, api ? 'Bearer gho_test_token' : undefined, call.url);
   }
   assert.ok(tokens.every((account) => account === 'octocat'));
-  const unsigned = createAppService({ stackiVersion: STACKI_VERSION, fetch: github.fetcher, now: () => 0 });
+  const unsigned = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: github.fetcher, now: () => 0 });
   const refused = await unsigned.repositories('octocat');
   assert.match(refused.ok ? '' : refused.message, /Sign in with GitHub/);
 });
@@ -317,7 +317,7 @@ test('GitHub: a digest mismatch, an oversized asset and a foreign redirect are r
   const initial: Release = { tag: 'v1.0.0', bytes, digest: `sha256:${'0'.repeat(64)}` };
   const release = { current: initial };
   const github = fakeGitHub(release);
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: github.fetcher, now: () => 0 });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: github.fetcher, now: () => 0 });
   const source = { kind: 'github' as const, owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip' };
   const mismatch = await service.stageGitHub(root, source, undefined);
   assert.match(mismatch.ok ? '' : mismatch.message, /digest/);
@@ -327,7 +327,7 @@ test('GitHub: a digest mismatch, an oversized asset and a foreign redirect are r
   assert.match(longer.ok ? '' : longer.message, /larger than|bytes/);
 
   const foreign = createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: async (url: string, init: RequestInit) => {
       if (url.includes('/releases/latest')) {
         return github.fetcher(url, init);
@@ -342,42 +342,42 @@ test('GitHub: a digest mismatch, an oversized asset and a foreign redirect are r
 
   const missing = await service.stageGitHub(root, { ...source, asset: 'other.zip' }, undefined);
   assert.match(missing.ok ? '' : missing.message, /no asset named other.zip/);
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 });
 
 test('GitHub: the tagged-repository query names the topic, the account and its organizations, within GitHub’s limit', () => {
-  assert.equal(stackiAppSearchQuery([{ login: 'octocat', kind: 'user' }]), 'topic:stacki-app user:octocat');
+  assert.equal(webstudioAppSearchQuery([{ login: 'octocat', kind: 'user' }]), 'topic:webstudio-app user:octocat');
   assert.equal(
-    stackiAppSearchQuery([
+    webstudioAppSearchQuery([
       { login: 'octocat', kind: 'user' },
       { login: 'acme', kind: 'organization' },
       { login: 'ACME', kind: 'organization' },
       { login: 'globex', kind: 'organization' },
     ]),
-    'topic:stacki-app user:octocat org:acme org:globex',
+    'topic:webstudio-app user:octocat org:acme org:globex',
     'an owner named twice, in any case, is named once',
   );
   // Thirty 39-character organizations cannot all fit in 256 characters: the query stops at the limit.
   const many = Array.from({ length: 30 }, (_, index) => ({ login: `${String(index).padStart(2, '0')}${'o'.repeat(37)}`, kind: 'organization' as const }));
-  const query = stackiAppSearchQuery([{ login: 'octocat', kind: 'user' }, ...many]);
+  const query = webstudioAppSearchQuery([{ login: 'octocat', kind: 'user' }, ...many]);
   assert.ok(query.length <= 256, `${query.length}`);
-  assert.ok(query.startsWith('topic:stacki-app user:octocat org:00'), query);
-  assert.throws(() => stackiAppSearchQuery([]), /names at least one owner/);
+  assert.ok(query.startsWith('topic:webstudio-app user:octocat org:00'), query);
+  assert.throws(() => webstudioAppSearchQuery([]), /names at least one owner/);
 });
 
 test('GitHub: a refused search still marks the repositories by their own topics', async () => {
   const fetcher = async (url: string): Promise<Response> => {
     if (url.startsWith('https://api.github.com/user/repos?')) {
       return Response.json([
-        { owner: { login: 'octocat', type: 'User' }, name: 'heat-map', private: false, pushed_at: '2026-11-01T00:00:00Z', topics: ['stacki-app'] },
+        { owner: { login: 'octocat', type: 'User' }, name: 'heat-map', private: false, pushed_at: '2026-11-01T00:00:00Z', topics: ['webstudio-app'] },
         { owner: { login: 'octocat', type: 'User' }, name: 'website', private: false, pushed_at: '2026-10-01T00:00:00Z' },
       ]);
     }
     return new Response('rate limited', { status: 403 });
   };
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: fetcher, now: () => 0, tokenFor: async () => 'gho_test_token' });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: fetcher, now: () => 0, tokenFor: async () => 'gho_test_token' });
   const repositories = await service.repositories('octocat');
-  assert.deepEqual(repositories.ok ? repositories.value.map((entry) => [entry.name, entry.stackiApp]) : repositories.message, [
+  assert.deepEqual(repositories.ok ? repositories.value.map((entry) => [entry.name, entry.webstudioApp]) : repositories.message, [
     ['heat-map', true],
     ['website', false],
   ]);
@@ -395,7 +395,7 @@ test('GitHub: the rate limit is told from a plain refusal, with its reset time',
   assert.equal(rateLimitReset({ status: 502, headers: headers({}) }), undefined);
 
   const limited = createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: async () => new Response('limited', { status: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1789052400' } }),
     now: () => 0,
     tokenFor: async () => 'gho_test_token',

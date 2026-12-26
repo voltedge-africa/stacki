@@ -1,7 +1,7 @@
 // Connecting a media host from its account rather than from hand-copied keys:
 // "Connect with Cloudflare" and "Connect with Bunny" in the Assets panel.
 //
-// Neither host offers Stacki a sign-in it can use for this. Cloudflare's
+// Neither host offers Webstudio a sign-in it can use for this. Cloudflare's
 // third-party OAuth needs an app registered and published by its owner, and an
 // OAuth token cannot be turned into the S3 key pair R2's API signs with; R2's
 // S3 keys come only from an API token (its id, and the SHA-256 of its value).
@@ -37,7 +37,7 @@ export const CLOUDFLARE_TOKEN_TEMPLATE_URL =
   'https://dash.cloudflare.com/profile/api-tokens?' +
   `permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: 'workers_r2', type: 'edit' }]))}` +
   '&accountId=*&zoneId=all&name=' +
-  encodeURIComponent('Stacki media (R2)');
+  encodeURIComponent('Webstudio media (R2)');
 
 /** Where a person finds their Bunny account API key. */
 export const BUNNY_API_KEY_URL = 'https://dash.bunny.net/account/api-key';
@@ -205,7 +205,7 @@ function optionalURL(input: unknown): string | undefined {
   return input === undefined ? undefined : parseMediaURL(input, 'public URL');
 }
 
-/** Bunny's region code ("DE", "NY") as the connection keeps it, or undefined for one Stacki does not know. */
+/** Bunny's region code ("DE", "NY") as the connection keeps it, or undefined for one Webstudio does not know. */
 export function bunnyRegionOf(code: unknown): BunnyRegion | undefined {
   const lower = typeof code === 'string' ? code.toLowerCase() : '';
   return BUNNY_REGIONS.find((region) => region === lower);

@@ -41,7 +41,7 @@ export interface CsvParseOptions {
 
 /**
  * The file's own conventions. A write keeps all of them, so saving a file Excel or Numbers
- * wrote does not turn it into a file only Stacki would write.
+ * wrote does not turn it into a file only Webstudio would write.
  */
 export interface CsvDialect {
   readonly delimiter: CsvDelimiter;

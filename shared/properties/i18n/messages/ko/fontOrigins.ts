@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts에 이 ID로 게시된 웹 프로젝트가 없습니다. ID를 확인하고 fonts.adobe.com에서 프로젝트를 게시하세요.',
   'fontOrigins.adobe.project': '웹 프로젝트 ID',
   'fontOrigins.adobe.projectHelp':
-    'fonts.adobe.com에서 내 Adobe Fonts를 연 다음 웹 프로젝트를 여세요. ID는 프로젝트 옆에 표시되는 짧은 코드입니다. 비밀번호가 아닙니다. 프로젝트를 사용하는 모든 페이지에 표시됩니다. Stacki는 Adobe 비밀번호를 절대 묻지 않습니다.',
+    'fonts.adobe.com에서 내 Adobe Fonts를 연 다음 웹 프로젝트를 여세요. ID는 프로젝트 옆에 표시되는 짧은 코드입니다. 비밀번호가 아닙니다. 프로젝트를 사용하는 모든 페이지에 표시됩니다. Webstudio는 Adobe 비밀번호를 절대 묻지 않습니다.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki가 이 제공자를 읽을 수 없어 작성된 그대로 둡니다. 코드에서 변경하세요.',
+  'fontOrigins.custom': 'Webstudio가 이 제공자를 읽을 수 없어 작성된 그대로 둡니다. 코드에서 변경하세요.',
   'fontOrigins.draft.package': '글꼴을 제공하는 패키지를 선택하세요.',
   'fontOrigins.draft.project': 'Adobe Fonts 웹 프로젝트의 ID를 입력하세요.',
   'fontOrigins.freeCommercial': '상업적 사용 무료',

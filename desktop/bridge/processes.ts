@@ -34,7 +34,7 @@ const PROCESS_LIMITS = {
 const pause = (durationMs: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, durationMs));
 
 /** The variable that holds a server's mark, in its environment and in that of everything it starts. */
-export const SERVER_MARK_VARIABLE = 'STACKI_SERVER_MARK';
+export const SERVER_MARK_VARIABLE = 'WEBSTUDIO_SERVER_MARK';
 /** What a mark looks like: only such a word is ever searched for, so nothing a lock file holds can widen the search. */
 const MARK_PATTERN = /^[0-9a-f]{32}$/;
 

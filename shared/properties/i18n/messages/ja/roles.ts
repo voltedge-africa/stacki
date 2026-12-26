@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'エディター設定',
   'roles.feature.settingsFolders': 'フォルダー',
   'roles.feature.settingsCms': 'CMSとメディアの接続',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': '非表示の指示',
   'roles.feature.settingsAudits': '監査チェック',
   'roles.delete.noMembers': 'メンバーはいません。',
@@ -90,9 +90,9 @@ export const messages = {
   'roles.studio.role': 'ロール',
   'roles.studio.submit': '招待',
   'roles.studio.cancel': 'キャンセル',
-  'roles.studio.noEmail': 'Stackiはメールを送信しません。リンクをコピーしてご自身で送ってください。',
+  'roles.studio.noEmail': 'Webstudioはメールを送信しません。リンクをコピーしてご自身で送ってください。',
   'roles.studio.signIn': '相手はその{provider}アカウントで{link}からサインインします。',
-  'roles.studio.accessReminder': 'Cloudflare Zero Trust Accessポリシーでもこの人を許可してください。Stackiはポリシーを編集できません。',
+  'roles.studio.accessReminder': 'Cloudflare Zero Trust Accessポリシーでもこの人を許可してください。Webstudioはポリシーを編集できません。',
   'roles.studio.passkeyLink': '1回限りの招待リンクです。{date}まで有効です。表示されるのは今回のみです。',
   'roles.studio.copy': 'リンクをコピー',
   'roles.studio.copied': 'コピーしました',

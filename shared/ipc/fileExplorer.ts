@@ -139,9 +139,9 @@ export function rebasePath(path: ExplorerPath, from: ExplorerPath, to: ExplorerP
 }
 
 /**
- * Whether `.git` or Stacki's write staging holds `path`. Both are listed and readable like any dot-folder (the panel
+ * Whether `.git` or Webstudio's write staging holds `path`. Both are listed and readable like any dot-folder (the panel
  * hides nothing), but never written, renamed, moved, deleted or placed into from the panel: git's own files are git's
- * to change, and `.stacki/io` holds the document actors' locks and staged writes. Compared without case, because
+ * to change, and `.webstudio/io` holds the document actors' locks and staged writes. Compared without case, because
  * macOS and Windows folders usually ignore it.
  */
 export function isProtectedPath(path: ExplorerPath): boolean {
@@ -150,7 +150,7 @@ export function isProtectedPath(path: ExplorerPath): boolean {
   if (first === '.git') {
     return true;
   }
-  return first === '.stacki' && segments[1] === 'io';
+  return first === '.webstudio' && segments[1] === 'io';
 }
 
 // ---------------------------------------------------------------------------
@@ -377,7 +377,7 @@ export function parseExplorerContent(input: unknown): ExplorerContent {
 /**
  * `not-open`: the request names a project other than the open one. `missing`: the path is gone. `exists`: the name is
  * taken (a create or rename never overwrites). `collision`: a move, copy or import met taken names; `names` lists them
- * and the person decides. `protected`: `.git` or `.stacki/io`, or the project root. `outside`: the path resolves out
+ * and the person decides. `protected`: `.git` or `.webstudio/io`, or the project root. `outside`: the path resolves out
  * of the project through a link. `not-directory` / `not-file`: the wrong kind of entry. `into-itself`: a folder moved
  * or copied into itself. `too-large` / `too-many`: past a bound above. `conflict`: the file changed since it was read.
  * `not-text`: a write to a file that is not UTF-8 text. `filesystem`: the system refused; `detail` is its code.

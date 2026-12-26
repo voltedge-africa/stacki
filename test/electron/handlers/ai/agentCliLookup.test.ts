@@ -92,7 +92,7 @@ test('AgentSetup finds claude.exe from a Path-only Windows environment', async (
 });
 
 test('AgentHost finds claude.exe from a Path-only Windows environment', () => {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-cli-host-'));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-cli-host-'));
   try {
     const host = new AgentHost({
       userData,

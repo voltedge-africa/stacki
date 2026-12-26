@@ -31,7 +31,7 @@ import { useLayoutText } from './useLayoutText';
 // Whether the Settings group is open: open by default, remembered across selections,
 // projects and restarts. It is a per-viewer convenience, so it lives in localStorage,
 // and storage that is denied or holds anything else falls back to open.
-const SETTINGS_GROUP_OPEN_KEY = 'stacki.props.settingsOpen';
+const SETTINGS_GROUP_OPEN_KEY = 'webstudio.props.settingsOpen';
 export let settingsGroupOpen = readSettingsGroupOpen();
 
 function readSettingsGroupOpen(): boolean {
@@ -135,7 +135,7 @@ export function elementFieldLayout(props: ElementPropsPanelProps) {
   // is currently set — hover-previewing a value must not remount the field
   // (that would close the dropdown mid-hover).
   const showSlotField = Array.isArray(slotOptions) && slotOptions.some((slot) => slot !== 'default') && !schemaNames.has('slot');
-  // Stacki's own attributes (an app's durable `data-stacki-key`) stay in the
+  // Webstudio's own attributes (an app's durable `data-webstudio-key`) stay in the
   // props but are never a field or an attribute row (internalAttributes.ts).
   let extraProps = visibleAttributeNames(Object.keys(node.props || {})).filter((key) => !schemaNames.has(key) && !(showSlotField && key === 'slot'));
   // With a free-form Attributes section, unknown attrs live there instead of

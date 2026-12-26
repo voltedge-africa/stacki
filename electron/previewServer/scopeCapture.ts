@@ -26,7 +26,7 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 // Modules whose imports are markup or styles, never data a loop goes through.
 const NON_DATA_MODULE = /\.(?:astro|css|scss|sass|less|styl|stylus|pcss|postcss)(?:\?.*)?$/i;
 // The local the capture statement holds the record in: one no page names.
-const STORE_LOCAL = '__stackiScope';
+const STORE_LOCAL = '__webstudioScope';
 
 /**
  * The names `frontmatter` binds at its top level and that hold values: its

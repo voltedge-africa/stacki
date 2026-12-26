@@ -17,7 +17,7 @@ import { shapes } from '../../helpers/projectShapes.ts';
 import { readDeclarations } from '#dist/electron/project/cssVarRead.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-cssshapes-user-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-cssshapes-user-'));
 const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();

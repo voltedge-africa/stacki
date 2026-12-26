@@ -1,4 +1,4 @@
-// Goal: every advanced setting Stacki writes is one Astro accepts. Each key is set (and then removed) on the
+// Goal: every advanced setting Webstudio writes is one Astro accepts. Each key is set (and then removed) on the
 // owner's config shape through the same service Desktop calls (plan, Review changes, one undo step), and the
 // written config is loaded and every entry checked by the installed Astro's own FontFamilySchema. A setting
 // written as code is refused through the service too, and the file is left as it was.
@@ -103,12 +103,12 @@ function fraunces(entries: readonly unknown[]): Readonly<Record<string, unknown>
   return Object.fromEntries(Object.entries(entry));
 }
 
-test('each advanced setting Stacki writes passes Astro’s own font schema, set and removed', async (context) => {
+test('each advanced setting Webstudio writes passes Astro’s own font schema, set and removed', async (context) => {
   if (!fs.existsSync(path.join(ASTRO, 'package.json'))) {
     context.skip('Astro is not installed in studio/node_modules');
     return;
   }
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-advanced-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-advanced-')));
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries(SITE)) {

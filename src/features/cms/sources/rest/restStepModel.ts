@@ -98,7 +98,7 @@ export function typeOf(state: RestStepState, field: { readonly key: string; read
   return state.types[field.key] ?? field.guess;
 }
 
-/** The variable a key is read from: the saved one (Edit connection), else a free `STACKI_API_<NAME>`. */
+/** The variable a key is read from: the saved one (Edit connection), else a free `WEBSTUDIO_API_<NAME>`. */
 export function keyEnvOf(state: RestStepState, envNames: readonly string[]): string {
   if (state.keyEnv !== undefined) {
     return state.keyEnv;

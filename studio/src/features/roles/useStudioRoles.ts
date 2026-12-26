@@ -17,7 +17,7 @@ import {
   CLIENT_ROLE_ID,
   type ProjectRoles,
   type RoleView,
-} from '../../../vendor/stacki/shared/properties/projectRoles';
+} from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { Session } from '../auth/useSession';
 import { readMetadata } from '../settings/metadataClient';
 import { setStudioRoles } from './roleStore';

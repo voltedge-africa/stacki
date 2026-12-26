@@ -1,6 +1,6 @@
 // The page in the desktop shell's window, driven by script: WebKit's own remote inspector, which WebKitGTK serves
 // over HTTP when it is started with `WEBKIT_INSPECTOR_HTTP_SERVER` and the page allows inspection (the launcher's
-// `STACKI_INSPECT_PORT`, desktop/launcher/shellBundle.mts). No browser automation library is involved.
+// `WEBSTUDIO_INSPECT_PORT`, desktop/launcher/shellBundle.mts). No browser automation library is involved.
 //
 // The protocol is the inspector's JSON messages over one WebSocket. A page is a target, and what is said to it is
 // wrapped: `Target.sendMessageToTarget` carries the message as text, and the answer comes back in a

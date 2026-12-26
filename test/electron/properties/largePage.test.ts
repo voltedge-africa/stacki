@@ -4,7 +4,7 @@
 // kilobytes of template: on a 300 KB page the fourth walk in one process failed
 // (read as a syntax error), on a 1 MB page every walk did, and the exhausted Go
 // runtime then threw "Go program has already exited" from a timer, an uncaught
-// error in Electron's main process. The walks now read pages through Stacki's
+// error in Electron's main process. The walks now read pages through Webstudio's
 // own template reader (electron/parse/astroTemplateTree.ts).
 // Method: a Lumos-style page (sections, wrappers, headings with wide UTF-8
 // text, components with quoted, expression, template-literal and spread props,
@@ -106,7 +106,7 @@ function lumosPage(bytes: number): { readonly source: string; readonly sections:
 }
 
 function project(page: string): { readonly root: string; readonly pageFile: string; readonly cardFile: string; readonly buttonFile: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-large-page-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-large-page-'));
   const write = (relative: string, text: string) => {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });

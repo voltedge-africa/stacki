@@ -1,7 +1,7 @@
 /* An app's details popup (AppDetails.tsx): a fixed header with a one-line meta
    under the name, then a body that scrolls under it, short sections of one-line
    rows on filled blocks, and a quiet Uninstall at the foot. The header and the
-   foot are set off by a 1px line, like every Stacki header; everything else is
+   foot are set off by a 1px line, like every Webstudio header; everything else is
    told apart by fills, never borders. The form rows (App settings, Connections)
    copy Settings' grid (src/app/settings/settings.css) so the two read alike. */
 .apps-details-popup {

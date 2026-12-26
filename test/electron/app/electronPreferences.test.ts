@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 function dataFolder(options: { readonly profile: 'electron' | 'none' }): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preferences-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preferences-'));
   folders.push(folder);
   if (options.profile === 'electron') {
     fs.cpSync(PROFILE, path.join(folder, 'Local Storage'), { recursive: true });
@@ -31,10 +31,10 @@ const start = (folder: string) => createPreferenceStore({ now: () => 0, setTimer
 const written = (folder: string): string => fs.readFileSync(path.join(folder, 'preferences.json'), 'utf8');
 
 const COPIED = {
-  'stacki.locale': 'fr',
-  'stacki.panelWidth': '420',
-  'stacki-recent': 'old',
-  'stacki.draft': 'héllo wörld — 日本語 🚀',
+  'webstudio.locale': 'fr',
+  'webstudio.panelWidth': '420',
+  'webstudio-recent': 'old',
+  'webstudio.draft': 'héllo wörld — 日本語 🚀',
 };
 
 test('the first start copies the Electron app’s preferences and writes them', () => {
@@ -49,11 +49,11 @@ test('a second start keeps the later changes', () => {
   const folder = dataFolder({ profile: 'electron' });
   const first = start(folder);
   first.all();
-  first.keep([{ key: 'stacki.locale', value: 'de' }, { key: 'stacki-recent' }]);
+  first.keep([{ key: 'webstudio.locale', value: 'de' }, { key: 'webstudio-recent' }]);
   first.flush();
   const second = start(folder).all();
-  assert.equal(second.get('stacki.locale'), 'de');
-  assert.equal(second.has('stacki-recent'), false);
+  assert.equal(second.get('webstudio.locale'), 'de');
+  assert.equal(second.has('webstudio-recent'), false);
 });
 
 test('a damaged preferences file is not replaced by the old app’s values', () => {
@@ -76,5 +76,5 @@ test('a database that cannot be read is passed over', () => {
   assert.ok(table !== undefined);
   fs.writeFileSync(path.join(database, table), 'not a table');
   // What the log holds is still read: the second launch changed the panel's width.
-  assert.equal(start(folder).all().get('stacki.panelWidth'), '420');
+  assert.equal(start(folder).all().get('webstudio.panelWidth'), '420');
 });

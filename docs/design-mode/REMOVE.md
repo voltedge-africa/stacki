@@ -1,6 +1,6 @@
 # Design mode (experimental): how it works, why it cannot write, and how to take it out
 
-Design mode is the normal editor working on a sandbox: a private copy of the project in Stacki's own data folder.
+Design mode is the normal editor working on a sandbox: a private copy of the project in Webstudio's own data folder.
 Turning it on (the AI panel header's Design mode button) copies the project and opens the copy through the app's own project
 switch, so the Navigator, the Style and Settings panels, Add elements, Components, Assets and the preview all work
 on it for real. Over the preview sits Design mode's canvas of frames, which can be panned, zoomed, duplicated
@@ -53,7 +53,7 @@ project.
 - **Put away while the mode is on:** the top toolbar's size, guide and breakpoint controls (the pointer button stays
   and shows the shown frame live), their digit keys, and "Set component defaults"; main refuses project settings
   writes.
-- **After a crash** the copy, its `.env` and its dev server stay until Stacki next starts, which stops the server and
+- **After a crash** the copy, its `.env` and its dev server stay until Webstudio next starts, which stops the server and
   deletes the copy (see "Stopping what a crash left running").
 - **Bounds:** 8 frames; 20,000 elements and 6,000,000 characters a snapshot; 32,000,000 characters of snapshots
   together.
@@ -63,7 +63,7 @@ project.
   undefined}`). The chip stays selected with the controls locked, with why on hover, only where the edit is shown to
   be lost now (the component drops the style, or its own value renders in the instance's place) or would be written
   into the component's file; a canvas drag or resize is refused, with a toast, in the first two cases. Everything
-  else, a component Stacki cannot follow included, is edited as any element. The person picks a class for a global
+  else, a component Webstudio cannot follow included, is edited as any element. The person picks a class for a global
   change, or unlinks the instance.
 - **Moving and resizing:** a drag in a frame moves the element there with the CSS `translate` property, snapping to
   its holder and siblings; the picked element's handles set `width` and `height`. Both are written as the element's
@@ -79,7 +79,7 @@ project.
   in undo history. Start over forgets them, and leaving comes back to the project on Desktop.
 - **Unlinking a component** (right-click an instance in the shown frame, or its Navigator row: "Unlink component")
   replaces the instance, in the copy's page only, with the plain elements it renders (`designUnlink.ts`). It reads
-  the page as the dev server renders it, markers and all (`stacki:design-page-html`, answered by the canvas frame's
+  the page as the dev server renders it, markers and all (`webstudio:design-page-html`, answered by the canvas frame's
   preload), and writes: the component's own elements with their classes and `data-astro-cid-*` scope attributes;
   conditions and loops as they rendered; a component the component places kept as that component when every prop
   and child it is given can be written in the page (`designUnlinkMarkup.ts`); the page's own slot content as its own
@@ -114,7 +114,7 @@ linked inside it needs the right to make symbolic links, without which the mode 
 `electron/handlers/designMode/designLeftovers.ts` stops what runs from a copy before the copy is deleted.
 
 - **Which processes:** one whose program is a file in the copy; or a JavaScript runtime (Node, Bun, Deno, Electron,
-  Stacki's own program; on Windows also `cmd.exe` running a package shim) whose command line names a path in the copy,
+  Webstudio's own program; on Windows also `cmd.exe` running a package shim) whose command line names a path in the copy,
   or, on Linux, whose working directory is in it; or a runtime one of those started. Never this app or what started it.
   An editor, a log viewer, a shell or a browser is left alone, even when it names the copy or the server opened it.
 - **How they are read:** Linux `/proc`, macOS `ps`, Windows PowerShell's `Win32_Process` (it gives no working
@@ -137,7 +137,7 @@ and main refuses to begin a session.
 ## Why it cannot write to the project
 
 - **The copy is elsewhere.** `electron/handlers/designMode/designSandbox.ts` copies the project to
-  `<user data>/design-sandboxes/<id>/` (on macOS `~/Library/Application Support/Stacki/`), folders mode 0700, with
+  `<user data>/design-sandboxes/<id>/` (on macOS `~/Library/Application Support/Webstudio/`), folders mode 0700, with
   the top-level node_modules cloned copy-on-write in one call. Dependency, build, cache and worktree folders are skipped
   at every depth; a preflight with hard bounds refuses a project too large, naming its largest folder, before
   anything is copied; the walk and the copy are asynchronous and can be cancelled. The project itself is the
@@ -145,13 +145,13 @@ and main refuses to begin a session.
   link would leave the copy.
 - **Requests are fenced.** Every invoke channel passes the IPC registrar, which calls `checkDesignFence`
   (`electron/lib/designMode/designFence.ts`). While the mode is on only the channels in `DESIGN_CHANNELS` run;
-  everything else (git, publishing, the terminal, the AI agent, Stacki apps, secrets, MCP writes, remote content
+  everything else (git, publishing, the terminal, the AI agent, Webstudio apps, secrets, MCP writes, remote content
   writes, app settings, recents, and any channel added later) is refused. git's branch question is answered
   "no repository", so the shell's polling never shows a refusal; the shell's read-only polls of apps, publishing
   state and secret names are answered from the copy for the same reason. A request that runs must name the copy
   as its project, may not name a path in the project, and may not climb out with `..`.
 - **Writes are fenced.** `electron/lib/designMode/designWriteGuard.ts` wraps every Node file system call that
-  creates, changes or removes a file. While the mode is on, a write outside the copy, Stacki's data folder and the
+  creates, changes or removes a file. While the mode is on, a write outside the copy, Webstudio's data folder and the
   temporary folder fails with EACCES before it runs, whatever code path made it.
 - **The window shows what can work.** Features a copy cannot give (history and git, with the title
   bar's pull button and ⌥⇧G, publishing, apps, project
@@ -218,7 +218,7 @@ No suite runs them in the real app since 2026-12-24.
    - `test/shared/ipc/ipcPayloads.test.ts`: the `'design:session'` sample.
    - `test/electron/app/mainBoundaries.test.ts`: the Design mode comment line, and the channel count one lower (it counts `design:session`).
 3. Optionally delete `design-drafts/` (and `design-sandboxes/`, which is empty unless the app crashed during a
-   session) from Stacki's user data folder: once the feature is gone nothing reads or sweeps them.
+   session) from Webstudio's user data folder: once the feature is gone nothing reads or sweeps them.
 
 Kept on purpose: the mode buttons and their registry (`src/features/ai/panelModes.ts`, `sessions/ModeButtons.tsx`),
 which belong to comment pins too. Nothing outside the lists above changes.

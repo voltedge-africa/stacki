@@ -44,7 +44,7 @@ const CONNECTION_HEADERS = new Set(['connection', 'keep-alive', 'proxy-authentic
 const HEAD_SCAN_BYTES_MAX = 64 * 1024;
 const SERVER_ERROR_STATUS_MIN = 500;
 /** Where the frame script asks for another origin's picture; never the site's own path. */
-const FILE_PATH = '/.stacki/file?';
+const FILE_PATH = '/.webstudio/file?';
 
 const LOOPBACK_ADDRESS = '127.0.0.1';
 

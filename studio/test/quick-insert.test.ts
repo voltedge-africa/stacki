@@ -5,8 +5,8 @@ import test from 'node:test';
 import { structuralEdits } from '../src/features/source/sourceOperations';
 import { applyEdits, flatten, parseAction, parsePage } from '../src/features/source/source';
 import { parseInsertContent } from '../src/features/source/insertContent';
-import { insertTargetFor } from '../vendor/stacki/src/editor/insertTarget';
-import { parsePageModel } from '../vendor/stacki/shared/page/pageNode';
+import { insertTargetFor } from '../vendor/webstudio/src/editor/insertTarget';
+import { parsePageModel } from '../vendor/webstudio/shared/page/pageNode';
 
 const source = '---\n// Keep this comment.\nconst title = "Unchanged";\n---\n<section><h1>{title}</h1></section>\n';
 test('component insertion reuses an existing alias import for the same resolved file', () => {
@@ -94,7 +94,7 @@ test('invalid palette payloads cannot become arbitrary markup or imports', () =>
     }),
   );
 });
-test('Stacki placement inserts inside containers and alongside incompatible headings', () => {
+test('Webstudio placement inserts inside containers and alongside incompatible headings', () => {
   const parsed = parsePage(source, { locs: true });
   assert.ok(parsed.editable);
   const model = parsePageModel(parsed.model);

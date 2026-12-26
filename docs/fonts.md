@@ -142,7 +142,7 @@ holds the registry's names to the installed Astro's.
 | Local | the person's files | `fontProviders.local()`, `options.variants` | the files |
 
 - **Adobe Fonts:** the web project ID (Web Projects on fonts.adobe.com) is not a secret: every page using the project
-  links `use.typekit.net/<id>.css`. Stacki writes it inline as Astro takes it, never asks for an Adobe password or key,
+  links `use.typekit.net/<id>.css`. Webstudio writes it inline as Astro takes it, never asks for an Adobe password or key,
   and reads only the project's public description. An ID written as code (`process.env.ADOBE_ID`) reads as code and is
   never rewritten. Needs the person's own published web project; not verified against a live project (the recorded
   reply follows Adobe's documented example).

@@ -86,11 +86,11 @@ test('search matches every word across name, description, id, author and categor
   );
 });
 
-test('a parsed index parses again, as the renderer reads it from IPC, and a version names the Stacki it needs', () => {
+test('a parsed index parses again, as the renderer reads it from IPC, and a version names the Webstudio it needs', () => {
   const index = parseMarketplaceIndex(
     withApp({
       versions: [
-        { version: '1.1.0', tag: 'v1.1.0', sha256: SHA, stacki: '>=1.1.0', asset: 'heat-map-1.1.0.zip' },
+        { version: '1.1.0', tag: 'v1.1.0', sha256: SHA, webstudio: '>=1.1.0', asset: 'heat-map-1.1.0.zip' },
         { version: '1.0.0', tag: 'v1.0.0', sha256: SHA },
       ],
     }),
@@ -98,15 +98,15 @@ test('a parsed index parses again, as the renderer reads it from IPC, and a vers
   const [app] = index.apps;
   assert.ok(app !== undefined);
   assert.equal(app.iconURL, APP.icon);
-  assert.equal(latestApprovedVersion(app).stackiVersionMin, '1.1.0');
-  assert.equal(approvedVersion(app, '1.0.0')?.stackiVersionMin, undefined);
+  assert.equal(latestApprovedVersion(app).webstudioVersionMin, '1.1.0');
+  assert.equal(approvedVersion(app, '1.0.0')?.webstudioVersionMin, undefined);
   // The host sends the parsed index over IPC as JSON; the renderer parses it with the same parser.
   assert.deepEqual(parseMarketplaceIndex(JSON.parse(JSON.stringify(index))), index);
   assert.deepEqual(parseMarketplaceIndex(JSON.parse(JSON.stringify(parseMarketplaceIndexSource(source)))), parseMarketplaceIndexSource(source));
   assert.throws(() => parseMarketplaceIndex(withApp({ iconURL: APP.icon })), /icon or iconURL, not both/);
-  assert.throws(() => parseMarketplaceIndex(withApp({ versions: [{ version: '1.0.0', tag: 'v1', sha256: SHA, stacki: '^1.1.0' }] })), /must be ">=/);
+  assert.throws(() => parseMarketplaceIndex(withApp({ versions: [{ version: '1.0.0', tag: 'v1', sha256: SHA, webstudio: '^1.1.0' }] })), /must be ">=/);
   assert.throws(
-    () => parseMarketplaceIndex(withApp({ versions: [{ version: '1.0.0', tag: 'v1', sha256: SHA, stacki: '>=1.1.0', stackiVersionMin: '1.1.0' }] })),
+    () => parseMarketplaceIndex(withApp({ versions: [{ version: '1.0.0', tag: 'v1', sha256: SHA, webstudio: '>=1.1.0', webstudioVersionMin: '1.1.0' }] })),
     /not both/,
   );
 });

@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': '“{name}” नाम का कलेक्शन पहले से मौजूद है।',
   'cmsBackend.config.collectionsNotClosed': 'कंटेंट कॉन्फ़िग का collections एक्सपोर्ट बंद नहीं है।',
   'cmsBackend.config.nameUsed': '“{name}” कंटेंट कॉन्फ़िग में पहले से उपयोग में है।',
-  'cmsBackend.config.noCollections': 'Stacki को कंटेंट कॉन्फ़िग में `export const collections = {{ … }}` नहीं मिला।',
+  'cmsBackend.config.noCollections': 'Webstudio को कंटेंट कॉन्फ़िग में `export const collections = {{ … }}` नहीं मिला।',
   'cmsBackend.config.notListed': '{collection} कंटेंट कॉन्फ़िग के collections में नहीं है।',
   'cmsBackend.config.tooLarge': 'कंटेंट कॉन्फ़िग यहाँ संपादित करने के लिए बहुत बड़ा है।',
   'cmsBackend.connection.cannotTest': 'इस कनेक्शन का परीक्षण नहीं किया जा सकता।',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'कंटेंट कलेक्शन पढ़ा नहीं जा सका।',
   'cmsBackend.data.parseFailed': '{file} को पार्स नहीं किया जा सका — {detail}',
   'cmsBackend.data.readFailed': '{file} पढ़ा नहीं जा सका — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki अभी {extension} डेटा फ़ाइलें नहीं पढ़ सकता।',
+  'cmsBackend.data.unreadableFormat': 'Webstudio अभी {extension} डेटा फ़ाइलें नहीं पढ़ सकता।',
   'cmsBackend.entries.customLoader':
     '{collection} इस प्रोजेक्ट के एक लोडर से बनता है, फ़ाइल में संग्रहीत नहीं है। इसकी एंट्री हर सिंक पर शुरू से दोबारा बनती हैं, इसलिए यहाँ लिखा कुछ भी मिट जाएगा।',
   'cmsBackend.entries.idsGenerated': '{collection} अपनी id लोडर में एंट्री के अपने फ़ील्ड से बनाता है। दिखाई गई id फ़ाइल पाथ हैं, जिन्हें दूसरे कलेक्शन संदर्भित नहीं करते।',

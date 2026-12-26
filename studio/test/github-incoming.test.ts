@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { GitHubRepository } from '../src/features/github/github';
 import { INCOMING_METADATA } from '../src/features/github/syncPaths';
-import { METADATA_FILES, type MetadataKind } from '../vendor/stacki/shared/properties/projectMetadata';
+import { METADATA_FILES, type MetadataKind } from '../vendor/webstudio/shared/properties/projectMetadata';
 
 const base = 'a'.repeat(40);
 const head = 'b'.repeat(40);
@@ -34,7 +34,7 @@ function repository(changes: readonly Change[], trees?: readonly unknown[]) {
       return Response.json(trees[url.pathname.endsWith(base) ? 0 : 1]);
     }
     const file = url.pathname.split('/contents/')[1];
-    assert.ok(file && (file.startsWith('src/') || file.startsWith('.stacki/')), `Unexpected content read: ${url}`);
+    assert.ok(file && (file.startsWith('src/') || file.startsWith('.webstudio/')), `Unexpected content read: ${url}`);
     reads.push(file);
     return Response.json({
       encoding: 'base64',
@@ -98,7 +98,7 @@ test('the sync policy names exactly the editor metadata files, one decision per 
 
 test('metadata read on demand syncs into a running workspace, roles included', async () => {
   const live = Object.values(INCOMING_METADATA).filter((entry) => entry.sync === 'live');
-  assert.ok(live.some((entry) => entry.file === '.stacki/roles.json'));
+  assert.ok(live.some((entry) => entry.file === '.webstudio/roles.json'));
   for (const { file } of live) {
     for (const [status, expected] of [
       ['added', { file, before: null, after: 'after' }],
@@ -113,16 +113,16 @@ test('metadata read on demand syncs into a running workspace, roles included', a
 });
 
 test('runtime and binary changes still block syncing, including renamed old paths', async () => {
-  // Folders are restart-only; lint.json and an unknown .stacki file are not editor metadata at all.
+  // Folders are restart-only; lint.json and an unknown .webstudio file are not editor metadata at all.
   for (const filename of [
     'package.json',
     'package-lock.json',
     'astro.config.mjs',
     'public/a.png',
-    '.stacki/folders.json',
-    '.stacki/lint.json',
-    '.stacki/unknown.json',
-    '.stacki/roles.json.bak',
+    '.webstudio/folders.json',
+    '.webstudio/lint.json',
+    '.webstudio/unknown.json',
+    '.webstudio/roles.json.bak',
   ]) {
     await assert.rejects(repository([{ filename, status: 'modified' }]).client.incoming(base), /fresh repository revision/);
     await assert.rejects(

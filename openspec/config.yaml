@@ -4,7 +4,7 @@ skillsScope: project
 context: |
   Standing rules from the owner (2026-12-24). They bind every artifact and every task.
   - Goal: the desktop app is a client only. Everything it does works from a browser; only what
-    truly needs to be native stays native. Stacki apps (extensions) stay fully supported.
+    truly needs to be native stays native. Webstudio apps (extensions) stay fully supported.
   - Hard limits, no exceptions, measured without the Astro dev server as proportional memory (PSS)
     summed over every process the app starts: idle under 300 MB; full load under 1 GB; launch
     (process start to window shown) under 5 s; interactive under 10 s; opening a project under 10 s.

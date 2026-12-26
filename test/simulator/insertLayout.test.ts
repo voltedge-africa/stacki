@@ -1,4 +1,4 @@
-// Goal: nodes Stacki adds stand on lines of their own wherever that cannot change
+// Goal: nodes Webstudio adds stand on lines of their own wherever that cannot change
 // what the page renders, and never anywhere else. A child added to an empty block
 // parent used to stay on the parent's line, and every later insert copied that,
 // which is how a section built on the canvas came out as one long line.
@@ -52,7 +52,7 @@ function planned(text: string, operation: Operation, at: readonly number[]): str
   const written = snapshotOf(PAGE, applySplices(authored.bytes, plan.value.splices));
   assert.equal(written.projection.tag, 'valid', 'the written file parses');
   // A run the author spaced out already reads its spaces as text, and one more is
-  // the copied separator; everywhere else a blank row is a space Stacki invented.
+  // the copied separator; everywhere else a blank row is a space Webstudio invented.
   if (blankRows(authored) === 0) {
     assert.equal(blankRows(written), 0, 'no whitespace-only row appears');
   }

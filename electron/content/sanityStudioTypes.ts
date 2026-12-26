@@ -4,7 +4,7 @@
 // config is run to read Astro collections (contentConfig.ts). The process gets no environment of ours and the
 // Studio's packages are stand-ins, so nothing signs in or calls Sanity.
 //
-// Desktop only: Stacki Studio's server never runs a project's code, and keeps the names read from source and content.
+// Desktop only: Webstudio Studio's server never runs a project's code, and keeps the names read from source and content.
 // Nothing here fails a read: a schema that cannot be run leaves the types as they were.
 
 import type { ProjectCache } from '../lib/projectCache';
@@ -31,7 +31,7 @@ export type StudioTypes = ReadonlyMap<string, StudioType>;
 const READ_TIMEOUT_MS = 30_000;
 // How long opening a document waits for a first read of the schema; a later one shows what it found.
 const DOCUMENT_WAIT_MS = 4_000;
-const SENTINEL = '<<<stacki:sanity-types>>>';
+const SENTINEL = '<<<webstudio:sanity-types>>>';
 const NONE: StudioTypes = new Map();
 const STUB_IMPORT =
   /import\s*(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*["'](?:sanity(?:[/-][^"']*)?|@sanity\/[^"']+|styled-components|@portabletext\/[^"']+)["']/g;
@@ -115,7 +115,7 @@ function importedNames(root: string): string[] {
 type Answer = { readonly types: StudioTypes; readonly files: readonly string[] };
 
 function runWorker(root: string, entries: readonly string[]): Promise<Answer | undefined> {
-  const cacheDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sanity-types-'));
+  const cacheDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-sanity-types-'));
   const job = JSON.stringify({ projectPath: root, entries, names: importedNames(root), cacheDirectory });
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [contentWorkerPath('sanityStudioTypes.mjs'), job], {

@@ -71,7 +71,7 @@ test('every pinned program has a checksum of its own', () => {
 });
 
 test('the minified compiler is smaller and answers as it did', (context) => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-compiler-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-compiler-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const require = createRequire(import.meta.url);
   const file = path.join(folder, 'typescript.js');

@@ -2,12 +2,12 @@
 // review-then-write flow as the CSV source, csvSourcePlan.ts): the Review changes step shows exactly these, and the
 // write plans again and refuses when the plan's revision moved.
 //
-// Adding writes the collection into the content config (made when there is none), the two loader files Stacki owns
+// Adding writes the collection into the content config (made when there is none), the two loader files Webstudio owns
 // (src/loaders/table-file.ts holds the CSV codec and the column helpers, src/loaders/sheet-link.ts fetches; each
 // written once and kept when the person edited it), and, when the person keeps it on, the saved copy of the rows
 // (src/data/<name>.snapshot.csv). Replacing the link changes only the link in the config (and the saved copy's rows).
 // Removing takes the collection out of the config, and each loader file nothing uses any more that is still exactly
-// as Stacki wrote it. The saved copy is never deleted: it is the person's data.
+// as Webstudio wrote it. The saved copy is never deleted: it is the person's data.
 import { assert } from '../../../../shared/core/assert';
 import { err, ok, type Result } from '../../../../shared/core/result';
 import { toRecord } from '../../../../shared/core/record';
@@ -134,7 +134,7 @@ export function planRemoveSheet(context: PlanContext, collection: string): Plann
     return refused('config-code', context.configPath);
   }
   const changes: FileChange[] = [{ file: context.configPath, before, after: removed.value.text }];
-  // Only a loader nothing imports any more, still exactly as Stacki wrote it, goes; an edited one is the person's.
+  // Only a loader nothing imports any more, still exactly as Webstudio wrote it, goes; an edited one is the person's.
   const sheetLoader = readProjectFile(context.projectPath, SHEET_LOADER);
   const sheetGoes = removed.value.unusedLoaders.includes(SHEET_LOADER) && sheetLoader === SHEET_LOADER_SOURCE;
   if (sheetGoes) {
@@ -192,8 +192,8 @@ function configChange(
   return ok({ file: path, before, after: added.value });
 }
 
-// A loader file: written when absent, left alone when it is Stacki's (as written, or edited by the person), and a
-// refusal when that path holds somebody else's file, which Stacki would not recognise as its loader.
+// A loader file: written when absent, left alone when it is Webstudio's (as written, or edited by the person), and a
+// refusal when that path holds somebody else's file, which Webstudio would not recognise as its loader.
 function loaderChange(
   projectPath: string,
   file: string,

@@ -401,12 +401,12 @@ const panels = await slotContent(Astro.slots);
     /* Design mode lays the panels out one after another, the same way the
        `noscript` fallback above does, so every one can be edited. The bar
        stays put so the links can be edited too. */
-    .stacki-designer .tabs_wrap.preview .tabs_panels {
+    .webstudio-designer .tabs_wrap.preview .tabs_panels {
       gap: var(--space-6);
       overflow: visible;
     }
 
-    .stacki-designer .tabs_wrap.preview .tabs_panels > * {
+    .webstudio-designer .tabs_wrap.preview .tabs_panels > * {
       grid-area: auto;
       opacity: 1;
       visibility: visible;

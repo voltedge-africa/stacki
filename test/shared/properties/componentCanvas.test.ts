@@ -1,4 +1,4 @@
-// Goal: `.stacki/component-canvas.json` holds exactly what the component canvas needs and nothing it cannot use: the
+// Goal: `.webstudio/component-canvas.json` holds exactly what the component canvas needs and nothing it cannot use: the
 // split props, and per-frame preview values, sizes and backgrounds keyed by what each frame shows. Desktop, Studio and
 // the CLI read it through one parser, so a file one accepts the others accept.
 // Method: parse known-good files and each known-bad shape (bounds, key order, unknown keys, injected colors), write
@@ -49,7 +49,7 @@ import {
   withLevelArrangement,
 } from '#dist/shared/properties/componentCanvas.js';
 import { COMPONENT_CANVAS_FILE_SCHEMA } from '#dist/shared/properties/cli/files/componentCanvasFile.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 import { validateMetadata } from '#dist/shared/properties/projectMetadata.js';
 
 const button = 'src/components/Button.astro';
@@ -420,7 +420,7 @@ test('the canvas root: classes and surface from the component, else the project;
   assert.deepEqual(withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: many }).classes, many);
   assert.throws(() => withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: ['a b'] }), /not a class name/);
   assert.throws(() => withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: ['"><script>'] }), /not a class name/);
-  assert.throws(() => withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: ['stacki-designer'] }), /keeps for itself/);
+  assert.throws(() => withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: ['webstudio-designer'] }), /keeps for itself/);
   assert.throws(() => withRootEdit(EMPTY_CANVAS_FILE, PROJECT_ROOT, { kind: 'classes', value: ['x', 'x'] }), /twice/);
   assert.throws(() => parseComponentCanvasFile({ version: 1, components: { [button]: { root: { color: 'red' } } } }), /unknown key color/);
   assert.throws(() => parseComponentCanvasFile({ version: 1, classes: 'theme-dark', components: {} }), /list/);

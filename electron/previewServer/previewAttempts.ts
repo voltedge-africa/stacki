@@ -1,5 +1,5 @@
 // The ways the preview route tries to draw one component, best first, and the key of the result. The project's
-// insertion recipe (.stacki/components.json) is the truest picture: the card shows what inserting the component
+// insertion recipe (.webstudio/components.json) is the truest picture: the card shows what inserting the component
 // writes. Without one, the first real use of the component on a page; then the component on its own prop defaults;
 // then sample props from its own types and sample content in its slots; when that throws, plainer inputs; the last
 // attempt has no slot at all. Every attempt is given the props the component requires, sampled where nothing else

@@ -169,16 +169,16 @@ export const messages = {
   'git.error.mergeSelf': '«{branch}» es la rama en la que estás: no hay nada en lo que fusionar.', // review
   'git.error.messageTooLong': 'Ese mensaje es demasiado largo. Acórtalo e inténtalo de nuevo.',
   'git.error.noRemote': 'Este proyecto aún no tiene un repositorio de GitHub conectado. Publícalo primero.',
-  'git.error.notInstalled': 'Git no está instalado o Stacki no puede encontrarlo. Instala Git y vuelve a abrir el proyecto.',
+  'git.error.notInstalled': 'Git no está instalado o Webstudio no puede encontrarlo. Instala Git y vuelve a abrir el proyecto.',
   'git.error.nothingToCommit': 'No hay nada nuevo que guardar.',
   'git.error.offline': 'No se pudo conectar con GitHub. Revisa tu conexión a internet e inténtalo de nuevo.',
   'git.error.operationInProgress':
     'Hay un {operation} sin terminar en este proyecto. Termínalo o aborta primero (por ejemplo con “git {operation} --abort”) y vuelve a intentarlo.',
   'git.error.originExists': 'Este proyecto ya tiene un remoto origin. No se modificó.',
   'git.error.outputTooLarge':
-    'Este proyecto tiene más archivos modificados de los que Stacki puede listar. Añade las carpetas generadas (como node_modules) a .gitignore.',
+    'Este proyecto tiene más archivos modificados de los que Webstudio puede listar. Añade las carpetas generadas (como node_modules) a .gitignore.',
   'git.error.pullBranchChanged': 'La rama actual cambió. Actualiza Git e intenta traer los cambios de nuevo.',
-  'git.error.pushRejected': 'GitHub tiene cambios que este proyecto aún no tiene. Trae los cambios primero y vuelve a enviar: Stacki nunca los sobrescribe.',
+  'git.error.pushRejected': 'GitHub tiene cambios que este proyecto aún no tiene. Trae los cambios primero y vuelve a enviar: Webstudio nunca los sobrescribe.',
   'git.error.refInvalid': 'No se encontró esa versión.',
   'git.error.restoreMissing': 'Esa versión no tiene este archivo: se añadió después.',
   'git.error.restoreUnsaved': 'Hay cambios sin guardar aquí. Guárdalos primero: volver atrás los sobrescribiría.',

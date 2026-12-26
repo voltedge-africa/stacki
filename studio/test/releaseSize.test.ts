@@ -47,7 +47,7 @@ test('the release file stays under its target, below what installed clients acce
 
 // A tree `buildRelease` reads, holding exactly `count` release files: the root files, the version file and filler.
 async function releaseTree(count: number): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-release-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-release-'));
   for (const directory of [...RELEASE_DIRECTORIES, 'src/shared']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
@@ -56,7 +56,7 @@ async function releaseTree(count: number): Promise<string> {
     await writeFile(path.join(root, file), file === 'package-lock.json' ? '{"packages":{"":{}}}' : '{}');
   }
   // Beside the root files and release.json, parseRelease refuses a release without these two.
-  const required = { 'scripts/build.ts': 'export {};\n', 'vendor/stacki/LICENSE': 'x' };
+  const required = { 'scripts/build.ts': 'export {};\n', 'vendor/webstudio/LICENSE': 'x' };
   for (const [file, content] of Object.entries(required)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), content);
@@ -116,7 +116,7 @@ test('vendored comments go, directives and code stay', () => {
     '}',
     '',
   ].join('\n');
-  const stripped = stripReleaseComments('vendor/stacki/shared/example.ts', source);
+  const stripped = stripReleaseComments('vendor/webstudio/shared/example.ts', source);
   assert.doesNotMatch(stripped, /prose comment|Why a|Documentation/);
   assert.match(stripped, /@ts-expect-error/);
   assert.match(stripped, /eslint-disable-next-line/);
@@ -128,7 +128,7 @@ test('vendored comments go, directives and code stay', () => {
 
 test('JSX text that looks like a comment is kept', () => {
   const source = 'export const view = <p>// shown {/* hidden */} text</p>;\n';
-  const stripped = stripReleaseComments('vendor/stacki/src/view.tsx', source);
+  const stripped = stripReleaseComments('vendor/webstudio/src/view.tsx', source);
   assert.match(stripped, /<p>\/\/ shown \{\} text<\/p>/);
 });
 
@@ -137,6 +137,6 @@ test('only vendored TypeScript sources are stripped', () => {
     () => stripReleaseComments('src/app/main.tsx', '// Kept.\n'),
     /Assertion failed: Only vendored TypeScript sources lose comments: src\/app\/main\.tsx/,
   );
-  assert.throws(() => stripReleaseComments('vendor/stacki/src/types.d.ts', '/// <reference types="vite/client" />\n'), /Assertion failed/);
-  assert.throws(() => stripReleaseComments('vendor/stacki/electron/content/workers/introspect.mjs', '// Kept.\n'), /Assertion failed/);
+  assert.throws(() => stripReleaseComments('vendor/webstudio/src/types.d.ts', '/// <reference types="vite/client" />\n'), /Assertion failed/);
+  assert.throws(() => stripReleaseComments('vendor/webstudio/electron/content/workers/introspect.mjs', '// Kept.\n'), /Assertion failed/);
 });

@@ -1,5 +1,5 @@
 // A sitemap file worked out from the project's pages, for a sitemap integration other than @astrojs/sitemap
-// (astro-sitemap and the like), whose options Stacki does not read: the static pages under the pages folder at
+// (astro-sitemap and the like), whose options Webstudio does not read: the static pages under the pages folder at
 // the site's address, as such integrations list them by default. Always labelled approximate: their own
 // options and the pages a file makes at build time can change the list.
 import { assert } from '../../../shared/core/assert';

@@ -1,8 +1,8 @@
 // App overlays, drawn in the canvas's overlay layer beside the selection and
 // hover outlines (Desktop's PreviewPane, Studio's PreviewCanvas). Overlays are
-// declarative: an app describes boxes, labels and heat maps, and Stacki draws
+// declarative: an app describes boxes, labels and heat maps, and Webstudio draws
 // them from the same measurements the outlines use, so they follow scroll and
-// resize with no lag and cannot dress up as Stacki's own UI (hex colors only,
+// resize with no lag and cannot dress up as Webstudio's own UI (hex colors only,
 // text as text). For what a description cannot say (a 3D rotator), an item may
 // be a `frame`: one of the app's own pages in its own sandboxed frame, placed
 // on the element, with the app's grants and nothing more.

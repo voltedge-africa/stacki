@@ -7,7 +7,7 @@
 // Saved room records cannot answer this alone: an edit undone back to the baked text
 // still leaves its updates in storage. So each file's current text is compared with
 // its baked text, once on load and then on every change to that file only.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { DEMO_PUBLISH_STATE_FILE } from './publish';
 
 /** Files a demo can differ in at once: every file the bake holds is a bound already,

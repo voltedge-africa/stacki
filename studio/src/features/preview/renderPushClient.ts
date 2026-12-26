@@ -1,5 +1,5 @@
 import { createVariantPreview } from './variantClient';
-import { previewHost } from '../../../vendor/stacki/electron/previewClient/morphAnchors';
+import { previewHost } from '../../../vendor/webstudio/electron/previewClient/morphAnchors';
 
 export interface PreviewHot {
   readonly on: (event: string, callback: (data: unknown) => void) => void;
@@ -7,7 +7,7 @@ export interface PreviewHot {
 }
 
 export function receiveRenderPush(hot: PreviewHot) {
-  if (previewHost(location.hash) !== 'stacki') {
+  if (previewHost(location.hash) !== 'webstudio') {
     return;
   }
   const variants = createVariantPreview(hot);

@@ -1,9 +1,9 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // The HTTP routes that write project files, each held to what its own part of the editor writes. The route gate
 // (serverAccess.ts) answers whether a role may use a route at all; these answer which files and content that use
 // may reach. The collaboration socket asks the same questions in the room (rooms.ts).
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { parseMergeResolution } from '../../../vendor/stacki/shared/ipc/mergeResolution';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { parseMergeResolution } from '../../../vendor/webstudio/shared/ipc/mergeResolution';
 import { record, sourcePath, supportedSource } from '../../shared/validation';
 import { assertDocumentChangeAllowed, assertDocumentWritable, roleRefusal } from './documentAccess';
 import { CodeRefusal, fileKind, writesCode, type CodeChange, type CodeGuard } from './codeGuard';
@@ -22,7 +22,7 @@ export async function assertRoleWrite(role: RoleView, change: CodeChange, guard:
   if (role.isAdmin) {
     return;
   }
-  if (change.file.startsWith('.stacki/')) {
+  if (change.file.startsWith('.webstudio/')) {
     assertDocumentWritable(role, change.file);
   }
   await guard.assertAllowed(role, change);

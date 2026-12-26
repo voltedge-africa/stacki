@@ -18,8 +18,8 @@ export interface WrappedFragment {
   readonly text: string;
 }
 
-const EXPRESSION_HEAD = 'const __stackiExpression = ';
-const RULE_HEAD = '.__stackiDeclarations {';
+const EXPRESSION_HEAD = 'const __webstudioExpression = ';
+const RULE_HEAD = '.__webstudioDeclarations {';
 const FRAGMENT_EXTENSIONS: Readonly<Record<Exclude<FormatFragment, 'file'>, string>> = {
   css: '.css',
   declarations: '.css',
@@ -64,7 +64,7 @@ export function unwrapFragment(fragment: FormatFragment, original: string, forma
   return ok(`${trimmed}${ending}`);
 }
 
-// `const __stackiExpression = (…);` or the same with the parentheses or the semicolon dropped, as a formatter may
+// `const __webstudioExpression = (…);` or the same with the parentheses or the semicolon dropped, as a formatter may
 // write it (Prettier's `semi: false` has no semicolon).
 function unwrapExpression(formatted: string): string | undefined {
   if (!formatted.startsWith(EXPRESSION_HEAD)) {
@@ -80,7 +80,7 @@ function unwrapExpression(formatted: string): string | undefined {
   return body.length === 0 ? undefined : body;
 }
 
-// The inside of `.__stackiDeclarations { … }`, dedented to column 0.
+// The inside of `.__webstudioDeclarations { … }`, dedented to column 0.
 function unwrapDeclarations(formatted: string): string | undefined {
   if (!formatted.startsWith(RULE_HEAD)) {
     return undefined;

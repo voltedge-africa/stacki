@@ -9,15 +9,15 @@ export const messages = {
   'dictation.download.busy': 'Ein anderer Download des Sprachmodells läuft noch. Warte, bis er fertig ist, und versuche es dann erneut.',
   'dictation.download.diskFull': 'Für das Sprachmodell ist nicht genug freier Speicherplatz vorhanden. Gib etwas Speicherplatz frei und versuche es erneut.',
   'dictation.download.hashMismatch':
-    'Die heruntergeladene Datei stimmte nicht mit der festgelegten Version überein, daher hat Stacki sie verworfen. Versuche es später erneut.',
-  'dictation.download.hostRefused': 'Der Download wurde an einen anderen Ort als Hugging Face geleitet, daher hat Stacki ihn abgebrochen.',
+    'Die heruntergeladene Datei stimmte nicht mit der festgelegten Version überein, daher hat Webstudio sie verworfen. Versuche es später erneut.',
+  'dictation.download.hostRefused': 'Der Download wurde an einen anderen Ort als Hugging Face geleitet, daher hat Webstudio ihn abgebrochen.',
   'dictation.download.httpStatus': 'Hugging Face hat die Datei nicht gesendet. Versuche es später erneut; der bereits geladene Teil bleibt erhalten.',
   'dictation.download.offline':
     'Hugging Face war nicht erreichbar. Prüfe, ob dieser Computer online ist; der Download wird dort fortgesetzt, wo er gestoppt hat.',
   'dictation.download.timeout': 'Der Download ist ins Stocken geraten. Versuche es erneut; er wird dort fortgesetzt, wo er gestoppt hat.',
-  'dictation.download.tooLarge': 'Eine Datei war größer als die festgelegte Version, daher hat Stacki den Download abgebrochen.',
+  'dictation.download.tooLarge': 'Eine Datei war größer als die festgelegte Version, daher hat Webstudio den Download abgebrochen.',
   'dictation.download.writeFailed':
-    'Stacki konnte das Sprachmodell nicht in seinen Ordner schreiben. Prüfe die Berechtigungen des Ordners und versuche es erneut.',
+    'Webstudio konnte das Sprachmodell nicht in seinen Ordner schreiben. Prüfe die Berechtigungen des Ordners und versuche es erneut.',
   'dictation.mic.downloading': 'Diktiermodell wird heruntergeladen, {percent} %. Klicke zum Abbrechen.',
   'dictation.model.base': 'Schnell',
   'dictation.model.baseHint': 'Am schnellsten, mit mehr Fehlern. Läuft auf jedem Computer.',
@@ -46,9 +46,9 @@ export const messages = {
   'dictation.settings.auto': 'Automatisch erkennen',
   'dictation.settings.cancel': 'Download abbrechen',
   'dictation.settings.download': '{size} herunterladen',
-  'dictation.settings.info': 'Whisper wandelt Sprache auf diesem Computer in Text um. Das Audio verlässt ihn nie, und Stacki speichert keines.',
+  'dictation.settings.info': 'Whisper wandelt Sprache auf diesem Computer in Text um. Das Audio verlässt ihn nie, und Webstudio speichert keines.',
   'dictation.settings.language': 'Diktiersprache',
-  'dictation.settings.languageInfo': 'Bei „Automatisch erkennen“ hört Stacki auf deine ersten Worte und schreibt in dieser Sprache.',
+  'dictation.settings.languageInfo': 'Bei „Automatisch erkennen“ hört Webstudio auf deine ersten Worte und schreibt in dieser Sprache.',
   'dictation.settings.license': 'Lizenz',
   'dictation.settings.mic': 'Mikrofon',
   'dictation.settings.mic.denied': 'In den Systemeinstellungen aus',
@@ -82,7 +82,7 @@ export const messages = {
   'dictation.words.dialog.triggerPlaceholder': 'my linkedin', // same
   'dictation.words.dialog.word': 'Wort',
   'dictation.words.dialog.wordEditTitle': 'Wort bearbeiten',
-  'dictation.words.dialog.wordPlaceholder': 'Stacki', // same
+  'dictation.words.dialog.wordPlaceholder': 'Webstudio', // same
   'dictation.words.dialog.wordTitle': 'Zum Vokabular hinzufügen',
   'dictation.words.learn': '„{word}“ zu deinem Vokabular hinzufügen?',
   'dictation.words.learnAction': 'Zum Vokabular hinzufügen',

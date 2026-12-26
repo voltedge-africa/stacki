@@ -12,18 +12,18 @@
 //     refused rather than reprinted when the formatting itself differs;
 //   - the frontmatter block, where the plan wrote a query or took one away.
 
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { encodeUtf8 } from '../../../vendor/stacki/shared/core/span';
-import { writeFrontmatter } from '../../../vendor/stacki/shared/page/frontmatterSource';
-import { lineIndent } from '../../../vendor/stacki/shared/engine/planSupport';
-import { placedHunks } from '../../../vendor/stacki/electron/documents/editAnchors';
-import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSerialize';
-import { planLoop, type LoopPlan, type LoopTarget } from '../../../vendor/stacki/src/editor/loopQueryPlan';
-import type { LoopApplyResult } from '../../../vendor/stacki/src/features/props/LoopSettings';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import { LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import type { EditorNode } from '../../../vendor/stacki/src/editor/pageView';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { encodeUtf8 } from '../../../vendor/webstudio/shared/core/span';
+import { writeFrontmatter } from '../../../vendor/webstudio/shared/page/frontmatterSource';
+import { lineIndent } from '../../../vendor/webstudio/shared/engine/planSupport';
+import { placedHunks } from '../../../vendor/webstudio/electron/documents/editAnchors';
+import { serializeNodes } from '../../../vendor/webstudio/electron/parse/astroSerialize';
+import { planLoop, type LoopPlan, type LoopTarget } from '../../../vendor/webstudio/src/editor/loopQueryPlan';
+import type { LoopApplyResult } from '../../../vendor/webstudio/src/features/props/LoopSettings';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import { LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import type { EditorNode } from '../../../vendor/webstudio/src/editor/pageView';
 import { applyEdits, bounds, flatten, parsePage, type Edit, type ParserNode } from '../source/source';
 import { frontmatterEdit, nodeTextEdit } from './settingsEdits';
 

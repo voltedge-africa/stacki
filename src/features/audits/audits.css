@@ -526,7 +526,7 @@
   flex-direction: column;
   gap: 4px;
 }
-/* One muted line above the Stacki tab's sections: where the checks a code tool runs are now. */
+/* One muted line above the Webstudio tab's sections: where the checks a code tool runs are now. */
 .audits-settings-moved {
   margin: 0 0 6px;
   color: var(--text-dim);

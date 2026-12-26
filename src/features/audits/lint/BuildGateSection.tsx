@@ -1,6 +1,6 @@
 // Settings → Audits, at the top of a tool's tab: "Run when the site builds" (docs/lint-audits.md, "When the site
 // builds"). One switch and one plain sentence: with it on, the project's own `build` script runs the tool first, so an
-// audit set to Error stops a build (Stacki's Publish where it builds, or the host's build); Warnings are shown and pass.
+// audit set to Error stops a build (Webstudio's Publish where it builds, or the host's build); Warnings are shown and pass.
 // Lighthouse CI is never put in the build (it needs a built site, a server and Chrome): its switch only adds a script a
 // CI can run, and the card says so.
 //

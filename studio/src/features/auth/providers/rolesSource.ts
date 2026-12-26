@@ -1,9 +1,9 @@
-// Goal: `.stacki/roles.json` as the Worker sees it, for the built-in providers' edit policy.
+// Goal: `.webstudio/roles.json` as the Worker sees it, for the built-in providers' edit policy.
 // The file lives in Git, so the Worker reads the published branch through the GitHub App (the same credentials publishing
 // uses). It is cached briefly: `cached` checks (every request) reuse an answer for `cacheMs`, `fresh` checks (sign-in) read
 // again. If GitHub is unreachable an older answer serves for `staleMs`, so an outage does not lock every editor out; with
 // no answer at all the policy fails closed.
-import { parseProjectRolesSource, type ProjectRoles } from '../../../../vendor/stacki/shared/properties/projectRoles';
+import { parseProjectRolesSource, type ProjectRoles } from '../../../../vendor/webstudio/shared/properties/projectRoles';
 import { GitHubRepository, type GitHubConfig } from '../../github/github';
 import { GitHubRequestError } from '../../github/githubErrors';
 
@@ -77,7 +77,7 @@ export function createGitHubRolesSource(config: GitHubConfig): RolesSource {
     const repository = new GitHubRepository(config);
     const token = await repository.installationToken();
     try {
-      return await repository.read('.stacki/roles.json', config.branch, token);
+      return await repository.read('.webstudio/roles.json', config.branch, token);
     } catch (error) {
       if (error instanceof GitHubRequestError && error.status === 404) {
         return undefined;

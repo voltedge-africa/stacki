@@ -1,10 +1,10 @@
 // The Files panel in Desktop: the panel and the file editor over the canvas, wired to the app around them. Composed
-// here, in the app layer, because the reference-updating moves belong to other features (eslint `stacki/source-layers`):
+// here, in the app layer, because the reference-updating moves belong to other features (eslint `webstudio/source-layers`):
 //
 //   - a page file or page folder under the pages folder moves through the Pages panel's planner (`movePageTo`,
-//     `renamePageFolder`): internal links, imports and `.stacki/pages.json` follow it;
+//     `renamePageFolder`): internal links, imports and `.webstudio/pages.json` follow it;
 //   - a component file under a component folder moves through the Components panel's rename (imports, tags and the
-//     `.stacki/components.json` recipe keys follow it, with its own Undo);
+//     `.webstudio/components.json` recipe keys follow it, with its own Undo);
 //   - anything else is a plain move, and nothing in the project's code is rewritten.
 //
 // An `.astro` file the canvas has a place for gets Open in canvas, in the tree's menu and the editor's header: the

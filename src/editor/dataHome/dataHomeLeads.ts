@@ -37,7 +37,7 @@ export interface LeadScope {
 
 // Content-collection readers Astro offers; each takes the collection's name first.
 const COLLECTION_READERS = new Set(['getCollection', 'getEntry', 'getEntries', 'getLiveCollection', 'getLiveEntry', 'getEntryBySlug', 'getDataEntryById']);
-// CMS client packages a function can read through without a Stacki connection to open.
+// CMS client packages a function can read through without a Webstudio connection to open.
 const UNCONNECTABLE_CMS = /^(?:contentful|@contentful\/|storyblok|@storyblok\/|@prismicio\/|@directus\/|@strapi\/|@builder\.io\/|@datocms\/|datocms)/;
 
 /** What `name` is in this file. */

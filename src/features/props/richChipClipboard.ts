@@ -1,7 +1,7 @@
 // Copy, cut and paste in the Content field (RichContent.tsx) with its data chips kept.
 //
 // A copy writes the selection three ways (richClipboard.ts says why): plain text and HTML in
-// which each chip is the `{expression}` it stands for, and Stacki's own payload. A paste that
+// which each chip is the `{expression}` it stands for, and Webstudio's own payload. A paste that
 // carries a payload this version reads puts the same words, marks and chips back; any other
 // paste, and a ⇧⌘V paste, is left to the field's ordinary paste of text and HTML.
 import { assert } from '../../../shared/core/assert';
@@ -35,7 +35,7 @@ export function richCopySelection(host: HTMLElement, data: DataTransfer): boolea
 }
 
 /**
- * Inserts what `data` holds under Stacki's own type at the caret, chips and all. Returns false
+ * Inserts what `data` holds under Webstudio's own type at the caret, chips and all. Returns false
  * when it holds none, or one this version does not read, for the field's ordinary paste.
  */
 export function richPasteChips(data: DataTransfer): boolean {

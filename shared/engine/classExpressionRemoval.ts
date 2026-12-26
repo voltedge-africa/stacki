@@ -30,11 +30,11 @@
 //                          becomes '', both and the entry goes
 //
 // A name, a member, a call or a spread is a value computed when the page runs.
-// It may well produce the class, but Stacki can't rewrite it safely, so those
+// It may well produce the class, but Webstudio can't rewrite it safely, so those
 // are reported (`computed`) for the person to change in code, with where they
 // are written. Nothing is ever guessed: the edited code is parsed again and read
 // again, and an edit that does not parse, or still names the class, is refused
-// (`unreadable`), so a file is never written in a state Stacki did not check.
+// (`unreadable`), so a file is never written in a state Webstudio did not check.
 
 import { parser } from '@lezer/javascript';
 import type { SyntaxNode } from '@lezer/common';

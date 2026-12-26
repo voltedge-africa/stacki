@@ -4,12 +4,12 @@ import { Effect } from 'effect';
 import { studioRefused, toResult, type StudioFailure } from './publishFailure';
 import path from 'node:path';
 import { statfs } from 'node:fs/promises';
-import { ok, err, type Result } from '../../../vendor/stacki/shared/core/result';
-import { stopPublishProcess } from '../../../vendor/stacki/electron/project/publishCommands';
+import { ok, err, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { stopPublishProcess } from '../../../vendor/webstudio/electron/project/publishCommands';
 import { STUDIO_PUBLISH_LIMITS as limits } from './publishLimits';
 import { finishGitInput } from './publishGitInput';
 import { createStderrTail, gitDiagnosticDetail } from './publishGitDiagnostic';
-import { described, type Described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { described, type Described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 import type { PublishGit } from '../../shared/publishSource';
 export type { PublishGit } from '../../shared/publishSource';
@@ -46,11 +46,11 @@ export function publishGitEnvironment(context: PublishGit): NodeJS.ProcessEnv {
         }
       : {}),
     // i18n-ignore: the Git author identity written into commits, not interface text.
-    GIT_AUTHOR_NAME: 'Stacki Studio',
-    GIT_AUTHOR_EMAIL: 'studio@stacki.local',
+    GIT_AUTHOR_NAME: 'Webstudio Studio',
+    GIT_AUTHOR_EMAIL: 'studio@webstudio.local',
     // i18n-ignore: the Git committer identity written into commits, not interface text.
-    GIT_COMMITTER_NAME: 'Stacki Studio',
-    GIT_COMMITTER_EMAIL: 'studio@stacki.local',
+    GIT_COMMITTER_NAME: 'Webstudio Studio',
+    GIT_COMMITTER_EMAIL: 'studio@webstudio.local',
   };
 }
 

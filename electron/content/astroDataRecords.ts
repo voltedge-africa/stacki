@@ -11,7 +11,7 @@
 //
 // JSON, YAML, CSV and TSV are written this way: a CSV row is added after the
 // last and removed by its place, through the shared codec (formats/csv.ts), so
-// every other line of the file is kept byte for byte. A CSV source Stacki added
+// every other line of the file is kept byte for byte. A CSV source Webstudio added
 // (sources/csvTableEdits.ts) takes its own path, with its page addresses
 // checked. Other data formats are refused with the reason, rather than
 // rewritten whole.
@@ -92,7 +92,7 @@ export function removeDataRecords(projectPath: string, entries: readonly Entry[]
 
 function writableFormat(format: string): void {
   if (!WRITABLE_FORMATS.has(format)) {
-    throw new Error(`Stacki adds and removes records in JSON, YAML and CSV files, not ${format}.`);
+    throw new Error(`Webstudio adds and removes records in JSON, YAML and CSV files, not ${format}.`);
   }
 }
 

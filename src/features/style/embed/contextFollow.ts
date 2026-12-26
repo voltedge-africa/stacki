@@ -21,7 +21,7 @@ import { getHost, onHostChange } from '../model/host';
 export type FollowMode = 'follow' | 'pinned';
 
 /** The key an earlier version stored the hold under; it is deleted when met (a stale pin must not survive). */
-export const FOLLOW_STORAGE_PREFIX = 'stacki.styleContext:';
+export const FOLLOW_STORAGE_PREFIX = 'webstudio.styleContext:';
 
 function forgetStored(projectKey: string | undefined): void {
   try {

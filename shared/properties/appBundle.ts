@@ -1,4 +1,4 @@
-// A Stacki app bundle is one zip archive (docs/apps.md, "Bundle format"). This
+// A Webstudio app bundle is one zip archive (docs/apps.md, "Bundle format"). This
 // module reads one from bytes, with the platform's raw inflate passed in so the
 // same reader runs in Desktop's main process and on the Studio server: no zip
 // library is needed (AGENTS.md §17), and every bound is checked before memory
@@ -7,7 +7,7 @@
 // What the reader refuses: zip64, encryption, symlinks, methods other than
 // stored and deflate, duplicate or unsafe paths (parseBundlePath), file types an
 // app may not hold, a CRC mismatch, and any size or count past APP_LIMITS. A
-// bundle zipped with its folder (`my-app/stacki-app.json`) has that one folder
+// bundle zipped with its folder (`my-app/webstudio-app.json`) has that one folder
 // removed, so both `zip -r app.zip .` and zipping the folder itself work.
 import { assert } from '../core/assert';
 import { withoutHtmlComments } from '../core/markupStrip';
@@ -78,12 +78,12 @@ export function bundleFromFiles(files: readonly BundleFile[]): AppBundle {
     checkAppIcon(icon);
   }
   if (paths.has(APP_SDK_FILE)) {
-    throw new Error(`${APP_SDK_FILE} is served by Stacki; remove it from the bundle`);
+    throw new Error(`${APP_SDK_FILE} is served by Webstudio; remove it from the bundle`);
   }
-  // The host answers every path under `__stacki/` itself (the UI kit, shared/properties/appUiKit.ts), so a file there would never be served.
+  // The host answers every path under `__webstudio/` itself (the UI kit, shared/properties/appUiKit.ts), so a file there would never be served.
   const reserved = files.find((file) => (file.path.split('/')[0] ?? '').toLowerCase() === APP_HOST_FOLDER);
   if (reserved !== undefined) {
-    throw new Error(`${APP_HOST_FOLDER}/ is served by Stacki (its UI kit); remove ${reserved.path} from the bundle`);
+    throw new Error(`${APP_HOST_FOLDER}/ is served by Webstudio (its UI kit); remove ${reserved.path} from the bundle`);
   }
   const remote = findRemoteCode(files);
   if (remote.length > 0) {

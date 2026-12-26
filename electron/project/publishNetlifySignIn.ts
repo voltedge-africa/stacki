@@ -28,7 +28,7 @@ export function netlifySignInTicket(output: string): NetlifyTicket | undefined {
   try {
     const checked = parseSignInURL(url);
     const page = new URL(checked);
-    // The page Stacki opens must be Netlify's own, for the ticket Stacki will check.
+    // The page Webstudio opens must be Netlify's own, for the ticket Webstudio will check.
     if (page.origin !== 'https://app.netlify.com' || page.searchParams.get('ticket') !== ticket) {
       return undefined;
     }

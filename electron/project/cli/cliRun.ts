@@ -4,10 +4,10 @@
 // the same order, the same JSON envelope, the same dry-run default. The order matters for safety: the role is checked before the handler runs, so a
 // role that may not run a command learns nothing about what it would have changed.
 import { err, ok, type Result } from '../../../shared/core/result';
-import { COMMANDS, commandByWords, type CommandSpec } from '../../../shared/properties/cli/stackiCommands';
-import { CLI_SCHEMA_VERSION, type CliEnvelope, type CliError, type CliFailure, type PlannedFile } from '../../../shared/properties/cli/stackiOutput';
-import { domainFolderOf, fileSchemaById, fileSchemaByPath, registerAppFiles } from '../../../shared/properties/cli/stackiFiles';
-import type { CliAccessFeature } from '../../../shared/properties/cli/stackiFeatures';
+import { COMMANDS, commandByWords, type CommandSpec } from '../../../shared/properties/cli/webstudioCommands';
+import { CLI_SCHEMA_VERSION, type CliEnvelope, type CliError, type CliFailure, type PlannedFile } from '../../../shared/properties/cli/webstudioOutput';
+import { domainFolderOf, fileSchemaById, fileSchemaByPath, registerAppFiles } from '../../../shared/properties/cli/webstudioFiles';
+import type { CliAccessFeature } from '../../../shared/properties/cli/webstudioFeatures';
 import { applyStaged, DEFAULT_WRITER, planUndo, type FileWriter } from './cliApply';
 import { describeEffect, type EffectApplier, type EffectRecord } from './cliEffects';
 import { APP_ADMIN_HANDLERS } from './cliAppAdmin';
@@ -23,7 +23,7 @@ import { configEdit } from './cliPlan';
 export interface RunRequest {
   readonly words: readonly string[];
   readonly args: Readonly<Record<string, unknown>>;
-  /** The directory the command starts from; the project is the nearest ancestor with `.stacki` or an Astro config. */
+  /** The directory the command starts from; the project is the nearest ancestor with `.webstudio` or an Astro config. */
   readonly project: string;
   readonly role: RoleRequest;
   readonly apply: 'apply' | 'plan';
@@ -85,12 +85,12 @@ export function visibleCommands(role: RoleContext, extensions: ExtensionProvider
 }
 
 export async function runCommand(request: RunRequest): Promise<CliEnvelope> {
-  // The registry's app files are this run's: the provider's active apps, or none (stackiFiles.ts says why this is module state).
+  // The registry's app files are this run's: the provider's active apps, or none (webstudioFiles.ts says why this is module state).
   registerAppFiles(request.extensions?.files ?? []);
   const name = request.words.join(' ');
   const spec = commandByWords(request.words) ?? request.extensions?.find(request.words);
   if (spec === undefined) {
-    return failure(name, { code: 'usage', message: `Unknown command "${name}". Run "stacki --help".` });
+    return failure(name, { code: 'usage', message: `Unknown command "${name}". Run "webstudio --help".` });
   }
   const root = findProject(request.project);
   if (!root.ok) {

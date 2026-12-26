@@ -1,5 +1,5 @@
 /* The Apps panel's Marketplace tab, the Auto-update setting and the rail's
-   update dot. Background fills, never borders, like every Stacki panel. */
+   update dot. Background fills, never borders, like every Webstudio panel. */
 /* The Installed / Marketplace switch: the shared segmented tabs
    (src/ui/segmentedTabs.css, `.ui-tabs`), set into the panel's gutter. The
    `apps-view-tab*` classes stay on the elements as this panel's hooks. */

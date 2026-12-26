@@ -2,7 +2,7 @@
 //
 // An unlink is kept only when the page, rendered again by the dev server after the write, is the page it was:
 // the same elements in the same order with the same attributes and text, and the same stylesheets in the same
-// order in its head. Stacki's own markers and the dev server's source locations are left out of the comparison
+// order in its head. Webstudio's own markers and the dev server's source locations are left out of the comparison
 // (they name nodes and lines, which an unlink changes on purpose), and whitespace is compared as a browser lays it
 // out (a run of it is one space, except in `pre` and `textarea`).
 //

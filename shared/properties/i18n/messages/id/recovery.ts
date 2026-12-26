@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': 'Perubahan Anda sekarang tidak disimpan. Semuanya berlanjut sendiri setelah Stacki merespons.',
-  'recovery.connection.title': 'Stacki tidak merespons',
+  'recovery.connection.body': 'Perubahan Anda sekarang tidak disimpan. Semuanya berlanjut sendiri setelah Webstudio merespons.',
+  'recovery.connection.title': 'Webstudio tidak merespons',
   'recovery.pane.canvas': 'Kanvas',
   'recovery.pane.codeView': 'Tampilan kode',
   'recovery.pane.leftPanel': 'Panel ini',
   'recovery.pane.rightPanel': 'Panel ini',
   'recovery.reason.loadFailed': 'Jendela aplikasi tidak dapat dimuat ({description}, kode {code}).',
-  'recovery.reason.loopGuard': 'Jendela dimuat ulang {count} kali dan terus gagal, sehingga Stacki berhenti mencoba.',
+  'recovery.reason.loopGuard': 'Jendela dimuat ulang {count} kali dan terus gagal, sehingga Webstudio berhenti mencoba.',
   'recovery.reason.renderError': 'Antarmuka crash saat menggambar: {message}',
   'recovery.reason.rendererGone': 'Jendela aplikasi berhenti secara tak terduga ({reason}).',
   'recovery.screen.copied': 'Tersalin',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'File proyek Anda di disk tidak berubah.',
   'recovery.screen.openProject': 'Buka proyek lain',
   'recovery.screen.reload': 'Muat ulang',
-  'recovery.screen.title': 'Stacki perlu dipulihkan',
+  'recovery.screen.title': 'Webstudio perlu dipulihkan',
 } as const satisfies CatalogOf<MessageKey>;

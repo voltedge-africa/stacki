@@ -1,8 +1,8 @@
-import { centralIcon } from '../../../vendor/stacki/src/ui/central/CentralIcon';
-import { person as centralPerson, roles as centralRoles, styles as centralStyles } from '../../../vendor/stacki/src/ui/central/centralGeometry';
-import { ADMIN_ROLE_ID, CLIENT_ROLE_ID } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { actualRole } from '../../../vendor/stacki/src/lib/currentRole';
+import { centralIcon } from '../../../vendor/webstudio/src/ui/central/CentralIcon';
+import { person as centralPerson, roles as centralRoles, styles as centralStyles } from '../../../vendor/webstudio/src/ui/central/centralGeometry';
+import { ADMIN_ROLE_ID, CLIENT_ROLE_ID } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { actualRole } from '../../../vendor/webstudio/src/lib/currentRole';
 import { setEditorRole, studioRoles } from './roleStore';
 import { useStudioRole } from './useEditorRole';
 import './roles.css';

@@ -2,8 +2,8 @@
 // growing pauses and a hard limit, until it says ready, says it does not know (an older Worker,
 // the demo), or the limit is reached. The clock, the sleep and the reader are passed in so a
 // test runs a whole start in no time.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 import { backoffDelayMs, type ReadinessClock, type ReadinessLimits } from './readiness';
 import { parseStartupView, STARTUP_LIMITS, type StartupView } from './startupStages';
 

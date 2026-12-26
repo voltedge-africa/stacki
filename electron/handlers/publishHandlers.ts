@@ -38,7 +38,7 @@ export function registerPublishHandlers(host: Pick<MainHost, 'ipcMain' | 'assert
   });
   const root = (projectPath: string) => {
     const canonical = realpathSync(projectPath);
-    host.assertInProject(path.join(canonical, '.stacki', 'publish.json'));
+    host.assertInProject(path.join(canonical, '.webstudio', 'publish.json'));
     return canonical;
   };
   host.ipcMain.handle('publish:account', (_event, input) => account.request(root(input.projectPath), input.request));

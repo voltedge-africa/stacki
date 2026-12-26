@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
 import { MAX_SOURCE, string } from '../../shared/validation';
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 
-// Stacki's synchronous CSS engine operates only on this request's snapshot.
+// Webstudio's synchronous CSS engine operates only on this request's snapshot.
 // It cannot touch disk; validated changes are committed through Studio's rooms.
 export const VARIABLE_ROOT = '/studio';
 export const MAIN_LIMITS = { cssVariableFileBytesMax: MAX_SOURCE };

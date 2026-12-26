@@ -1,8 +1,8 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/apps/apps.json`: the installed-apps lock. Only the local side is settable: which apps the project lists, where each came from, its
+// `.webstudio/apps/apps.json`: the installed-apps lock. Only the local side is settable: which apps the project lists, where each came from, its
 // digest and its update policy. Downloading a bundle (marketplace, GitHub) is not here; the lock records the result.
 import { APP_LIMITS, APPS_LOCK_FILE, parseAppsLock, parseAppsLockSource, serializeAppsLock } from '../../apps';
-import { arrayOf, bool, field, literal, objectOf, text, variantOf, type FieldSchema, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, bool, field, literal, objectOf, text, variantOf, type FieldSchema, type FileSchema, type ValueSchema } from '../webstudioSchema';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const VERSION = '^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,20})?$';
@@ -51,7 +51,7 @@ const update: ValueSchema = objectOf({
 });
 
 const entry: ValueSchema = objectOf({
-  id: field(text(APP_LIMITS.idCharsMax, { charsMin: 1, pattern: APP_ID }), 'The app id; also its folder name under .stacki/apps/ and unique in the list.', {
+  id: field(text(APP_LIMITS.idCharsMax, { charsMin: 1, pattern: APP_ID }), 'The app id; also its folder name under .webstudio/apps/ and unique in the list.', {
     required: true,
   }),
   version: appVersion('The installed version'),
@@ -67,7 +67,7 @@ const entry: ValueSchema = objectOf({
 export const APPS_FILE: FileSchema = {
   id: 'apps',
   file: APPS_LOCK_FILE,
-  description: 'The installed-apps lock: which apps are installed, where each came from, at which digest. The bundle files live in .stacki/apps/<id>/.',
+  description: 'The installed-apps lock: which apps are installed, where each came from, at which digest. The bundle files live in .webstudio/apps/<id>/.',
   requires: 'settings:roles',
   fields: {
     version: field(literal(1), 'The file format version.', { required: true }),
@@ -86,9 +86,9 @@ export const APPS_FILE: FileSchema = {
   parserKeyExceptions: {
     repo: 'Alias of repository, read in a GitHub source but never written.',
     // The rest of apps.ts parses the bundle manifest and GitHub's own replies, which are not this file.
-    stacki: 'A manifest key: the oldest Stacki version, read from stacki-app.json.',
-    stackiVersionMin: 'A manifest property name, not a lock key.',
-    manifestVersion: 'A manifest key, read from stacki-app.json.',
+    webstudio: 'A manifest key: the oldest Webstudio version, read from webstudio-app.json.',
+    webstudioVersionMin: 'A manifest property name, not a lock key.',
+    manifestVersion: 'A manifest key, read from webstudio-app.json.',
     entry: 'A manifest key: the bundle path the frame opens.',
     icon: 'A manifest key: the app icon path.',
     settings: 'A manifest key: the settings an installer fills in.',
@@ -106,7 +106,7 @@ export const APPS_FILE: FileSchema = {
     github: 'The value of a manifest or lock source kind, not a key.',
     mode: 'A manifest key: window.mode.',
     private: 'A key of GitHub’s repository reply, not this file.',
-    stackiApp: 'A key of GitHub’s repository reply, not this file.',
+    webstudioApp: 'A key of GitHub’s repository reply, not this file.',
     updatedAt: 'A key of GitHub’s repository reply, not this file.',
     organization: 'A key of GitHub’s repository reply, not this file.',
     assets: 'A key of GitHub’s release reply, not this file.',

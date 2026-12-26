@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createRooms } from '../src/features/collaboration/rooms';
 import { cmsRoutes } from '../src/features/cms/cmsServer';
 import { record } from '../src/shared/validation';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 export async function cmsFixture(files: Readonly<Record<string, string>>) {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-cms-test-'));

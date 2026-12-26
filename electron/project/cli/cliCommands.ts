@@ -8,14 +8,14 @@ import * as path from 'node:path';
 import { assert } from '../../../shared/core/assert';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toRecord } from '../../../shared/core/record';
-import type { ConfigOperation } from '../../../shared/properties/cli/stackiConfigEdit';
-import { parseConfigPath } from '../../../shared/properties/cli/stackiConfigPath';
-import { readConfigValue } from '../../../shared/properties/cli/stackiConfigEdit';
-import { accessFeatureOf } from '../../../shared/properties/cli/stackiFeatures';
-import { allFiles, fileSchemaById, fileSchemaByPath, STACKI_DOMAIN_FOLDERS, STACKI_UNSETTABLE } from '../../../shared/properties/cli/stackiFiles';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { describeFileSchema } from '../../../shared/properties/cli/stackiDescribe';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { ConfigOperation } from '../../../shared/properties/cli/webstudioConfigEdit';
+import { parseConfigPath } from '../../../shared/properties/cli/webstudioConfigPath';
+import { readConfigValue } from '../../../shared/properties/cli/webstudioConfigEdit';
+import { accessFeatureOf } from '../../../shared/properties/cli/webstudioFeatures';
+import { allFiles, fileSchemaById, fileSchemaByPath, WEBSTUDIO_DOMAIN_FOLDERS, WEBSTUDIO_UNSETTABLE } from '../../../shared/properties/cli/webstudioFiles';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import { describeFileSchema } from '../../../shared/properties/cli/webstudioDescribe';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 import {
   checkedConfig,
   checkedSetting,
@@ -100,18 +100,18 @@ const text = (context: CommandContext, name: string): string => {
 
 /** The schema a command's `file` argument names: its id or its path. */
 export function schemaOfArgument(name: string): Result<FileSchema, CliError> {
-  const found = fileSchemaById(name) ?? fileSchemaByPath(name) ?? fileSchemaByPath(`.stacki/${name}`);
+  const found = fileSchemaById(name) ?? fileSchemaByPath(name) ?? fileSchemaByPath(`.webstudio/${name}`);
   if (found !== undefined) {
     return ok(found);
   }
-  const folder = STACKI_DOMAIN_FOLDERS.find((entry) => name.startsWith(entry.path) || `.stacki/${name}`.startsWith(entry.path));
+  const folder = WEBSTUDIO_DOMAIN_FOLDERS.find((entry) => name.startsWith(entry.path) || `.webstudio/${name}`.startsWith(entry.path));
   if (folder !== undefined) {
     return err({
       code: 'unsupported-file',
-      message: `${folder.path} is changed only by its commands (${folder.commands.map((command) => `stacki ${command}`).join(', ')}): ${folder.description}`,
+      message: `${folder.path} is changed only by its commands (${folder.commands.map((command) => `webstudio ${command}`).join(', ')}): ${folder.description}`,
     });
   }
-  const unsettable = STACKI_UNSETTABLE.find((entry) => name.startsWith(entry.path) || `.stacki/${name}`.startsWith(entry.path));
+  const unsettable = WEBSTUDIO_UNSETTABLE.find((entry) => name.startsWith(entry.path) || `.webstudio/${name}`.startsWith(entry.path));
   if (unsettable !== undefined) {
     return err({ code: 'unsupported-file', message: `${unsettable.path} is not settable: ${unsettable.reason}` });
   }
@@ -128,11 +128,11 @@ function schemaCommand(context: CommandContext): Result<Outcome, CliError> {
   if (name === '') {
     return ok({
       kind: 'read',
-      summary: `${allFiles().length} settings files; run "stacki schema <file>" for the keys.`,
+      summary: `${allFiles().length} settings files; run "webstudio schema <file>" for the keys.`,
       result: {
         files: allFiles().map((file) => ({ id: file.id, file: file.file, description: file.description, requires: file.requires, commands: file.commands })),
-        domainFolders: STACKI_DOMAIN_FOLDERS,
-        notSettable: STACKI_UNSETTABLE,
+        domainFolders: WEBSTUDIO_DOMAIN_FOLDERS,
+        notSettable: WEBSTUDIO_UNSETTABLE,
       },
     });
   }
@@ -349,7 +349,7 @@ function breakpointsSet(context: CommandContext): Result<Outcome, CliError> {
         kind: 'write',
         edits: edits.value,
         summary: `Change breakpoint ${id}.`,
-        notes: ['Media queries that hold the old boundary are not changed. To move them too, use "stacki breakpoints sync <id> --value <n>" instead.'],
+        notes: ['Media queries that hold the old boundary are not changed. To move them too, use "webstudio breakpoints sync <id> --value <n>" instead.'],
       })
     : edits;
 }
@@ -401,7 +401,7 @@ function breakpointsRemove(context: CommandContext): Result<Outcome, CliError> {
 
 // ----- roles -----
 
-/** The one-line summary of `stacki list roles`: an unclaimed file says that it grants as no file does. */
+/** The one-line summary of `webstudio list roles`: an unclaimed file says that it grants as no file does. */
 function rolesReadSummary(roles: ProjectRoles | undefined): string {
   if (roles === undefined) {
     return 'No roles file: everyone is the owner.';
@@ -424,7 +424,7 @@ function rolesEdit(change: (roles: ProjectRoles) => Result<ProjectRoles, CliErro
       produce: (state) => {
         if (state.source === undefined) {
           return refused(
-            'The project has no .stacki/roles.json yet. Create it in Settings > Roles (it names the first admin), then use these commands.',
+            'The project has no .webstudio/roles.json yet. Create it in Settings > Roles (it names the first admin), then use these commands.',
             'missing',
           );
         }
@@ -519,7 +519,7 @@ function accessChange(context: CommandContext, change: 'grant' | 'revoke'): (rol
   return (roles) => {
     const feature = accessFeatureOf(text(context, 'feature'));
     if (feature === undefined) {
-      return refused(`"${text(context, 'feature')}" is not an access feature; run "stacki schema roles".`, 'invalid-value');
+      return refused(`"${text(context, 'feature')}" is not an access feature; run "webstudio schema roles".`, 'invalid-value');
     }
     if (text(context, 'role') === ADMIN_ROLE_ID) {
       return refused('Admin always has every feature; its access list is not stored.', 'invalid-value');
@@ -771,7 +771,7 @@ function doctorCommand(context: CommandContext): Result<Outcome, CliError> {
   const errors = findings.filter((finding) => finding.level === 'error').length;
   const warnings = findings.filter((finding) => finding.level === 'warning').length;
   const summary = errors === 0 ? `Healthy: no errors${warnings === 0 ? '' : `, ${warnings} warnings`}.` : `${errors} errors, ${warnings} warnings.`;
-  // Errors fail the command (exit 1), so CI can gate on "stacki doctor"; warnings alone do not. The findings travel either way.
+  // Errors fail the command (exit 1), so CI can gate on "webstudio doctor"; warnings alone do not. The findings travel either way.
   const verdict: CliError | undefined =
     errors === 0
       ? undefined

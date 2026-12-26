@@ -146,7 +146,7 @@ export const messages = {
   'componentProps.variants.booleanOptions': '{name} vaut true ou false : ses deux options ne peuvent pas être ajoutées, renommées ni supprimées.', // review
   'componentProps.variants.cannotAttach':
     '{name} n’est pas déclarée dans les propriétés partagées par toutes les options ; elle ne peut donc pas recevoir de règles de variante ici.', // review
-  'componentProps.variants.cannotGroup': 'Props n’est pas écrit comme un type auquel Stacki peut ajouter des règles de variante.', // review
+  'componentProps.variants.cannotGroup': 'Props n’est pas écrit comme un type auquel Webstudio peut ajouter des règles de variante.', // review
   'componentProps.variants.condition': '{controller} : {options}', // review
   'componentProps.variants.conditional': 'Conditionnelle', // review
   'componentProps.variants.duplicateOption': 'Une option {value} existe déjà.', // review
@@ -161,7 +161,7 @@ export const messages = {
   'componentProps.variants.noType': '{name} n’a pas de type à autoriser. Donnez-lui d’abord un type.', // review
   'componentProps.variants.notAllowedThere': '{name} n’est pas autorisé pour {value}.', // review
   'componentProps.variants.optionInCode':
-    'Le code du composant utilise {value} d’une façon que Stacki ne peut pas mettre à jour. Modifiez-le dans le code source.', // review
+    'Le code du composant utilise {value} d’une façon que Webstudio ne peut pas mettre à jour. Modifiez-le dans le code source.', // review
   'componentProps.variants.optionPassed': '{file} transmet {value} comme {name}. Modifiez d’abord cette instance.', // review
   'componentProps.variants.optionsLimit': 'Une propriété peut avoir au plus {max} options.', // review
   'componentProps.variants.readOnly': 'Les règles de variante contrôlées par {name} ne peuvent être modifiées que dans le code source.', // review

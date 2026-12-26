@@ -268,7 +268,7 @@ export function SettingCodeValue({ path, fallback, tone, openLabel, openCode, op
     return true;
   };
   const hops = trace === undefined ? [] : shownHops(trace.hops);
-  // A plain value Stacki can write back is the row's own field, not text with a pencil.
+  // A plain value Webstudio can write back is the row's own field, not text with a pencil.
   const asField = field !== undefined && site !== undefined && host !== undefined && literal !== undefined;
   // The latest `propose`, behind a stable writer, so the caller hears only when writing becomes possible or not.
   const proposeRef = useRef(propose);

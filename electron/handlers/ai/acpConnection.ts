@@ -181,7 +181,7 @@ export class AcpConnection {
 
   private settle(id: JsonRpcId, result: Result<unknown, AcpRequestFailure>): void {
     if (typeof id !== 'number') {
-      return; // Stacki only ever sends numeric ids; an answer to another is not ours.
+      return; // Webstudio only ever sends numeric ids; an answer to another is not ours.
     }
     const waiting = this.pending.get(id);
     if (waiting === undefined) {
@@ -197,7 +197,7 @@ export class AcpConnection {
     try {
       answer = await this.handlers.onRequest(method, params, id);
     } catch (error: unknown) {
-      // A handler that throws is a Stacki bug; the agent still hears an answer, so its turn does not hang.
+      // A handler that throws is a Webstudio bug; the agent still hears an answer, so its turn does not hang.
       console.error(`[ai] ${method} handler failed:`, error);
       // i18n-ignore: a JSON-RPC answer read by the agent, not by a person.
       answer = err({ code: -32603, message: 'Internal error' });

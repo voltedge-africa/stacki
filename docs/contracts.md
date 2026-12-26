@@ -1,4 +1,4 @@
-# Stacki contract surface
+# Webstudio contract surface
 
 The modules in `shared/` define the data that Electron and the renderer may
 exchange. Code inside either process may rely on these types only after a value
@@ -91,7 +91,7 @@ with dashes replaced by spaces and `Template` appended. A root-level template di
 `Page Template`. Their filename and URL patterns remain unchanged.
 Folder rows use the same title-case display formatting. Page and folder rows show the original
 URL path beneath the label, with centered icons; search highlights literal path matches.
-Ordering, dragging and renaming continue to use source paths, including `.stacki/pages.json` keys.
+Ordering, dragging and renaming continue to use source paths, including `.webstudio/pages.json` keys.
 The `name`, `path`, and `route` fields retain their file identities for sorting, folders,
 renames, and drag operations. Open-page edits update the label from the live model;
 external changes update it through the normal project rescan. Scanning never executes
@@ -187,7 +187,7 @@ names the project and a mode, `local` or `network`, and on the network an access
 the card's setting asks for `open`, and that is not remembered either. The state is `off`, or `on` with the server's port, at most
 eight IPv4 addresses with their interface names and the access, which for `key` carries the key the code
 holds (43 base64url characters). Main makes a new key each time `key` is chosen, keeps it in memory only
-and gives it to the dev server in `STACKI_PREVIEW_KEY`; the guard answers the code's address with an
+and gives it to the dev server in `WEBSTUDIO_PREVIEW_KEY`; the guard answers the code's address with an
 `HttpOnly` cookie and a redirect without the key, lets that cookie in, and refuses every other request
 from the network with 403, Vite's live-reload WebSocket included. A refused change is one of five failure codes
 (`no-address`, `no-server`, `external`, `busy`, `restart-failed`), each a toast in the renderer. The mode
@@ -206,18 +206,18 @@ restart is announced the preview supervisor (docs/canvas-recovery.md) holds back
 (docs/preview-restart.md). The event is one of three: `{ kind: 'trigger', triggers, atMs }`, where `triggers` names
 one to three distinct kinds (`astro-config`, `typescript-config`, `dependencies`) and `atMs` is main's clock when the
 change was seen (a positive safe integer); `{ kind: 'install', state: 'begun' | 'ended' }` around each package install
-Stacki runs; and `{ kind: 'activity' }`, `node_modules` changing under an install Stacki did not start. The request
+Webstudio runs; and `{ kind: 'activity' }`, `node_modules` changing under an install Webstudio did not start. The request
 names the project (a non-empty path within the IPC path limit) and a reason: `asked` (the menu, the status dot, the
 "Restart needed" toast), or `auto` with `changedAtMs`, the trigger's `atMs`. The reply is a `Result`: `restarted` with
 the http address the server answers on now (at most 256 characters; another port only when the old one was taken),
 `current` when an `auto` change predates the running server's spawn (nothing was done), or one of four refusals:
 `busy` (a restart or a network-mode change is running; asked again later), `no-server`, `external` (a server the
-user runs, which Stacki never restarts) and `failed` (no server now; main has sent `dev:exit` with the log, which shows
+user runs, which Webstudio never restarts) and `failed` (no server now; main has sent `dev:exit` with the log, which shows
 the stopped screen). A restart that happens still sends `dev:restart` `begun` and `done` as above. The renderer parses
 every event and reply; main parses every request (`ipcPayloads.ts`). The `showServerStatus` preference
 (`shared/ipc/preferences.ts`, off by default) says whether the server status dot is always shown.
 
-Stacki's own dev-server routes (`/__avb/*`, `/studio`, Vite's `/__open-in-editor`) answer only a
+Webstudio's own dev-server routes (`/__avb/*`, `/studio`, Vite's `/__open-in-editor`) answer only a
 loopback socket with a loopback Host and Origin (`electron/previewServer/loopbackGuard.ts`), in both modes.
 
 Expected operating failures use `Result` or an explicit result union. A shape
@@ -231,8 +231,8 @@ drafts, including staged changes. Creating a branch carries current edits onto t
 A failed switch restores the source drafts. Existing `parkFirst` requests remain compatible;
 parking is now automatic. Restoration refuses to overwrite newly introduced local edits.
 Before checkout, existing ignored paths are preserved in Git's local exclusions so differing
-branch ignore rules cannot stash generated caches as drafts. Shared `.stacki` metadata is
-excluded from this inheritance; only Stacki's known generated directories stay ignored.
+branch ignore rules cannot stash generated caches as drafts. Shared `.webstudio` metadata is
+excluded from this inheritance; only Webstudio's known generated directories stay ignored.
 The Desktop branch action flushes edits, awaits `dev:stop`, then performs checkout and
 restarts the preview on success or failure. `dev:stop` waits for the owned process or daemon
 to exit; external servers remain untouched. Starting/offline previews hide any stale iframe
@@ -298,7 +298,7 @@ Wildcard routes, paths and environment-specific overrides are not treated as pub
 
 When publish settings are absent, URL discovery resolves the same single existing provider link
 as the menu; explicit saved destinations, including None, take precedence. The shared menu retains
-successful discoveries in an existing `.stacki/publish.json` as `publishedSite`, with its provider,
+successful discoveries in an existing `.webstudio/publish.json` as `publishedSite`, with its provider,
 account/project, canonical HTTPS origin and `manual` or `discovered` source. Inspecting an unsaved
 project never creates settings. Writes reread the current configuration and use its witnessed base,
 so a late discovery cannot overwrite a new destination or manual URL. A saved link appears before
@@ -322,7 +322,7 @@ preload gives its own. What Electron did through the window is done here instead
   app's frame, which are other origins, draw themselves and hand the picture over a port.
 - **A lost connection.** Each page names itself on its socket. The server keeps what a page misses for a minute and hands it
   over, in order, when the page is back; one that stayed away longer is told to start over (`electron/http/pageChannels.ts`).
-- **Preferences** under `stacki.` and `stacki-` in `localStorage` are kept in `preferences.json` in the data folder
+- **Preferences** under `webstudio.` and `webstudio-` in `localStorage` are kept in `preferences.json` in the data folder
   (`shared/ipc/keptPreferences.ts`), so they are the same in every browser and on every port.
 - **A refused copy.** WebKit copies only in answer to a press. `navigator.clipboard.writeText` is stood in for: the shell
   copies through the system (`host:copy`), a tab shows a Copy button (`src/features/hostAsk/refusedCopies.ts`).
@@ -367,15 +367,15 @@ Since step 5 every write of project text — page, chunk, style re-write,
 stylesheet, code window, CMS and asset edits, component-property batches — is
 an intent to the file's document actor (see Document actors below), which
 writes through `electron/documents/atomicWrite.ts`: a temporary file in a stable
-project `.stacki/io` directory on the target filesystem (`wx`, the target's mode and
+project `.webstudio/io` directory on the target filesystem (`wx`, the target's mode and
 owner, fsync), one rename, an fsync of both changed directories, then
 the actor's own read-back, which reports another writer as `write-race`.
 The staging directory stays outside source trees: Astro stats directory
 entries before ignoring dotfiles, so deleting save files directly beside a page
-can crash route discovery. Both `.stacki` and `io` reject links and mount points on other devices.
-Staging uses the nearest ancestor with `.stacki` or `package.json`; standalone files
+can crash route discovery. Both `.webstudio` and `io` reject links and mount points on other devices.
+Staging uses the nearest ancestor with `.webstudio` or `package.json`; standalone files
 use their parent. Locks hash the target directory identity and filename so equal filenames in separate
-folders do not contend. Generated `.stacki/io/` files are locally excluded from Git.
+folders do not contend. Generated `.webstudio/io/` files are locally excluded from Git.
 Write failures cross `page:edit` as `filesystem` and stay queued for the next save;
 write races use `write-race` and reconcile against disk before another attempt.
 Neither is an unsupported visual gesture that should be withdrawn.
@@ -395,7 +395,7 @@ and printers must reproduce.
 
 ## Editor core (plan steps 1–10)
 
-The contract layer of `docs/stacki-editor-core-plan.md`, since step 2 the
+The contract layer of `docs/webstudio-editor-core-plan.md`, since step 2 the
 diff, the span mapper and the pure planner, and since step 5 the document
 actor. Every operation of the union is planned and submitted (steps 6–10);
 no operation replaces a whole file.
@@ -425,7 +425,7 @@ no operation replaces a whole file.
   an element or component preserves that markup list and its loop bindings;
   placement beside a direct loop or branch return root remains refused because
   that list is JavaScript. A stale intent whose node changed capability
-  since it was authored — wrapped in a loop outside Stacki — is refused
+  since it was authored — wrapped in a loop outside Webstudio — is refused
   `region-externally-modified`.
 - `sourceProjection.ts` — the `Projection` sum (`valid` with byte-addressed
   nodes, paths, attribute spans and capabilities, and the text's UTF-16 length,
@@ -511,7 +511,7 @@ simulator records for every writer (`provenance.ts`, `remapJudge.ts`): a
 wrong-site plan fails the run. Its
 `diff`, `map-span` and `planner` suites hold the step-2 modules to their
 brute-force references and to hand-derived byte ranges.
-`STACKI_SIMULATOR_SEEDS=<n>` raises the seed count for a long run;
+`WEBSTUDIO_SIMULATOR_SEEDS=<n>` raises the seed count for a long run;
 `bun run spike:editor-core` prints the step-3 spike report (not in the gate).
 
 Lint fences (`scripts/policy/lintConfig.mts`): an existing file changes only by splices,
@@ -708,8 +708,8 @@ the value cache's selection and history invalidation and never becomes editable 
   (`shared/properties/canvasPageContext.ts` and `canvasPageAssets.ts`, frame half `electron/preload/frameCanvasContext.ts`
   and `frameCanvasPage.ts`). The frame answers `avb:canvas-context-reply`
   `{ id, context: { html, body, inlineStyles, sheets, definitions, scripts, variables } }`: its `<html>` and `<body>`
-  `class`, `style`, `lang`, `dir` and `data-*` attributes (Stacki's own markers left out); its inline `<style>` blocks
-  (the dev server's and Stacki's left out); every stylesheet it loads in order, as `{ href, source? }` (a dev server
+  `class`, `style`, `lang`, `dir` and `data-*` attributes (Webstudio's own markers left out); its inline `<style>` blocks
+  (the dev server's and Webstudio's left out); every stylesheet it loads in order, as `{ href, source? }` (a dev server
   style module's address and id, or a link's address); its SVG definitions by id, with anything that runs or loads a
   page removed; the addresses of the project's own module scripts; and the custom and inherited text properties the
   elements around the selected instance (else the first) give it. Each is bounded by `CANVAS_CONTEXT_LIMITS` and
@@ -764,7 +764,7 @@ chunk file has its own actor; `component:editProperties`
 leases its files' actors in sorted canonical order and witnesses each by its
 `before` checksum, with the checked rollback as intents too.
 `documentDisk.ts` is the real disk: bounded reads, a lock file inside the target's
-project’s `.stacki/io` directory (dead or old owners broken), the atomic replace, exclusive creation,
+project’s `.webstudio/io` directory (dead or old owners broken), the atomic replace, exclusive creation,
 and canonical keys (directory identity plus the name, case-folded where a probe
 shows the directory ignores case). Bounds: `documentActorsMax`,
 `documentBytesRetainedMax`, `intentsPendingMax`, `parseTasksInFlightMax`
@@ -815,7 +815,7 @@ How the scan reads the disk:
 - Every folder walk is `walkFolderSliced` (`electron/project/projectWalk.ts`): iterative, links are
   followed, each real folder is opened once (a set of real paths ends any cycle, so the bound is the
   tree's own size and no cap applies), unreadable folders and broken links are returned as data.
-  `node_modules` and `.stacki` are not walked.
+  `node_modules` and `.webstudio` are not walked.
 - A page is a `.astro` file, or a `.md` / `.mdx` file, under the pages folder. A file or folder whose
   name starts with `_` is not a route (Astro's rule) and is not listed; endpoints (`.ts`, `.js`),
   images, styles and text files under `src/pages` are not pages. Markdown counts as a page only
@@ -877,7 +877,7 @@ How the scan reads the disk:
 
 ## Project roles
 
-`.stacki/roles.json` says which parts of Stacki each person may use in a project, for Desktop and
+`.webstudio/roles.json` says which parts of Webstudio each person may use in a project, for Desktop and
 Studio alike. `shared/properties/projectRoles.ts` is the contract: the `AccessFeature` union, the
 bounded parser (`ROLE_LIMITS` beside it), resolution and `can(role, feature)`. The file is a
 project metadata kind (`roles`), so both hosts read and write it through the witnessed metadata
@@ -914,7 +914,7 @@ transport (`project:metadata` / `project:writeMetadata`, `/studio/api/metadata`)
   Desktop still acts as admin, but its Roles tab reports the file unreadable and its next change
   replaces the file with the built-in roles (losing the shipped definitions); hosted Studio keeps
   the same sign-in rules as with no file, but every hosted write acts as the built-in Client role,
-  the owner's included; every `stacki` command refuses with `invalid-file`. Nobody gains access.
+  the owner's included; every `webstudio` command refuses with `invalid-file`. Nobody gains access.
 - `client` without `access` gets `CLIENT_DEFAULT_ACCESS`, Studio's former Client mode: Pages,
   Navigator, Components, Assets, CMS, Git and the Settings panel; creating, renaming and deleting
   pages; publishing; Editor settings. It lacks `page:layout`, so its edits stay inside the page layout.
@@ -938,7 +938,7 @@ transport (`project:metadata` / `project:writeMetadata`, `/studio/api/metadata`)
   have no grant, so `can` gives it by default to a role that holds `panel:navigator` or a page edit
   permission (`page:create`, `page:delete`, `page:rename`, `page:layout`), and not to any other role;
   admin always has it, and the built-in client holds it explicitly. Because of the default, a role
-  with a design panel cannot be denied Add elements on its own. `stacki roles access grant <role>
+  with a design panel cannot be denied Add elements on its own. `webstudio roles access grant <role>
   panel:elements` works like any feature.
 - App permissions: a non-admin role may hold `appPermissions: { "<appId>": { "<permissionId>": true | false } }`
   for the switches apps declare in their manifest (`permissions`, `shared/properties/appPermissions.ts`).
@@ -946,7 +946,7 @@ transport (`project:metadata` / `project:writeMetadata`, `/studio/api/metadata`)
   not use the app has none, any other role has the stored value, else the manifest's `default`. At
   most 64 apps a role and 24 values an app; ids no installed manifest declares are kept (reinstalling
   restores them) and ignored. The key is written only when non-empty, so older files read unchanged.
-  Stacki never enforces them: apps read them through `role.get` / `role.can` and enforce them themselves.
+  Webstudio never enforces them: apps read them through `role.get` / `role.can` and enforce them themselves.
 - Rail pins: any role, admin included, may hold `pinnedApps: ["<appId>", …]`, at most 12 app ids in pin
   order (a repeat is read once), written only when non-empty. The left rail (Desktop's `LeftRail.tsx`,
   Studio's `EditorRail.tsx`, through `src/app/railApps.tsx`) draws each pinned app the role may use and
@@ -1012,7 +1012,7 @@ transport (`project:metadata` / `project:writeMetadata`, `/studio/api/metadata`)
   local person acts as admin (`desktopRoleOf` in `src/app/roles/useProjectRoles.ts`).
 
 Enforcement: **Desktop previews roles, Studio enforces them.** On Desktop the person works on their own
-files on disk and can edit `.stacki/roles.json` or the site directly, so a role there would only lock the
+files on disk and can edit `.webstudio/roles.json` or the site directly, so a role there would only lock the
 owner out (it did, in 1.4.9: a named non-admin got a read-only Roles tab). So Desktop has no IPC role gate,
 Settings → Roles is always editable, and nothing in main refuses a write for a role. The renderer still
 hides what `can()` refuses, but only for "View as" (below). The Studio server refuses write routes the
@@ -1020,7 +1020,7 @@ sender's role lacks with 403 (`studio/src/features/roles/serverAccess.ts`), trus
 worker's authenticated `x-studio-user`; a broken file fails closed to the client role there, and Studio's
 Roles view is read-only for a non-admin. Document edits over the collaboration socket stay UI-gated, as
 Client mode was. The CLI and MCP server act as a role only when asked (`--role`, `--login`), a cooperative
-tier for agents (docs/stacki-cli.md).
+tier for agents (docs/webstudio-cli.md).
 
 "View as" (Settings → Roles on Desktop, the account menu in Studio) lets an admin preview another
 role's UI. It changes only the renderer's active role (`src/lib/currentRole.ts`: `currentRole()` and
@@ -1088,7 +1088,7 @@ dev server's load order), picked in a dropdown that opens on `.env`. `.env.produ
 - Writes go through the document actors (atomic, mode kept); a new `.env` is made mode 0600 first.
   No value appears in a log, an error, a listing or the DOM of a hidden row; failures are fixed text per code.
 - The list reloads when the window regains focus; there is no file watcher for `.env` yet.
-- A running app whose main process or preload predates these channels shows "restart Stacki" rather than a
+- A running app whose main process or preload predates these channels shows "restart Webstudio" rather than a
   read failure (`SecretsUnavailableError`).
 - Studio does not show the panel: its project files live in a browser store or a repository, where a
   `.env` would be committed or shared, so Studio's rail does not list it and `panel:projectSettings` has no
@@ -1123,7 +1123,7 @@ removes them, and offers a JSON view of the whole file. It follows the Secrets t
   after a digest check; the panel asks first and says the file is outside the project. The Codex CLI's HTTP keys
   (`url`, `bearer_token_env_var`, `http_headers`, `env_http_headers`) come from its documentation, not from a
   checked install.
-- A running app that predates the channels shows "restart Stacki" (`McpUnavailableError`), as the Secrets tab does.
+- A running app that predates the channels shows "restart Webstudio" (`McpUnavailableError`), as the Secrets tab does.
 - Studio does not show the panel; `mcp.ts` and `mcpConfig.ts` reach Studio only because the shared IPC types import them.
 
 ## Settings panel: Site and Redirects
@@ -1258,7 +1258,7 @@ Settings > Packages (⌥H) on Desktop, behind `panel:packages` (not in the clien
   Every listed file, in `useFiles` and in a part's `files`, is a `UseFile { path, spots }`: `spots` are the 1-based
   `{ line, column }` places the file names the package or part (the import's specifier, the imported name, the
   `registerPlugin` argument, the script's command word), at most 20, in reading order, each once
-  (`parseUseFile`); empty when the file names it somewhere Stacki does not point at. The details window opens a file at
+  (`parseUseFile`); empty when the file names it somewhere Webstudio does not point at. The details window opens a file at
   its first place and the code window steps through the rest (`CodeReveal`, `src/lib/codeReveal.ts`: the one
   "open a file at a place" model, shared with setting traces and Config rows).
 - **Changes.** `change` is one of `add { name, version, section, integration }`, `update { name, version }`,
@@ -1295,7 +1295,7 @@ The suites that measure timing, depend on read ordering, or drive a real
 window run last and alone, as `scripts/gate/testSuites.ts` says, which also
 names the two whose failures are tolerated and why.
 A new test must write only to its own scratch path under
-`node_modules/.stacki-test/` (or a `mkdtemp` directory) and bind no fixed
+`node_modules/.webstudio-test/` (or a `mkdtemp` directory) and bind no fixed
 port, so it can share the pool.
 
 ## Desktop Studio setup
@@ -1314,12 +1314,12 @@ Cloud authorization and deployment remain an explicit agent-assisted handoff.
 The install payload may carry a bounded `auth` choice and `studio:setAuth` changes it later
 (`github`, `access`, `google`, `oidc` or `passkey`). `shared/ipc/studioAuth.ts` is the one parser:
 unknown keys are refused, so a client secret has no field to ride in; every value is checked with the
-same rules `npm create stacki` uses (https issuer, bounded lists, email and domain shapes). Absent
+same rules `npm create webstudio` uses (https issuer, bounded lists, email and domain shapes). Absent
 `auth` means GitHub. Main writes only the sign-in variables into `studio/cloudflare/wrangler.jsonc`
 (`shared/ipc/studioAuthConfigFile.ts`, a surgical edit that keeps comments and every other member):
 into the staged copy on install, into the installed file on `studio:setAuth`, which needs the
 `settings:studio` feature. `studio:status` reports the file's current type as `signIn`
-(`custom` when `AUTH_PROVIDER` is something Stacki did not write). Secrets are never written
+(`custom` when `AUTH_PROVIDER` is something Webstudio did not write). Secrets are never written
 anywhere; the dialog only shows the `wrangler secret put` commands to copy.
 
 Each installation carries a bounded `requestId`. The `studio:progress` event echoes
@@ -1331,7 +1331,7 @@ caps command time and output. Progress counts completed stages, not elapsed time
 
 ### Upgrading an installed Studio
 
-`studio:upgradeCheck` (project path) answers what Settings > Stacki Studio may offer; `studio:upgrade`
+`studio:upgradeCheck` (project path) answers what Settings > Webstudio Studio may offer; `studio:upgrade`
 (project path, `requestId`) runs it and reports through the same `studio:progress` event as an install.
 `shared/ipc/studioUpgrade.ts` holds the pure rules and both parsers. The latest version is the newest
 `flowtricks/stacki-releases` release that carries a Studio bundle (`latestRelease`); offline or
@@ -1344,15 +1344,15 @@ installed version's own release (line endings normalised); if that cannot be don
 the scan bounds, the answer is `unverified` and no run is offered. `studio:upgrade` repeats the check in
 main and refuses anything but `ready`, then downloads the latest release and runs the same transactional
 `installRelease` as `astro-studio update` (npm ci, check and build run through `runStudioCommand`: argument
-arrays, 180 s per command, 2 MiB output cap), keeping the previous folder under `.stacki/studio/updates`.
-`npm create stacki@latest` is not used: it leaves an installed Studio untouched.
+arrays, 180 s per command, 2 MiB output cap), keeping the previous folder under `.webstudio/studio/updates`.
+`npm create webstudio@latest` is not used: it leaves an installed Studio untouched.
 
 The managed website preview starts installed Studio and serves an entry page at its
 own `/studio` URL. A private loopback server isolates Studio's module graph from the
 desktop canvas instrumentation; the entry embeds that editor while preserving the
 website's address. Both servers use the original project source, so local Studio saves
 edit website files directly. Local editing needs no Cloudflare configuration. Session
-state lives in `.stacki/studio/state`, inside the self-ignored `.stacki/studio/`, not a copied
+state lives in `.webstudio/studio/state`, inside the self-ignored `.webstudio/studio/`, not a copied
 draft workspace; an older `.studio-state` moves there on start.
 The website preview owns the child process and closes it on shutdown. Missing Studio
 is checked again when `/studio` opens so a new installation works without a restart.
@@ -1456,7 +1456,7 @@ node_modules the project installs to, and with an npm lockfile its locked versio
 (`electron/project/dependencies/dependencyCheck.ts`); when one is missing or older it installs with the project's
 manager and `installArguments`, one install per project, which the preview's start joins. `deps:retry` starts it again;
 `deps:output` answers at most 64,000 characters of its output and whether it runs. `deps:state` (main to renderer) carries
-`{ projectPath, state }` as it moves on. When packages change (an install of Stacki's, or one the restart watcher sees),
+`{ projectPath, state }` as it moves on. When packages change (an install of Webstudio's, or one the restart watcher sees),
 and on every `watch:start`, the content config reader is stopped and `cms:changed` sent, so no reader keeps what it read
 before. The content config is bundled in a child process (`electron/content/workers/bundleConfig.mts`), never in main:
 Node keeps a package.json it once missed for the life of the process.
@@ -1467,7 +1467,7 @@ Desktop only. `github:startStatus` answers whether the GitHub CLI is signed in; 
 of the person's repositories (`fullName`, `isTemplate`, `isPrivate`). `github:startInspect` takes a parsed source (owner,
 name, optional branch; `parseGitHubSource` accepts owner/name, `#branch`, github.com addresses with `/tree/<branch>`
 and SSH) and answers a `Result`: the branch, the manager its packageManager field or lockfile names, and its formatter
-(`formatter` with a Stacki id, `other` dprint or deno, or `none`), read from the API's root listing and package.json
+(`formatter` with a Webstudio id, `other` dprint or deno, or `none`), read from the API's root listing and package.json
 only, never a download; or a problem (`not-found`, `private-needs-connection`, `offline`, `rate-limited`,
 `branch-missing`, `target-exists`, `failed`, with detail). `github:startCreate` takes the source, location, folder name,
 manager, formatter (`keep` leaves the repository's own) and `keepHistory`, clones the branch (`--depth 1` without
@@ -1500,9 +1500,9 @@ website gets the Astro copy dialog in the project window.
 
 ## Open links (`shared/ipc/deepLink.ts`, `shared/ipc/deepLinkChannel.ts`)
 
-A `stacki://open?…` link (docs/deep-links.md) is parsed by `parseStackiLink` into `StackiLink` (`repo` with an optional
+A `webstudio://open?…` link (docs/deep-links.md) is parsed by `parseWebstudioLink` into `WebstudioLink` (`repo` with an optional
 branch, subfolder and page, or `folder` with an optional page) or refused with one of `DEEP_LINK_REJECTIONS`; the
-limits are `DEEP_LINK_LIMITS` (2,048 characters, 8 parameters). `buildStackiLink` writes the canonical link and asserts
+limits are `DEEP_LINK_LIMITS` (2,048 characters, 8 parameters). `buildWebstudioLink` writes the canonical link and asserts
 it reads back as its inputs. Main (`electron/project/deepLink/`) holds every link; the renderer sees only:
 
 - `deepLink:message` (push, `onDeepLink`): `{ kind: 'offer', offer }` (`DeepLinkOffer`: `download`, `existing` or
@@ -1517,7 +1517,7 @@ it reads back as its inputs. Main (`electron/project/deepLink/`) holds every lin
 
 ## Shared project editor metadata
 
-`.stacki/components.json` (version 1) stores insertion recipes keyed by project-relative
+`.webstudio/components.json` (version 1) stores insertion recipes keyed by project-relative
 Astro paths. Recipes contain primitive `props` and either literal `text` or ordered
 `children`; children name a component path or HTML `element`, or hold `literal` text.
 Component children may override their recipe. Captured canvas children use `inherit: false`
@@ -1528,14 +1528,14 @@ rejects missing references, unknown slots, cycles and excessive expanded node co
 Unconfigured projects retain shared starter recipes; the first defaults save makes those
 recipes explicit project data. Existing page instances are never rewritten.
 
-`.stacki/guide.json` contains `{ version: 1, settings: ... }`. Guide fields are validated
+`.webstudio/guide.json` contains `{ version: 1, settings: ... }`. Guide fields are validated
 against shared bounds before storage and consumption. Browser storage is consulted only
 when the project file is absent, for migration. Changes use a single pending value and
 serialized writes; conflicts stop saving until the user reloads the project settings.
 Opening a project without saved guide preferences uses defaults in memory. It does not create
-`.stacki/guide.json`; the first guide edit or migration of a readable legacy record creates it.
+`.webstudio/guide.json`; the first guide edit or migration of a readable legacy record creates it.
 
-`.stacki/breakpoints.json` contains `{ version: 4, desktop: { value, unit }, breakpoints: [...] }`
+`.webstudio/breakpoints.json` contains `{ version: 4, desktop: { value, unit }, breakpoints: [...] }`
 (`shared/properties/projectBreakpoints.ts`): Desktop's frame width and an ordered list of `{ id, name?, value, unit }`,
 `unit` `rem` or `px`. Desktop is 90rem (1440px) unless set. It is **never a media query**: its only uses are the width of the
 Desktop frame in the side-by-side (all breakpoints) view, the single canvas's Desktop width, and the line that decides on which
@@ -1559,7 +1559,7 @@ itself is read as derived), and no canvas width moves. Unknown keys and every ot
 writes: the file is created by the first edit, and a save equal to the file's bytes, or to the defaults when there is no file, writes
 nothing. Removing a breakpoint never edits project CSS. Desktop and Studio read it through the `breakpoints` metadata kind
 (witnessed, atomic writes; written with `settings:breakpoints`) into one per-project store (`src/ipc/projectBreakpoints.ts`, whose
-state carries `config`, `list`, `resolved` and `desktop`). Stacki writes no media query from these numbers; authored queries keep
+state carries `config`, `list`, `resolved` and `desktop`). Webstudio writes no media query from these numbers; authored queries keep
 their own unit and Base (`baseWidth.ts`) is read from those.
 
 **Following the canvas in a desktop-first component.** The style panel's Follow canvas size toggle normally checks the query that
@@ -1577,7 +1577,7 @@ the canvas width entirely.
 (`scanBreakpointUsage`) answers, for the breakpoints' CURRENT saved values, the places per file (one pass for all, files cached
 by time and size, re-run when the tab opens, a value is saved, the window returns or a sync is applied). A card says
 `Used in N places · M files`, and its chevron opens the same file rows as the sync dialog, with a box per file and per place; while
-a different valid value is typed it says what that change will touch. Each tick is one write to `.stacki/breakpoint-sync.json`
+a different valid value is typed it says what that change will touch. Each tick is one write to `.webstudio/breakpoint-sync.json`
 through the metadata transport (`recordWithChoices`): an exact place is remembered only when unchecked (`excluded`, "Not synced"),
 an inclusive or exclusive one only when checked (`linked`), and a scan itself writes nothing. The dialog after a change starts from
 the same set.
@@ -1600,13 +1600,13 @@ parser, blocks inside expressions left out) and `.html`, skipping dotted folders
 places). Nothing is written by a scan. Apply checks each file's digest against the scan (a changed file is skipped and
 reported), each edit's text, the bound count and locators of the result and that the CSS still parses, writes through the
 witnessed document writer, puts back the files already written on any failure, and journals the sync for Undo and Redo.
-`.stacki/breakpoint-sync.json` (`shared/properties/breakpointSyncRecord.ts`) holds, per breakpoint id, `excluded` places (listed
+`.webstudio/breakpoint-sync.json` (`shared/properties/breakpointSyncRecord.ts`) holds, per breakpoint id, `excluded` places (listed
 unchecked as "Not synced" on every later sync, whatever value they hold) and `linked` places with `appliedAt`; a place is a
 project-relative file and a locator (the masked prelude hashed, plus its ordinal), which survives the number and line changing.
 It is bounded, canonical (sorted, deduplicated), created by the first sync that has something to remember, and never written
 over when unreadable.
 
-`.stacki/pages.json` contains `{ version: 1, entries: [...] }`. Entries are relative to
+`.webstudio/pages.json` contains `{ version: 1, entries: [...] }`. Entries are relative to
 `src/pages`; folder keys end in `/`. Desktop and Studio apply the same order to sibling pages
 and folders. Reordering through gaps does not rename files or change routes. Unknown/new entries retain the
 default relative order after saved entries. Writes are witnessed and serialized; stale saves
@@ -1614,7 +1614,7 @@ restore the previous order and offer a reload in a toast. Reads and drag payload
 bounded parser. Desktop retains move-into-folder drops on folder rows. Pages and Navigator
 use `src/ui/TreeDragDrop` for gap targets, row feedback, and drag cancellation.
 
-`.stacki/styles.json` contains `{ version: 1, keep: [...], lockedStylesheets?: [...] }`
+`.webstudio/styles.json` contains `{ version: 1, keep: [...], lockedStylesheets?: [...] }`
 (`shared/properties/styleKeepList.ts`). `keep` lists class or id names, `*` matching any run of
 characters, that the unused-selector clean-up never removes. `lockedStylesheets` lists
 project-relative stylesheets (`src/styles/patterns.css`) and folders ending in `/`
@@ -1630,19 +1630,19 @@ style selectors panel writes the file through `project:writeMetadata` against th
 A `trustedScripts` key from an earlier version is read and dropped.
 
 **New style tags** (`newStyleTag`, `shared/properties/newStyleTag.ts`). An optional section of
-`.stacki/styles.json`, `{ version: 2, attributes?: string, content?: string }`, says what a `<style>` tag
+`.webstudio/styles.json`, `{ version: 2, attributes?: string, content?: string }`, says what a `<style>` tag
 the Style panel creates starts with. `attributes` is the opening tag's attribute text as written
 (`is:global lang="scss" media="screen"`): Astro attribute names, quoted values, no `{expressions}`, no
-name twice; `""` is a plain `<style>`. Absent (the section or the key) means `is:global`, Stacki's
+name twice; `""` is a plain `<style>`. Absent (the section or the key) means `is:global`, Webstudio's
 default, because the panel writes plain selectors and a scoped tag would hash them away from elements
-rendered through components; projects made by Stacki also have it written out
+rendered through components; projects made by Webstudio also have it written out
 (`electron/project/newProjectDefaults.ts`). Version 1 (`{ version?: 1, isGlobal?: boolean, content? }`,
-written by earlier Stacki versions) is still read: `isGlobal: true` is `is:global`, `false` is a plain
+written by earlier Webstudio versions) is still read: `isGlobal: true` is `is:global`, `false` is a plain
 `<style>`, absent is the default; the next save writes version 2. A version 2 section with `isGlobal`
 is refused. In code the setting is `{ attributes: StyleTagAttribute[], content }`; the hosts write the
 attributes in order (`styleTagNode` in Desktop, `addStyleBlockSource` in Studio). `content` is a
 template; the rules placeholder is the CSS comment
-`/* stacki:rules */`, at most once, at the top level or inside at-rule blocks (never inside a style
+`/* webstudio:rules */`, at most once, at the top level or inside at-rule blocks (never inside a style
 rule). With no placeholder, a template ending in a block `@layer`/`@media`/`@supports`/`@container`/`@scope`
 takes rules inside that block, after what it holds; any other template gets rules after it, at the top
 level. A placeholder at the top level means after the template's own content. A template that does not
@@ -1651,14 +1651,14 @@ parser and by the Settings page, which never saves it. A tag follows the templat
 already holds the wrapper chain (same at-rule names and parameters, whitespace-insensitive): new rules
 go inside the innermost wrapper after the rules there; a one-line wrapper (`@layer components {}`) is
 opened onto its own lines when its first rule goes in; any other tag is written exactly as before.
-Stacki never wraps or moves rules a person wrote. Settings > New style locations edits it, once per scope
+Webstudio never wraps or moves rules a person wrote. Settings > New style locations edits it, once per scope
 (below), as one code block holding the whole tag (`src/app/settings/StyleTagSettings.tsx`): the attributes
 and the content are editable, `<style`, the opening `>` and `</style>` are locked (`styleTagEditor.ts`), and
 attributes that do not parse mark the block invalid and are not saved. The Style panel's "Add custom styles
 in" list links to it (New style locations…).
 
 **New style locations** (`shared/properties/newStyleLocations.ts`, the `newStyleLocations` section of
-`.stacki/styles.json`). Two scopes, `page` (a style created while a page is open) and `component` (while a
+`.webstudio/styles.json`). Two scopes, `page` (a style created while a page is open) and `component` (while a
 component is open, and the tag a component made by Create component starts with). Each is
 `{ use: "tag" | "file", file?, tag }`: `tag` is a `<style>` tag in the open file, started from the scope's own
 `tag` (the `newStyleTag` shape above); `file` is an existing stylesheet of the project, a project-relative
@@ -1667,15 +1667,15 @@ path with a `.css`/`.scss`/`.sass`/`.less` extension, no `..`, at most 512 chara
 missing: a chosen file that is not among the project's stylesheets is never written to; the panel writes
 the tag and the Settings tab shows a warning chip. A project that holds only the older `newStyleTag` reads it
 as both scopes, so nothing changes until a person changes a setting; the first save writes the new section and
-mirrors the page's tag into `newStyleTag` for an older Stacki. A new rule goes into the chosen file by these
-rules (`fileRuleWrappers`): where a `/* stacki:rules */` marker in the file sits; else inside the file's LAST
+mirrors the page's tag into `newStyleTag` for an older Webstudio. A new rule goes into the chosen file by these
+rules (`fileRuleWrappers`): where a `/* webstudio:rules */` marker in the file sits; else inside the file's LAST
 top-level `@layer` block, after what it holds; else at the top level. A file that ends in `@media` or
 `@supports` gets the rule at the top level, because a base rule written inside would become conditional. Only
 the file the scope chose is placed this way; every other stylesheet is written as ever. The scope is the open
 file's kind (`openStyleScope`); "Add custom styles in" defaults to the chosen file, and Create component's
 moved styles use the `component` scope's tag. The CLI reaches the section as `newStyleLocations.page.use`,
 `newStyleLocations.page.file`, `newStyleLocations.component.tag.content` and so on. The CLI reaches it as `newStyleTag.attributes` and `newStyleTag.content`
-(`stacki config set styles newStyleTag.attributes 'is:global lang="scss"'`).
+(`webstudio config set styles newStyleTag.attributes 'is:global lang="scss"'`).
 
 **The first tag is created once** (`model/firstTagLane.ts`, driven by `embed/useEditorResolution.ts`).
 Every write that needs a new tag before the panel's scan shows it joins the one tag being created for the
@@ -1725,7 +1725,7 @@ blanked, other texts as they are, stylesheets not at all, since a rule for a cla
 Only files under `src/` count: a README or a framework's notes use class names as plain words.
 Create component asks it before offering to move CSS: a class no file mentions, and no other element of
 the page carries, is offered checked; a utility (`u-`) is never offered, and a stylesheet locked in
-`.stacki/styles.json` keeps its rules, so a project marks its own utilities whatever their convention
+`.webstudio/styles.json` keeps its rules, so a project marks its own utilities whatever their convention
 (`src/editor/componentStyles.ts`).
 
 Creating the component then moves the checked classes' rules, read again from disk at that moment: the
@@ -1756,7 +1756,7 @@ finishing is refused (and not offered: `canFinish`) for a page not saved yet, si
 the page does not take from the component yet. While a move runs, the busy cover holds the window (`src/ui/busyLock.ts`):
 it takes the pointer and every key, and the menu's edit commands do nothing; it shows only after 300ms.
 
-`.stacki/folders.json` contains `{ version: 1, folders: { components?, layouts?, assets?, styles?, variables? } }`
+`.webstudio/folders.json` contains `{ version: 1, folders: { components?, layouts?, assets?, styles?, variables? } }`
 (`shared/properties/projectFolders.ts`): for each panel, the project-relative folders it reads.
 A missing file, an invalid one, or a missing key reads that panel's defaults — `src/components`,
 `src/layouts`, `public` + `src` for assets, `src` + `public` + `styles` for both stylesheets (`styles`:
@@ -1774,10 +1774,10 @@ at the defaults when the variables panel has no choice of its own. A list equal 
 a change to the Folders tab: its title stays plain, without the blue reset label.
 A file in a layout folder is a layout even when a component folder covers it. Pages
 are fixed at `src/pages` (Astro's routing root) and content collections follow the content config.
-Keys and panels this version does not know (written by a newer Stacki) are ignored for reading and
+Keys and panels this version does not know (written by a newer Webstudio) are ignored for reading and
 written back unchanged; a known panel with a bad folder makes the whole file invalid. A host that
 predates the `folders` kind refuses it with "Unknown project metadata file"; the Folders tab then
-shows the defaults read-only with "Restart Stacki to edit folders." (Studio: its own note). Older
+shows the defaults read-only with "Restart Webstudio to edit folders." (Studio: its own note). Older
 readers only open the metadata kinds they name, so the file's presence changes nothing for them.
 
 The same file's `cms` key (`{ files?, hiddenCollections?, pickerExcluded?, …unknown keys kept }`) chooses what the CMS
@@ -1802,7 +1802,7 @@ the first `astro.config.*` Astro loads, as a plain value only; the config never 
 "Scan warnings") and `astroConfig`, and lists pages from that folder (`routeForPage` takes it, page
 create, delete and `page:dynamicPaths` use `pagesDirectoryOf`). Still assuming `src/pages`: page
 rename and move (`pageRename*.ts`, refused with the reason when the folder moved), page templates
-(`pageTemplatePlan.ts`), `.stacki/pages.json` keys, preview markers (`previewMarkers.ts`,
+(`pageTemplatePlan.ts`), `.webstudio/pages.json` keys, preview markers (`previewMarkers.ts`,
 `markerConfig.ts`'s page glob, `componentPreviewContext.ts`), `defaultsCanvas.ts`, the components
 folder rules, and Studio's paths (`studio/src/shared/validation.ts` accepts only `src/` and `public/`), its
 page list and route helpers. A project with another `srcDir` is shown and edited in its real pages
@@ -1824,8 +1824,8 @@ present, a non-negative safe integer; `parseAssetEntry` (`src/ipc/assetBridge.ts
 anything else. The Assets panel's Newest first and Oldest first sorts read it, never a birth time, which many file
 systems do not keep; a file without one sorts after every file with one (`src/features/assets/assetOrder.ts`). The
 panel's view (Grid, List, List - Small) and sort are a person's way of looking, not part of the site: they are kept
-per project in the app's local storage (`stacki.assetsPanel.views`, the 50 most recently changed projects), never in
-a `.stacki/` file. The List view's pixel sizes come from `assets:dimensions` (Studio: an image load), read only for
+per project in the app's local storage (`webstudio.assetsPanel.views`, the 50 most recently changed projects), never in
+a `.webstudio/` file. The List view's pixel sizes come from `assets:dimensions` (Studio: an image load), read only for
 rows on screen, four at a time, and cached per path, size and `modifiedMs`.
 
 `project:metadata` and `project:writeMetadata` accept only registered metadata kinds.
@@ -1833,16 +1833,16 @@ Desktop confines them to the open project and writes through the document actors
 the supplied base. Studio exposes the same records through `/studio/api/metadata`, its
 serialized document rooms and durable draft storage. Neither endpoint permits arbitrary
 metadata paths. Settings writes reject stale bases rather than overwriting newer edits.
-Each metadata save creates `.stacki/` when needed, independently of the guide file. Saving slot
+Each metadata save creates `.webstudio/` when needed, independently of the guide file. Saving slot
 component defaults, publish settings, page order or component sources never requires opening or
 changing the guide first. Reads and invalid writes do not create project settings files.
-These files participate in Studio publishing and GitHub sync. The legacy local `.stacki/`
-Git exclusion is narrowed to `.stacki/preview/` and `.stacki/canvas/`; user-authored ignore rules are untouched.
+These files participate in Studio publishing and GitHub sync. The legacy local `.webstudio/`
+Git exclusion is narrowed to `.webstudio/preview/` and `.webstudio/canvas/`; user-authored ignore rules are untouched.
 
 Component defaults are opened from the last component context-menu action, “Set component
 defaults”, in Desktop and Studio. A role without `component:edit` (the built-in client role
 by default) has no such action and cannot save defaults.
-A bounded temporary page `.stacki/canvas/<uuid>.astro` copies the current source context and
+A bounded temporary page `.webstudio/canvas/<uuid>.astro` copies the current source context and
 replaces only the selected instance with its resolved default props, text, and children.
 Module imports are rebased for the temporary location. Surrounding navigator rows are dimmed
 and cannot be selected or receive drops; canvas focus uses the ordinary component focus overlay.
@@ -1924,10 +1924,10 @@ Docs sections are remembered per project in `src/lib/settingsSections.ts`)
   directories and 200,000 entries walked, depth 24, 2 MiB per file, 64 KiB of
   frontmatter, skill names 64 and descriptions 1,024 characters, 200 hidden paths of
   256 characters. Past a walk bound the listing says `truncated`.
-- **Skipped folders.** node_modules, .git, .stacki, dist, build, out, .astro, .output,
+- **Skipped folders.** node_modules, .git, .webstudio, dist, build, out, .astro, .output,
   .next, .nuxt, .svelte-kit, .vercel, .netlify, .wrangler, .turbo, .cache, coverage,
   .pnpm-store, .yarn — wherever they are.
-- **Hidden paths.** `.stacki/instructions.json` is a project metadata kind
+- **Hidden paths.** `.webstudio/instructions.json` is a project metadata kind
   (`instructions`): `{ "version": 1, "hidden": ["docs/archive", "**/CHANGELOG.md"] }`.
   Paths are anchored at the project root; a match hides everything below it; `*` stays
   within a name, `**/` spans folders, `?` is one character. `parseInstructionSettings`
@@ -1957,24 +1957,24 @@ Docs sections are remembered per project in `src/lib/settingsSections.ts`)
 - **Editing.** A definition opens in the Instructions editor over the canvas (`selectInstruction`), with its
   save, conflict and outside-change handling and line-by-line frontmatter; `parseInstructionFilePath` accepts a
   Codex definition, which opens as TOML source only (`src/ui/tomlSyntax.ts` colors it). The watcher hears
-  `.codex/agents/*.toml` and `.stacki/agents/*.json`.
-- **Paired agents.** "New agent" writes `.stacki/agents/<name>.json` (`version`, `name`, `description`,
+  `.codex/agents/*.toml` and `.webstudio/agents/*.json`.
+- **Paired agents.** "New agent" writes `.webstudio/agents/<name>.json` (`version`, `name`, `description`,
   `instructions`, `tools`, `models.claude`, `models.codex`) and generates both definitions from it; each begins
-  with a "Generated by Stacki from …" comment. A generated file's state is `in-sync`, `edited` or `missing`,
+  with a "Generated by Webstudio from …" comment. A generated file's state is `in-sync`, `edited` or `missing`,
   decided by comparing it with what the fields generate now (CRLF ignored). `agents:save` with `mode: 'update'`
   overwrites an edited file only when its provider is in `overwrite`, which the renderer sends after the confirm
   dialog. Names are lowercase letters, digits and single hyphens, unique ignoring case across every agent of
   either CLI. Tools are Claude's only (Codex has no per-agent tool list); each CLI has its own model field.
 - **Delete** moves files to the Trash (`shell.trashItem`), a pair with its source.
-- **Command line.** `stacki agents list|show|create|sync|delete` (docs/stacki-cli.md, "Agents") runs the same rules:
+- **Command line.** `webstudio agents list|show|create|sync|delete` (docs/webstudio-cli.md, "Agents") runs the same rules:
   `agentSaveDecision` in `shared/properties/projectAgents.ts` decides a save for both `saveAgent` and the CLI, and
   `planAgentSave`, `applyAgentChanges` and `agentDeleteFiles` in `agentFiles.ts` read and write for both, so the two
   write byte-identical files. The CLI's writes are journalled effects (`agent-files`) instead of the Trash, a sync
   refuses an `edited` file (with its `pairedFileDrift`) unless `--force`, and a write needs `instructions:edit` as the
-  panel does. `.stacki/agents/` is a CLI domain folder (`STACKI_DOMAIN_FOLDERS`): `config` never writes it.
+  panel does. `.webstudio/agents/` is a CLI domain folder (`WEBSTUDIO_DOMAIN_FOLDERS`): `config` never writes it.
 - **AI panel choice** (`shared/properties/ai/agentChoices.ts`, `src/features/ai/agentChoiceStore.ts`). Surfaces:
   `chat` (new chats), `auditFix` ("Fix with AI", `AgentTask.surface`), `appBuild` ("Build an app"). Kept per
-  project in browser storage (`stacki.ai.agentChoices`, at most 50 projects, parsed totally). A usable Claude
+  project in browser storage (`webstudio.ai.agentChoices`, at most 50 projects, parsed totally). A usable Claude
   choice rides on `ai:chatCreate` as the setting `{ option: 'agent', value: <name> }`, the session option
   claude-agent-acp 0.105.0 offers for the project's agents, applied like every chat setting once the session
   exists. Codex agents are listed but disabled with the reason: neither Codex nor its adapter documents a way to
@@ -2039,7 +2039,7 @@ excessive output stops the process tree and prevents login. Installer output is 
 failures expose only sanitized messages. Login retains its separate five-minute timeout. Existing
 project/workspace dependencies skip setup.
 
-`.stacki/component-sources.json` registers bounded, read-only installed component roots for both
+`.webstudio/component-sources.json` registers bounded, read-only installed component roots for both
 hosts. `shared/properties/componentSources.ts` parses package names, relative directories and
 import prefixes. Scan entries carry a discriminated `origin`: local or package with an explicit
 import specifier. Package identity remains its project-relative `node_modules` path, distinct from
@@ -2057,16 +2057,16 @@ Review submission does not advance the draft baseline, clean assets, run hooks o
 review credentials use the authenticated `/studio/internal/review-connection` endpoint and add
 Pull requests write permission to the existing repository-scoped Contents write permission.
 
-`.stacki/publish.json` is shared metadata parsed by `shared/properties/publishConfig.ts`.
+`.webstudio/publish.json` is shared metadata parsed by `shared/properties/publishConfig.ts`.
 It stores provider/project identifiers, a Desktop GitHub username, and bounded npm script names;
 credentials stay in each host's authentication store or environment. Metadata reads and writes use
 the existing witnessed, conflict-checked project metadata transport.
 
 ### Custom hosting
 
-A host Stacki has no integration for is `customHosting` beside `hosting`, which stays
+A host Webstudio has no integration for is `customHosting` beside `hosting`, which stays
 `{ "provider": "none" }`: `{ deploy: "github" | "script" | "link", script?, hostName?, siteUrl? }`.
-The shape is deliberate. Stacki 1.4.21 throws on an unknown provider but ignores an unknown key, so
+The shape is deliberate. Webstudio 1.4.21 throws on an unknown provider but ignores an unknown key, so
 it reads such a project as GitHub only (and its own Save drops the block). A file naming both a
 provider and `customHosting` is refused, as is any unknown key inside it. `github` only ever pushes;
 `script` builds the publish snapshot and runs that package.json script; `link` pushes, then sends
@@ -2085,7 +2085,7 @@ links: the option is unavailable there and Studio refuses such a publish before 
 
 ### Destinations besides production
 
-`.stacki/publish-destinations.json` (`shared/properties/publishDestinations.ts`) holds the destinations
+`.webstudio/publish-destinations.json` (`shared/properties/publishDestinations.ts`) holds the destinations
 besides production, such as staging and review sites: `{ version: 1, destinations: [...] }`, at most ten
 (`DESTINATION_LIMITS.destinationsMax`) and 64 KiB, in menu order. It is a separate file because 1.4.21
 rewrites `publish.json` from the keys it knows, sometimes without a Save. The parser is strict at every
@@ -2093,7 +2093,7 @@ level, so a deploy link cannot be saved in this tracked file.
 
 Each destination is `{ id, label, target, buildScript, beforePublish, afterPublish, siteUrl? }`.
 
-- `id` never changes: receipts (`stacki-deployment-<id>.json`), deploy links, status and publish requests
+- `id` never changes: receipts (`webstudio-deployment-<id>.json`), deploy links, status and publish requests
   are keyed by it, so renaming loses nothing. It is lowercase (`^[a-z][a-z0-9-]{0,39}$`), unique, and
   never `production`, `all`, `github`, `hosting` or `default`. The app makes new ones at random, so a
   removed destination's records are never inherited.
@@ -2120,14 +2120,14 @@ Scripts see these variables:
 
 | | Production | Any destination |
 |---|---|---|
-| `STACKI_PUBLISH_ENV` | `production` | `staging` |
-| `STACKI_PUBLISH_TARGET` | `all`, `github` or `hosting` (hooks and deploy script) | `staging` |
-| `STACKI_PUBLISH_DESTINATION` | never set, even if this computer has it | the destination's id |
+| `WEBSTUDIO_PUBLISH_ENV` | `production` | `staging` |
+| `WEBSTUDIO_PUBLISH_TARGET` | `all`, `github` or `hosting` (hooks and deploy script) | `staging` |
+| `WEBSTUDIO_PUBLISH_DESTINATION` | never set, even if this computer has it | the destination's id |
 
 `staging` means "not production" for every destination; the id says which. A `cloudflare-environment`
 destination also sets `CLOUDFLARE_ENV`. A Vercel destination passes the first and last as `--build-env`.
 
-**Publishing to a destination never changes production or another destination**, wherever Stacki can
+**Publishing to a destination never changes production or another destination**, wherever Webstudio can
 tell. It never commits to or pushes the person's branch. Only `github-branch` and `link` touch GitHub,
 pushing the captured files to that branch, never forced, never with tags, and never to the checked-out
 branch, the repository's default branch, a conventional production name, or the production branch of any
@@ -2159,7 +2159,7 @@ production host, stops the publish, and the other destinations are compared as t
 - A `host` project is deployed as that project's live site, so the host is asked about it first
   (`publishDestinationHost.ts`; the reply must name the saved id). It is refused when it serves a
   protected hostname (a `vercel.json` `alias` counts), when the host builds it from this repository
-  while Stacki does not deploy production itself, or when no publish settings are saved and the folder
+  while Webstudio does not deploy production itself, or when no publish settings are saved and the folder
   is linked to it (Publish would treat it as production). A Pages project deploys the production branch
   Cloudflare reports.
 - Custom: a script cannot be production's or be named like a production deploy. A destination's deploy
@@ -2172,7 +2172,7 @@ production host, stops the publish, and the other destinations are compared as t
 A domain list or repository link that is missing where it must be present, or has another shape, is
 `unread`: it refuses the publish (`publish.destination.error.hostUnconfirmed`) whenever there is a
 hostname or repository to compare, and is never read as "no clash". A hostname comparison applies when
-production or another destination has a known hostname; a repository comparison applies when Stacki does
+production or another destination has a known hostname; a repository comparison applies when Webstudio does
 not deploy production itself. Field names come from these public references, read without signing in:
 
 | Reply | Fields read | Absent or other shape | Reference |
@@ -2197,8 +2197,8 @@ connected"; a host renaming either whole block could not be told apart from that
 
 **What cannot be checked:** what a script or hook does; what a deploy link starts; which branches a host
 builds when its settings are only in its dashboard (other than Pages production branches); routes or
-domains configured only in a host's dashboard that Stacki is not told about (Cloudflare zone routes); and
-a production Stacki has no address or identifier for.
+domains configured only in a host's dashboard that Webstudio is not told about (Cloudflare zone routes); and
+a production Webstudio has no address or identifier for.
 
 A project with the pull request review workflow cannot publish to a destination. Roles: Desktop offers no
 publish control without the `publish` access, destinations included. Studio does not publish to
@@ -2232,7 +2232,7 @@ None of the three writes to the project, so all pass the Design mode fence.
 A stopped run ends `stopped`, saying what was confirmed (`github`, `hosting`), a `commit: 'local'` that
 was not pushed, and `interrupted` (`github`, `hosting`, `review`, `scripts`, `afterScripts`) for a step
 whose effect outside this computer cannot be told. `ownCode: 'started'` means the project's build,
-scripts or Git hooks had started: "nothing was sent" is then said of Stacki only. `skipped:
+scripts or Git hooks had started: "nothing was sent" is then said of Webstudio only. `skipped:
 'afterScripts'` means something was published and those scripts did not run. If everything had
 completed, the run is `done` or `review-open` instead. Once the outcome is decided and only cleanup is
 left, the running state carries `stop: 'unavailable'`. A failure is decided where it happens, so a stop
@@ -2510,7 +2510,7 @@ case-folded names and dynamic parameter aliases). Dynamic parameters keep their 
 rename cannot silently invalidate `getStaticPaths`.
 
 The planner inventories authored UTF-8 files, updates literal internal links and configured-site
-absolute URLs, rebases relative/aliased imports, and remaps `.stacki/pages.json` order keys.
+absolute URLs, rebases relative/aliased imports, and remaps `.webstudio/pages.json` order keys.
 It preserves URL query strings and fragments. External sites, generated output, dependencies,
 lockfiles and binary assets are excluded. Runtime-computed URLs are not evaluated. The scan is
 bounded to 10,000 entries, 32 directory levels, 5 MB per text file and 100 MB total text;
@@ -2543,7 +2543,7 @@ rename rules plus `index` reserved beside the homepage) and the wire parsers of 
 - `page:applySettings` plans again from disk and writes the step all or nothing (`electron/project/pageRelocationWrite.ts`),
   answering one undo token; `page:revertSettings` undoes and redoes it. A step is texts edited in place plus files that
   move, appear or go. Every byte is witnessed first; texts are written through the document actors, then each arriving
-  file's final bytes are staged in `.stacki/io`, every leaving file is moved there, and every staged file is moved to
+  file's final bytes are staged in `.webstudio/io`, every leaving file is moved there, and every staged file is moved to
   its destination, so the dev server never sees a page whose imports do not match its folder, a swap never collides and
   a case-only rename works on a case-insensitive disk. A failure puts back every byte; undo is the inverse step.
 - Making a page the homepage swaps two files, each keeping its extension (`about.md` becomes `index.md`, `index.astro`
@@ -2553,7 +2553,7 @@ rename rules plus `index` reserved beside the homepage) and the wire parsers of 
   respected. A bare `'/'` string is the homepage only after a link key (`href:`, `url:`, `"to":` …): elsewhere it is a
   path separator, and lines comparing it with `Astro.url` are listed for review. astro.config files are never rewritten
   (a redirect's source is a route of another kind): their redirect lines are listed, as are feed and sitemap files.
-  Relative imports in both files follow the move (the page rename's import rewriter). `.stacki/pages.json` keeps its
+  Relative imports in both files follow the move (the page rename's import rewriter). `.webstudio/pages.json` keeps its
   rows: the new homepage takes the old homepage's place. Refused, nothing written: a dynamic page (a `[param]` file or
   one that declares `getStaticPaths`), a root 404 or 500 page, a page in an i18n locale folder, a project with two
   homepage files or none, a route another file also answers, and any changed text that would not parse.
@@ -2589,7 +2589,7 @@ rename rules plus `index` reserved beside the homepage) and the wire parsers of 
   installer (`electron/project/seo/seoInstall.ts`, which accepts only `@astrojs/sitemap` and the four adapters), then
   writes the config's import and `adapter:` and the page's line as one undo token. A failed install writes nothing
   and puts the lockfiles back. Undo restores the files; the package stays installed. The adapter is chosen from
-  `.stacki/publish.json`'s host (Netlify, Vercel, Cloudflare); with none, the dialog offers a Dropdown starting at
+  `.webstudio/publish.json`'s host (Netlify, Vercel, Cloudflare); with none, the dialog offers a Dropdown starting at
   Node.js (standalone). Studio reads the same scan fields and writes the page's mode as an edit to the open page's
   shared document (one editor undo step); it installs no packages, so its adapter dialog says that is done in Desktop.
 - **Site hosting and add-ons** (`shared/properties/siteHosting.ts`, `shared/properties/siteIntegrations.ts`): Settings >
@@ -2621,7 +2621,7 @@ refuse any file with a syntax error, and write through the document actor witnes
 ### CMS connections
 
 A project's hosted CMS connections (`shared/properties/cmsConnections.ts`) name which CMS its
-content comes from and hold the key Stacki writes drafts with. Kinds: Sanity (project, dataset),
+content comes from and hold the key Webstudio writes drafts with. Kinds: Sanity (project, dataset),
 Payload (https address, auth collection) and custom (a draft endpoint and the header its key goes
 in). Addresses are https, or http on localhost only, with no login or fragment. A key is one line
 of printable ASCII, at most 4,096 characters; it crosses the boundary once, in
@@ -2648,7 +2648,7 @@ editable only while it is plain paragraphs. docs/cms-testing.md lists what was p
 server.
 
 Desktop keeps connections in `userData/cms-connections.json`, keyed by the project's real path,
-never in `.stacki/` (which is committed). Keys are encrypted with Electron `safeStorage`; where it
+never in `.webstudio/` (which is committed). Keys are encrypted with Electron `safeStorage`; where it
 is unavailable nothing is saved, and a key that cannot be decrypted reads as absent. The file is
 owner-only and a damaged one reads as empty.
 
@@ -2680,17 +2680,17 @@ declares a document without `defineType` (v2), is listed in `unread`. The CMS pa
 row and its list (`detectedSource`, Desktop only); a saved Sanity connection always wins and the row hides.
 Content still needs a connection: the list's first row opens the host's Sanity sign-in.
 
-While Stacki previews a project with a Sanity connection, its dev server gets
-`STACKI_SANITY_PREVIEW=1`, `STACKI_SANITY_PROJECT_ID`, `STACKI_SANITY_DATASET` and
-`STACKI_SANITY_TOKEN` (the connection's key). Nothing else receives them, and a site opts in by
+While Webstudio previews a project with a Sanity connection, its dev server gets
+`WEBSTUDIO_SANITY_PREVIEW=1`, `WEBSTUDIO_SANITY_PROJECT_ID`, `WEBSTUDIO_SANITY_DATASET` and
+`WEBSTUDIO_SANITY_TOKEN` (the connection's key). Nothing else receives them, and a site opts in by
 reading them; production builds never see them.
 
 ### CMS sources: a spreadsheet file (CSV/TSV)
 
-A `.csv` or `.tsv` file in the project becomes a content collection read by the loader file Stacki
-writes, `src/loaders/table-file.ts` (marker line `// stacki:source csv-file v1`; text in
+A `.csv` or `.tsv` file in the project becomes a content collection read by the loader file Webstudio
+writes, `src/loaders/table-file.ts` (marker line `// webstudio:source csv-file v1`; text in
 `shared/properties/dataSources/csv/csvLoaderSource.ts`), through `tableFile(file, { delimiter, idColumn,
-header? })`. Its `source` descriptor (`{ stacki: 1, kind: 'csv-file', delimiter, idColumn, header }`) and
+header? })`. Its `source` descriptor (`{ webstudio: 1, kind: 'csv-file', delimiter, idColumn, header }`) and
 the marker together make the collection a `csv-file` source (`cmsSources/loaderRecognition.ts`). Every
 shape below is in `shared/properties/cmsSources/csvSourceContract.ts`, with its parser and bounds
 (`CSV_SOURCE_LIMITS`), and travels inside the existing `content:remoteRead` / `content:remoteEdit`
@@ -2717,9 +2717,9 @@ never deleted. Adding and removing a source needs `settings:cms` and `panel:cms`
 ### CMS sources: a Google Sheet or CSV link
 
 A shared or published Google Sheet, or any public `https://` CSV link, becomes a read-only content collection read by
-the loader file Stacki writes, `src/loaders/sheet-link.ts` (marker `// stacki:source sheet-link v1`; text in
+the loader file Webstudio writes, `src/loaders/sheet-link.ts` (marker `// webstudio:source sheet-link v1`; text in
 `shared/properties/cmsSources/sheet/sheetLoaderSource.ts`; it imports the CSV codec from `src/loaders/table-file.ts`),
-through `sheetLoader({ url, idColumn, delimiter?, header?, snapshot? })`. Its `source` descriptor (`{ stacki: 1, kind:
+through `sheetLoader({ url, idColumn, delimiter?, header?, snapshot? })`. Its `source` descriptor (`{ webstudio: 1, kind:
 'sheet-link', url, idColumn, delimiter, header, snapshot? }`) and the marker make the collection a `sheet-link` source.
 A pasted link is parsed once by `parseSheetLink` (`sheet/sheetLink.ts`); the descriptor takes only a link it accepts.
 Every shape below is in `shared/properties/cmsSources/sheet/sheetSourceContract.ts` with its parser and bounds
@@ -2737,19 +2737,19 @@ Only the host fetches, and only Desktop's main process (Studio answers `refresh:
 refreshes in words): every request through safeFetch, public https only, redirects at most 3 and only to the hosts the
 link allows, 8 MB, 15 s, at most one refresh per source per 30 s. The panel never sends rows or file texts: what a
 preview fetched is kept by the host for 10 minutes for the review and the add. A refresh writes the cache
-(`.stacki/preview/sources/<name>.csv` and `.json`), the saved copy when the source keeps one, and asks the running dev
-server to refresh only `stacki-sheet` (`POST /__avb/refresh` `{ "loaders": ["stacki-sheet"] }`). The table lists the
+(`.webstudio/preview/sources/<name>.csv` and `.json`), the saved copy when the source keeps one, and asks the running dev
+server to refresh only `webstudio-sheet` (`POST /__avb/refresh` `{ "loaders": ["webstudio-sheet"] }`). The table lists the
 cache, else the saved copy, read-only. The saved copy is never deleted. Adding, re-linking and removing need
 `settings:cms` and `panel:cms`; Refresh needs `panel:cms`. "Open in Google Sheets" opens only an `https` link the sheet
 link parser accepts (`src/ipc/sheetSource.ts`). Details: `docs/cms-sources-sheet.md`.
 
 ### CMS sources: an API that returns JSON (REST, read-only)
 
-A web address that returns JSON becomes a content collection read by the loader Stacki writes,
-`src/loaders/rest-json.ts` (marker `// stacki:source rest-api v1`; text in
+A web address that returns JSON becomes a content collection read by the loader Webstudio writes,
+`src/loaders/rest-json.ts` (marker `// webstudio:source rest-api v1`; text in
 `shared/properties/cmsSources/rest/restLoaderSource.ts`), through `restLoader({ url, itemsPath, idField,
-headers?, params?, snapshot?, fields })`. Its `source` descriptor (`{ stacki: 1, kind: 'rest-api', url, itemsPath,
-idField, headers, params, snapshot? }`), the loader name `stacki-rest` and the marker make it a `rest-api` source.
+headers?, params?, snapshot?, fields })`. Its `source` descriptor (`{ webstudio: 1, kind: 'rest-api', url, itemsPath,
+idField, headers, params, snapshot? }`), the loader name `webstudio-rest` and the marker make it a `rest-api` source.
 A key is named by its `.env` variable only (`headers[].env`, `params[].env`; never `PUBLIC_`), and the loader reads
 it inside `load()` as `import.meta.env[name]`. Model and limits: `docs/cms-sources-rest.md`.
 
@@ -2777,17 +2777,17 @@ Everything that fetches or touches a key's value uses its own channel, `cmsRest:
 | `ignoreEnv` | the `.env` ignore state after adding it to `.gitignore` (the Secrets tab's flow) |
 
 No answer has a field that could hold a key. Fetches go through safeFetch (`docs/safe-fetch.md`, `reach:
-'public'`), same-host redirects only. The table lists a REST collection's rows from Stacki's cache
-(`.stacki/preview/sources/<collection>.json`), else the snapshot, read-only; its listing's `source` carries
+'public'`), same-host redirects only. The table lists a REST collection's rows from Webstudio's cache
+(`.webstudio/preview/sources/<collection>.json`), else the snapshot, read-only; its listing's `source` carries
 `web` (see "CMS sources: what every web kind shares" below). The Add source row, Edit connection and Remove source are offered only to a role with
 `settings:cms` (`cmsSources/sourcePermissions.ts`).
 
 ### CMS sources: a blog or news feed (RSS or Atom)
 
-An RSS 0.9x/1.0/2.0 or Atom 1.0 feed becomes a read-only content collection read by the loader file Stacki
-writes, `src/loaders/stacki-feed.ts` (marker line `// stacki:source rss-feed v1`), through
+An RSS 0.9x/1.0/2.0 or Atom 1.0 feed becomes a read-only content collection read by the loader file Webstudio
+writes, `src/loaders/webstudio-feed.ts` (marker line `// webstudio:source rss-feed v1`), through
 `feedLoader({ url, itemsMax, idFrom, snapshot? })` with a fixed schema written into the config. Its
-`source` descriptor (`{ stacki: 1, kind: 'rss-feed', url, itemsMax, idFrom, snapshot }`, parsed by
+`source` descriptor (`{ webstudio: 1, kind: 'rss-feed', url, itemsMax, idFrom, snapshot }`, parsed by
 `cmsSources/sourceConfig.ts`) and the marker make the collection an `rss-feed` source. The loader text is
 generated from the feed reader's own files (`shared/properties/dataSources/feed/feed{Limits,Xml,Text,Read}.ts`,
 `scripts/build/feedLoader.mts` → `shared/properties/generated/feedLoaderSource.ts`). Shapes and parsers are
@@ -2806,8 +2806,8 @@ Every fetch goes through `safeFetch` (`expect: 'feed'`, https and public address
 page is read once more as HTML (512 KB prefix) only for `<link rel="alternate">` feeds. Only Desktop's main
 process passes a network (`ContentPreview.feedNetwork`); Studio's server refuses previews, adds, relinks and
 Refresh in words and lists the saved posts. A feed source's listing reads its rows from the committed
-snapshot (`src/data/<collection>.snapshot.json`) or Stacki's preview cache
-(`.stacki/preview/sources/<collection>.json`), parsed back with bounds, read-only; its `CollectionSource`
+snapshot (`src/data/<collection>.snapshot.json`) or Webstudio's preview cache
+(`.webstudio/preview/sources/<collection>.json`), parsed back with bounds, read-only; its `CollectionSource`
 carries `web` (below). A read-only source's document opens with every field `readOnly: 'always'`.
 Permissions are the CSV source's. Details: `docs/cms-sources-feed.md`.
 
@@ -2820,7 +2820,7 @@ A Google Sheet or CSV link, a REST API and a feed refresh, show their state and 
   `{ url: string (https), fetchedAtMs: number | undefined, stale: boolean }` for every web kind and absent for the
   others. The host reads it from each kind's own cache (`electron/content/sources/webRefresh.ts`
   `webSourceInfoOf`): the sheet's state file, the REST cache's `failedAtMs`, the feed's rows file plus a failure
-  note (`.stacki/preview/sources/<collection>.refresh-failed.json`, removed after a Refresh that works).
+  note (`.webstudio/preview/sources/<collection>.refresh-failed.json`, removed after a Refresh that works).
 - Limit: one Refresh per source per 30 s (`WEB_REFRESH_LIMITS.refreshIntervalMsMin`, `claimRefreshTurn`), refused
   with `cmsSources.refresh.tooSoon` whatever the kind; an add or an edit that fetches counts as the latest turn.
 - Panel: one Refresh path (`src/features/cms/sources/sourceRefresh.ts`), one header
@@ -2839,11 +2839,11 @@ live collection) is detected from the project, not connected: there is no key an
   the Astro config, and `emdashLoader()` / `_emdash` in `src/live.config.*`. What is missing, a static `output`, a local
   database or uploads folder that `.gitignore` does not list, and an unreadable schema are reported as `EmDashProblem`
   values the settings card words in each language.
-- Content types and fields are defined only in EmDash (its `_emdash_collections` and `_emdash_fields` tables) and Stacki
+- Content types and fields are defined only in EmDash (its `_emdash_collections` and `_emdash_fields` tables) and Webstudio
   reads them from there, most exact first: the local SQLite database (opened with `readOnly: true` through Node's
   `node:sqlite`; every statement is a fixed `SELECT`), then `.emdash/schema.json` (written by `emdash types`), then a seed
   file (`.emdash/seed.json`, `seed/seed.json`, or `emdash.seed` in `package.json`). Each passes `parseEmDashSchema`; a
-  slug EmDash refuses is dropped, a field type Stacki does not know is `unsupported` and never bound.
+  slug EmDash refuses is dropped, a field type Webstudio does not know is `unsupported` and never bound.
 - A field's `binding` says how it fills an element: text, rich text (`PortableText` from `emdash/ui`), image (`Image`),
   link, number, boolean, date, list, reference, or data (JSON, repeaters and blocks, written by hand).
 - `emdash:project` returns the detection result (read only, never a secret). Studio shows no EmDash card yet.
@@ -2853,7 +2853,7 @@ live collection) is detected from the project, not connected: there is no key an
   `getEmDashEntry(collection, decodeSlug(Astro.params.slug))` with the type's own heading, first image and first rich text,
   never `getStaticPaths` or `prerender`, so a change in EmDash shows on the next request.
 - A local database and uploads folder are the designer's copy. A customer's real content reaches them through EmDash's own
-  CLI (`emdash login`, `emdash site export`, `emdash site import`), which Stacki only shows the commands for; Stacki holds
+  CLI (`emdash login`, `emdash site export`, `emdash site import`), which Webstudio only shows the commands for; Webstudio holds
   no EmDash credential. Pointing a deploy at the customer's own database and storage stays in the project's config.
 - Adding EmDash to an open Astro project (`shared/properties/emdashInstall.ts`, `electron/handlers/emdashInstall.ts`,
   `electron/parse/emdashConfig.ts`) follows EmDash's own "Add EmDash to an existing Astro project" guide. `emdash:installPlan`
@@ -2879,7 +2879,7 @@ live collection) is detected from the project, not connected: there is no key an
 - Pages panel: routes injected by an integration that are not pages never reach `project:injectedRoutes`: anything under
   `/_emdash`, any route whose entrypoint lives in the `emdash` package, and any endpoint (Astro's route `type`, or a code
   entrypoint when the type is absent). Another integration's HTML routes stay, in a collapsed, quiet group.
-- Not built: Stacki does not edit EmDash content or types, the loop builder has no EmDash source (a list is written as
+- Not built: Webstudio does not edit EmDash content or types, the loop builder has no EmDash source (a list is written as
   code), a Cloudflare D1 project is read only from `.wrangler/state` (unverified against a real D1 project), and
   Studio cannot read an EmDash project.
 
@@ -2997,8 +2997,8 @@ image. A placeholder (`data-avb-paste`) stands meanwhile and is never written.
 
 The AI chat panel (`src/features/ai/`, rail button at the foot of the left rail, docked or popped out
 in a `DockableWindow`) drives the person's own Claude and Codex through the Agent Client Protocol
-(ACP v1, JSON-RPC 2.0 over stdio). Stacki never shows a login form and never reads a token: an
-agent that needs signing in is signed in by the person in Stacki's terminal (`claude` then `/login`,
+(ACP v1, JSON-RPC 2.0 over stdio). Webstudio never shows a login form and never reads a token: an
+agent that needs signing in is signed in by the person in Webstudio's terminal (`claude` then `/login`,
 or `codex login`), opened by the panel's "Open terminal to sign in".
 
 **Contracts.** `shared/properties/ai/` holds the agent ids (`agentIds.ts`), the bounds (`aiLimits.ts`,
@@ -3013,7 +3013,7 @@ the renderer's reply and push parsers.
 The panel overhaul adds `agentPresentation.ts` (the composer's static tables: mode order and the one
 "Recommended" mode, which modes ask for confirmation, effort names and copy, which options are
 switches, which agents can compact; the protocol carries none of this, see "Protocol capabilities
-Stacki declares") and `mentions.ts` (`MentionChip`, `ComposerSegments`, `PromptPart`,
+Webstudio declares") and `mentions.ts` (`MentionChip`, `ComposerSegments`, `PromptPart`,
 `MentionCandidate` and their parsers: a draft read back from browser storage is a `Result` that reads
 as empty on failure, a prompt's parts are refused by the channel's parser; chip paths are
 project-relative with no `..`, absolute, backslash or empty segments). New bounds live in `AI_LIMITS`:
@@ -3050,26 +3050,26 @@ subagent as one call titled "Start subagent …" and forwards none of its work, 
 row but an empty transcript. No row has a Stop of its own: claude-agent-acp stops one subagent only for a
 client that declares `clientCapabilities.subagents` (each subagent then streams as its own child
 session, cancelled with `session/cancel`) and one background command only for JetBrains AIR clients
-(`_session/async_task/stop`); Stacki declares neither, so the panel's one Stop is "Stop agent", the turn's.
+(`_session/async_task/stop`); Webstudio declares neither, so the panel's one Stop is "Stop agent", the turn's.
 
 **Channels.** `ai:agents`, `ai:installAgent`, `ai:trust`, `ai:chats`, `ai:chatCreate`,
 `ai:chatUpdate` (rename, pin), `ai:chatDelete`, `ai:chatRead`, `ai:prompt`, `ai:cancel`,
 `ai:permission`, `ai:elicitation` (submit or cancel a Codex question), `ai:setOption` (an agent's session setting: model, mode, effort), `ai:remember` (the composer settings last used: one choice, or a reset for one agent; answers the whole set), `ai:review` (keep,
 undo or resolve one file's change), and, for chat management and the composer: `ai:steer`,
 `ai:compact`, `ai:chatFork`, `ai:chatMove`, `ai:sections`, `ai:diff`, `ai:mentions`, and, to continue a
-session started outside Stacki (a terminal, an editor, the Claude app): `ai:externalSessions`
+session started outside Webstudio (a terminal, an editor, the Claude app): `ai:externalSessions`
 (`{ projectPath, agent, cursor? }`, one page of the agent's `session/list` for the project, at most
 `sessionListPageMax` rows, without the sessions a chat already holds) and `ai:chatImport`
 (`{ projectPath, agent, sessionId, title? }`, a new chat that opens that session; a session a chat holds is
 `invalid`, and a failed import removes the chat it made). Both answer `unsupported` for an agent that does not
 advertise `sessionCapabilities.list` and `loadSession`; only Claude's adapter does today. A chat's session
-can go on outside Stacki after either: `ai:chatCatchUp` (`{ projectPath, chat }`, answered `{ ok: true }`
+can go on outside Webstudio after either: `ai:chatCatchUp` (`{ projectPath, chat }`, answered `{ ok: true }`
 once the catch-up is over) brings the chat up to date, and the renderer sends it when a chat is opened and
 when the window comes back to the front; a catch-up still running after a short wait shows a syncing line. Main compares the session's `updatedAt` in `session/list` with the chat record's
-`sessionSeen` (the time it listed after Stacki's own last write to the session), and when the session is
+`sessionSeen` (the time it listed after Webstudio's own last write to the session), and when the session is
 newer closes the copy its process holds (`session/close`), loads it again (`session/load`) and keeps only
 the replayed turns the transcript lacks that come after one it holds, or after a compaction no held turn
-follows (a session compacted outside Stacki replays from its compaction on; those turns wait for the end of
+follows (a session compacted outside Webstudio replays from its compaction on; those turns wait for the end of
 the replay). A held turn is recognised by the agent's message ids, or by its whole answer for an agent that
 renames messages on replay (Codex); a replay that matches nothing adds nothing (`replaySieve.ts`). The kept turns arrive as `ai:events`. A prompt and a compaction do the same before they are sent. No step sends anything
 to the model. `ai:chats`,
@@ -3103,7 +3103,7 @@ shell startup files (`lib/loginShellSettings.ts`, "Sign-in settings from the she
 `userData/agents/<agent>-<version>/`: staged, `npm ci --omit=optional --ignore-scripts` against the
 shipped lockfile (its SHA-256 pinned), the entry's SHA-256 checked, then renamed into place; the
 digest is checked again at every start. `agentHost.ts` runs one adapter per agent per project as
-Electron-as-Node, with the person's shell environment minus Stacki's and any host agent session's
+Electron-as-Node, with the person's shell environment minus Webstudio's and any host agent session's
 variables; it starts on the first prompt (or earlier, see "Starting early" below), stops after `idleMsMax`
 (30 minutes; `idleMsCrowded`, 5 minutes, while more than `processesComfortableMax` adapters are alive or free
 memory is under `memoryFreeRatioMin`; at `processesMax` the idle process used longest ago is evicted first),
@@ -3165,8 +3165,8 @@ a "Turn on" button. A snapshot that throws, or outlasts `AI_LIMITS.snapshotMsMax
 runs without it and (when edits were announced and nothing was kept) records `reason: 'unavailable'`. Chats
 recorded while on keep their stored changes. Per turn, the main-process log gets one debug line with the mode
 and `snapshotBeforeMs` / `snapshotAfterMs` (durations only, no prompt text, no paths). The start-of-turn
-snapshot is not run beside the model call: the agent's own tools edit files without asking Stacki (auto-accept
-modes), so only finishing the snapshot first guarantees it sees the tree as the turn found it. Stacki Studio
+snapshot is not run beside the model call: the agent's own tools edit files without asking Webstudio (auto-accept
+modes), so only finishing the snapshot first guarantees it sees the tree as the turn found it. Webstudio Studio
 has no ledger and no such setting.
 Auto-compact: `ai:autoCompactGet` and `ai:autoCompactSet` read and save the person's "Auto-compact at" percentage (an integer 30 to 95,
 or none for the agent's default; `shared/properties/ai/autoCompact.ts`), stored in the main process's settings file as `aiAutoCompactPercent`.
@@ -3265,7 +3265,7 @@ rewritten: new event fields (`at`, `until`, `toolName`, `command`, `background`,
 optional and the `compaction` kind is new, so chats stored before read as before, without durations.
 
 **Composer, mentions and chips.** `@` lists project text files (tracked and untracked via git, else a
-bounded walk; never `node_modules`, `.git`, `dist`, `.astro` or `.stacki/preview`) and skills from
+bounded walk; never `node_modules`, `.git`, `dist`, `.astro` or `.webstudio/preview`) and skills from
 `<project>/.claude/skills/*`, `<project>/.agents/skills/*`, `~/.claude/skills/*` and
 `~/.codex/skills/*` (the last is Codex's convention, read only if present, not checked against an
 installed Codex). `AGENTS.md` and `CLAUDE.md` first, then Markdown, then other files, each by match
@@ -3333,7 +3333,7 @@ back into its draft and into the plain text Copy gives (the button and a selecti
 out where it stood, code under a line with its path and lines. Every chip shows its value in a card on hover or
 keyboard focus (`useChipCard.tsx`).
 
-**Protocol capabilities Stacki declares.** The host declares only open ACP capabilities
+**Protocol capabilities Webstudio declares.** The host declares only open ACP capabilities
 (`session.compaction`, `session.notices`, `_meta.terminal_output_delta`; not `jetbrains`, not
 `session.configOptions.boolean`). Codex also receives `elicitation.form`. The chat renders its text and
 single-choice fields for the active turn and returns the answers by field ID. Closing a form, stopping
@@ -3363,12 +3363,12 @@ asking mode. `ai:agents` returns each agent's settings as it last reported them 
 background, and again when its CLI changes (another file or version): a throwaway or pre-warmed
 `session/new`, its config options read, and the result pushed on `ai:agentStatus` when it differs.
 The saved list is shown meanwhile. So the menus list exactly what the person's installed Claude Code
-or Codex offers, with its own names; Stacki holds no list of model versions. Before any report there
+or Codex offers, with its own names; Webstudio holds no list of model versions. Before any report there
 is a fallback (`FALLBACK_OPTIONS` in agentRegistry.ts) that for Claude names only the CLI's aliases
 (`opus`, `fable`, `sonnet`, `haiku`), without versions.
 
 **Which Claude Code, and an old one.** The model list is the CLI's, so an old copy lists old models
-(2.1.261 stops at Opus 5, Sonnet 5 and Haiku 4.5). Stacki's search path is not in the terminal's
+(2.1.261 stops at Opus 5, Sonnet 5 and Haiku 4.5). Webstudio's search path is not in the terminal's
 order, so when the first Claude Code on it has a known version and a later one is newer, the newest is
 used (`findCli`; versions are read from the install without running it, `cliVersion.ts`). A running
 adapter is replaced when idle if the CLI is now another file. When the version in use is older than
@@ -3386,12 +3386,12 @@ links), never a folder inside it or elsewhere.
 own CLI, so no one needs a terminal. Install: Claude's native installer
 (`curl -fsSL https://claude.ai/install.sh | bash`, PowerShell `install.ps1` on Windows) and Codex's
 npm package (`npm install --global --prefix ~/.local @openai/codex`); neither needs sudo, and a step
-that would ask for a password fails with "Copy details" rather than asking in Stacki. Status:
+that would ask for a password fails with "Copy details" rather than asking in Webstudio. Status:
 `claude auth status`, `codex login status`. Sign in: `claude auth login --claudeai`, `codex login`,
 in a hidden pseudo-terminal: the first https page the CLI prints on the provider's own hosts is opened
 in the browser, a paste-back prompt shows a code field whose line is typed into the CLI, and the
 sign-in ends ready, failed (with the CLI's output), cancelled or timed out. Sign out: `claude auth
-logout`, `codex logout`. The CLI stores the credentials; Stacki reads only what the status command
+logout`, `codex logout`. The CLI stores the credentials; Webstudio reads only what the status command
 prints, shows the account's name and plan, and the email only inside the account menu (held in
 memory, never stored or logged). Setup is detected again each time a chat opens and after each step.
 
@@ -3428,7 +3428,7 @@ billed differently. `api-key` and `cloud` are Codex's alone.
 3. *What the running session says* (`shared/properties/ai/claudeBilling.ts`). Every session asks the adapter
    (`_meta.claudeCode.emitRawSDKMessages`) for `system`/`init` and `rate_limit_event`, passed on as
    `_claude/sdkMessage`. An `apiKeySource` other than `none` cancels the turn and holds Claude `signed-out` with
-   `reason: "billed"` until a sign-in or sign-out in Stacki (or a restart). `/login managed key` is also reported
+   `reason: "billed"` until a sign-in or sign-out in Webstudio (or a restart). `/login managed key` is also reported
    beside a subscription that pays, so it asks the status again and stops only when that finds no proven subscription.
    `rate_limit_info.isUsingOverage` puts `billing: "extra-usage"` on the `ready` state until a later event says
    otherwise or `resetsAt` passes. Both billing states show `BillingWarning` or its card ("Billed per use, not your
@@ -3485,7 +3485,7 @@ PowerShell profile are not read. A custom Codex provider's own `env_key` variabl
 **MCP server sign-in** (`ai:mcpAuth`, push `ai:mcpAuthState`; `shared/properties/mcp.ts`,
 `mcpSignIn.ts`). The MCP tab and a note above the AI composer sign servers in through the agent's own
 CLI, in the project folder, with the environment the agent's sessions start in, so the token lands
-where they read it and lasts across chats and restarts; Stacki handles no token. Claude: status from
+where they read it and lasts across chats and restarts; Webstudio handles no token. Claude: status from
 the `Status:` line of `claude mcp get <name>`; sign in with `claude mcp login <name> --no-browser` in
 a pseudo-terminal (it gives up without one; nothing is typed); `claude mcp logout <name>`. Those
 refuse a `.mcp.json` server not yet approved in Claude's own screen, so each gets
@@ -3544,7 +3544,7 @@ every item has an increasing `id`, tool calls and thoughts carry the host's `at`
 before timings shows no durations), a compaction is one item per id that only moves from in progress
 to a final state (with the usage before and the first usage after, derived), and `activeTasks` lists the
 open tool calls that are subagents, run in the background or outlived their turn (the protocol's
-background-task data is not sent to Stacki). `chatStatus.ts` holds the pure wording (ring tone, durations,
+background-task data is not sent to Webstudio). `chatStatus.ts` holds the pure wording (ring tone, durations,
 the running-turn line, the activity headline). Both were
 property-tested until 2026-12-24; no suite holds them now. "Fix with AI" (`src/lib/agentTasks.ts`) reaches the panel first
 (`aiAgentTask.ts`, priority 20, above the terminal's 10): a new chat with the task's prompt, sent at
@@ -3615,7 +3615,7 @@ memory, the invoke reply, the draft's in-memory attachment (browser-stored draft
 to the agent, so there is none to sweep; only a sent image is kept (**Sent images** below): the Claude adapter passes the block to the CLI as a base64 `source` (read in the installed 0.105.0 adapter); the Codex adapter
 is not installed here, so its handling of the block is unverified. The transcript stores the attachment's name (`Screenshot 2 (1600×900)`) and, for an image, a small preview. What the
 person's own CLI keeps in its own session history (`~/.claude/projects`, `~/.codex/sessions`) is the CLI's,
-outside Stacki's control. **Note.** An image attachment may carry `note` (one line, at most
+outside Webstudio's control. **Note.** An image attachment may carry `note` (one line, at most
 `SCREENSHOT_NOTE_CHARS_MAX` characters, no control characters), sent as a text block right before the image and
 never stored: `Screenshot 1: region, 768px breakpoint`, `Screenshot 2: panel` (a region whose centre is
 off the canvas). **Bounds.** Every attachment, pasted, dropped, picked or captured, enters the draft through
@@ -3700,7 +3700,7 @@ holds unsaved, kept on the board so a crash loses nothing and never sent. Save (
 (a crop alone is not a comment); the close button and Escape drop a pin never saved and only the unsaved changes of a
 saved one (the latter has an Undo toast). Removing a pin (that way, or Delete in the list) shows no toast: it is a
 command on the app's undo history (`pushCommand`, installed by the shell as `setPinHistory`), so Undo and Redo take it
-in order with every other change, restoring its words, chips, images, model and number; a pin Stacki deletes because
+in order with every other change, restoring its words, chips, images, model and number; a pin Webstudio deletes because
 its work finished is not recorded; a press elsewhere, another pin, leaving the mode or the page save a box with content and
 let an empty one go. A draft's marker drags onto another element (anchor, place and crop renewed; words, changes and
 number kept; Undo in a toast); a sent pin does not move. While comment mode takes the canvas, the frame's forwarded edit
@@ -3725,14 +3725,14 @@ that stops naming it). Never in the project. Unlike a composer draft, a pin's im
 points at is the point. Channels `ai:pinsRead` (`{ projectPath }`, answers the board and the images still on disk; a
 missing image leaves its pin) and `ai:pinsWrite` (`{ projectPath, board, images }`, the images not stored yet;
 `invalid` when the board's images would pass the bound, nothing changed). A pin stored as sent with no turn (an older
-Stacki's queue) reads back as a draft.
+Webstudio's queue) reads back as a draft.
 
 **Anchoring** (`pins/pinModel.ts` `resolveAnchor`). The stored path holds while the open file's element there has the
 pin's tag (and words, when both have some); otherwise the one rendered element with that tag and words is the
 element moved (the pin follows it); with none, the same tag at the path is the element with its words edited; else
 the pin is detached (kept, listed, offered "Move the pin"). Markers are drawn in the canvas overlay layer from the
 same measurements as the outlines (`extraTrackPaths`), so they follow scrolling, zoom and breakpoints. Clicks go to
-`canvasClickSlot.ts`'s interceptor, ahead of any Stacki app.
+`canvasClickSlot.ts`'s interceptor, ahead of any Webstudio app.
 
 **Send.** `ai:prompt` takes `pins` (`PinBrief`: mode and per-pin number, comment, names, page, file, locator, tag,
 words, component, width, image indexes). The renderer sends the pins' images as the attachments, each with the note
@@ -3774,14 +3774,14 @@ be written refuses the send. A managed policy that ignores added rules would mak
 **Per provider** (`agentPresentation.ts` `pinSends`). Claude (`subagents`): one message; the instructions ask for one
 Agent call per pin titled `Pin <n>: …`, every call in one single message, so all start at once, shared files included.
 Claude Code 2.1.332 refuses the 21st subagent running at once in a session ("Concurrent subagent limit reached… Do not
-retry"), so Stacki starts Claude's adapter with its documented `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` at 60
+retry"), so Webstudio starts Claude's adapter with its documented `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` at 60
 (`subagentsAtOnceMax`), keeping a value the person set (`agentHost.ts` `pinsEnvironment`). Checked with the shipped
 adapter and a local fake API: 24 ran at once, and a reply in a second session finished while they ran; the CLI alone
 ran 40 and 250. Whether the model puts every call in one message is the model's doing, and rate limits are the
 account's. What keeps edits apart, across subagents and sessions: the CLI's edit tools replace an exact passage in the
 file as it is, so another's change made meanwhile survives (checked across two sessions); the instructions forbid
 whole-file rewrites, writing files with shell commands and project-wide rewrites. That safety is the CLI's, asked for
-in words: Stacki does not see or gate those writes, and the person's own chat reply is not given these rules. Codex
+in words: Webstudio does not see or gate those writes, and the person's own chat reply is not given these rules. Codex
 (`single`): Codex's own subagents send the panel nothing but their start, so each pin is a message in a chat of its
 own, all sent at once through the one adapter's sessions (one pin to an idle chat uses that chat). This relies on the
 adapter taking several sessions' turns at once, as ACP allows and the panel already does for two chats; it was not
@@ -3810,7 +3810,7 @@ not started yet.
 
 **When an agent has finished** (`subagents.ts`). A call that returned its result finished. A call that returned the
 background launch note did not: Claude's adapter reports a background agent's end only to JetBrains clients, but for
-Stacki it holds the turn open until every agent that turn started or woke has finished. So while that turn runs the
+Webstudio it holds the turn open until every agent that turn started or woke has finished. So while that turn runs the
 agent reads "In the background" (its tooltip says its end is not reported); a turn that ends `end_turn` proves it
 finished; any other end means it did not. A follow-up that wakes an agent moves it to the follow-up's turn. Codex's
 "Start subagent" call proves only the start ("Started"). A chat read back with a turn nothing runs any more is given an
@@ -3868,9 +3868,9 @@ Tests inject the recognizer, the audio meter and the clock through `VoiceEnviron
 
 ## Audits
 
-`.stacki/audits.json` (`shared/properties/auditIgnores.ts`) is the tracked audit configuration:
+`.webstudio/audits.json` (`shared/properties/auditIgnores.ts`) is the tracked audit configuration:
 `{ "version": 2, "ignored": [{ "id", "reason"? }], "ignoredPages"?, "checks"? }`. One file
-holds both ignores and settings, rather than a second `.stacki/lint.json`: both are "how this
+holds both ignores and settings, rather than a second `.webstudio/lint.json`: both are "how this
 project audits itself", edited from the same panel and Settings tab, and one file is one write
 witnessed against one set of bytes. Version 1 (ignores only) still reads and is written back as
 version 2; settings at their defaults are left out of the file.
@@ -3946,7 +3946,7 @@ import them.
   `wiring`), `needs-chrome` or `config-error` (with `detail`). A data `source.format` is `json`, `yaml`, `package-json`,
   `jsonc` (`.oxlintrc.json`) or `vite-lint` (a Vite+ `lint` block). A `LintAudit` carries `ruleId`, `plugin?`, `severity`, `enabled`
   (exactly `severity !== 'off'`), `options` (bounded JSON data, `core/boundary.ts` `data`), `source` (`data` with file and
-  format, `stacki`, or `code`), `category`, `icon` (one of the panel's existing icons, `LINT_AUDIT_ICONS`), `priority`, `title`,
+  format, `webstudio`, or `code`), `category`, `icon` (one of the panel's existing icons, `LINT_AUDIT_ICONS`), `priority`, `title`,
   `description?`, `docsUrl?` (http or https only), `fixable`, `recommendedId?`. A `LintFinding` carries `ruleId`,
   `severity` (`error`/`warning`), `message`, `file?` (project-relative; never a path outside the project), 1-based
   `line?`/`column?`/`endLine?`/`endColumn?`, `fixable`, and for Lighthouse `page?`, `selector?`, `snippet?`, `measured?`.
@@ -3955,7 +3955,7 @@ import them.
   does not name is refused), `set-severity { ruleId, severity }`, `set-options { ruleId, options }`,
   `add-rule { ruleId, severity, options }`, `remove-rule { ruleId }`, `set-name { ruleId, name? }` (the person's own
   name for an audit, one trimmed line, not capped; left out, the original is back; written to
-  `.stacki/audit-names.json`, `parseLintAuditNames`, and read back as `LintAudit.name`), `install { recommendedIds }` or
+  `.webstudio/audit-names.json`, `parseLintAuditNames`, and read back as `LintAudit.name`), `install { recommendedIds }` or
   `set-build-gate { gate: 'on' | 'off' }` (ESLint, Stylelint and Lighthouse CI only: `LINT_GATE_TOOLS`; Oxlint is refused),
   `silence { tool, ruleId, file, line, scope: 'line' | 'file', reason? }` or `unsilence { tool, ruleId?, file, lines }`
   (ESLint, Oxlint and Stylelint only: `LINT_SILENCE_TOOLS`; a rule id with a comma, a line below 1, a reason that is
@@ -3970,7 +3970,7 @@ import them.
   are one line (`parseLintBuildStatus`). A build-gate plan's `kept` lists `{ script, reason: 'changed' | 'used' }`. Rule ids are one line
   of visible text, not capped; files are project-relative and `/`-separated; a deadline is whole milliseconds from 1 s to
   30 min; digests are sha-256 hex.
-- **Build step.** `set-build-gate` changes package.json's `scripts` only (and Stacki's record, `.stacki/build-gate.json`,
+- **Build step.** `set-build-gate` changes package.json's `scripts` only (and Webstudio's record, `.webstudio/build-gate.json`,
   part of the revision), as one step; a manual or unavailable gate is `unsupported`/`not-installed`, an on gate turned on
   is `nothing-to-do`; Lighthouse CI is never chained into `build` (docs/lint-audits.md, "When the site builds").
 - **Rules.** Findings and rules are not capped (AGENTS.md rule 11); a tool's output is parsed before use and a shape it
@@ -3978,13 +3978,13 @@ import them.
   match. A config written as code is changed only with `wiring: 'approved'`; a rule set in code is `set-in-code`; a
   recommended rule the project already sets is `skipped` as `already-set`. An install runs only on apply.
 
-## Stacki Apps
+## Webstudio Apps
 
 `shared/properties/apps.ts` is the contract for installed apps: the bundle manifest
-(`stacki-app.json`: id, name, version, description, icon, entry, window, `author.github`, GitHub
-source, and the `stacki` minimum version, `">=1.1.0"`, parsed as `stackiVersionMin` by
-`parseStackiRange`; `stackiVersionProblem` is the one check, run by `appService.ts` on every stage and
-install and on each update found, with the host's version passed as `stackiVersion`), the lockfile `.stacki/apps/apps.json` (version, SHA-256, install source and tag, an
+(`webstudio-app.json`: id, name, version, description, icon, entry, window, `author.github`, GitHub
+source, and the `webstudio` minimum version, `">=1.1.0"`, parsed as `webstudioVersionMin` by
+`parseWebstudioRange`; `webstudioVersionProblem` is the one check, run by `appService.ts` on every stage and
+install and on each update found, with the host's version passed as `webstudioVersion`), the lockfile `.webstudio/apps/apps.json` (version, SHA-256, install source and tag, an
 available update), bundle paths and file types, the GitHub chooser's repositories and releases
 (`releaseAssetChoice`, `orderReleases`), and the IPC values. `shared/properties/appBundle.ts` reads a
 zip with the platform's raw inflate (no dependency), refusing zip64, encryption, symlinks, unsafe
@@ -3992,16 +3992,16 @@ paths, unknown file types, CRC mismatches and anything past `APP_LIMITS`, and ch
 (square, 256 KB, 512 px). `electron/project/appStore.ts`, `appGitHub.ts` and `appService.ts` are the
 one install, update and GitHub flow, shared by Desktop's main process and the Studio server
 (`studio/src/features/apps/appsServer.ts`): a bundle is staged in memory, installed only by
-`apps:commit`, written to a staging folder and renamed into `.stacki/apps/<id>/`. Updates are
+`apps:commit`, written to a staging folder and renamed into `.webstudio/apps/<id>/`. Updates are
 recorded as available and `apps:applyUpdate` installs only bytes whose SHA-256 equals the checked
 ones. A private repository is read with the publish flow's GitHub account token, sent only to
 `api.github.com`. A marketplace version, whose tag, asset and SHA-256 the index pins, downloads from
 `github.com/{owner}/{repo}/releases/download/{tag}/{asset}` with no API request and falls back to the
-API when that fails (docs/marketplace.md, "How Stacki downloads an approved version"). Installing, updating, removing and reading the account's repositories are
+API when that fails (docs/marketplace.md, "How Webstudio downloads an approved version"). Installing, updating, removing and reading the account's repositories are
 admin-only on the Studio server.
 
 The folder is what is installed (`shared/properties/appFolders.ts`, `electron/project/appScan.ts`):
-every `.stacki/apps/<folder>/` whose files read as a bundle (`appBundle.ts` `bundleFromFiles`, the
+every `.webstudio/apps/<folder>/` whose files read as a bundle (`appBundle.ts` `bundleFromFiles`, the
 same checks and bounds as a zip) and whose manifest `id` is the folder's name is an installed app,
 with its lock entry, or with a `source: { kind: "local" }` entry built from the folder (its digest,
 no updates) that is never written. `apps:list` returns them; `apps:folders` returns the folders that
@@ -4014,10 +4014,10 @@ in the file manager.
 
 The official marketplace's index is `shared/properties/appMarketplace.ts` (`parseMarketplaceIndex`:
 bounded entries, versions, categories and strings; icons only under `https://stacki.build/api/marketplace/icons/`;
-a version's optional `stacki` range, parsed as `stackiVersionMin`). The parsed index parses again (`iconURL`,
-`stackiVersionMin`), because the renderer re-checks the IPC reply with the same parser.
+a version's optional `webstudio` range, parsed as `webstudioVersionMin`). The parsed index parses again (`iconURL`,
+`webstudioVersionMin`), because the renderer re-checks the IPC reply with the same parser.
 `electron/project/appMarketplace.ts` fetches it (a constant address on stacki.build; a development build may override
-it with `STACKI_MARKETPLACE_INDEX_URL`) and downloads approved versions as public, refusing any whose
+it with `WEBSTUDIO_MARKETPLACE_INDEX_URL`) and downloads approved versions as public, refusing any whose
 SHA-256 differs from the index. `apps:marketplace` needs `marketplace:view` and
 `apps:installMarketplace` needs `marketplace:install`, in main and on the Studio server; the lockfile
 records such installs as `source: { kind: "marketplace", id, version }`. Each lock entry carries
@@ -4036,7 +4036,7 @@ Sharing and publishing apps is `shared/properties/appPublish.ts` (share requests
 repository's marketplace status, visibility refusals, the submission and the marketplace's
 pre-submission check), with `shared/properties/appSecrets.ts` (the bounded secret scan, its
 `secretsAllowlist`) and `shared/properties/appSettings.ts` (the manifest's `settings`, their values
-and `.stacki/apps/settings.json`). `electron/project/appPublishService.ts` and `appGitHubWrite.ts`
+and `.webstudio/apps/settings.json`). `electron/project/appPublishService.ts` and `appGitHubWrite.ts`
 make every GitHub write in main with the publishing account's token: `apps:share` and
 `apps:switchSource` need `apps:share`; `apps:makePublic`, `apps:addLicense`, `apps:checkMarketplace`
 and `apps:submitMarketplace` need `marketplace:publish`; `apps:scanSecrets` and
@@ -4045,13 +4045,13 @@ again in main and refuses unless clean. `apps:share` reports its steps as `apps:
 events. `apps:readSettings` and `apps:writeSettings` (`panel:apps`) check values against the app's
 declarations; secrets go to a vault outside the project (`electron/project/appSettingsStore.ts`:
 Electron `safeStorage` on Desktop, AES-GCM in the user's home folder in a local Studio), never under
-`.stacki/`. Apps read their settings with the RPC's `settings.get`.
+`.webstudio/`. Apps read their settings with the RPC's `settings.get`.
 
 App storage is `shared/properties/appStorage.ts` (scopes, the key grammar, every bound, the file
 format and the change notice) over `electron/project/appStorageStore.ts`, which Desktop's main and
 the Studio server share. `apps:storageGet`, `apps:storageSet` (`panel:apps`; the renderer also checks
 `app:<id>`), `apps:storageKeys` and `apps:storageWatch` keep project values in
-`.stacki/app-data/<id>.json` and local ones under the user data folder; main pushes
+`.webstudio/app-data/<id>.json` and local ones under the user data folder; main pushes
 `apps:storageChanged` with the writer token a write carried, or none for an outside change.
 `apps:person` (`panel:apps`) answers `AppPerson` (`shared/properties/appsRpc.ts`, made by
 `electron/project/appPerson.ts`), the id only while the `appsPersonHidden` preference is on, and main
@@ -4059,13 +4059,13 @@ pushes `apps:personChanged` when it flips. `apps:hostVersion` answers the versio
 `apps:canvasSnapshot` `{ rect, widthMax }` photographs that region of the sender's own window
 (`capturePage`; whole pixels within 16384, `widthMax` 1–800) and answers a PNG data URL of at most
 200 KiB, halving its width until it fits, for `canvas.snapshot`.
-The `stacki-app:` scheme is registered `corsEnabled` and serves bundle files with
+The `webstudio-app:` scheme is registered `corsEnabled` and serves bundle files with
 `Access-Control-Allow-Origin: *`, so an app's opaque-origin frame can fetch its own files.
 
-Apps run in sandboxed frames without `allow-same-origin`, served from `stacki-app://<id>/` on Desktop
+Apps run in sandboxed frames without `allow-same-origin`, served from `webstudio-app://<id>/` on Desktop
 and `/studio/api/apps/files/<id>/` in Studio under a `sandbox` content security policy
-(`shared/properties/appSdk.ts`), with the SDK at `stacki-sdk.js`. The preload installs nothing in a
-`stacki-app:` frame, and main keeps an app frame on its own origin
+(`shared/properties/appSdk.ts`), with the SDK at `webstudio-sdk.js`. The preload installs nothing in a
+`webstudio-app:` frame, and main keeps an app frame on its own origin
 (`electron/app/appFrameNavigation.ts`). `shared/properties/appsRpc.ts` is the RPC: every message is
 parsed and bounded, every method is every app's (apps are first-party), and the role gates an app
 as a whole (`app:<id>`) and the panels it can open. `src/features/apps/appRpcHost.ts` dispatches to
@@ -4092,7 +4092,7 @@ alignment. `apps:fileStamps` answers each named project file's
 modification time and size (at most `APP_FILE_STAMPS_MAX`, 2000, each confined to the project), and
 Studio's `/studio/api/file-stamps` (`panel:pages`) the same; `src/features/apps/appPageIndex.ts`
 caches other pages' trees by them for `page.getTree` and `page.findByAttribute`. `node.key` writes
-`data-stacki-key` through the app's attribute edit (`src/features/apps/nodeKeys.ts`). `history.begin` and
+`data-webstudio-key` through the app's attribute edit (`src/features/apps/nodeKeys.ts`). `history.begin` and
 `history.end` (`parseStepBegin`, `APP_STEP_OUTCOMES`) open and close an app's undo step
 (`src/features/apps/appSteps.ts`): its file changes run through `AppHostFiles.run` with `undo: none` and its
 project storage writes are recorded, and the host's optional `recordStep` keeps the step (Desktop: one command
@@ -4155,7 +4155,7 @@ The write path is `src/app/shell/dynamicPropWrite.ts`. Every write is one step o
 Undo writes back the value each edit replaced at the same pointer in the file as it is now (undefined removes a key the
 step added), never the whole file as it was, so edits made elsewhere in the file since are kept; Redo writes the edits
 again. A write that gives a value to a key the item does not hold (`createdKeysOf`: a prop the item leaves out, or a
-field of an object prop it leaves out) first asks in Stacki's own confirm dialog ("Add paddingBottom to this item?",
+field of an object prop it leaves out) first asks in Webstudio's own confirm dialog ("Add paddingBottom to this item?",
 naming the data file; Cancel and Add field). Cancel writes nothing and records nothing; the field shows the item's data
 again. Add field writes once, after reading the file again, and is a step of its own (label `props.dynamic.undoAdd`), so
 edits typed into the new field next are undone before the key goes. While the question is open, later values for the
@@ -4192,8 +4192,8 @@ docs/component-properties.md (An attributes prop).
 
 The cross-process cache that lets a window's first frame show the last session's real state. Main reads
 `boot-snapshot.json` before the window exists and the preload hands it to the renderer synchronously as
-`window.stackiBoot.seed` (an `unknown` until `src/lib/bootSeed.ts` parses it); the renderer sends snapshots back with
-`stackiBoot.save(text)`. The raw channels `boot:read` (sendSync), `boot:save` and `boot:first-frame` (send) are outside
+`window.webstudioBoot.seed` (an `unknown` until `src/lib/bootSeed.ts` parses it); the renderer sends snapshots back with
+`webstudioBoot.save(text)`. The raw channels `boot:read` (sendSync), `boot:save` and `boot:first-frame` (send) are outside
 the typed invoke contract and answer only the main window's top frame (`electron/boot/bootChannels.ts`). Versioned
 (`version: 1`), bounded (`BOOT_LIMITS`), parsed to a `Result`, ignored whole when invalid, never written to a project.
 `pageChosen: true` marks a `pageName` that may be restored even when it is the 404 or 500 page; without it a project
@@ -4207,11 +4207,11 @@ Delete through `PaletteManagement` (`paletteManagement.ts`). The channels are `c
 `component:planRemove`, `component:remove` and `component:restoreRemoved`; each takes a `ComponentOpTarget` (`shared/properties/componentOps.ts`:
 `component` or `folder`, a project-relative path) and answers a `Result` whose refusals are typed
 (`ComponentOpError`: outside the component folders, missing, in use, foreign files, too large, write failed).
-Main resolves the path itself: it must sit under a folder from `.stacki/folders.json` `components`, may not climb
+Main resolves the path itself: it must sit under a folder from `.webstudio/folders.json` `components`, may not climb
 or be a link, and a folder may hold only `.astro` files within `COMPONENT_OP_LIMITS`.
 
 - Duplicate copies the bytes to `FooCopy`, `FooCopy2`, ... (dashed names keep their style), case-insensitively free, through the document actors. Nothing is rewritten and no recipe is added.
-- Delete is planned first (`component:planRemove` answers a `ComponentRemovalPreview`, `shared/properties/componentRemoval.ts`, parsed at the boundary) and confirmed with what it takes out; `component:remove` carries `uses`: `'remove'` (the panel) takes every instance and import out with the file (see docs/components.md, "Deleting a component"), `'refuse'` (a duplicate's undo) refuses a used component. Either way it removes the component's `.stacki/components.json` recipe and every nested `component` reference, and drops its `.stacki/roles.json` `componentRules`, then moves it to the operating system's Trash. Main keeps the removed texts and the settings as they were and as the deletion left them under a token: Undo restores the files and restores each setting only while it still reads as the deletion left it.
+- Delete is planned first (`component:planRemove` answers a `ComponentRemovalPreview`, `shared/properties/componentRemoval.ts`, parsed at the boundary) and confirmed with what it takes out; `component:remove` carries `uses`: `'remove'` (the panel) takes every instance and import out with the file (see docs/components.md, "Deleting a component"), `'refuse'` (a duplicate's undo) refuses a used component. Either way it removes the component's `.webstudio/components.json` recipe and every nested `component` reference, and drops its `.webstudio/roles.json` `componentRules`, then moves it to the operating system's Trash. Main keeps the removed texts and the settings as they were and as the deletion left them under a token: Undo restores the files and restores each setting only while it still reads as the deletion left it.
 - Folder rows in the panel are real folders, so a folder row offers Duplicate (confirmed from 6 components) and Delete (planned and confirmed the same way, over every component under it).
 - Studio's panel passes no `management`, so the rows are left out: its server has neither a copy/trash operation nor an undo store for them yet.
 
@@ -4226,7 +4226,7 @@ each known model once with bytes never past its pinned size; a download resolves
 arrives as `dictation:progress` events, parsed by `parseDownloadProgress`, at most ten a second.
 `dictation:reveal` shows a model's folder in the file manager (Settings > Dictation, Model details); it takes the same
 model id, opens nothing before the model is downloaded, and never accepts a path.
-The worker reads the model through `stacki-model://whisper/<model>/<revision>/<file>`, which serves
+The worker reads the model through `webstudio-model://whisper/<model>/<revision>/<file>`, which serves
 only manifest files of an installed model. Messages between the page and the Whisper worker are a
 boundary too: `parseToWorker` and `parseFromWorker` (`whisperWorkerProtocol.ts`) bound audio to the
 30-second window and text to `segmentCharsMax`.
@@ -4249,8 +4249,8 @@ collision, and for `filesystem` the system's error code; never a path or file co
   open, resolves every path with `realpathSync.native` and refuses one whose real location is outside the project
   (`outside`). An entry acted on as itself (rename, move, copy source, trash) is never followed: a link is renamed,
   moved or trashed as a link, and its parent's real location must be inside the project.
-- **Dot-folders and `.git`.** Nothing is hidden: dotfiles, `.stacki`, `.github`, `.vscode`, `.astro` and `.git` are all
-  listed, expandable and readable, and find matches their names. `.git` and `.stacki/io` (the document actors' locks
+- **Dot-folders and `.git`.** Nothing is hidden: dotfiles, `.webstudio`, `.github`, `.vscode`, `.astro` and `.git` are all
+  listed, expandable and readable, and find matches their names. `.git` and `.webstudio/io` (the document actors' locks
   and staging) are read-only from the panel: no write, create, rename, move, copy into, or trash, whatever the case of
   the spelling, and also when a link resolves into them (`protected`). Find does not walk the inside of `.git` or
   `node_modules` (generated and large), but matches their own names.
@@ -4260,7 +4260,7 @@ collision, and for `filesystem` the system's error code; never a path or file co
   and returns 200 matches, saying when it stopped early.
 - **Reading and saving.** A file opens as text only when it is strict UTF-8 with no NUL in its first 8 KiB; anything else
   is `binary` or `too-large` (never decoded lossily, never written), and images, video and audio are `media`, previewed
-  through the `stacki-asset` scheme. A leading byte-order mark is a flag, not text, and is put back on save. The editor
+  through the `webstudio-asset` scheme. A leading byte-order mark is a flag, not text, and is put back on save. The editor
   edits `\n` text and puts each untouched line's own break back (`shared/core/lineBreaks.ts`), so a save changes only
   the bytes the person edited. `files:write` goes through the file's document actor and is witnessed by the checksum the
   text was read with: a file that changed since is `conflict`, never written over. Saves are explicit (⌘S / Ctrl+S or
@@ -4277,8 +4277,8 @@ collision, and for `filesystem` the system's error code; never a path or file co
   or `replace` (the old entry goes to the Trash first). Copies are created with `COPYFILE_EXCL`; links inside a copied
   folder are copied as links. Deleting is `shell.trashItem`, after the app's own confirm dialog.
 - **References.** A page or page folder under the pages folder moves through `page:move` / `pagefolder:rename` (links,
-  imports, `.stacki/pages.json`), and a component file under a component folder through `component:rename` (imports,
-  tags, `.stacki/components.json` recipe keys, roles); both keep their own Undo. Every other move is plain: no code is
+  imports, `.webstudio/pages.json`), and a component file under a component folder through `component:rename` (imports,
+  tags, `.webstudio/components.json` recipe keys, roles); both keep their own Undo. Every other move is plain: no code is
   rewritten. Plain renames and moves record an Undo step that moves the entries back (refused, never forced, when the
   old name was taken meanwhile).
 - **Ready before it opens.** The app shell mounts `FilesKeeper.tsx` for the open project whenever the role may use the
@@ -4368,7 +4368,7 @@ Main and the renderer both parse the reply.
 The work runs in a fresh utility process per request (`electron/lib/codeFormat/`), stopped after
 `CODE_FORMAT_LIMITS.timeoutMs`, because a project's Prettier and its plugins are the project's code: it never runs
 in main. A project uses Prettier when its `package.json` lists `prettier` in `dependencies` or `devDependencies`,
-and that Prettier is loaded from the project's `node_modules`; Stacki ships none. Its config, `.editorconfig`,
+and that Prettier is loaded from the project's `node_modules`; Webstudio ships none. Its config, `.editorconfig`,
 plugins and `.prettierignore` decide the result, as the project's `prettier` command would.
 
 Format acts only on code shown in a code editor (the Files editor and the Code panel, `src/ui/useCodeFormat.ts`):
@@ -4392,6 +4392,6 @@ Prettier without `prettier-plugin-astro` in its config). `shared/ipc/formatting.
 what detection found, what runs, the code style, the extensions, the formatters installed, `prettierAstro`) and
 `format:addAstroSupport` (install the plugin with the project's manager through the safe installer, then register it
 in the config's own form, or return the lines to add to a config written as code). Both replies are parsed in the
-renderer. The per-project choice is the metadata kind `formatting` (`.stacki/formatting.json`).
+renderer. The per-project choice is the metadata kind `formatting` (`.webstudio/formatting.json`).
 `project:createAstro` and `project:createStarter` take an optional `formatter` (`CreateFormatter`, default
 `prettier`).

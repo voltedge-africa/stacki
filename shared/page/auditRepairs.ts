@@ -23,8 +23,8 @@ export const INSTANCE_KEY_NAME = 'instanceKey';
  * same for the same build order — deterministic output, and nothing random to mismatch if markup ever hydrates.
  * Astro runs frontmatter inside each render, so the count lives on globalThis, under a name no project uses. */
 export const INSTANCE_KEY_CODE = [
-  'const instanceCounter = globalThis as { stackiInstanceCount?: number };',
-  `const ${INSTANCE_KEY_NAME} = (instanceCounter.stackiInstanceCount = (instanceCounter.stackiInstanceCount ?? 0) + 1);`,
+  'const instanceCounter = globalThis as { webstudioInstanceCount?: number };',
+  `const ${INSTANCE_KEY_NAME} = (instanceCounter.webstudioInstanceCount = (instanceCounter.webstudioInstanceCount ?? 0) + 1);`,
 ].join('\n');
 
 /** Attributes that refer to an id: `url(#id)` in presentation attributes, `#id` in links. */

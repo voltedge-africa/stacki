@@ -3,19 +3,19 @@
 // Desktop uses (a chat dropped into the pinned group is pinned; dropped out of it, unpinned). Desktop's custom
 // sections, unread marks, fork and archive need its chat store and are not offered.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useFormat, useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { Input } from '../../../vendor/stacki/src/ui/Input';
-import { confirmDialog } from '../../../vendor/stacki/src/ui/ConfirmDialog';
-import { DropLine } from '../../../vendor/stacki/src/ui/DropLine';
-import { MoreIcon, PinIcon, PlusIcon } from '../../../vendor/stacki/src/ui/Icons';
-import { LoaderDots } from '../../../vendor/stacki/src/ui/LoaderDots';
-import Menu, { useMenuTrigger } from '../../../vendor/stacki/src/ui/Menu';
-import { SearchField } from '../../../vendor/stacki/src/ui/SearchField';
-import { resolveDrop } from '../../../vendor/stacki/src/ui/sectionedDragModel';
-import { useSectionedDrag, type DropTarget } from '../../../vendor/stacki/src/ui/useSectionedDrag';
-import '../../../vendor/stacki/src/features/ai/sessions/sessions.css';
+import { useFormat, useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { Input } from '../../../vendor/webstudio/src/ui/Input';
+import { confirmDialog } from '../../../vendor/webstudio/src/ui/ConfirmDialog';
+import { DropLine } from '../../../vendor/webstudio/src/ui/DropLine';
+import { MoreIcon, PinIcon, PlusIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import { LoaderDots } from '../../../vendor/webstudio/src/ui/LoaderDots';
+import Menu, { useMenuTrigger } from '../../../vendor/webstudio/src/ui/Menu';
+import { SearchField } from '../../../vendor/webstudio/src/ui/SearchField';
+import { resolveDrop } from '../../../vendor/webstudio/src/ui/sectionedDragModel';
+import { useSectionedDrag, type DropTarget } from '../../../vendor/webstudio/src/ui/useSectionedDrag';
+import '../../../vendor/webstudio/src/features/ai/sessions/sessions.css';
 import { ageLabel } from './chatClock';
 import {
   CHATS_MAX,

@@ -234,7 +234,7 @@ export function decodeEntities(raw: string): string | undefined {
     }
     let next: number;
     if (character === undefined) {
-      // Not a reference Stacki knows: the ampersand stays as written (lenient, and never an expansion).
+      // Not a reference Webstudio knows: the ampersand stays as written (lenient, and never an expansion).
       out += '&';
       next = at + 1;
     } else {

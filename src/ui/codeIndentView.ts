@@ -1,6 +1,6 @@
 // What a code editor shows for a piece of source, and how an edit goes back.
 //
-// Every Stacki editor indents with tabs, but the user's files are the user's: a
+// Every Webstudio editor indents with tabs, but the user's files are the user's: a
 // file indented with spaces must stay that way, and opening it must write
 // nothing. So the editor holds a view of the source, not the source, and the
 // view keeps both sides of every line:
@@ -239,7 +239,7 @@ export function keepUntouchedLines(edit: LineEdit, write: (line: string, index: 
 const INDENT_VIEW_CHARS_MAX = 1_000_000;
 
 // A document with no space indentation and no carriage return already shows as
-// it should, which is every file Stacki wrote, so it costs no parse per keystroke.
+// it should, which is every file Webstudio wrote, so it costs no parse per keystroke.
 function showsAsIs(source: string, extent: CodeExtent): boolean {
   if (source.length > INDENT_VIEW_CHARS_MAX) {
     return true;

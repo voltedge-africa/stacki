@@ -1,12 +1,12 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/publish-destinations.json`: the destinations beside production (publish.json), such as staging and review
+// `.webstudio/publish-destinations.json`: the destinations beside production (publish.json), such as staging and review
 // sites. It holds names only: labels, a Wrangler environment, a branch, an alias, a host's account and project ids,
 // package.json script names and a public address. A deploy link is never stored here (each person adds it in the
 // app), and the parser refuses any key it does not know.
 import { DESTINATION_ID_PATTERN, DESTINATION_LIMITS, parsePublishDestinations, type PublishDestinations } from '../../publishDestinations';
 import { PUBLISH_LIMITS } from '../../publishConfig';
 import { LIMITS, PLATFORM_LIMITS } from '../../../core/limits';
-import { arrayOf, field, literal, objectOf, text, variantOf, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, variantOf, type FileSchema } from '../webstudioSchema';
 
 const SCRIPT = '^[a-zA-Z0-9][a-zA-Z0-9_:.-]*$';
 const ENVIRONMENT = '^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$';
@@ -70,7 +70,7 @@ const destination = objectOf({
     legacy: true,
   }),
   target: field(target, 'How this destination deploys, by kind. Kinds without `hosting` use production’s account and project.', { required: true }),
-  buildScript: field(script, 'The package.json script that builds it, where Stacki builds.', { required: true }),
+  buildScript: field(script, 'The package.json script that builds it, where Webstudio builds.', { required: true }),
   beforePublish: field(arrayOf(script, PLATFORM_LIMITS.arrayLengthMax), 'Scripts run before this destination only.', { required: true }),
   afterPublish: field(arrayOf(script, PLATFORM_LIMITS.arrayLengthMax), 'Scripts run after this destination only.', { required: true }),
   siteUrl: field(text(SITE_URL_CHARS_MAX, { charsMin: 1, pattern: SITE_ORIGIN }), 'The destination’s public address: a canonical https origin.'),
@@ -78,7 +78,7 @@ const destination = objectOf({
 
 export const PUBLISH_DESTINATIONS_FILE: FileSchema = {
   id: 'publishDestinations',
-  file: '.stacki/publish-destinations.json',
+  file: '.webstudio/publish-destinations.json',
   description: 'The destinations beside production, such as staging. Names only, never credentials or deploy links.',
   requires: 'publish',
   metadataKind: 'publishDestinations',

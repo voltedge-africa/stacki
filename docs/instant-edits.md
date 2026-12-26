@@ -136,7 +136,7 @@ undo and redo start after the app's revert call returns, tens of milliseconds at
 ## Measuring
 
 `shared/core/stageTrace.ts` is the trace helper (off by default, free when off); the app uses it from
-`src/lib/editTrace.ts` (`localStorage.setItem('stacki.trace', 'edits')`, then `stackiEditTrace()`).
+`src/lib/editTrace.ts` (`localStorage.setItem('webstudio.trace', 'edits')`, then `webstudioEditTrace()`).
 
 ## Palette prefetch
 

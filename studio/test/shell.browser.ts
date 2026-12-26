@@ -16,7 +16,7 @@ page.on('pageerror', (error) => errors.push(error.message));
 try {
   await page.goto(process.env['STUDIO_URL'] ?? 'http://localhost:4351/studio');
   await page.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
-  assert.equal(await page.title(), `Stacki - ${await page.locator('.project-name').innerText()}`);
+  assert.equal(await page.title(), `Webstudio - ${await page.locator('.project-name').innerText()}`);
   await railAndPages(page);
   await switcherAndState(page);
   await assetsAndPicker(page);
@@ -30,7 +30,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
-  console.log('Stacki rail shortcuts, page ordering/search, modal cancellation, persistent shell, code width, asset folders/picker and mobile menu passed.');
+  console.log('Webstudio rail shortcuts, page ordering/search, modal cancellation, persistent shell, code width, asset folders/picker and mobile menu passed.');
 } finally {
   await browser.close();
 }
@@ -81,7 +81,7 @@ async function switcherAndState(page: Page) {
   await page.locator('[data-tooltip="Desktop — 1"]').click();
   await page.getByRole('button', { name: 'Code', exact: true }).click();
   const panel = await page.locator('.studio-left').boundingBox();
-  assert.ok(panel && panel.width >= 360, 'Code panel uses Stacki’s wider shell');
+  assert.ok(panel && panel.width >= 360, 'Code panel uses Webstudio’s wider shell');
   await page.getByRole('button', { name: 'Navigator', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
 }

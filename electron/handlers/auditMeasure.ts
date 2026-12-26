@@ -12,9 +12,9 @@ import type { MeasureRequest, PageMeasure } from '../host/platformHost';
 
 // Runs at dom-ready: long tasks are not buffered, so they are counted from here on.
 const OBSERVE_LONG_TASKS = `(() => {
-  window.__stackiLongTasks = [];
+  window.__webstudioLongTasks = [];
   try {
-    new PerformanceObserver((list) => { for (const entry of list.getEntries()) { if (window.__stackiLongTasks.length < 500) window.__stackiLongTasks.push(entry.duration); } }).observe({ type: 'longtask', buffered: true });
+    new PerformanceObserver((list) => { for (const entry of list.getEntries()) { if (window.__webstudioLongTasks.length < 500) window.__webstudioLongTasks.push(entry.duration); } }).observe({ type: 'longtask', buffered: true });
   } catch {}
   return true;
 })()`;
@@ -44,7 +44,7 @@ const MEASURE = `(async () => {
   const shifts = (await buffered('layout-shift')).filter((entry) => !entry.hadRecentInput);
   const cls = shifts.reduce((total, entry) => total + entry.value, 0);
   const shiftNodes = shifts.flatMap((entry) => (entry.sources || []).map((source) => source.node)).filter((node) => node && node.nodeType === 1);
-  const tbt = (window.__stackiLongTasks || []).reduce((total, duration) => total + Math.max(0, duration - 50), 0);
+  const tbt = (window.__webstudioLongTasks || []).reduce((total, duration) => total + Math.max(0, duration - 50), 0);
   const navigation = performance.getEntriesByType('navigation')[0];
   const resources = performance.getEntriesByType('resource');
   const origin = location.origin;

@@ -26,7 +26,7 @@ import { described, type TypedMessageRef } from '../../shared/properties/i18n/me
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 import { APP_AUTH_LIMITS, parseAuthProviderId, type AppAccessToken, type AppAuthProvider, type AppAuthStatus } from '../../shared/properties/appAuth';
 import { readAppSettings, secretVaultFile, type SecretVault } from './appSettingsStore';
-import { brokerRoutes, type StackiConnectionProviderId } from '../../shared/properties/appConnections';
+import { brokerRoutes, type WebstudioConnectionProviderId } from '../../shared/properties/appConnections';
 import { readBounded } from './appGitHub';
 
 export type TokenFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -35,13 +35,13 @@ export interface AppSignInDependencies {
   readonly fetch: TokenFetch;
   readonly now: () => number;
   readonly vault: SecretVault;
-  /** The Stacki connections broker's origin (appConnections.ts STACKI_BROKER_ORIGIN, or a local `wrangler dev`). */
+  /** The Webstudio connections broker's origin (appConnections.ts WEBSTUDIO_BROKER_ORIGIN, or a local `wrangler dev`). */
   readonly broker: string;
 }
 
 /**
- * How a provider signs in: through Stacki's broker with Stacki's registered app, or straight with the
- * installer's own client. A Stacki connection whose client id setting the installer filled in uses
+ * How a provider signs in: through Webstudio's broker with Webstudio's registered app, or straight with the
+ * installer's own client. A Webstudio connection whose client id setting the installer filled in uses
  * their client: the advanced fallback (docs/apps.md, "Connections").
  */
 type SignInRoute = 'broker' | 'custom';
@@ -109,7 +109,7 @@ export function createAppSignIns(dependencies: AppSignInDependencies) {
   const pending = new Map<string, PendingFlow>();
   const refreshing = new Map<string, Promise<StoredToken>>();
   // The broker's last answer per provider: at most one entry per registered provider.
-  const brokerChecks = new Map<StackiConnectionProviderId, { readonly atMs: number; readonly problem: string | undefined }>();
+  const brokerChecks = new Map<WebstudioConnectionProviderId, { readonly atMs: number; readonly problem: string | undefined }>();
 
   const finish = (flow: PendingFlow, outcome: FlowOutcome): void => {
     if (pending.get(flow.key) !== flow) {
@@ -235,7 +235,7 @@ export function createAppSignIns(dependencies: AppSignInDependencies) {
     },
 
     /**
-     * Each declared provider, as `status`, with a Stacki connection that cannot sign in now (its broker
+     * Each declared provider, as `status`, with a Webstudio connection that cannot sign in now (its broker
      * unreachable or not set up) answered as `unconfigured` rather than plain not connected.
      */
     async checkedStatus(projectRoot: string, manifest: AppManifest): Promise<readonly AppAuthStatus[]> {
@@ -299,7 +299,7 @@ export function createAppSignIns(dependencies: AppSignInDependencies) {
   };
 
   // Whether the broker can sign in with this provider now, or why not; one check a minute per provider.
-  async function brokerProblem(connection: StackiConnectionProviderId, label: string): Promise<string | undefined> {
+  async function brokerProblem(connection: WebstudioConnectionProviderId, label: string): Promise<string | undefined> {
     const nowMs = dependencies.now();
     const cached = brokerChecks.get(connection);
     if (cached !== undefined && nowMs - cached.atMs < BROKER_CHECK_LIMITS.cacheMs) {
@@ -314,9 +314,9 @@ export function createAppSignIns(dependencies: AppSignInDependencies) {
         signal: AbortSignal.timeout(BROKER_CHECK_LIMITS.timeoutMs),
       });
       const parsed: unknown = JSON.parse(new TextDecoder().decode(await readBounded(response, BROKER_CHECK_LIMITS.replyBytesMax)));
-      problem = response.ok && record(parsed)['configured'] === true ? undefined : `Stacki's ${label} connection is not set up yet.`;
+      problem = response.ok && record(parsed)['configured'] === true ? undefined : `Webstudio's ${label} connection is not set up yet.`;
     } catch {
-      problem = "Stacki's connections service could not be reached; check the internet connection and try again.";
+      problem = "Webstudio's connections service could not be reached; check the internet connection and try again.";
     }
     brokerChecks.set(connection, { atMs: nowMs, problem });
     return problem;
@@ -383,7 +383,7 @@ export function appTokenFile(vault: Pick<SecretVault, 'directory'>, projectRoot:
 /** A token endpoint refused a refresh for good (`invalid_grant`): the stored sign-in is gone. */
 class RevokedError extends Error {}
 
-/** One token request: a form to the provider with the installer's client, or JSON to the broker, which adds Stacki's. */
+/** One token request: a form to the provider with the installer's client, or JSON to the broker, which adds Webstudio's. */
 type TokenRequest =
   | { readonly route: 'custom'; readonly body: URLSearchParams }
   | { readonly route: 'broker'; readonly url: string; readonly json: Readonly<Record<string, string>> };
@@ -477,7 +477,7 @@ function customAuthorizeURL(
 // The broker's start address: the scopes, the PKCE challenge, the editor's state and where the browser comes back to.
 function brokerStartURL(
   broker: string,
-  connection: StackiConnectionProviderId,
+  connection: WebstudioConnectionProviderId,
   provider: AppAuthProvider,
   flow: { readonly challenge: string; readonly state: string; readonly redirectURI: string },
 ): URL {
@@ -489,22 +489,22 @@ function brokerStartURL(
   return url;
 }
 
-function brokerConnection(provider: AppAuthProvider): StackiConnectionProviderId {
+function brokerConnection(provider: AppAuthProvider): WebstudioConnectionProviderId {
   const connection = provider.connection;
-  assert(connection !== undefined, 'Only a Stacki connection signs in through the broker');
+  assert(connection !== undefined, 'Only a Webstudio connection signs in through the broker');
   return connection;
 }
 
 /**
  * Which way a provider signs in now: the installer's own client when the provider is custom, or when
- * they filled in the client id of a Stacki connection; otherwise the broker.
+ * they filled in the client id of a Webstudio connection; otherwise the broker.
  */
 function routeOf(
   projectRoot: string,
   vault: SecretVault,
   manifest: AppManifest,
   provider: AppAuthProvider,
-): { readonly kind: 'custom'; readonly clientId: string } | { readonly kind: 'broker'; readonly connection: StackiConnectionProviderId } {
+): { readonly kind: 'custom'; readonly clientId: string } | { readonly kind: 'broker'; readonly connection: WebstudioConnectionProviderId } {
   const setting = provider.clientIdSetting;
   const clientId = setting === undefined ? undefined : readAppSettings(projectRoot, vault, manifest)[setting];
   if (clientId !== undefined && clientId !== '') {

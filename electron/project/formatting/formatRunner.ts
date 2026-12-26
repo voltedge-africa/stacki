@@ -1,6 +1,6 @@
 // Runs the project's own formatter over one text (docs/formatting.md, "Where the formatter runs, and its bounds"):
 // the package's own bin entry, read from its package.json rather than the `.bin` shim, under the resolved Node, with
-// the project as working directory, the text on stdin and the answer on stdout. The formatter writes nothing; Stacki
+// the project as working directory, the text on stdin and the answer on stdout. The formatter writes nothing; Webstudio
 // applies its answer as an edit. Every run is bounded in time and output, and its process tree is stopped at a bound.
 
 import { spawn } from 'node:child_process';

@@ -22,8 +22,8 @@ export const SAMPLE_LIMITS = {
   depthMax: 6,
 } as const;
 
-/** The key of a sample that the preview route revives as a `Date`; no prop name starts with two underscores and stacki. */
-export const PREVIEW_DATE_TAG = '__stackiPreviewDate';
+/** The key of a sample that the preview route revives as a `Date`; no prop name starts with two underscores and webstudio. */
+export const PREVIEW_DATE_TAG = '__webstudioPreviewDate';
 
 /** The day every sample date names. */
 export const SAMPLE_DATE = '2025-01-15';
@@ -33,7 +33,7 @@ export const SAMPLE_DATE = '2025-01-15';
  * (componentPreview.ts, PREVIEW_ATTEMPT): `{ collection, index, fallback }`, where the fallback is drawn when the
  * collection has no entries or cannot be read. This side never runs the project's code; the route does.
  */
-export const PREVIEW_ENTRY_TAG = '__stackiPreviewEntry';
+export const PREVIEW_ENTRY_TAG = '__webstudioPreviewEntry';
 
 /** A Date, as JSON can carry one: the route makes it a real Date. */
 function sampleDate(): PreviewJSON {
@@ -57,7 +57,7 @@ function sampleImageURL(): string {
  * src/), imported as Astro imports one: `{ fallback }` is drawn when the project has none. A stand-in made of data
  * cannot be one, since Astro's image endpoint refuses a data address and the picture draws broken.
  */
-export const PREVIEW_IMAGE_TAG = '__stackiPreviewImage';
+export const PREVIEW_IMAGE_TAG = '__webstudioPreviewImage';
 
 /** The shape Astro's own image components read: an imported asset's metadata, a picture of the project's at render. */
 export function sampleImageMetadata(): PreviewJSON {
@@ -251,7 +251,7 @@ export function sampleByName(name: string, label: string, parent = ''): PreviewJ
     return 'Sample image';
   }
   if (name === 'id' || /Id$/.test(name)) {
-    return 'stacki-preview-' + label.replace(/[^\w-]/g, '-');
+    return 'webstudio-preview-' + label.replace(/[^\w-]/g, '-');
   }
   if (/email/i.test(name)) {
     return 'name@example.com';
@@ -381,7 +381,7 @@ function varied(value: PreviewJSON, index: number, depth = 0): PreviewJSON {
     return value;
   }
   if (typeof value === 'string') {
-    return /^(#|data:|stacki-preview-)/.test(value) ? value : `${value} ${index + 1}`;
+    return /^(#|data:|webstudio-preview-)/.test(value) ? value : `${value} ${index + 1}`;
   }
   if (typeof value === 'object') {
     if (Array.isArray(value)) {

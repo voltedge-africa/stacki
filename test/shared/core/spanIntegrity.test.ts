@@ -37,7 +37,7 @@ function corpusFiles(): readonly { name: string; text: string }[] {
   );
 }
 
-// The fixture scale the committed manifest was generated at. Stacki has no
+// The fixture scale the committed manifest was generated at. Webstudio has no
 // product size limit any more (sourceBytesMax and treeNodesMax are the platform
 // ceilings), and a fixture at a percentage of those ceilings cannot be built in
 // memory, so the large fixtures keep this fixed, buildable scale.

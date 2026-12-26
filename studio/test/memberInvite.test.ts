@@ -13,7 +13,7 @@ import {
   signInLink,
   type InviteForm,
 } from '../src/features/roles/memberInvite';
-import { parseProjectRolesSource, serializeProjectRoles } from '../vendor/stacki/shared/properties/projectRoles';
+import { parseProjectRolesSource, serializeProjectRoles } from '../vendor/webstudio/shared/properties/projectRoles';
 import { validateAuthProvider, type AuthProvider } from '../src/features/auth/authProvider';
 
 const file = (extra: { admin?: readonly string[]; client?: readonly string[] } = {}) =>

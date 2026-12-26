@@ -1,4 +1,4 @@
-// Reads `.stacki/folders.json` from disk for the scanners that run beside the
+// Reads `.webstudio/folders.json` from disk for the scanners that run beside the
 // project: Desktop's main process and Studio's server, which vendors this file.
 // Synchronous and small on purpose: the scanners that ask are synchronous, and
 // the file is bounded (PROJECT_FOLDER_LIMITS.fileCharsMax) before it is read.

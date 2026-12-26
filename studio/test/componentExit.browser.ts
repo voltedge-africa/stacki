@@ -73,7 +73,7 @@ try {
   }
   await back.waitFor({ state: 'hidden' });
   assert.equal(await readFile(path.join(fixture.root, 'src/components/Card.astro'), 'utf8'), component.replace('Inside the component', 'Saved before leaving'));
-  await page.screenshot({ path: '/tmp/stacki-component-exit-verified.png' });
+  await page.screenshot({ path: '/tmp/webstudio-component-exit-verified.png' });
   console.log('Outside canvas click exits the component, keeps the iframe and preserves source.');
 } finally {
   await browser.close();

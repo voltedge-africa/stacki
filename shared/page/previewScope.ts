@@ -11,7 +11,7 @@ import { toRecord } from '../core/record';
 import { PLATFORM_LIMITS } from '../core/limits';
 
 /** The `Symbol.for` key the record is filed under on `globalThis`. */
-export const SCOPE_STORE_KEY = 'stacki.scope';
+export const SCOPE_STORE_KEY = 'webstudio.scope';
 
 export const PREVIEW_SCOPE_LIMITS = {
   // Files whose last render is kept. Each holds references to what its render

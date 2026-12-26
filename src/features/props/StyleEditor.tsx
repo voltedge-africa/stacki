@@ -52,7 +52,7 @@ const styleMode = StreamLanguage.define<{ inValue: boolean; depth: number }>({
     state.inValue = step.inValue;
     // eslint-disable-next-line no-param-reassign -- StreamParser advances its state in place.
     state.depth = step.depth;
-    // eslint-disable-next-line stacki/no-null -- StreamParser spells "no style" as null.
+    // eslint-disable-next-line webstudio/no-null -- StreamParser spells "no style" as null.
     return step.style ?? null;
   },
   tokenTable: DECLARATION_TAGS,

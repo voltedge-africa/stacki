@@ -8,7 +8,7 @@
 import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 
 /** The variable that holds the private key (PKCS #8, PEM) while releasing. */
-export const SIGNING_KEY_VARIABLE = 'STACKI_UPDATE_SIGNING_KEY';
+export const SIGNING_KEY_VARIABLE = 'WEBSTUDIO_UPDATE_SIGNING_KEY';
 
 export interface SignedFacts {
   readonly version: string;
@@ -18,7 +18,7 @@ export interface SignedFacts {
 }
 
 function signedBytes({ version, platform, sha512 }: SignedFacts): Buffer {
-  return Buffer.from(`stacki-update\n${version}\n${platform}\n${sha512}\n`, 'utf8');
+  return Buffer.from(`webstudio-update\n${version}\n${platform}\n${sha512}\n`, 'utf8');
 }
 
 export function signUpdate(privateKey: string, facts: SignedFacts): string {

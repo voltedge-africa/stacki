@@ -12,7 +12,7 @@ import { toFilePath } from '#dist/shared/core/brand.js';
 import { replaceFileAtomic } from '#dist/electron/documents/atomicWrite.js';
 
 function fixture(context: TestContext): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-staging-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-staging-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = path.join(root, 'page.astro');
   fs.writeFileSync(file, 'before');
@@ -84,24 +84,24 @@ test('nested pages, components and metadata share project staging', (context) =>
   const file = fixture(context);
   const root = path.dirname(file);
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
-  for (const relative of ['src/pages/blog/index.astro', 'src/components/Card.astro', '.stacki/components.json']) {
+  for (const relative of ['src/pages/blog/index.astro', 'src/components/Card.astro', '.webstudio/components.json']) {
     const target = path.join(root, relative);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, 'before');
     assert.ok(replaceFileAtomic(target, Buffer.from('after')).ok);
-    assert.equal(atomicDirectoryOf(target), path.join(root, '.stacki', 'io'));
-    assert.equal(fs.existsSync(path.join(path.dirname(target), '.stacki-io')), false);
+    assert.equal(atomicDirectoryOf(target), path.join(root, '.webstudio', 'io'));
+    assert.equal(fs.existsSync(path.join(path.dirname(target), '.webstudio-io')), false);
     assert.equal(fs.readFileSync(target, 'utf8'), 'after');
   }
   assert.deepEqual(fs.readdirSync(path.join(root, 'src/pages/blog')), ['index.astro']);
-  assert.deepEqual(fs.readdirSync(path.join(root, '.stacki/io')), []);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.webstudio/io')), []);
 });
 
 test('a linked metadata directory cannot redirect staging', (context) => {
   const file = fixture(context);
   const target = path.join(path.dirname(file), 'foreign');
   fs.mkdirSync(target);
-  fs.symlinkSync(target, path.join(path.dirname(file), '.stacki'), process.platform === 'win32' ? 'junction' : 'dir');
+  fs.symlinkSync(target, path.join(path.dirname(file), '.webstudio'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.equal(replaceFileAtomic(file, Buffer.from('after')).ok, false);
   assert.equal(fs.readFileSync(file, 'utf8'), 'before');
   assert.deepEqual(fs.readdirSync(target), []);

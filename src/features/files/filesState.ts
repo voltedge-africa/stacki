@@ -14,7 +14,7 @@ import type { FileGitMarks } from './fileGitMarks';
 
 const LISTINGS_MAX = 2_000;
 const PROJECTS_MAX = 8;
-const OPEN_STORAGE_PREFIX = 'stacki.files.open:';
+const OPEN_STORAGE_PREFIX = 'webstudio.files.open:';
 
 export interface FilesClipboard {
   readonly mode: 'copy' | 'cut';

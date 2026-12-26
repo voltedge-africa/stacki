@@ -35,7 +35,7 @@ export const __vitePreload = async (...asked) => {
 }
 
 export const steadyImports: Plugin = {
-  name: 'stacki-steady-imports',
+  name: 'webstudio-steady-imports',
   apply: 'build',
   transform: {
     filter: { id: /vite\/preload-helper\.js$/ },

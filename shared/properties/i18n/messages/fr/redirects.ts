@@ -7,15 +7,15 @@ export const messages = {
   'redirects.astroOptions': 'Options de redirection Astro',
   'redirects.block.configCode': 'Redirections définies par du code',
   'redirects.block.configCodeHelp':
-    'Votre astro.config construit ses redirections avec du code, donc Stacki ne peut pas les modifier sans risque. Modifiez {file} en code.',
+    'Votre astro.config construit ses redirections avec du code, donc Webstudio ne peut pas les modifier sans risque. Modifiez {file} en code.',
   'redirects.block.configMissing': 'Pas d’astro.config',
   'redirects.block.configMissingHelp':
     'Ce projet n’a ni fichier astro.config ni fichier _redirects, donc il n’y a encore nulle part où enregistrer des redirections.',
   'redirects.block.configUnreadable': 'Impossible de lire astro.config',
   'redirects.block.configUnreadableHelp':
-    'Votre astro.config est trop volumineux ou contient une erreur, donc Stacki ne le modifiera pas. Corrigez-le d’abord en code.',
+    'Votre astro.config est trop volumineux ou contient une erreur, donc Webstudio ne le modifiera pas. Corrigez-le d’abord en code.',
   'redirects.block.fileUnreadable': 'Impossible de lire _redirects',
-  'redirects.block.fileUnreadableHelp': '{file} est trop volumineux ou n’est pas du texte brut, donc Stacki ne le modifiera pas.',
+  'redirects.block.fileUnreadableHelp': '{file} est trop volumineux ou n’est pas du texte brut, donc Webstudio ne le modifiera pas.',
   'redirects.dialog.cancel': 'Annuler',
   'redirects.dialog.choosePage': 'Choisir une page',
   'redirects.dialog.custom': 'Personnalisé…',
@@ -56,7 +56,7 @@ export const messages = {
   'redirects.error.tooLarge': 'Le fichier est trop volumineux pour être enregistré ici.',
   'redirects.error.undoGone': 'Cette modification ne peut plus être annulée ici.',
   'redirects.error.unreadable': 'Le fichier ne peut pas être lu sans risque, donc il n’a pas été modifié.',
-  'redirects.error.unusualConfig': 'astro.config est écrit d’une façon que Stacki ne peut pas modifier sans risque. Modifiez-le en code.',
+  'redirects.error.unusualConfig': 'astro.config est écrit d’une façon que Webstudio ne peut pas modifier sans risque. Modifiez-le en code.',
   'redirects.fix.case': 'Corriger : utiliser {detail}',
   'redirects.fix.chain': 'Corriger : pointer directement vers {detail}',
   'redirects.fix.duplicate': 'Corriger : supprimer celle-ci',
@@ -103,7 +103,7 @@ export const messages = {
   'redirects.lock.queryHelp': 'Cette règle correspond à la partie de l’adresse après ?, donc elle est conservée telle quelle.',
   'redirects.lock.status': 'Autre type',
   'redirects.lock.statusHelp':
-    '301 et 308 veulent dire déplacé pour de bon, 302 et 307 déplacé pour l’instant ; 307 et 308 gardent aussi ce qu’envoie un formulaire. Cette règle utilise un code que Stacki n’écrit pas, elle est donc gardée telle quelle.',
+    '301 et 308 veulent dire déplacé pour de bon, 302 et 307 déplacé pour l’instant ; 307 et 308 gardent aussi ce qu’envoie un formulaire. Cette règle utilise un code que Webstudio n’écrit pas, elle est donc gardée telle quelle.',
   'redirects.lookOnly': 'Consultation seule',
   'redirects.lookOnlyHelp': 'Ces redirections sont conservées dans astro.config, et le modifier demande l’autorisation Code.',
   'redirects.made.cloudflareHelp': 'Votre site est publié sur Cloudflare, qui lit ce fichier et répond avec de vraies redirections.',

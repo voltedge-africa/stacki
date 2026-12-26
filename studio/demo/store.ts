@@ -2,7 +2,7 @@
 // file, holding the room's document. Every failure here is expected, because a
 // browser may block or fill storage at any moment, so nothing in this file throws
 // to its caller. The demo keeps working and says edits will not survive a reload.
-import { err, ok, type Result } from '../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../vendor/webstudio/shared/core/result';
 
 export type StorageState = 'saving' | 'blocked' | 'full';
 
@@ -31,7 +31,7 @@ export interface SavedFiles {
 const FILE_KEY = 'file:';
 
 function databaseName(snapshot: string): string {
-  return `stacki-demo-${snapshot}`;
+  return `webstudio-demo-${snapshot}`;
 }
 
 function promised<T>(request: IDBRequest<T>): Promise<T> {
@@ -194,7 +194,7 @@ export async function forgetEdits(snapshot: string, files: readonly string[], do
   try {
     const listed = await indexedDB.databases();
     for (const entry of listed.slice(0, DATABASES_MAX)) {
-      if (entry.name?.startsWith('astro-studio:') === true || entry.name?.startsWith('stacki-demo-') === true) {
+      if (entry.name?.startsWith('astro-studio:') === true || entry.name?.startsWith('webstudio-demo-') === true) {
         names.add(entry.name);
       }
     }

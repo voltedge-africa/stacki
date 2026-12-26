@@ -15,7 +15,7 @@ test('Worker configuration diagnostics accept Windows paths on every platform', 
 
 for (const filename of ['wrangler.jsonc', 'wrangler.toml']) {
   test(`Worker account overrides ${filename}, preserving paths and bindings`, async (context) => {
-    const root = await mkdtemp(path.join(tmpdir(), 'stacki-worker-config-'));
+    const root = await mkdtemp(path.join(tmpdir(), 'webstudio-worker-config-'));
     context.onTestFinished(() => rm(root, { recursive: true, force: true }));
     const source = filename.endsWith('.toml')
       ? 'name = "site"\naccount_id = "old"\nmain = "./worker.js"\n[vars]\nTITLE = "Hello"\n'
@@ -37,7 +37,7 @@ for (const filename of ['wrangler.jsonc', 'wrangler.toml']) {
 }
 
 test('Worker deploy uses build redirects and cleans up failures', async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-worker-build-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-worker-build-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, '.wrangler/deploy'), { recursive: true });
   await mkdir(path.join(root, 'output'));
@@ -61,7 +61,7 @@ test('Worker deploy uses build redirects and cleans up failures', async (context
 });
 
 test('Worker config rejects missing, invalid, and escaping files', async (context) => {
-  const temporary = await mkdtemp(path.join(tmpdir(), 'stacki-worker-invalid-'));
+  const temporary = await mkdtemp(path.join(tmpdir(), 'webstudio-worker-invalid-'));
   context.onTestFinished(() => rm(temporary, { recursive: true, force: true }));
   const root = path.join(temporary, 'site');
   await mkdir(path.join(root, '.wrangler/deploy'), { recursive: true });

@@ -310,7 +310,7 @@ function suitePlatform(userData: string, options: ServerHarnessOptions, recorded
     lifecycle: { onWillQuit: (listener) => quitListeners.push(listener) },
     microphone: () => ({
       platform: process.platform,
-      appName: 'Stacki',
+      appName: 'Webstudio',
       mediaAccessStatus: () => 'granted',
       askForAccess: async () => true,
       openExternal: async (url) => {

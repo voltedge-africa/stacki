@@ -7,7 +7,7 @@
 //           supported) -> options (single-use challenge bound to core's `state`) -> the signed assertion rides to
 //           `/studio/auth/passkey/callback?state=..&assertion=..` where core checks `state` and `identify` verifies it
 // Relying-party ID is the Studio hostname; a passkey made for one hostname never works on another (docs/auth-providers.md).
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import type { AuthProvider, ProviderPerson, SignInFlow, SignInRefusal } from '../authProvider';
 import { parsePasskeyConfig } from './authConfig';
 import { decodeBase64url, encodeBase64url, randomToken, sameText, utf8Bytes } from './base64url';
@@ -161,7 +161,7 @@ export function createPasskeyProvider(context: BuiltInContext): AuthProvider {
     const existing = await store().credentialsOf(target.handle);
     return json({
       challenge,
-      rp: { id: rpId, name: 'Stacki Studio' },
+      rp: { id: rpId, name: 'Webstudio Studio' },
       user: { id: encodeBase64url(utf8Bytes(target.handle)), name: target.handle, displayName: target.displayName ?? target.handle },
       pubKeyCredParams: [-7, -8, -257].map((alg) => ({ type: 'public-key', alg })),
       timeout: PASSKEY_REQUEST_LIMITS.timeoutMs,

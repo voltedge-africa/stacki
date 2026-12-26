@@ -1,4 +1,4 @@
-// Goal: the loader Stacki writes into a project (REST_LOADER_SOURCE) reads every reply exactly as Stacki's own
+// Goal: the loader Webstudio writes into a project (REST_LOADER_SOURCE) reads every reply exactly as Webstudio's own
 // reader does (restPick.ts): the same list, rows, ids, left-out and capped counts, the same depth refusals, the same
 // prototype-key rules. It is strict TypeScript, states the same limits, carries the registry's descriptor and marker,
 // and behaves as the plan says at build: https and the added host only (same-host redirects followed, another host
@@ -147,7 +147,7 @@ function seeded(seed: number): () => number {
 }
 
 const RANDOM_LIMITS = { depthMax: 3 } as const;
-// A reply's null, as JSON.parse makes it: data from a web address, not absence in Stacki's code.
+// A reply's null, as JSON.parse makes it: data from a web address, not absence in Webstudio's code.
 const JSON_NULL: unknown = JSON.parse('null');
 
 // A random JSON value, at most RANDOM_LIMITS.depthMax levels deep.
@@ -200,10 +200,10 @@ test('the loader carries the registry descriptor and marker', () => {
     itemsPath: 'data',
     idField: 'slug',
     fields: FIELDS,
-    headers: [{ name: 'Authorization', env: 'STACKI_API_ITEMS', scheme: 'bearer' }],
+    headers: [{ name: 'Authorization', env: 'WEBSTUDIO_API_ITEMS', scheme: 'bearer' }],
     snapshot: 'src/data/items.snapshot.json',
   });
-  assert.equal(made.name, 'stacki-rest');
+  assert.equal(made.name, 'webstudio-rest');
   const parsed = parseSourceConfig(made.source);
   assert.equal(parsed.ok, true);
   assert.deepEqual(parsed.ok ? parsed.value : undefined, {
@@ -211,7 +211,7 @@ test('the loader carries the registry descriptor and marker', () => {
     url: 'https://api.example.com/v1/items',
     itemsPath: 'data',
     idField: 'slug',
-    headers: [{ name: 'Authorization', env: 'STACKI_API_ITEMS', scheme: 'bearer' }],
+    headers: [{ name: 'Authorization', env: 'WEBSTUDIO_API_ITEMS', scheme: 'bearer' }],
     params: [],
     snapshot: 'src/data/items.snapshot.json',
   });
@@ -267,7 +267,7 @@ const OPTIONS = {
   itemsPath: 'data',
   idField: 'slug',
   fields: FIELDS,
-  params: [{ name: 'api_key', env: 'STACKI_API_ITEMS' }],
+  params: [{ name: 'api_key', env: 'WEBSTUDIO_API_ITEMS' }],
 };
 
 function noKeyIn(lines: readonly string[]): void {
@@ -279,8 +279,8 @@ function noKeyIn(lines: readonly string[]): void {
 }
 
 test('load(): fetches with the key from .env, by name, and stores the rows', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rest-loader-'));
-  testEnv['STACKI_API_ITEMS'] = KEY;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rest-loader-'));
+  testEnv['WEBSTUDIO_API_ITEMS'] = KEY;
   seen.length = 0;
   answer = () => json({ data: [{ slug: 'a', title: 'A' }, { title: 'no id' }] });
   const { fake, context } = contextFor(root);
@@ -294,8 +294,8 @@ test('load(): fetches with the key from .env, by name, and stores the rows', asy
 });
 
 test('load(): a header key is sent only to the added host; another host is refused, the same host followed', async () => {
-  testEnv['STACKI_API_ITEMS'] = KEY;
-  const headerOptions = { ...OPTIONS, params: [], headers: [{ name: 'Authorization', env: 'STACKI_API_ITEMS', scheme: 'bearer' }] };
+  testEnv['WEBSTUDIO_API_ITEMS'] = KEY;
+  const headerOptions = { ...OPTIONS, params: [], headers: [{ name: 'Authorization', env: 'WEBSTUDIO_API_ITEMS', scheme: 'bearer' }] };
   seen.length = 0;
   answer = (url) =>
     url.hostname === 'api.example.com' ? new Response('', { status: 302, headers: { location: 'https://evil.example.net/steal' } }) : json({ data: [] });
@@ -332,7 +332,7 @@ function answerFor(input: unknown, init: RequestInit | undefined): Response {
 
 test('load(): replies that are not JSON data, too large or refused say so without the key', async () => {
   const fetcher = (input: URL | RequestInfo, init?: RequestInit) => Promise.resolve(answerFor(input, init));
-  testEnv['STACKI_API_ITEMS'] = KEY;
+  testEnv['WEBSTUDIO_API_ITEMS'] = KEY;
   answer = () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
   await assert.rejects(loader.fetchRows(OPTIONS, fetcher), /web page/);
   answer = () => json({ error: KEY }, 401);
@@ -355,10 +355,10 @@ test('load(): replies that are not JSON data, too large or refused say so withou
 });
 
 test('load(): a missing or PUBLIC_ key falls back like an unreachable API, and is named, never shown', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rest-loader-'));
-  delete testEnv['STACKI_API_ITEMS'];
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rest-loader-'));
+  delete testEnv['WEBSTUDIO_API_ITEMS'];
   const { context } = contextFor(root);
-  await assert.rejects(loader.restLoader(OPTIONS).load(context), /STACKI_API_ITEMS is not set in \.env/);
+  await assert.rejects(loader.restLoader(OPTIONS).load(context), /WEBSTUDIO_API_ITEMS is not set in \.env/);
   testEnv['PUBLIC_ITEMS'] = KEY;
   await assert.rejects(loader.restLoader({ ...OPTIONS, params: [{ name: 'k', env: 'PUBLIC_ITEMS' }] }).load(context), (error: unknown) => {
     return error instanceof Error && /PUBLIC_/.test(error.message) && !error.message.includes(KEY);
@@ -367,8 +367,8 @@ test('load(): a missing or PUBLIC_ key falls back like an unreachable API, and i
 });
 
 test('load(): keeps the last good rows (store, then snapshot), and fails only with no data at all', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rest-loader-'));
-  testEnv['STACKI_API_ITEMS'] = KEY;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rest-loader-'));
+  testEnv['WEBSTUDIO_API_ITEMS'] = KEY;
   const failing = () => new Response('busy', { status: 503 });
   // 1. A warm store: the API is down, the rows stay, a warning names the host only.
   const warm = contextFor(root);
@@ -389,7 +389,7 @@ test('load(): keeps the last good rows (store, then snapshot), and fails only wi
   await loader.restLoader({ ...OPTIONS, snapshot: 'src/data/items.snapshot.json' }).load(clean.context);
   assert.deepEqual([...clean.fake.store.keys()], ['from-copy']);
   assert.match(clean.fake.logged.warn.join('\n'), /Using the copy saved in src\/data\/items\.snapshot\.json/);
-  // 3. A clean build with no copy (or a copy that is not Stacki's): the build stops, naming the host only.
+  // 3. A clean build with no copy (or a copy that is not Webstudio's): the build stops, naming the host only.
   fs.writeFileSync(path.join(root, 'src/data/bad.snapshot.json'), '{"items":[{"id":"x","data":{"__proto__":{}}}]}');
   for (const snapshot of [undefined, 'src/data/missing.snapshot.json', 'src/data/bad.snapshot.json']) {
     const empty = contextFor(root);
@@ -402,7 +402,7 @@ test('load(): keeps the last good rows (store, then snapshot), and fails only wi
 });
 
 test('the template is strict TypeScript against the LoaderContext Astro 5–7 share', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rest-loader-types-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rest-loader-types-'));
   try {
     const loaderFile = path.join(folder, 'rest-json.ts');
     fs.writeFileSync(loaderFile, REST_LOADER_SOURCE);

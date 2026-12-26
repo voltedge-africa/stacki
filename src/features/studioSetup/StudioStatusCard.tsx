@@ -8,7 +8,7 @@
 import { useId, type ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { ChevronDownIcon, StackiMarkIcon } from '../../ui/Icons';
+import { ChevronDownIcon, WebstudioMarkIcon } from '../../ui/Icons';
 import InfoHint from '../../ui/InfoHint';
 import { Skeleton } from '../../ui/Skeleton';
 
@@ -34,14 +34,14 @@ export type StudioStatusLine =
   | { readonly kind: 'checking' }
   | { readonly kind: 'text'; readonly state: 'installed' | 'missing' | 'blocked' | 'failed'; readonly text: string; readonly tag: ReactNode };
 
-/** The status card: the mark, "Stacki Studio" over one status line, the actions at the inline end, and the state's own rows below. */
+/** The status card: the mark, "Webstudio Studio" over one status line, the actions at the inline end, and the state's own rows below. */
 export function StudioStatusCard(props: { readonly line: StudioStatusLine; readonly actions: ReactNode; readonly children?: ReactNode }) {
   const translate = useTranslate();
   return (
     <div className="studio-status-card">
       <div className="studio-status-header">
         <span className="studio-status-mark" aria-hidden="true">
-          <StackiMarkIcon size={40} />
+          <WebstudioMarkIcon size={40} />
         </span>
         <div className="studio-status-text">
           <strong className="studio-status-name">{translate('studioSetup.name')}</strong>

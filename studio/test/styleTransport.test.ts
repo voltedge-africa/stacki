@@ -9,7 +9,7 @@ import { createRooms } from '../src/features/collaboration/rooms';
 import { saveSource } from '../src/features/settings/styleRoutes';
 import { styleTransport } from '../src/features/settings/styleTransport';
 import { record, string } from '../src/shared/validation';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 // Real room commits over HTTP: a newer scan must never make an older panel's
 // edit appear current and overwrite a collaborator's change.

@@ -1,11 +1,11 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 import { record, string } from '../../shared/validation';
-import { queryAuthoredStyles } from '../../../vendor/stacki/electron/preload/frameStyleSources';
-import { mapped } from '../../../vendor/stacki/electron/preload/frameRegions';
-import { ownClasses } from '../../../vendor/stacki/electron/preload/frameMeasure';
+import { queryAuthoredStyles } from '../../../vendor/webstudio/electron/preload/frameStyleSources';
+import { mapped } from '../../../vendor/webstudio/electron/preload/frameRegions';
+import { ownClasses } from '../../../vendor/webstudio/electron/preload/frameMeasure';
 import { styleElements, textStyleHost } from './styleQueryTargets';
-import { renderedPageImage, renderedPageType } from '../../../vendor/stacki/electron/preload/framePageMetadata';
-import { renderedPageText } from '../../../vendor/stacki/electron/preload/framePageText';
+import { renderedPageImage, renderedPageType } from '../../../vendor/webstudio/electron/preload/framePageMetadata';
+import { renderedPageText } from '../../../vendor/webstudio/electron/preload/framePageText';
 
 function values(input: unknown): string[] {
   if (!Array.isArray(input)) {

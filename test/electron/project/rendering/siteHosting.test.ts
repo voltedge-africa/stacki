@@ -1,9 +1,9 @@
 // Goal: Settings > Site's Hosting rows change astro.config's `output` and adapter only as reviewed. Each change is
 // planned from disk with the exact config text before and after, the package it installs or may remove, and the pages
-// it affects; every case Stacki cannot do safely is refused with a reason; the write installs first (nothing is written
+// it affects; every case Webstudio cannot do safely is refused with a reason; the write installs first (nothing is written
 // when the install fails or the config changed since the review), writes exactly the reviewed text, removes a freed
 // package only when asked, and undoes byte for byte. The reply parsers refuse each malformed shape.
-// Method: temporary Astro projects (no adapter, Vercel, Node, an adapter set by code, one Stacki does not install,
+// Method: temporary Astro projects (no adapter, Vercel, Node, an adapter set by code, one Webstudio does not install,
 // an `output` set by code, pages built once, on each visit, dynamic with and without getStaticPaths). Every case
 // snapshots the whole tree, so "nothing written" is checked over every file. The package manager is a stand-in that
 // records its calls: no network, no npm.
@@ -23,7 +23,7 @@ import { parseHostingApplyRequest, parseHostingChange, parseHostingPlan } from '
 type Files = Readonly<Record<string, string>>;
 
 function project(files: Files) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-hosting-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-hosting-')));
   for (const [file, text] of Object.entries(files)) {
     const full = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -37,7 +37,7 @@ function project(files: Files) {
       const folder = pending[index] ?? '';
       for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
         const file = folder ? folder + '/' + entry.name : entry.name;
-        if (file === '.stacki/io') {
+        if (file === '.webstudio/io') {
           continue;
         }
         if (entry.isDirectory()) {
@@ -58,10 +58,10 @@ const VERCEL_SERVER =
   "import { defineConfig } from 'astro/config';\nimport vercel from '@astrojs/vercel';\n\nexport default defineConfig({\n  output: 'server',\n  adapter: vercel(),\n  site: 'https://example.com',\n});\n";
 const NODE_STATIC =
   "import { defineConfig } from 'astro/config';\nimport node from '@astrojs/node';\n\nexport default defineConfig({\n  adapter: node({ mode: 'standalone' }),\n});\n";
-// A spread may set the adapter and the mode: Stacki cannot tell what either is, so the config is code.
+// A spread may set the adapter and the mode: Webstudio cannot tell what either is, so the config is code.
 const ADAPTER_CODE =
   "import { defineConfig } from 'astro/config';\nimport { shared } from './hosts.mjs';\n\nexport default defineConfig({\n  ...shared,\n});\n";
-// An adapter function of the project's own: present, but not one Stacki installs.
+// An adapter function of the project's own: present, but not one Webstudio installs.
 const ADAPTER_PICK =
   "import { defineConfig } from 'astro/config';\nimport { pick } from './hosts.mjs';\n\nexport default defineConfig({\n  adapter: pick(),\n});\n";
 const ADAPTER_OTHER =
@@ -109,7 +109,7 @@ test('config: output is taken out for "once", written for "each visit", and refu
   assert.equal(setOutput('export default makeConfig();\n', 'server'), undefined, 'a config built by code is refused');
 });
 
-test('config: an adapter is taken out with its import, or switched, and refused when not one Stacki installs', () => {
+test('config: an adapter is taken out with its import, or switched, and refused when not one Webstudio installs', () => {
   const removed = removeAdapter(NODE_STATIC);
   assert.equal(removed, "import { defineConfig } from 'astro/config';\n\nexport default defineConfig({\n});\n");
   const kept = NODE_STATIC.replace('export default', 'console.log(node);\nexport default');

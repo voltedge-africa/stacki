@@ -116,7 +116,7 @@ export const messages = {
   'cms.fileFields.undoAdd': 'Tambah bidang',
   'cms.fileFields.undoRemove': 'Hapus bidang',
   'cms.fileFields.undoReorder': 'Urutkan ulang bidang',
-  'cms.fileFields.unavailable': 'Mulai ulang Stacki untuk memakai pengaturan file.',
+  'cms.fileFields.unavailable': 'Mulai ulang Webstudio untuk memakai pengaturan file.',
   'cms.fileFields.value': 'Nilai',
   'cms.fileFields.valueFalse': 'Salah',
   'cms.fileFields.valueTrue': 'Benar',

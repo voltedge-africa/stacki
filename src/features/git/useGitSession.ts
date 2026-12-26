@@ -201,7 +201,7 @@ function useActionRunner({ flushSave, refresh, onWorktreeChanged, showToast, bus
  *
  * Time is how long the work has stayed uncommitted, never how old the last commit is: a project last committed weeks
  * ago and opened today has nothing to commit until something changes, and an hour with no changes is no reason to remind
- * anyone. The clock starts the first time Stacki sees uncommitted changes on a commit and stops as soon as there are
+ * anyone. The clock starts the first time Webstudio sees uncommitted changes on a commit and stops as soon as there are
  * none; a new commit under remaining changes starts it again, since a commit is what it asks for. When it started, and
  * on which commit, is kept per project on this computer (src/lib/projectPreference.ts), never in the project: reopened on
  * that same commit with changes, the project is the same uncommitted work, so the clock goes on from then and a
@@ -372,7 +372,7 @@ export function commitReminderDuration(durationMs: number, format: Pick<Formatte
 }
 
 export const COMMIT_REMINDER_START_SPEC: ProjectPreferenceSpec<CommitReminderStart> = {
-  storageKey: 'stacki.git.uncommittedSince',
+  storageKey: 'webstudio.git.uncommittedSince',
   // Kept per project and on this computer, for as many projects as the commit type beside it; a project past the bound
   // counts again from its next opening.
   projectsMax: COMMIT_TYPE_PROJECTS_MAX,

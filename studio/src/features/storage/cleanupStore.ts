@@ -11,7 +11,7 @@ export interface AssetBaseline {
 export const assetDigest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 export const gitBlob = (bytes: Uint8Array) => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 export function localUploadPath(root: string, file: string) {
-  return path.join(root, '.stacki/studio/state/uploads', Buffer.from(assetPath(file)).toString('base64url') + '.bin');
+  return path.join(root, '.webstudio/studio/state/uploads', Buffer.from(assetPath(file)).toString('base64url') + '.bin');
 }
 export async function keepLocalUpload(root: string, file: string, bytes: Uint8Array) {
   const destination = localUploadPath(root, file);
@@ -30,7 +30,7 @@ export class CleanupStore {
       return { location: 'r2', entries: parseEntries((await this.remote('/storage'))['entries']) };
     }
     const entries = [];
-    for (const directory of ['.stacki/studio/state', '.stacki/studio/state/uploads']) {
+    for (const directory of ['.webstudio/studio/state', '.webstudio/studio/state/uploads']) {
       for (const name of await namesIn(path.join(this.root, directory))) {
         if (!name.endsWith('.bin')) {
           continue;
@@ -59,7 +59,7 @@ export class CleanupStore {
       return parseBaseline(await this.remote('/storage-baseline'));
     }
     try {
-      return parseBaseline(JSON.parse(await readFile(path.join(this.root, '.stacki/studio/state/published-assets.json'), 'utf8')));
+      return parseBaseline(JSON.parse(await readFile(path.join(this.root, '.webstudio/studio/state/published-assets.json'), 'utf8')));
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
         return { sha: '', assets: new Map() };
@@ -71,7 +71,7 @@ export class CleanupStore {
     if (this.backend) {
       return;
     }
-    const destination = path.join(this.root, '.stacki/studio/state/published-assets.json');
+    const destination = path.join(this.root, '.webstudio/studio/state/published-assets.json');
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination + '.tmp', JSON.stringify({ sha, assets: [...assets].map(([file, sha]) => ({ file, sha })) }));
     await rename(destination + '.tmp', destination);

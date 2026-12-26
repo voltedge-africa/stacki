@@ -14,7 +14,7 @@ import { ComponentAnalysis } from '../src/features/project/componentAnalysis';
 import { parseProject } from '../src/features/project/projectClient';
 import { renameAttribute, takesAttributes, writeAttributes } from '../src/features/settings/attributeEdit';
 import { flatten, parsePage, type ParserNode } from '../src/features/source/source';
-import { parsePageNode } from '../vendor/stacki/shared/page/pageNode';
+import { parsePageNode } from '../vendor/webstudio/shared/page/pageNode';
 import { planPageChange } from '../demo/pageChange';
 
 const SECTION = `---

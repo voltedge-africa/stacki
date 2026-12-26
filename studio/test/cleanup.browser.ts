@@ -42,7 +42,7 @@ try {
   assert.equal((await upload).status(), 201);
   uploaded = true;
   await page.locator('.asset-name').filter({ hasText: name }).waitFor();
-  await page.getByLabel('Stacki account menu', { exact: true }).click();
+  await page.getByLabel('Webstudio account menu', { exact: true }).click();
   await page.locator('.account-popover[data-popup-phase="open"]').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Storage & cleanup' }).count(), 0);
   await page.keyboard.press('Escape');

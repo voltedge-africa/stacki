@@ -1,7 +1,7 @@
-// `.stacki/formatting.json` (metadata kind `formatting`): the project's formatter choice (docs/formatting.md).
+// `.webstudio/formatting.json` (metadata kind `formatting`): the project's formatter choice (docs/formatting.md).
 // `{ "version": 1, "formatter"?: … }`. Absent means "From this project"; reading never writes, and the first change in
 // Settings creates the file. Format on save is the person's app preference (Settings > Editor), not the project's.
-// Unknown keys and every other shape are refused, so a hand edit Stacki cannot read is never overwritten by a guess.
+// Unknown keys and every other shape are refused, so a hand edit Webstudio cannot read is never overwritten by a guess.
 
 import { assert } from '../../core/assert';
 import { PLATFORM_LIMITS } from '../../core/limits';
@@ -9,7 +9,7 @@ import { err, ok, type Result } from '../../core/result';
 import { toRecord } from '../../core/record';
 import { FORMATTER_IDS, type FormatterId } from './formatterRegistry';
 
-export const FORMATTING_FILE = '.stacki/formatting.json';
+export const FORMATTING_FILE = '.webstudio/formatting.json';
 
 /** `project`: whatever the project itself uses (detection); `none`: never format. */
 export type FormatterChoice = 'project' | 'none' | FormatterId;

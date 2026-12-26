@@ -209,8 +209,8 @@ export interface ListResult {
   /** Rows in the file the build leaves out: no id or slug, or an id a later row repeats. */
   readonly skippedRows?: number;
   /**
-   * How Stacki's reading of a parsed file compares with the build's: `matches` keeps it editable; `differs` lists
-   * the build's rows read-only, since a save addressed by Stacki's row positions could land on another row; `threw`
+   * How Webstudio's reading of a parsed file compares with the build's: `matches` keeps it editable; `differs` lists
+   * the build's rows read-only, since a save addressed by Webstudio's row positions could land on another row; `threw`
    * is the errored state, with `failure` the parser's words.
    */
   readonly buildCheck?: 'matches' | 'differs' | 'threw';
@@ -246,7 +246,7 @@ function* entriesSliced(projectPath: string, collection: ContentCollection): Sli
     return fileEntries(projectPath, collection);
   }
   if (loader.kind === 'custom') {
-    // A Google Sheet or CSV link source lists the rows Stacki last fetched (sources/sheet/sheetListing.ts).
+    // A Google Sheet or CSV link source lists the rows Webstudio last fetched (sources/sheet/sheetListing.ts).
     const sheet = sheetSourceListing(projectPath, collection);
     if (sheet !== undefined) {
       return sheet;
@@ -257,7 +257,7 @@ function* entriesSliced(projectPath: string, collection: ContentCollection): Sli
     if (rest !== undefined) {
       return rest;
     }
-    // A feed source's posts are in a rows file Stacki wrote (sources/feed/feedEntries.ts).
+    // A feed source's posts are in a rows file Webstudio wrote (sources/feed/feedEntries.ts).
     const feed = feedSourceListing(projectPath, collection);
     if (feed !== undefined) {
       return feed;
@@ -353,7 +353,7 @@ function locateRecords(data: unknown): { shape: string; records: RawRecord[]; sk
   const list = toArray(data);
   if (list) {
     // Astro's own rule (astroEntryIds.ts): `id`, else `slug`, as text; a row with neither is left out of the build,
-    // and a repeated id keeps only its last row. Stacki lists exactly the rows the build makes.
+    // and a repeated id keeps only its last row. Webstudio lists exactly the rows the build makes.
     const ids = astroArrayIds(list);
     return {
       shape: 'array',
@@ -441,7 +441,7 @@ function fileEntries(projectPath: string, collection: ContentCollection): ListRe
   if (sameRows(own.entries, build.rows)) {
     return { ...own, buildCheck: 'matches', skippedRows: build.skipped };
   }
-  // Stacki reads the file differently from the build: the build's rows are what the site shows, so they are listed,
+  // Webstudio reads the file differently from the build: the build's rows are what the site shows, so they are listed,
   // read-only, without a locator a write could follow.
   const titleFields = titleFieldsOf(collection.schema);
   const entries: Entry[] = build.rows.map((row) => ({
@@ -463,7 +463,7 @@ function fileEntries(projectPath: string, collection: ContentCollection): ListRe
   };
 }
 
-// The same rows by id, in the same order: then Stacki's row positions are the build's, and writes are safe.
+// The same rows by id, in the same order: then Webstudio's row positions are the build's, and writes are safe.
 function sameRows(entries: readonly Entry[], rows: readonly { readonly id: string }[]): boolean {
   if (entries.length !== rows.length) {
     return false;
@@ -581,7 +581,7 @@ function writeEntry(
   const abs = cmsSourcePath(projectPath, entry.file);
   const format = formatFor(entry.file);
   if (!format) {
-    throw new Error(`Stacki cannot write ${path.extname(entry.file)} files.`);
+    throw new Error(`Webstudio cannot write ${path.extname(entry.file)} files.`);
   }
   // A data file of any size is edited whole: the document layer holds a file up to the platform's
   // string length, which is the only ceiling on what this can read.

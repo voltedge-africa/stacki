@@ -3,7 +3,7 @@
 // shared tile of src/ui/ProviderLogo.tsx) and name, the check at the row's end, and under it the config's provider
 // call (`fontProviders.adobe({ id: 'abc1234' })`) as a small highlighted code line. Changing provider is a different
 // set of font files, so a pick opens "Replace…" on that provider for the same family. Every provider Astro has is
-// offered (fontProviderRegistry.ts); a provider Stacki cannot name (a custom one) is shown as it is and left alone.
+// offered (fontProviderRegistry.ts); a provider Webstudio cannot name (a custom one) is shown as it is and left alone.
 import { PROVIDER_ORDER } from '../../../../shared/properties/fonts/fontProviderRegistry';
 import type { FontProvider, ProviderDetail } from '../../../../shared/properties/fonts/fontsContract';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
@@ -15,7 +15,7 @@ import { FontProviderLogo } from '../fontProviderLogos';
 import { FieldHelp } from './FieldHelp';
 import type { CardContext, Family } from './cardContext';
 
-/** The call as the config reads, with its own values; undefined for a provider Stacki cannot name. */
+/** The call as the config reads, with its own values; undefined for a provider Webstudio cannot name. */
 export function providerCallText(provider: FontProvider, detail: ProviderDetail): string | undefined {
   if (provider === 'other') {
     return undefined;

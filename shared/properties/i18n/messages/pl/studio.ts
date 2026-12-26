@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Czat kursora (/)',
   'studio.account.cursorChatUnavailable': 'Dostępne w podglądzie edycji strony',
   'studio.account.github': 'Konto GitHub',
-  'studio.account.label': 'Konto Stacki',
+  'studio.account.label': 'Konto Webstudio',
   'studio.account.loading': 'Wczytywanie konta…',
   'studio.account.local': 'Rozwój lokalny · logowanie niewymagane',
-  'studio.account.menu': 'Menu konta Stacki',
+  'studio.account.menu': 'Menu konta Webstudio',
   'studio.account.signOut': 'Wyloguj',
   'studio.account.signOutTitle': 'Wyloguj z tego studia',
   'studio.account.signOutWait': 'Poczekaj, aż edycje zostaną zapisane',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Ponów zapis',
   'studio.attention.draftFailed.text': 'Serwer nie mógł zapisać Twojej wersji roboczej. Twoje edycje są zachowane w tej przeglądarce.',
   'studio.attention.draftFailed.title': 'Wersja robocza nie została zapisana',
@@ -95,7 +95,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'Logowanie jest tymczasowo niedostępne. Spróbuj ponownie poniżej. Jeśli problem się utrzymuje, skontaktuj się z właścicielem witryny.',
   'studio.login.problem.access': 'Twoje konto GitHub potrzebuje dostępu Write do tego repozytorium. Zaakceptuj zaproszenie i zaloguj się ponownie.',
-  'studio.login.problem.cancelled': 'Autoryzacja GitHub została anulowana. Spróbuj ponownie i autoryzuj Stacki Studio.',
+  'studio.login.problem.cancelled': 'Autoryzacja GitHub została anulowana. Spróbuj ponownie i autoryzuj Webstudio Studio.',
   'studio.login.problem.configuration':
     'Logowanie przez GitHub wymaga uwagi właściciela witryny. Poproś go o sprawdzenie danych uwierzytelniających GitHub App i adresu URL wywołania zwrotnego.',
   'studio.login.problem.email':
@@ -107,7 +107,7 @@ export const messages = {
   'studio.login.prompt': 'Zaloguj się, aby edytować i publikować swoją witrynę.',
   'studio.login.ready': 'Możesz spróbować zalogować się ponownie poniżej.',
   'studio.login.reference': 'Odniesienie: {reference}',
-  'studio.login.title': 'Logowanie · Stacki Studio',
+  'studio.login.title': 'Logowanie · Webstudio Studio',
   'studio.login.tryAgainIn': 'Spróbuj ponownie za {time}',
   'studio.login.welcomeHeading': 'Witaj w swoim studiu',
   'studio.panel.close': 'Zamknij panel',

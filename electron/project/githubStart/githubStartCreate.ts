@@ -1,6 +1,6 @@
 // Makes a new site from a GitHub repository: one branch copied into a NEW folder with `git clone`, its history
 // dropped unless the person keeps it, then the steps every new site gets (handlers/projectHandlers.ts finishNewSite:
-// the chosen formatter swapped in, Stacki's defaults, the install with the chosen manager, a first commit).
+// the chosen formatter swapped in, Webstudio's defaults, the install with the chosen manager, a first commit).
 //
 // Why a clone rather than the tarball: git is already the app's tool for GitHub, it speaks the GitHub connection's
 // credentials, and `--depth 1` downloads one snapshot just as a tarball would. A private repository is reached with

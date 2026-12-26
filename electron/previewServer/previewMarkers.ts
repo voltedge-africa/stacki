@@ -30,7 +30,7 @@ import { installSectionGuard } from './sectionGuard';
 export { sectionGuardPlugin } from './sectionGuard';
 // The generated config counts a file's extracted <style> blocks with it (avbStyleBlockCount); it requires only this module.
 export { scanStyleBlocks } from './styleBlockScan';
-// The generated config registers this first, so Stacki's own routes answer this computer only (loopbackGuard.ts).
+// The generated config registers this first, so Webstudio's own routes answer this computer only (loopbackGuard.ts).
 export { loopbackGuardMiddleware, loopbackGuardUpgrade } from './loopbackGuard';
 import { isLoopbackAddress } from './loopbackGuard';
 import { parseVariantHeader, VARIANT_HEADER, VARIANT_SCOPE_GLOBAL, withVariantOverride, type VariantOverride } from '../../shared/page/variantOverride';

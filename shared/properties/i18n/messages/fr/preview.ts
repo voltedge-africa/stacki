@@ -80,10 +80,10 @@ export const messages = {
     'Astro est introuvable dans node_modules. Le démarrage du serveur les installe automatiquement ; si cela échoue encore, utilisez « Afficher le diagnostic » pour les détails.',
   'preview.offline.noDeps.title': 'Les dépendances de ce projet ne sont pas installées.',
   'preview.offline.noNode.detail':
-    'Astro a besoin de Node.js pour fonctionner. Stacki a cherché dans le chemin système, celui de votre shell de connexion et les emplacements habituels de Homebrew, nvm, fnm, volta, asdf et mise, sans rien trouver. Installez Node, puis redémarrez le serveur.',
+    'Astro a besoin de Node.js pour fonctionner. Webstudio a cherché dans le chemin système, celui de votre shell de connexion et les emplacements habituels de Homebrew, nvm, fnm, volta, asdf et mise, sans rien trouver. Installez Node, puis redémarrez le serveur.',
   'preview.offline.noNode.title': 'Node.js n’est pas installé, ou pas là où cette app peut le trouver.',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} nécessite Node {requires}. Installez un Node plus récent ; si vous utilisez un gestionnaire de versions, Stacki utilisera celle qu’il choisit dans le dossier de ce projet.',
+    'astro {astroVersion} nécessite Node {requires}. Installez un Node plus récent ; si vous utilisez un gestionnaire de versions, Webstudio utilisera celle qu’il choisit dans le dossier de ce projet.',
   'preview.offline.nodeOld.title': 'Node {version} est trop ancien pour ce projet.',
   'preview.offline.start': 'Démarrer le serveur de développement',
   'preview.offline.title': 'L’aperçu est hors ligne.',
@@ -99,7 +99,8 @@ export const messages = {
   'preview.phone.copy': 'Copier l’adresse',
   'preview.phone.error.busy': 'L’aperçu redémarre déjà. Réessayez dans un instant.',
   'preview.phone.error.copy': 'Impossible de copier l’adresse.',
-  'preview.phone.error.external': 'Cet aperçu tourne dans votre propre terminal, Stacki ne peut donc pas l’ouvrir sur le réseau. Lancez-le là-bas avec --host.',
+  'preview.phone.error.external':
+    'Cet aperçu tourne dans votre propre terminal, Webstudio ne peut donc pas l’ouvrir sur le réseau. Lancez-le là-bas avec --host.',
   'preview.phone.error.failed': 'Impossible de changer la façon dont l’aperçu est servi : {message}',
   'preview.phone.error.noAddress': 'Cet ordinateur n’est sur aucun réseau qu’un téléphone peut atteindre. Connectez-vous à un réseau Wi-Fi et réessayez.',
   'preview.phone.error.noServer': 'Lancez d’abord l’aperçu.',
@@ -120,7 +121,7 @@ export const messages = {
   'preview.server.busy': 'L’aperçu est déjà en cours de relance.',
   'preview.server.configInvalid': 'La configuration Astro contient une erreur, l’aperçu affiche donc toujours la dernière version qui fonctionnait. {message}',
   'preview.server.dotLabel': '{status}. Options de l’aperçu',
-  'preview.server.external': 'Cet aperçu s’exécute en dehors de Stacki, qui ne peut donc pas le relancer.',
+  'preview.server.external': 'Cet aperçu s’exécute en dehors de Webstudio, qui ne peut donc pas le relancer.',
   'preview.server.menu': 'Aperçu',
   'preview.server.noOutput': 'L’aperçu n’a encore rien écrit.',
   'preview.server.output': 'Afficher la sortie du serveur',

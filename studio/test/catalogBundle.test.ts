@@ -1,6 +1,6 @@
 // Goal: merging each language's catalogs into one file (scripts/catalogBundle.ts) changes the
 // number of release files and nothing a person reads. Method: for every language, load the
-// assembled index (what Studio and a release carry) and the Stacki source index, and hold their
+// assembled index (what Studio and a release carry) and the Webstudio source index, and hold their
 // messages equal key for key; then check that only the standalone namespaces stay files of their
 // own, that quotes, backslashes and line breaks survive, and that a broken inventory stops. Every
 // language but English lists its values in English's key order and spells no key, which keeps the
@@ -23,11 +23,11 @@ async function messagesOf(file: string): Promise<Record<string, unknown>> {
   return record(loaded['messages'] ?? record(loaded['default'])['messages']);
 }
 
-test('every assembled language holds exactly the messages its Stacki source does', async () => {
+test('every assembled language holds exactly the messages its Webstudio source does', async () => {
   const locales = (await readdir(path.join(root, CATALOG_ROOT), { withFileTypes: true })).filter((entry) => entry.isDirectory());
   assert.ok(locales.length >= 18, 'Every interface language is read');
   for (const { name } of locales) {
-    const assembled = path.join(studio, 'vendor/stacki', CATALOG_ROOT, name);
+    const assembled = path.join(studio, 'vendor/webstudio', CATALOG_ROOT, name);
     assert.deepEqual((await readdir(assembled)).sort(), ['index.ts', ...STANDALONE_NAMESPACES.map((namespace) => `${namespace}.ts`)].sort(), name);
     // Desktop-only namespaces are left out of Studio's catalogs; everything else is carried exactly.
     const source = { ...(await messagesOf(path.join(root, CATALOG_ROOT, name, 'index.ts'))) };
@@ -46,7 +46,7 @@ test('every assembled language holds exactly the messages its Stacki source does
 });
 
 test('awkward characters survive the merge, and other files are copied as they are', async () => {
-  const folder = await mkdtemp(path.join(tmpdir(), 'stacki-catalog-'));
+  const folder = await mkdtemp(path.join(tmpdir(), 'webstudio-catalog-'));
   try {
     const messages = {
       'a.quote': 'It\'s "quoted"',
@@ -73,7 +73,7 @@ test('awkward characters survive the merge, and other files are copied as they a
 });
 
 test('a language whose keys differ from English stops the assemble, and a stale module throws on load', async () => {
-  const folder = await mkdtemp(path.join(tmpdir(), 'stacki-catalog-order-'));
+  const folder = await mkdtemp(path.join(tmpdir(), 'webstudio-catalog-order-'));
   try {
     const write = async (locale: string, messages: Record<string, unknown>): Promise<void> => {
       const directory = path.join(folder, CATALOG_ROOT, locale);

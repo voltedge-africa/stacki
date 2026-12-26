@@ -1,4 +1,4 @@
-/* eslint-disable stacki/no-null -- React hands a ref callback null when its element unmounts, and the DOM answers null for no parent. */
+/* eslint-disable webstudio/no-null -- React hands a ref callback null when its element unmounts, and the DOM answers null for no parent. */
 // A long list that grows as it is scrolled: the first batch of rows draws at once, and when a sentinel after the
 // last row comes within reach of the list's scroll box (an IntersectionObserver with a root margin), the next batch
 // is appended. Nothing is fetched: the whole list is already in memory, so a batch is the next slice, drawn in the

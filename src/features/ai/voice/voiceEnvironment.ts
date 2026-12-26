@@ -1,5 +1,5 @@
 // What dictation needs from the outside world, as one value a test can replace: the platform's
-// speech recognizer, Stacki's own Whisper engine where it runs (Desktop), the audio meter and the
+// speech recognizer, Webstudio's own Whisper engine where it runs (Desktop), the audio meter and the
 // clock. The default is the real thing; the composer test provides a fake recognizer, a fake Whisper
 // host and a fake meter, so it never touches a microphone, a worker or a model.
 import { createContext, useContext } from 'react';
@@ -41,7 +41,7 @@ export interface Recognition {
   }) => void;
   onerror: (event: { readonly error: string }) => void;
   onend: () => void;
-  /** Stacki's Whisper engine says when a decode starts and ends, so the draft can pulse; the platform's recognizer never calls it. */
+  /** Webstudio's Whisper engine says when a decode starts and ends, so the draft can pulse; the platform's recognizer never calls it. */
   ondecoding?: (decoding: boolean) => void;
   start: () => void;
   stop: () => void;
@@ -57,7 +57,7 @@ export interface VoiceEnvironment {
   readonly detectEngine: (language: string) => Promise<SpeechEngine>;
   readonly audioLevels: AudioLevelSource;
   readonly nowMs: () => number;
-  /** Stacki's Whisper engine, where it can run; absent in a browser and in tests of the platform recognizer. */
+  /** Webstudio's Whisper engine, where it can run; absent in a browser and in tests of the platform recognizer. */
   readonly whisper?: WhisperEnvironment;
 }
 
@@ -150,7 +150,7 @@ function browserWhisper(): WhisperEnvironment | undefined {
   // that has one. Each session takes one (serverRecogniser.ts); neither starts anything before a session does.
   const send: RecogniserFetch = (address, init) => fetch(address, { ...init, cache: 'no-store' });
   const host = createChosenHost({
-    page: createWorkerHost(() => new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module', name: 'stacki-whisper' })),
+    page: createWorkerHost(() => new Worker(new URL('./whisperWorker.ts', import.meta.url), { type: 'module', name: 'webstudio-whisper' })),
     server: createServerHost(send),
     facts: () => recogniserFacts({ served: clientKind() !== 'electron', fetch: send, navigator }),
     measures: storedMeasures(() => localStorage),
@@ -159,7 +159,7 @@ function browserWhisper(): WhisperEnvironment | undefined {
   // Silero VAD, where the session's words are recognised (serverRecogniser.ts `detectorFor`): in a worker of its
   // own beside the page's Whisper (vadWorker.ts), so a decode never delays it, or in the server's recogniser process.
   const vad = detectorFor(host, {
-    page: createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'stacki-vad' })),
+    page: createVadHost(() => new Worker(new URL('./vadWorker.ts', import.meta.url), { type: 'module', name: 'webstudio-vad' })),
     server: createServerDetector(send),
   });
   return {

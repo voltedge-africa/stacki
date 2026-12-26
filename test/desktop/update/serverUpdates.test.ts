@@ -24,12 +24,12 @@ const KEY = generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', fo
 
 /** A feed on this computer that offers `version`, signed with the release's key; answers its address. */
 async function feed(version: string): Promise<string> {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-feed-'));
-  const next = path.join(folder, 'stacki-next');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-feed-'));
+  const next = path.join(folder, 'webstudio-next');
   fs.mkdirSync(next);
   const manifest = { version, server: ['./server'], launcher: ['./launcher'], shell: './shell', shellConfig: './config', icon: './icon' };
   fs.writeFileSync(path.join(next, 'app.json'), JSON.stringify(manifest));
-  execFileSync('tar', ['-czf', path.join(folder, 'next.tar.gz'), '-C', folder, 'stacki-next']);
+  execFileSync('tar', ['-czf', path.join(folder, 'next.tar.gz'), '-C', folder, 'webstudio-next']);
   const archive = fs.readFileSync(path.join(folder, 'next.tar.gz'));
   const sha512 = createHash('sha512').update(archive).digest('hex');
   const signature = signUpdate(KEY, { version, platform: PLATFORM, sha512 });
@@ -81,9 +81,9 @@ function stub(appFolder: string | undefined): Stub {
 }
 
 function installed(entries: Readonly<Record<string, string>>): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-installed-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-installed-'));
   onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
-  const app = path.join(folder, 'stacki');
+  const app = path.join(folder, 'webstudio');
   fs.mkdirSync(app);
   const manifest = { version: '1.0.0', server: ['./server'], launcher: ['./launcher'], shell: './shell', shellConfig: './config', icon: './icon', ...entries };
   fs.writeFileSync(path.join(app, 'app.json'), JSON.stringify(manifest));
@@ -127,7 +127,7 @@ test('a server nobody installed says nothing until it is asked', () => {
 
 posix('the launcher and the server put a signed update beside the app', async () => {
   const address = await feed('1.0.1');
-  const desktop = new DesktopRun({ STACKI_SECRET_KEY: 'file', STACKI_FAKE_SHELL_CALLS: path.join(os.tmpdir(), `stacki-update-calls-${process.pid}`) });
+  const desktop = new DesktopRun({ WEBSTUDIO_SECRET_KEY: 'file', WEBSTUDIO_FAKE_SHELL_CALLS: path.join(os.tmpdir(), `webstudio-update-calls-${process.pid}`) });
   desktop.writeApp(desktop.app, '1.0.0', [process.execPath, repoPath('dist/electron/serve.js'), '--shell']);
   const manifestFile = path.join(desktop.app, 'app.json');
   const manifest: unknown = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));

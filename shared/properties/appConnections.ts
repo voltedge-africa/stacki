@@ -1,10 +1,10 @@
-// Stacki connections (docs/apps.md, "Connections"): OAuth providers Stacki has
+// Webstudio connections (docs/apps.md, "Connections"): OAuth providers Webstudio has
 // registered itself, so a person connects an app's account with one click and
 // never creates an OAuth client or pastes a key. A manifest names one as
 // `auth: [{ provider: 'google', scopes: [...] }]`.
 //
 // Who holds what:
-// - This registry (public): each provider's endpoints, the scopes Stacki's
+// - This registry (public): each provider's endpoints, the scopes Webstudio's
 //   registered app may ask for, and whether the provider takes PKCE itself.
 // - The broker on stacki.build (the marketing site's Worker,
 //   worker/oauth/providers.ts, which must match this file): the client ids and
@@ -25,20 +25,20 @@
 // verifier, which never leaves the editor except to the broker over TLS.
 import { assert } from '../core/assert';
 
-export const STACKI_CONNECTION_PROVIDER_IDS = ['google', 'hubspot'] as const;
-export type StackiConnectionProviderId = (typeof STACKI_CONNECTION_PROVIDER_IDS)[number];
+export const WEBSTUDIO_CONNECTION_PROVIDER_IDS = ['google', 'hubspot'] as const;
+export type WebstudioConnectionProviderId = (typeof WEBSTUDIO_CONNECTION_PROVIDER_IDS)[number];
 
-export interface StackiConnectionProvider {
+export interface WebstudioConnectionProvider {
   readonly label: string;
   readonly authorizeURL: string;
   readonly tokenURL: string;
   /** Whether the provider itself takes PKCE; the broker enforces PKCE for every provider either way. */
   readonly pkce: boolean;
   readonly authorizeParams: Readonly<Record<string, string>>;
-  /** The scopes Stacki's registered app may ask for; a manifest asks for a subset. */
+  /** The scopes Webstudio's registered app may ask for; a manifest asks for a subset. */
   readonly scopes: readonly string[];
   /**
-   * Whether an installer's own client for this provider can sign in through Stacki's random-port
+   * Whether an installer's own client for this provider can sign in through Webstudio's random-port
    * loopback (RFC 8252 §7.3). HubSpot registers exact redirect URLs only, so its custom clients cannot;
    * a HubSpot app signs in through the broker's fixed redirect.
    */
@@ -46,7 +46,7 @@ export interface StackiConnectionProvider {
 }
 
 /** Must match worker/oauth/providers.ts in the marketing site. */
-export const STACKI_CONNECTION_PROVIDERS: { readonly [P in StackiConnectionProviderId]: StackiConnectionProvider } = {
+export const WEBSTUDIO_CONNECTION_PROVIDERS: { readonly [P in WebstudioConnectionProviderId]: WebstudioConnectionProvider } = {
   google: {
     label: 'Google', // i18n-ignore: brand name of the provider.
     authorizeURL: 'https://accounts.google.com/o/oauth2/v2/auth',
@@ -77,17 +77,17 @@ export const STACKI_CONNECTION_PROVIDERS: { readonly [P in StackiConnectionProvi
   },
 };
 
-/** Where the broker runs in a release. A development build may point elsewhere (`STACKI_OAUTH_BROKER`, e.g. `wrangler dev`). */
-export const STACKI_BROKER_ORIGIN = 'https://stacki.build';
+/** Where the broker runs in a release. A development build may point elsewhere (`WEBSTUDIO_OAUTH_BROKER`, e.g. `wrangler dev`). */
+export const WEBSTUDIO_BROKER_ORIGIN = 'https://stacki.build';
 
-export function isStackiConnectionProvider(input: unknown): input is StackiConnectionProviderId {
-  return STACKI_CONNECTION_PROVIDER_IDS.some((id) => id === input);
+export function isWebstudioConnectionProvider(input: unknown): input is WebstudioConnectionProviderId {
+  return WEBSTUDIO_CONNECTION_PROVIDER_IDS.some((id) => id === input);
 }
 
 /** The broker's routes for one provider. */
 export function brokerRoutes(
   origin: string,
-  provider: StackiConnectionProviderId,
+  provider: WebstudioConnectionProviderId,
 ): { readonly start: string; readonly token: string; readonly refresh: string; readonly status: string } {
   const base = `${parseBrokerOrigin(origin)}/api/oauth/${provider}`;
   return { start: `${base}/start`, token: `${base}/token`, refresh: `${base}/refresh`, status: `${base}/status` };
@@ -111,12 +111,12 @@ export function parseBrokerOrigin(input: string): string {
 
 /**
  * The broker a host uses: stacki.build in a release, always; a development build or a local Studio may
- * point at a local `wrangler dev` with `STACKI_OAUTH_BROKER`, so the flow is testable without deploying.
+ * point at a local `wrangler dev` with `WEBSTUDIO_OAUTH_BROKER`, so the flow is testable without deploying.
  */
-export function stackiBrokerOrigin(environment: Readonly<Record<string, string | undefined>>, build: 'release' | 'development'): string {
-  const override = environment['STACKI_OAUTH_BROKER'];
+export function webstudioBrokerOrigin(environment: Readonly<Record<string, string | undefined>>, build: 'release' | 'development'): string {
+  const override = environment['WEBSTUDIO_OAUTH_BROKER'];
   if (build === 'release' || override === undefined || override === '') {
-    return STACKI_BROKER_ORIGIN;
+    return WEBSTUDIO_BROKER_ORIGIN;
   }
   return parseBrokerOrigin(override);
 }

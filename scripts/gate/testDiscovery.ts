@@ -86,9 +86,9 @@ export function startsElectron(root: string, suite: Suite): boolean {
 }
 
 // A suite that drives a headless browser names one of the entries that start one: the suites' harness
-// (test/helpers/stacki.ts, browserPage.ts) or the server's own browser client (electron/host/node/headlessBrowser.ts,
+// (test/helpers/webstudio.ts, browserPage.ts) or the server's own browser client (electron/host/node/headlessBrowser.ts,
 // headlessCapture.ts).
-const USES_BROWSER = /\b(?:launchStacki|mountInBrowser|openBrowserPage|requireBrowser|withHeadlessPage|createHeadlessCapture)\b/;
+const USES_BROWSER = /\b(?:launchWebstudio|mountInBrowser|openBrowserPage|requireBrowser|withHeadlessPage|createHeadlessCapture)\b/;
 
 /** Whether this suite starts a headless browser, so the gate runs it in the `browser` lane with its own job limit. */
 export function usesBrowser(root: string, suite: Suite): boolean {

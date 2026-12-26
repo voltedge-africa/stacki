@@ -3,10 +3,10 @@
 // register the Node adapter, React and emdash() in the Astro config, create src/live.config.ts with the `_emdash` live
 // collection, generate a local encryption key, and keep the database, uploads and .env out of git.
 //
-// What Stacki does itself, and why that part only: the install (one package manager command, run from this module's
-// vetted arguments with no shell), the new src/live.config.ts when the project has none (a file Stacki writes whole, never
+// What Webstudio does itself, and why that part only: the install (one package manager command, run from this module's
+// vetted arguments with no shell), the new src/live.config.ts when the project has none (a file Webstudio writes whole, never
 // over an existing one), and the .gitignore lines. The Astro config is the person's own code and EmDash documents it as
-// "keep what is there and add these entries", which Stacki has no safe editor for, so it stays a shown step, as does merging
+// "keep what is there and add these entries", which Webstudio has no safe editor for, so it stays a shown step, as does merging
 // into an existing live config, the key command and the setup wizard. Nothing here is a success until detection
 // (`detectEmDash`) finds EmDash set up after the run.
 //
@@ -48,7 +48,7 @@ export const EMDASH_LIVE_CONFIG_TEXT = [
 ].join('\n');
 /** The paths the guide says to keep out of git (EmDash's local database, its media folder and the key file). */
 export const EMDASH_IGNORE_LINES = ['data.db', 'uploads/', '.env'] as const;
-/** The guide's key command. Stacki runs it itself (its output is never shown, so a key is never on screen) only when the project has no .env yet. */
+/** The guide's key command. Webstudio runs it itself (its output is never shown, so a key is never on screen) only when the project has no .env yet. */
 export const EMDASH_SECRETS_COMMAND = 'npx emdash secrets generate --write .env';
 /** EmDash's own database setup: `emdash init` creates the local SQLite file and runs the core migrations (its CLI reference). */
 export const EMDASH_INIT_ARGUMENTS = ['emdash', 'init'] as const;
@@ -133,7 +133,7 @@ export type EmDashInstallResult =
       readonly complete: boolean;
       /** The earlier work was saved as a commit first. */
       readonly saved: boolean;
-      /** Stacki ran EmDash's key command; false when a .env already existed or the command did not finish. */
+      /** Webstudio ran EmDash's key command; false when a .env already existed or the command did not finish. */
       readonly keyGenerated: boolean;
       readonly config: EmDashConfigOutcome;
       readonly preview: EmDashPreviewState;
@@ -168,7 +168,7 @@ export function manualStepsFor(project: EmDashProject): readonly EmDashManualSte
   return steps;
 }
 
-/** Set up as the guide's end state, as far as Stacki can tell: installed, wired into the config and the live collection, server output. */
+/** Set up as the guide's end state, as far as Webstudio can tell: installed, wired into the config and the live collection, server output. */
 export function emDashIsWired(project: EmDashProject): boolean {
   if (project.kind === 'absent') {
     return false;

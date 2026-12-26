@@ -171,7 +171,7 @@ export function VariablePicker({
   // Session only: opening the picker always starts on the filtered list.
   const [showAll, setShowAll] = useState(false);
   const optionsMenu = useMenuTrigger();
-  // "Hidden from suggestions" (the Variables panel's setting, .stacki/variables.json): hidden names are
+  // "Hidden from suggestions" (the Variables panel's setting, .webstudio/variables.json): hidden names are
   // left out of the list, except the variable applied to this property, and "show all" brings them back
   // dimmed. The set is cached and live, so a toggle in the panel changes an open list.
   const { hidden } = useHiddenVariables(getHost().projectPath);

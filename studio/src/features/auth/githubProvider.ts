@@ -2,7 +2,7 @@
 // It implements the same interface a custom provider does (authProvider.ts) and has no special access to
 // core: it returns who GitHub says the person is, and core signs the session, checks `state`, and decides
 // what the person may do. Only this provider may produce `github:` identities.
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 import { record, string } from '../../shared/validation';
 import { parseProfile, type GitHubProfile } from './profile';
 import { SignInFailure, signInStep } from './signInFailure';
@@ -103,7 +103,7 @@ async function exchangeCode(code: string, config: AuthConfig, flow: SignInFlow) 
       Accept: 'application/json',
       'Content-Type': 'application/json',
       // i18n-ignore: an HTTP header value sent to GitHub.
-      'User-Agent': 'Stacki-Studio',
+      'User-Agent': 'Webstudio-Studio',
     },
     signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({

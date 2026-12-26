@@ -85,7 +85,7 @@ export function electronPlatformHost(electron: ElectronModules, side: ElectronWi
     page: side.page,
     lifecycle: { onWillQuit: (listener) => app.on('will-quit', listener) },
     // The microphone as the system sees it. In development the application is Electron itself,
-    // listed under "Electron" in System Settings; installed, it is "Stacki" (app.getName()).
+    // listed under "Electron" in System Settings; installed, it is "Webstudio" (app.getName()).
     microphone: () => ({
       platform: process.platform,
       appName: app.isPackaged ? app.getName() : 'Electron', // i18n-ignore: the development host's real name.

@@ -7,7 +7,7 @@ interface Binding {
 }
 
 // Carry only the declarations the subtree needs, recursively. Destination
-// bindings win, matching Stacki's reuse of an existing page variable.
+// bindings win, matching Webstudio's reuse of an existing page variable.
 export function carriedBindings(source: string, destination: string, names: ReadonlySet<string>) {
   const bindings = readBindings(source);
   const existing = new Set(readBindings(destination).flatMap((binding) => binding.names));

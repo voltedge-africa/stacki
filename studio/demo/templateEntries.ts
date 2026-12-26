@@ -2,7 +2,7 @@
 // bake rendered through it (bakeTemplates.ts), in the order the build wrote them, which
 // is getStaticPaths' order. Studio's server runs getStaticPaths instead
 // (src/features/pages/templateEntriesServer.ts); the answer has the same shape.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import type { BakePage } from '../src/features/bake/bakeSnapshot';
 import { BAKE_LIMITS } from '../src/features/bake/bakeSnapshot';
 import { isTemplateRoute, type TemplateEntries } from '../src/features/pages/templateRoutes';

@@ -4,7 +4,7 @@
 //   const listItems = (items, options) => { … };
 //   const posts = listItems(await getCollection("blog"), {"filter": propFilters, "sort": […]});
 //
-// Code cannot be a prop's value, so a list Stacki wrote as code (a filter
+// Code cannot be a prop's value, so a list Webstudio wrote as code (a filter
 // callback, a comparator) is rewritten as the data a builder's export keeps
 // (optionsQuery.ts reads and writes it), and this applies that data to the
 // collection's entries at build time. It lives in the component rather than a
@@ -21,11 +21,11 @@ import type { ParsedFrontmatter } from './loopSyntax';
 
 export const LIST_ITEMS_NAME = 'listItems';
 
-// The first line of the helper, which also says it is Stacki's.
+// The first line of the helper, which also says it is Webstudio's.
 const SIGNATURE = 'const listItems = (items, options) => {';
 
 const HELPER_LINES: readonly string[] = [
-  `${SIGNATURE} // stacki:list-items: applies a list's settings kept as data`,
+  `${SIGNATURE} // webstudio:list-items: applies a list's settings kept as data`,
   '\tconst valueOf = (item, path) => path.split(".").reduce((value, key) => value?.[key], item.data);',
   '\tconst plain = (value) => (value instanceof Date ? value.valueOf() : value && typeof value === "object" && "id" in value ? value.id : value);',
   '\tconst wanted = (raw, value) =>',
@@ -71,9 +71,9 @@ const HELPER_LINES: readonly string[] = [
 export const LIST_ITEMS_HELPER: string = HELPER_LINES.join('\n');
 
 /**
- * What the frontmatter needs for a list kept as data: nothing when Stacki's
+ * What the frontmatter needs for a list kept as data: nothing when Webstudio's
  * helper is already there, or the helper to add. A `listItems` of the page's
- * own that is not Stacki's is refused rather than shadowed.
+ * own that is not Webstudio's is refused rather than shadowed.
  */
 export function listItemsNeed(frontmatter: ParsedFrontmatter): { readonly kind: 'present' } | { readonly kind: 'add' } | { readonly kind: 'taken' } {
   if (!frontmatter.bound.has(LIST_ITEMS_NAME)) {

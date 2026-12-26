@@ -77,7 +77,7 @@ export function EmDashDialog({ projectPath, project, onProject, onClose }: EmDas
 
 // What follows a successful install: a short header, a tight checklist of what was done, ONE primary button that opens the EmDash
 // admin on the preview's own address, and everything else behind one collapsed Details. What is still ahead appears only when
-// it is real (a config Stacki could not edit safely, a preview that did not come back), as one line with its code one
+// it is real (a config Webstudio could not edit safely, a preview that did not come back), as one line with its code one
 // disclosure away. Nothing here claims more than the run did and detection found.
 function Outcome({ installed, projectPath }: { readonly installed: EmDashInstalled; readonly projectPath: string }) {
   const translate = useTranslate();

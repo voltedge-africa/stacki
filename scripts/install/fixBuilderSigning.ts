@@ -83,7 +83,7 @@ export function fixElectronBuilderSigning(projectDirectory = repositoryRoot()): 
     return 'already-patched';
   }
 
-  const temporaryPath = `${filePath}.stacki-${randomUUID()}.tmp`;
+  const temporaryPath = `${filePath}.webstudio-${randomUUID()}.tmp`;
   try {
     fs.writeFileSync(temporaryPath, patched, {
       flag: 'wx',

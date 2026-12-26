@@ -1,4 +1,4 @@
-// Goal: `.stacki/styles.json` reads locked stylesheets and folders only when
+// Goal: `.webstudio/styles.json` reads locked stylesheets and folders only when
 // they are project-relative, bounded and unambiguous, writes them back in a
 // stable shape, and answers "is this stylesheet locked?" the same way for a
 // file, a folder, a file added under a folder later, and after an unlock.

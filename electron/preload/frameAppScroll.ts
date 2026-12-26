@@ -1,4 +1,4 @@
-// Scrolling the canvas for a Stacki app (`canvas.scrollTo`, docs/apps.md): to a
+// Scrolling the canvas for a Webstudio app (`canvas.scrollTo`, docs/apps.md): to a
 // point of the page, or to align an element the editor just measured. The
 // editor says `{ type: 'avb:app-scroll', space, x, y, w, h, block }`: `space`
 // is `page` for a point in the document's CSS pixels, or `viewport` for a box

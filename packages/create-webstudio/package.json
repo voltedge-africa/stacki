@@ -1,0 +1,34 @@
+{
+  "name": "create-webstudio",
+  "version": "1.4.34",
+  "description": "Add Webstudio Studio to an existing Astro project",
+  "type": "module",
+  "bin": {
+    "create-webstudio": "dist/cli.mjs"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "dist/webstudio-studio.json",
+    "dist/demo/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flowtricks/stacki.git",
+    "directory": "packages/create-webstudio"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "astro",
+    "webstudio",
+    "cms",
+    "visual-editor"
+  ]
+}

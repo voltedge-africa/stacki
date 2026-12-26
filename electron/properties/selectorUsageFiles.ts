@@ -88,7 +88,7 @@ const PACKAGE_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts'
 // The top-level folders whose Astro `<style>` blocks are the site's. Files
 // elsewhere still count as mentions — a script in scripts/ can add a class —
 // but their own selectors are not offered for clean-up. Plain stylesheets are
-// the site's when they are in a style folder (.stacki/folders.json), matching
+// the site's when they are in a style folder (.webstudio/folders.json), matching
 // the style panel (electron/project/styleFiles.ts); by default that is the same three folders.
 const SITE_FOLDERS = new Set(['src', 'public', 'styles']);
 const PACKAGE_SKIPPED_DIRECTORIES = new Set(['.bin', '.cache', '.vite']);
@@ -98,7 +98,7 @@ export async function checkSelectorUsage(
   root: string,
   keepList: StyleKeepList,
   packages: PackageSearch = 'search',
-  // The project's style folders (.stacki/folders.json), read by the caller.
+  // The project's style folders (.webstudio/folders.json), read by the caller.
   styleFolders: readonly string[] = DEFAULT_PROJECT_FOLDERS.styles,
 ): Promise<UsageAnalysis> {
   const input = await readSelectorUsageInput(root, keepList, styleFolders);
@@ -133,7 +133,7 @@ export async function readSelectorUsageInput(
       const rel = next.rel === '' ? entry.name : `${next.rel}/${entry.name}`;
       const full = path.join(next.directory, entry.name);
       if (entry.isDirectory()) {
-        // Hidden folders hold tools' state (.git, .astro, .stacki); dist is this
+        // Hidden folders hold tools' state (.git, .astro, .webstudio); dist is this
         // site's own build output, which would mention every class it ever had.
         if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist') {
           continue;

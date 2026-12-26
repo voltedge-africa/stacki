@@ -13,7 +13,7 @@ import type { PageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import type { PageNode } from '#dist/shared/page/pageNode.js';
 
 function fixture(source: string) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-repeated-move-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-repeated-move-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

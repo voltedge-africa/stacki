@@ -37,7 +37,7 @@ export const messages = {
   'selectors.filter.unknown': '判定不可',
   'selectors.filter.unused': '未使用',
   'selectors.folder.root': 'プロジェクトのルート',
-  'selectors.keepList.readError': '.stacki/styles.jsonを読み取れませんでした：{error}',
+  'selectors.keepList.readError': '.webstudio/styles.jsonを読み取れませんでした：{error}',
   'selectors.lock.changeSheet': 'スタイルシートのロックを変更',
   'selectors.lock.unlockStyle': 'スタイルのロックを解除',
   'selectors.more': 'さらに表示',

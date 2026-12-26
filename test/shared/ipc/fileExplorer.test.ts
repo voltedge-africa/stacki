@@ -30,11 +30,11 @@ test('explorer paths: good spellings pass, climbing or odd ones throw', () => {
   assert.throws(() => parseExplorerPath('a/'.repeat(FILE_EXPLORER_LIMITS.pathSegmentsMax) + 'a'));
 });
 
-test('protected paths are .git and .stacki/io, in any case', () => {
-  for (const path of ['.git', '.git/HEAD', '.GIT/config', '.stacki/io', '.stacki/io/lock']) {
+test('protected paths are .git and .webstudio/io, in any case', () => {
+  for (const path of ['.git', '.git/HEAD', '.GIT/config', '.webstudio/io', '.webstudio/io/lock']) {
     assert.ok(isProtectedPath(toExplorerPath(path)), path);
   }
-  for (const path of ['', '.github', '.gitignore', '.stacki', '.stacki/components.json', 'src/.git']) {
+  for (const path of ['', '.github', '.gitignore', '.webstudio', '.webstudio/components.json', 'src/.git']) {
     assert.ok(!isProtectedPath(toExplorerPath(path)), path);
   }
 });

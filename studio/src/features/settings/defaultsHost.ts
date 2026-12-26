@@ -1,13 +1,13 @@
 import { getStudioRole } from '../roles/roleStore';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import {
   parseDefaultsSource,
   type ComponentDefaults,
   type DefaultsSnapshot,
   type DefaultComponent,
-} from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { defaultAssetUses } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
-import { starterDefaults } from '../../../vendor/stacki/shared/properties/componentStarterDefaults';
+} from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { defaultAssetUses } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
+import { starterDefaults } from '../../../vendor/webstudio/shared/properties/componentStarterDefaults';
 import { loadProject } from '../project/projectClient';
 import { readMetadata, writeMetadata } from './metadataClient';
 export interface DefaultsHost {

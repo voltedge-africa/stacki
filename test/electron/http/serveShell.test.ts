@@ -16,10 +16,10 @@ import { waitFor } from '../../helpers/waitFor.mts';
 // The launcher's process groups and signals are POSIX's; the Windows paths have not been run (desktop/README.md).
 const posix = test.skipIf(process.platform === 'win32');
 
-/** A Stacki whose server is the real one, with its secret key in a file so the person's keyring is not touched. */
+/** A Webstudio whose server is the real one, with its secret key in a file so the person's keyring is not touched. */
 function realServerRun(): { readonly desktop: DesktopRun; readonly calls: () => readonly string[] } {
-  const callsFile = path.join(fs.mkdtempSync(path.join(fs.realpathSync(process.env['TMPDIR'] ?? '/tmp'), 'stacki-shell-calls-')), 'calls.txt');
-  const desktop = new DesktopRun({ STACKI_SECRET_KEY: 'file', STACKI_FAKE_SHELL_CALLS: callsFile });
+  const callsFile = path.join(fs.mkdtempSync(path.join(fs.realpathSync(process.env['TMPDIR'] ?? '/tmp'), 'webstudio-shell-calls-')), 'calls.txt');
+  const desktop = new DesktopRun({ WEBSTUDIO_SECRET_KEY: 'file', WEBSTUDIO_FAKE_SHELL_CALLS: callsFile });
   desktop.writeApp(desktop.app, '1.0.0', [process.execPath, repoPath('dist/electron/serve.js'), '--shell']);
   return {
     desktop,

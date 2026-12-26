@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'איפה מפרסמים',
-  'siteHosting.adapterOther': 'המתאם הזה אינו אחד מאלה ש-Stacki מתקין, ולכן הוא נשמר כפי שנכתב. שנו אותו בקוד.',
+  'siteHosting.adapterOther': 'המתאם הזה אינו אחד מאלה ש-Webstudio מתקין, ולכן הוא נשמר כפי שנכתב. שנו אותו בקוד.',
   'siteHosting.done.adapter': 'מתאם האירוח הוגדר ל-{adapter}.',
   'siteHosting.done.adapterServer': 'נוסף {adapter}. כעת דפים נבנים בכל ביקור, אלא אם הם קובעים אחרת.',
   'siteHosting.done.mode': 'מצב האחסון הוגדר ל-{mode}.',
   'siteHosting.done.noAdapter': 'מתאם האירוח הוסר.',
-  'siteHosting.error.adapterOther': 'המתאם של האתר הזה אינו אחד מאלה ש-Stacki מתקין. שנו אותו בקוד.',
+  'siteHosting.error.adapterOther': 'המתאם של האתר הזה אינו אחד מאלה ש-Webstudio מתקין. שנו אותו בקוד.',
   'siteHosting.error.changed': 'astro.config השתנה מאז הבדיקה הזו. בחרו שוב כדי לראות את הגרסה העדכנית.',
-  'siteHosting.error.configCode': '{file} כתוב בצורה ש-Stacki לא יכול לשנות בבטחה. שנו את האירוח בקוד.',
+  'siteHosting.error.configCode': '{file} כתוב בצורה ש-Webstudio לא יכול לשנות בבטחה. שנו את האירוח בקוד.',
   'siteHosting.error.install': 'לא ניתן היה להתקין את החבילה {package}, ולכן דבר לא השתנה.',
   'siteHosting.error.noConfig': 'באתר הזה אין קובץ astro.config לשינוי.',
   'siteHosting.error.remove': 'לא ניתן היה להסיר את החבילה {package}, ולכן היא עדיין מותקנת. הסירו אותה בחבילות.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'ביטול מחזיר את astro.config.',
   'siteHosting.review.undoInstalled': 'ביטול מחזיר את astro.config. החבילה נשארת מותקנת.',
   'siteHosting.review.undoRemoved': 'ביטול מחזיר את astro.config, אבל לא את החבילה שהוסרה: הוסיפו אותה שוב בחבילות.',
-  'siteHosting.unavailable': 'האירוח משתנה ב-Stacki Desktop.',
+  'siteHosting.unavailable': 'האירוח משתנה ב-Webstudio Desktop.',
   'siteHosting.undo.adapter': 'שינוי מתאם האירוח',
   'siteHosting.undo.mode': 'שינוי מצב אחסון',
 } as const satisfies CatalogOf<MessageKey>;

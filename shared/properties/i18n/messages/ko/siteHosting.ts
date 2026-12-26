@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': '게시하는 곳',
-  'siteHosting.adapterOther': '이 어댑터는 Stacki가 설치하는 어댑터가 아니므로 작성된 그대로 유지됩니다. 코드에서 바꾸세요.',
+  'siteHosting.adapterOther': '이 어댑터는 Webstudio가 설치하는 어댑터가 아니므로 작성된 그대로 유지됩니다. 코드에서 바꾸세요.',
   'siteHosting.done.adapter': '호스팅 어댑터를 {adapter}(으)로 설정했습니다.',
   'siteHosting.done.adapterServer': '{adapter}을(를) 추가했습니다. 이제 페이지는 따로 정하지 않으면 방문할 때마다 만들어집니다.',
   'siteHosting.done.mode': '호스팅 모드를 {mode}(으)로 설정했습니다.',
   'siteHosting.done.noAdapter': '호스팅 어댑터를 제거했습니다.',
-  'siteHosting.error.adapterOther': '이 사이트의 어댑터는 Stacki가 설치하는 어댑터가 아닙니다. 코드에서 바꾸세요.',
+  'siteHosting.error.adapterOther': '이 사이트의 어댑터는 Webstudio가 설치하는 어댑터가 아닙니다. 코드에서 바꾸세요.',
   'siteHosting.error.changed': '이 검토 이후 astro.config가 바뀌었습니다. 최신 내용을 보려면 다시 선택하세요.',
-  'siteHosting.error.configCode': '{file}은(는) Stacki가 안전하게 바꿀 수 없는 방식으로 작성되어 있습니다. 호스팅은 코드에서 바꾸세요.',
+  'siteHosting.error.configCode': '{file}은(는) Webstudio가 안전하게 바꿀 수 없는 방식으로 작성되어 있습니다. 호스팅은 코드에서 바꾸세요.',
   'siteHosting.error.install': '{package} 패키지를 설치하지 못해서 아무것도 바뀌지 않았습니다.',
   'siteHosting.error.noConfig': '이 사이트에는 바꿀 astro.config 파일이 없습니다.',
   'siteHosting.error.remove': '{package} 패키지를 제거하지 못해서 아직 설치되어 있습니다. 패키지에서 제거하세요.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': '실행 취소하면 astro.config가 원래대로 돌아갑니다.',
   'siteHosting.review.undoInstalled': '실행 취소하면 astro.config가 원래대로 돌아갑니다. 패키지는 계속 설치된 상태로 남습니다.',
   'siteHosting.review.undoRemoved': '실행 취소하면 astro.config는 원래대로 돌아가지만 제거한 패키지는 돌아오지 않습니다. 패키지에서 다시 추가하세요.',
-  'siteHosting.unavailable': '호스팅은 Stacki Desktop에서 바꿉니다.',
+  'siteHosting.unavailable': '호스팅은 Webstudio Desktop에서 바꿉니다.',
   'siteHosting.undo.adapter': '호스팅 어댑터 변경',
   'siteHosting.undo.mode': '호스팅 모드 변경',
 } as const satisfies CatalogOf<MessageKey>;

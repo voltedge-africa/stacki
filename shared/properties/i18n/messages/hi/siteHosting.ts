@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'जहाँ आप पब्लिश करते हैं',
-  'siteHosting.adapterOther': 'यह एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Stacki इंस्टॉल करता है, इसलिए इसे जैसा लिखा है वैसा ही रखा गया है। इसे कोड में बदलें।',
+  'siteHosting.adapterOther': 'यह एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Webstudio इंस्टॉल करता है, इसलिए इसे जैसा लिखा है वैसा ही रखा गया है। इसे कोड में बदलें।',
   'siteHosting.done.adapter': 'होस्टिंग एडाप्टर {adapter} पर सेट किया गया।',
   'siteHosting.done.adapterServer': '{adapter} जोड़ा गया। अब पेज हर विज़िट पर बनाए जाते हैं, जब तक वे कुछ और न कहें।',
   'siteHosting.done.mode': 'होस्टिंग मोड {mode} पर सेट किया गया।',
   'siteHosting.done.noAdapter': 'होस्टिंग एडाप्टर हटाया गया।',
-  'siteHosting.error.adapterOther': 'इस साइट का एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Stacki इंस्टॉल करता है। इसे कोड में बदलें।',
+  'siteHosting.error.adapterOther': 'इस साइट का एडाप्टर उन एडाप्टर में से नहीं है जिन्हें Webstudio इंस्टॉल करता है। इसे कोड में बदलें।',
   'siteHosting.error.changed': 'इस समीक्षा के बाद astro.config बदल गया है। नया देखने के लिए फिर से चुनें।',
-  'siteHosting.error.configCode': '{file} इस तरह लिखा है कि Stacki उसे सुरक्षित रूप से नहीं बदल सकता। होस्टिंग को कोड में बदलें।',
+  'siteHosting.error.configCode': '{file} इस तरह लिखा है कि Webstudio उसे सुरक्षित रूप से नहीं बदल सकता। होस्टिंग को कोड में बदलें।',
   'siteHosting.error.install': '{package} पैकेज इंस्टॉल नहीं हो सका, इसलिए कुछ नहीं बदला।',
   'siteHosting.error.noConfig': 'इस साइट में बदलने के लिए कोई astro.config फ़ाइल नहीं है।',
   'siteHosting.error.remove': '{package} पैकेज हटाया नहीं जा सका, इसलिए वह अब भी इंस्टॉल है। उसे पैकेज में हटाएँ।',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'पूर्ववत करने पर astro.config वापस आ जाता है।',
   'siteHosting.review.undoInstalled': 'पूर्ववत करने पर astro.config वापस आ जाता है। पैकेज इंस्टॉल रहता है।',
   'siteHosting.review.undoRemoved': 'पूर्ववत करने पर astro.config वापस आ जाता है, लेकिन हटाया गया पैकेज वापस नहीं आता: उसे पैकेज में फिर से जोड़ें।',
-  'siteHosting.unavailable': 'होस्टिंग Stacki Desktop में बदली जाती है।',
+  'siteHosting.unavailable': 'होस्टिंग Webstudio Desktop में बदली जाती है।',
   'siteHosting.undo.adapter': 'होस्टिंग एडाप्टर बदलें',
   'siteHosting.undo.mode': 'होस्टिंग मोड बदलें',
 } as const satisfies CatalogOf<MessageKey>;

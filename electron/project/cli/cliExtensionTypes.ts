@@ -1,8 +1,8 @@
 // The seam between the core CLI and the commands installed apps contribute (cliExtensions.ts): the runner asks a provider for the commands a
 // role may see, for the row of one command, and for the handler that plans it. Core never imports app code; apps never replace core rows.
-import type { CommandSpec } from '../../../shared/properties/cli/stackiCommands';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { CommandSpec } from '../../../shared/properties/cli/webstudioCommands';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 import type { Handler } from './cliCommands';
 import type { RoleContext } from './cliRole';
 

@@ -1,7 +1,7 @@
 // The two names a font card lets a person change in place: the font's name (its family) and its main CSS variable
 // (`--font-fraunces`). One pure rule set, so the card refuses a bad name with a toast before anything is asked of
 // the host, and the host refuses the same name again at its boundary (fontChanges.ts) and against the project's
-// real CSS (fontVariableRename.ts). A new variable is stricter than one Stacki only reads: lowercase letters,
+// real CSS (fontVariableRename.ts). A new variable is stricter than one Webstudio only reads: lowercase letters,
 // digits and single dashes (`--[a-z0-9-]+`), the shape Astro's own examples use, so it can never clash by case.
 import { assert } from '../../core/assert';
 import { err, ok, type Result } from '../../core/result';
@@ -13,7 +13,7 @@ export type RenameRefusal = (typeof RENAME_REFUSALS)[number];
 
 const NEW_VARIABLE = /^--[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** A variable Stacki may write as a font's new name: `--` then lowercase words joined by single dashes. */
+/** A variable Webstudio may write as a font's new name: `--` then lowercase words joined by single dashes. */
 export function isNewFontVariable(value: string): boolean {
   return NEW_VARIABLE.test(value) && isCssVariable(value);
 }

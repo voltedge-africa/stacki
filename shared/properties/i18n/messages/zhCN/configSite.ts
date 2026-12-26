@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': '这里的文件会原样复制到站点，例如 favicon.ico 或 robots.txt。',
   'configSite.redirectsHelp': '把访客转到其他页面的地址。',
   'configSite.root': '项目文件夹',
-  'configSite.rootHelp': 'Astro 视为项目的文件夹。Stacki 从项目自己的文件夹打开项目。',
+  'configSite.rootHelp': 'Astro 视为项目的文件夹。Webstudio 从项目自己的文件夹打开项目。',
   'configSite.scopedStyleStrategy': '组件样式方式',
   'configSite.scopedStyleStrategy.attribute': '数据属性',
   'configSite.scopedStyleStrategy.class': '类名',

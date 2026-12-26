@@ -3,7 +3,7 @@
 // the release script's `release:bundle` command, so a missing file there is a real failure.
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { NO_TRACKING_FILES_MAX, type NoTrackingInput, type TextFile } from './noTracking';
 
 export type DistributionPolicy = 'required' | 'when-present';
@@ -32,7 +32,7 @@ export async function readNoTrackingInput(studio: string, policy: DistributionPo
       desktopStudioLaunch: await read('../electron/previewServer/studioLocal.ts'),
       devScript: await read('scripts/dev.ts'),
       dockerfile: await read('Dockerfile'),
-      telemetrySource: await read('vendor/stacki/shared/properties/studioTelemetry.ts'),
+      telemetrySource: await read('vendor/webstudio/shared/properties/studioTelemetry.ts'),
     },
     sharedSource,
     source,

@@ -34,7 +34,7 @@ export interface StripInput {
   readonly italic: boolean;
   /** The provider's own list for this family, when it is known. */
   readonly catalog: Pick<CatalogFamily, 'weights' | 'styles'> | undefined;
-  /** Whether the person may change the project and the provider is one Stacki writes. */
+  /** Whether the person may change the project and the provider is one Webstudio writes. */
   readonly canChange: boolean;
 }
 

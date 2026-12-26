@@ -145,7 +145,7 @@ export const messages = {
   'componentProps.variants.badValue': 'יש להשתמש בשם קצר בלי מירכאות או קווים נטויים לאחור.',
   'componentProps.variants.booleanOptions': '{name} הוא true או false: אי אפשר להוסיף, לשנות שם או להסיר את שתי האפשרויות שלו.',
   'componentProps.variants.cannotAttach': '{name} לא מוגדר ב־props שכל האפשרויות חולקות, ולכן אי אפשר להוסיף לו כאן כללי וריאנטים.',
-  'componentProps.variants.cannotGroup': 'Props לא כתוב כסוג ש־Stacki יכול להוסיף לו כללי וריאנטים.',
+  'componentProps.variants.cannotGroup': 'Props לא כתוב כסוג ש־Webstudio יכול להוסיף לו כללי וריאנטים.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'מותנה',
   'componentProps.variants.duplicateOption': 'כבר יש אפשרות {value}.',
@@ -158,7 +158,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'סוג זמן הריצה של הרכיב לא יכול לקבל כאן מאפיין חדש.',
   'componentProps.variants.noType': 'ל־{name} אין סוג שאפשר להתיר. יש לתת לו קודם סוג.',
   'componentProps.variants.notAllowedThere': '{name} אסור עבור {value}.',
-  'componentProps.variants.optionInCode': 'הקוד של הרכיב משתמש ב־{value} באופן ש־Stacki לא יכול לעדכן. יש לשנות זאת במקור.',
+  'componentProps.variants.optionInCode': 'הקוד של הרכיב משתמש ב־{value} באופן ש־Webstudio לא יכול לעדכן. יש לשנות זאת במקור.',
   'componentProps.variants.optionPassed': '{file} מעביר את {value} בתור {name}. יש לשנות קודם את ה־instance הזה.',
   'componentProps.variants.optionsLimit': 'למאפיין יכולות להיות לכל היותר {max} אפשרויות.',
   'componentProps.variants.readOnly': 'את כללי הווריאנטים ש־{name} שולט בהם אפשר לשנות רק במקור.',

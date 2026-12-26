@@ -35,7 +35,8 @@ export const messages = {
   'seo.file.noPermission': '현재 역할로는 이 파일을 볼 수만 있고 변경할 수는 없습니다.',
   'seo.file.readOnly.integration': '이 파일에 설정된 통합 기능이 옵션으로 robots.txt를 만들기 때문에 읽기 전용으로 표시됩니다. 옵션을 바꾸려면 코드를 여세요.',
   'seo.file.readOnly.other': '코드가 이 robots.txt를 만들기 때문에 읽기 전용으로 표시됩니다. 바꾸려면 코드를 여세요.',
-  'seo.file.readOnly.route': '이 코드는 Stacki가 안전하게 바꿀 수 없는 방식으로 robots.txt를 만들기 때문에 읽기 전용으로 표시됩니다. 바꾸려면 코드를 여세요.',
+  'seo.file.readOnly.route':
+    '이 코드는 Webstudio가 안전하게 바꿀 수 없는 방식으로 robots.txt를 만들기 때문에 읽기 전용으로 표시됩니다. 바꾸려면 코드를 여세요.',
   'seo.file.writes': '변경 사항은 이 파일에 기록됩니다.',
   'seo.generated.approximate': '근사치',
   'seo.generated.approximateHelp': '미리보기와 다를 수 있습니다. 사용자 지정 코드가 결과를 바꿉니다.',
@@ -238,7 +239,7 @@ export const messages = {
   'seo.sitemap.address.tooLong': '주소가 너무 깁니다.',
   'seo.sitemap.advanced': '고급',
   'seo.sitemap.block.code': '나열할 페이지는 사이트 자체 코드가 정하므로 여기서는 바꿀 수 없습니다. 바꾸려면 코드로 여세요.',
-  'seo.sitemap.block.entryUnwritable': '{file}의 {name}이(가) Stacki가 건드리지 않는 방식으로 이 페이지를 기록합니다. 제거하려면 {file}을(를) 여세요.',
+  'seo.sitemap.block.entryUnwritable': '{file}의 {name}이(가) Webstudio가 건드리지 않는 방식으로 이 페이지를 기록합니다. 제거하려면 {file}을(를) 여세요.',
   'seo.sitemap.block.groupRoot': '이 페이지들은 사이트 최상위에 있어 한꺼번에 숨기면 모든 페이지가 숨겨집니다. 하나씩 숨기세요.',
   'seo.sitemap.block.groupShared': '다른 페이지도 이 폴더를 공유하므로 그룹을 숨기면 그 페이지도 숨겨집니다. 대신 폴더를 숨기거나 페이지를 하나씩 숨기세요.',
   'seo.sitemap.block.insideHidden': '폴더 전체가 숨겨져 있습니다. 폴더를 표시한 다음 원하지 않는 페이지를 숨기세요.',

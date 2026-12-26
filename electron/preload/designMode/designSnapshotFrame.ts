@@ -56,16 +56,16 @@ export function listenForDesignSnapshots(): void {
     if (request === undefined) {
       return;
     }
-    if (request.type === 'stacki:design-watch') {
+    if (request.type === 'webstudio:design-watch') {
       watchStyles();
       return;
     }
-    if (request.type === 'stacki:design-page-html') {
+    if (request.type === 'webstudio:design-page-html') {
       void pageHtmlMessage(request.nonce).then(post);
       return;
     }
     // One copy at a time: each may walk the page, and two walks would scroll it under each other.
-    post({ type: 'stacki:design-snapshot-started', nonce: request.nonce });
+    post({ type: 'webstudio:design-snapshot-started', nonce: request.nonce });
     const walking = request.walking;
     copying = copying.then(() => snapshotMessage(request.nonce, walking)).then(post);
   });
@@ -87,14 +87,14 @@ function watchStyles(): void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   watch = new MutationObserver(() => {
     clearTimeout(timer);
-    timer = setTimeout(() => post({ type: 'stacki:design-changed' }), CHANGE_QUIET_MS);
+    timer = setTimeout(() => post({ type: 'webstudio:design-changed' }), CHANGE_QUIET_MS);
   });
   watch.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
 }
 
 async function snapshotMessage(nonce: string, walking: 'allowed' | 'held'): Promise<DesignCanvasMessage> {
   const refused = (failure: DesignSnapshotFailure, detail: string): DesignCanvasMessage => ({
-    type: 'stacki:design-snapshot-reply',
+    type: 'webstudio:design-snapshot-reply',
     nonce,
     ok: false,
     failure,
@@ -121,7 +121,7 @@ async function snapshotMessage(nonce: string, walking: 'allowed' | 'held'): Prom
     }
     const bounded = (value: number): number => Math.max(0, Math.min(DESIGN_SNAPSHOT_LIMITS.pixelsMax, Math.round(value)));
     return {
-      type: 'stacki:design-snapshot-reply',
+      type: 'webstudio:design-snapshot-reply',
       nonce,
       ok: true,
       snapshot: {
@@ -148,7 +148,7 @@ const PAGE_CHUNKS_MAX = 100_000;
  * component needs. Same origin, so the dev server answers; nothing on the page changes.
  */
 async function pageHtmlMessage(nonce: string): Promise<DesignCanvasMessage> {
-  const refused = (failure: DesignPageHtmlFailure): DesignCanvasMessage => ({ type: 'stacki:design-page-html-reply', nonce, ok: false, failure });
+  const refused = (failure: DesignPageHtmlFailure): DesignCanvasMessage => ({ type: 'webstudio:design-page-html-reply', nonce, ok: false, failure });
   try {
     const address = location.href.split('#')[0] ?? '';
     const response = await fetch(address, { cache: 'no-store', credentials: 'same-origin', redirect: 'error' });
@@ -163,7 +163,7 @@ async function pageHtmlMessage(nonce: string): Promise<DesignCanvasMessage> {
       const next = await reader.read();
       if (next.done) {
         const html = new TextDecoder().decode(joined(pieces, bytes));
-        return html.length > DESIGN_SNAPSHOT_LIMITS.htmlCharsMax ? refused('too-large') : { type: 'stacki:design-page-html-reply', nonce, ok: true, html };
+        return html.length > DESIGN_SNAPSHOT_LIMITS.htmlCharsMax ? refused('too-large') : { type: 'webstudio:design-page-html-reply', nonce, ok: true, html };
       }
       bytes += next.value.byteLength;
       if (bytes > PAGE_BYTES_MAX) {

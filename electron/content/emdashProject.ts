@@ -92,7 +92,7 @@ export async function emDashEntries(root: string, collectionSlug: string): Promi
   }
   const project = await detectEmDash(root);
   const collection = project.kind === 'present' ? project.collections.find((candidate) => candidate.slug === collectionSlug) : undefined;
-  // A collection the schema does not list has no table Stacki should open: the slug is spliced into SQL.
+  // A collection the schema does not list has no table Webstudio should open: the slug is spliced into SQL.
   if (collection === undefined) {
     return [];
   }

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { repositoryState } from '../vendor/stacki/electron/project/publishRepositories';
-import { parseDiscoveryRequest } from '../vendor/stacki/shared/properties/publishDiscovery';
+import { repositoryState } from '../vendor/webstudio/electron/project/publishRepositories';
+import { parseDiscoveryRequest } from '../vendor/webstudio/shared/properties/publishDiscovery';
 import { sharedPublishingFixture } from './sharedPublishingFixture';
 
 const fixture = await sharedPublishingFixture();
@@ -168,7 +168,7 @@ try {
   assert.equal(await account.locator('.dd-label').innerText(), 'tricksinc');
   await account.press('Escape');
   await second.locator('.publish-dropdown').waitFor({ state: 'hidden' });
-  await second.locator('.stacki-publish-menu').waitFor({ state: 'hidden' });
+  await second.locator('.webstudio-publish-menu').waitFor({ state: 'hidden' });
   await second.getByRole('dialog', { name: 'Publish settings' }).evaluate(async (element) => {
     await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
   });

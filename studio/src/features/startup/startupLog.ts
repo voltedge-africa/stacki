@@ -1,6 +1,6 @@
 // The Durable Object's memory of one cold start: the first time each stage began. Pure and
 // bounded (one entry per stage), so the Worker route stays trivial and a test can drive it.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { STARTUP_STAGES, stageIndex, type StartupEntry, type StartupStage, type StartupView } from './startupStages';
 
 /**

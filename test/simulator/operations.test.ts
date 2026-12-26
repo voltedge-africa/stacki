@@ -213,7 +213,7 @@ test('insert-node beside a node copies its separator; inside, it fills an empty 
   assert.equal(insert('last-child', [0]), '<ul>\n  <li>a</li>\n  <li>b</li>\n  <li>n</li>\n</ul>\n');
   const empty = snapshotText('<div>\n</div>\n<aside></aside>\n<hr />\n<Wrapper />\n');
   const into = (at: readonly number[]) => run(empty, { tag: 'insert-node', placement: 'first-child', source: '<p>x</p>' }, anchorAt(empty, at));
-  // Nothing in this file is indented, so the new line takes Stacki's own unit: a tab.
+  // Nothing in this file is indented, so the new line takes Webstudio's own unit: a tab.
   assert.equal(into([0]), '<div>\n\t<p>x</p>\n</div>\n<aside></aside>\n<hr />\n<Wrapper />\n');
   const spaced = snapshotText('<main>\n  <div>\n  </div>\n</main>\n');
   assert.equal(
@@ -618,12 +618,12 @@ test('undo after an outside edit maps through it, or rejects — never reverts i
   const applied = planIntent({ authored: page, current: page }, set);
   assert.ok(applied.ok);
   const after = snapshotOf(page.path, applySplices(page.bytes, applied.value.splices));
-  // Elsewhere: the footer's title is edited outside Stacki. Undo maps.
+  // Elsewhere: the footer's title is edited outside Webstudio. Undo maps.
   const outside = snapshotText(textOf(after.bytes).replace('<Footer title="Old"', '<Footer title="Theirs"'));
   const undone = revert(after, applied.value, outside);
   assert.ok(undone.ok, 'undo maps through an unrelated outside edit');
   assert.equal(textOf(applySplices(outside.bytes, undone.value.splices)), `<Hero title="Old" />\n${filler}<Footer title="Theirs" />\n`);
-  // On top of it: the hero's own title changed outside Stacki. Undo rejects.
+  // On top of it: the hero's own title changed outside Webstudio. Undo rejects.
   const over = snapshotText(textOf(after.bytes).replace('Brand new', 'Theirs'));
   assert.deepEqual(revert(after, applied.value, over), {
     ok: false,

@@ -1,4 +1,4 @@
-// A link a person pastes for the "Google Sheet or CSV link" source, parsed once into the one address Stacki and the
+// A link a person pastes for the "Google Sheet or CSV link" source, parsed once into the one address Webstudio and the
 // site's loader fetch (AGENTS.md §2). A Google Sheets link in any of the shapes Sheets hands out (the address bar,
 // Share, "Publish to web") becomes that sheet's CSV export; any other public https link is taken as a CSV file.
 //
@@ -8,7 +8,7 @@
 // - A Google link is recognised only on exactly docs.google.com. A Sheets-shaped path on any other host
 //   (`docs.google.com.example.com/spreadsheets/d/…`, `docs-google.com/…`) is refused as a lookalike, never taken
 //   as a plain CSV link: it is the shape of a phishing link, and "Open in Google Sheets" must never open one.
-// - Only the pieces Stacki needs survive: the spreadsheet id and the tab (gid). Everything else in a Google link
+// - Only the pieces Webstudio needs survive: the spreadsheet id and the tab (gid). Everything else in a Google link
 //   (`usp=sharing`, `ouid`, a resource key) is dropped, so the stored address is the same however it was copied.
 // - A plain CSV link keeps its path and query (the file may need them) but never its fragment.
 import { assert } from '../../../core/assert';
@@ -25,7 +25,7 @@ export const SHEET_LINK_LIMITS = {
   gidDigitsMax: 10,
 } as const satisfies Record<string, number>;
 
-/** The only host Stacki treats as Google Sheets. */
+/** The only host Webstudio treats as Google Sheets. */
 export const GOOGLE_SHEETS_HOST = 'docs.google.com';
 
 export type SheetLink =
@@ -58,7 +58,7 @@ export type SheetLink =
  * - `private-address`: this computer, a local network, a private or reserved address, or a low port.
  * - `lookalike`: a Google Sheets path on a host that is not docs.google.com.
  * - `not-a-sheet`: a Google Docs, Slides, Forms or Drive link.
- * - `unknown-sheet-link`: a Sheets address in a shape Stacki does not know (copy it from Share instead).
+ * - `unknown-sheet-link`: a Sheets address in a shape Webstudio does not know (copy it from Share instead).
  */
 export const SHEET_LINK_PROBLEMS = [
   'empty',
@@ -73,7 +73,7 @@ export const SHEET_LINK_PROBLEMS = [
 ] as const;
 export type SheetLinkProblem = (typeof SHEET_LINK_PROBLEMS)[number];
 
-/** The link as Stacki fetches it, or why it is not used. Trims surrounding spaces; nothing else is forgiven. */
+/** The link as Webstudio fetches it, or why it is not used. Trims surrounding spaces; nothing else is forgiven. */
 export function parseSheetLink(input: string): Result<SheetLink, SheetLinkProblem> {
   const textValue = input.trim();
   if (textValue.length === 0) {
@@ -120,7 +120,7 @@ export function sheetTabOf(link: SheetLink): string | undefined {
 // --- Google links ----------------------------------------------------------------------------
 
 // The path tails a shared sheet's link can end in. `export` covers links that already export (any format: the
-// export Stacki makes is always CSV).
+// export Webstudio makes is always CSV).
 const SHARED_TAILS: readonly string[] = ['', 'edit', 'view', 'htmlview', 'preview', 'export', 'pubhtml', 'pub'];
 const PUBLISHED_TAILS: readonly string[] = ['pubhtml', 'pub', 'pubchart'];
 

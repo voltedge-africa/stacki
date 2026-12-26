@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'Koleksi bernama “{name}” sudah ada.',
   'cmsBackend.config.collectionsNotClosed': 'Ekspor collections pada konfigurasi konten tidak ditutup dengan benar.',
   'cmsBackend.config.nameUsed': '“{name}” sudah digunakan di konfigurasi konten.',
-  'cmsBackend.config.noCollections': 'Stacki tidak menemukan `export const collections = {{ … }}` di konfigurasi konten.',
+  'cmsBackend.config.noCollections': 'Webstudio tidak menemukan `export const collections = {{ … }}` di konfigurasi konten.',
   'cmsBackend.config.notListed': '{collection} tidak ada di collections pada konfigurasi konten.',
   'cmsBackend.config.tooLarge': 'Konfigurasi konten terlalu besar untuk diedit di sini.',
   'cmsBackend.connection.cannotTest': 'Koneksi ini tidak dapat diuji.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'Koleksi konten tidak dapat dibaca.',
   'cmsBackend.data.parseFailed': '{file} tidak dapat diurai — {detail}',
   'cmsBackend.data.readFailed': 'Tidak dapat membaca {file} — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki belum dapat membaca file data {extension}.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio belum dapat membaca file data {extension}.',
   'cmsBackend.entries.customLoader':
     '{collection} dibangun oleh loader di proyek ini, bukan disimpan di file. Entrinya dibangun ulang dari awal pada setiap sinkronisasi, sehingga apa pun yang ditulis di sini akan tertimpa.',
   'cmsBackend.entries.idsGenerated':

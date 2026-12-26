@@ -1,6 +1,6 @@
 // A font entry's advanced settings (shared/properties/fonts/fontAdvanced.ts), read from and written to the
 // entry's syntax tree. Each key is read on its own: a value written as plain data that passes the shared rules
-// is data; an expression, or data Stacki cannot vouch for, is code for that key only, so one computed setting
+// is data; an expression, or data Webstudio cannot vouch for, is code for that key only, so one computed setting
 // never hides the rest of the entry. The Google provider's `options.experimental.variableAxis` is reached
 // through plain objects only. An edit sets or removes exactly one key as a splice at the parser's positions;
 // the caller (configFontEdit.ts) reads the result back and refuses anything it cannot confirm.

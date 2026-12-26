@@ -1,14 +1,14 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `stacki agents list|show|create|sync|delete`: the paired agents of Settings > Agents from the command line.
+// `webstudio agents list|show|create|sync|delete`: the paired agents of Settings > Agents from the command line.
 //
-// Why no rule lives here: a paired agent is one source (`.stacki/agents/<name>.json`) and two files generated from it
+// Why no rule lives here: a paired agent is one source (`.webstudio/agents/<name>.json`) and two files generated from it
 // (`.claude/agents/<name>.md`, `.codex/agents/<name>.toml`). The names a save refuses, the files it writes and when a
 // generated file counts as someone's edit are `agentSaveDecision`, `generateAgent` and `pairedFileState`
 // (shared/properties/projectAgents.ts), read from disk and written by electron/project/agentFiles.ts: the same functions
 // the panel's IPC handlers call. So the panel and the CLI cannot write different bytes for the same source.
 //
 // A write is an effect (`agent-files`, cliEffects.ts): every file with the text it held and the text it will hold. The
-// runner prints it as the plan, applies it only with --apply, and journals it, so `stacki undo <id>` puts the files back.
+// runner prints it as the plan, applies it only with --apply, and journals it, so `webstudio undo <id>` puts the files back.
 // The Trash is Electron's (`shell.trashItem`) and out of reach here, so a delete is kept in the undo journal instead, as
 // `components delete` is.
 import * as fs from 'node:fs';
@@ -17,7 +17,7 @@ import { assert } from '../../../shared/core/assert';
 import { toArray, toRecord } from '../../../shared/core/record';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { DEFINITION_PROVIDERS, type DefinitionProvider } from '../../../shared/properties/ai/agentIds';
-import { diffJson, type CliError, type CliErrorCode, type PlannedFile } from '../../../shared/properties/cli/stackiOutput';
+import { diffJson, type CliError, type CliErrorCode, type PlannedFile } from '../../../shared/properties/cli/webstudioOutput';
 import {
   AGENT_SOURCE_FOLDER,
   PROJECT_AGENT_LIMITS,
@@ -203,7 +203,7 @@ function agentsSync(context: CommandContext): Result<Outcome, CliError> {
   if (edited.length > 0 && !force) {
     return ok({
       kind: 'read',
-      summary: `${edited.length} generated file${edited.length === 1 ? ' was' : 's were'} edited since Stacki wrote ${edited.length === 1 ? 'it' : 'them'}.`,
+      summary: `${edited.length} generated file${edited.length === 1 ? ' was' : 's were'} edited since Webstudio wrote ${edited.length === 1 ? 'it' : 'them'}.`,
       result: { edited },
       notes,
       verdict: {
@@ -265,7 +265,7 @@ function agentsDelete(context: CommandContext): Result<Outcome, CliError> {
     effects: [effectOf(changes)],
     summary: `Delete the paired agent ${name.value}: ${changes.map((change) => change.path).join(', ')}.`,
     notes: [
-      'Deleted files are kept in the CLI undo journal, not the operating system Trash (which only the app can reach): "stacki undo <id>" writes them back.',
+      'Deleted files are kept in the CLI undo journal, not the operating system Trash (which only the app can reach): "webstudio undo <id>" writes them back.',
     ],
   });
 }
@@ -355,7 +355,7 @@ function pairOf(listing: AgentListing, name: string): Result<PairedAgent, CliErr
     code: 'missing',
     message:
       byHand === undefined
-        ? `No paired agent named ${name} (${source} does not exist). Run "stacki agents list".`
+        ? `No paired agent named ${name} (${source} does not exist). Run "webstudio agents list".`
         : `${byHand.path} is written by hand, not a paired agent: there is no ${source}. Edit it directly; the agents commands change paired agents only.`,
   });
 }
@@ -405,7 +405,7 @@ function driftSentence(edited: readonly { readonly file: string; readonly drift:
         `${entry.file} (+${entry.drift.linesAdded} -${entry.drift.linesRemoved} lines${entry.drift.firstLine === undefined ? '' : `, from line ${entry.drift.firstLine}`})`,
     );
   const rest = edited.length - shown.length;
-  return `Edited since Stacki wrote ${edited.length === 1 ? 'it' : 'them'}: ${shown.join('; ')}${rest > 0 ? `; and ${rest} more` : ''}.`;
+  return `Edited since Webstudio wrote ${edited.length === 1 ? 'it' : 'them'}: ${shown.join('; ')}${rest > 0 ? `; and ${rest} more` : ''}.`;
 }
 
 function problemText(problem: AgentProblem): string {

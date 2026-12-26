@@ -13,7 +13,7 @@
 // list lives in, so it cannot go inside itself, and the AI chat is the rail's foot. They still reorder on the rail.
 //
 // The order belongs to the person, not the project: it is kept for the app as a whole (railOrderStore.ts),
-// never in a `.stacki/` file or any project directory.
+// never in a `.webstudio/` file or any project directory.
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import { assert } from '../../shared/core/assert';
 import { LEGACY_SETTINGS_VIEWS } from '../lib/settingsSections';

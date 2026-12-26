@@ -37,7 +37,7 @@ export const messages = {
     'Bu dosyada kurulu bir entegrasyon robots.txt dosyasını kendi seçeneklerinden oluşturuyor, bu yüzden salt okunur gösteriliyor. Değiştirmek için kodu açın.',
   'seo.file.readOnly.other': 'Bu robots.txt dosyasını bir kod oluşturuyor, bu yüzden salt okunur gösteriliyor. Değiştirmek için kodu açın.',
   'seo.file.readOnly.route':
-    "Bu kod robots.txt dosyasını Stacki'nin güvenle değiştiremeyeceği bir şekilde oluşturuyor, bu yüzden salt okunur gösteriliyor. Değiştirmek için kodu açın.",
+    "Bu kod robots.txt dosyasını Webstudio'nin güvenle değiştiremeyeceği bir şekilde oluşturuyor, bu yüzden salt okunur gösteriliyor. Değiştirmek için kodu açın.",
   'seo.file.writes': 'Değişiklikler bu dosyaya yazılır.',
   'seo.generated.approximate': 'Yaklaşık',
   'seo.generated.approximateHelp': 'Önizleme farklı olabilir: özel kod bunu değiştirir.',
@@ -244,7 +244,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Gelişmiş',
   'seo.sitemap.block.code':
     'Hangi sayfaların listeleneceğine sitenin kendi kodu karar verir, bu yüzden bu burada değiştirilemez. Değiştirmek için kod olarak açın.',
-  'seo.sitemap.block.entryUnwritable': '{file} içindeki {name} bu sayfayı Stacki’nin dokunmadığı bir biçimde yazar. Kaldırmak için {file} dosyasını açın.',
+  'seo.sitemap.block.entryUnwritable': '{file} içindeki {name} bu sayfayı Webstudio’nin dokunmadığı bir biçimde yazar. Kaldırmak için {file} dosyasını açın.',
   'seo.sitemap.block.groupRoot': 'Bu sayfalar sitenin en üstünde duruyor, bu yüzden hepsini birlikte gizlemek her sayfayı gizler. Onları tek tek gizleyin.',
   'seo.sitemap.block.groupShared':
     'Başka sayfalar bu klasörü paylaşıyor, bu yüzden grubu gizlemek onları da gizler. Bunun yerine klasörü ya da sayfaları tek tek gizleyin.',

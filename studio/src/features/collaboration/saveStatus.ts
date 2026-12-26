@@ -1,7 +1,7 @@
 // The editor document's save status doubles as an identifier (`status === 'Saved'` gates sign-out and publishing), so the values stay the
 // English words the document sets. This table maps each to the sentence a person reads; an unknown status shows as itself.
-import type { MessageKey } from '../../../vendor/stacki/shared/properties/i18n/messages/en/studio';
-import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import type { MessageKey } from '../../../vendor/webstudio/shared/properties/i18n/messages/en/studio';
+import type { Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { attentionLabel, type AttentionCause } from './attention';
 
 export const NEEDS_ATTENTION = 'Needs attention';

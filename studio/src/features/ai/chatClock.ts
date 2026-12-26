@@ -1,9 +1,9 @@
 // How long things took, in the words the transcript uses ("1.4s", "12s", "1m 17s"), and how old a chat is in the list.
 // Desktop's chatStatus.ts holds the same formats but also the agent-session model, which Studio does not have, so the
 // two small formatters are kept here; the shared tests of Desktop pin the formats these follow.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { Formatters } from '../../../vendor/stacki/shared/core/i18n/format';
-import type { Translator } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { Formatters } from '../../../vendor/webstudio/shared/core/i18n/format';
+import type { Translator } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 /** A duration as people read it: `1.4s`, `12s`, `1m 17s`, `1h 2m`. Never negative. */
 export function formatDuration(milliseconds: number, formatNumber: Formatters['formatNumber']): string {

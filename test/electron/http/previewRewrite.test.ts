@@ -82,7 +82,7 @@ test('the served script is named by its content, and its element carries the has
   const source = 'console.log("frame");';
   const script = servedScript(source);
   const base64 = createHash('sha256').update(source).digest('base64');
-  assert.match(script.path, /^\/\.stacki\/frame-[0-9a-f]{32}\.js$/);
+  assert.match(script.path, /^\/\.webstudio\/frame-[0-9a-f]{32}\.js$/);
   assert.notEqual(servedScript(`${source}//`).path, script.path, 'another build is another address');
   assert.equal(script.body.toString('utf8'), source);
   assert.equal(script.hash, `'sha256-${base64}'`);
@@ -99,7 +99,7 @@ test('a site’s nonce is read from the directive that governs scripts, and noth
 });
 
 const HASH = "'sha256-abc='";
-const ADDRESS = 'http://127.0.0.1:4000/.stacki/frame-abc.js';
+const ADDRESS = 'http://127.0.0.1:4000/.webstudio/frame-abc.js';
 const SCRIPT = { address: ADDRESS, hash: HASH };
 const OURS = `${ADDRESS} ${HASH}`;
 

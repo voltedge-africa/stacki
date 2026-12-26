@@ -2,7 +2,7 @@
 // the project's own package manager names the scripts (`npm run`, `pnpm run`, `yarn`, `bun run`); a script that already
 // runs the tool alone is reused, a new one takes the conventional name that is free, and nothing is overwritten; `build`
 // becomes an explicit chain (ESLint, then Stylelint, then the build as it was), never `prebuild`; a missing or complex
-// `build` is manual, with the exact lines; turning off restores `build` byte for byte and removes only scripts Stacki
+// `build` is manual, with the exact lines; turning off restores `build` byte for byte and removes only scripts Webstudio
 // recorded, keeping (and reporting) one changed since or still used; Lighthouse CI only ever gets a script of its own.
 // Methodology: the pure planner (shared/properties/lintAudits/lintBuildGate.ts) over hand-made scripts maps; edits are
 // applied to the map the way package.json would hold them, so on → off round trips can be checked exactly.
@@ -88,7 +88,7 @@ test('both tools: ESLint first, Stylelint next, whichever is turned on first; of
 
   const eslintOff = applied(both, plan(both, 'eslint', 'off'));
   assert.equal(eslintOff.scripts?.get('build'), '  npm run lint:css && astro check&&astro build ');
-  assert.equal(eslintOff.scripts?.has('lint'), false, 'the script Stacki added goes');
+  assert.equal(eslintOff.scripts?.has('lint'), false, 'the script Webstudio added goes');
   const allOff = applied(eslintOff, plan(eslintOff, 'stylelint', 'off'));
   assert.deepEqual([...(allOff.scripts ?? [])], [['build', original]]);
   assert.equal(allOff.record.size, 0);
@@ -99,7 +99,7 @@ test('a script that already runs the tool alone is reused, never overwritten; a 
   const reused = input({ lint: 'eslint src --max-warnings 10', build: 'astro build' });
   const edits = plan(reused, 'eslint', 'on');
   assert.deepEqual(edits.scripts, [{ name: 'build', command: 'npm run lint && astro build' }]);
-  assert.equal(edits.record.size, 0, 'the project’s own script is not recorded as Stacki’s');
+  assert.equal(edits.record.size, 0, 'the project’s own script is not recorded as Webstudio’s');
   // Turning off takes the chain out and leaves the project's script alone.
   const off = plan(applied(reused, edits), 'eslint', 'off');
   assert.deepEqual(off.scripts, [{ name: 'build', command: 'astro build' }]);
@@ -110,7 +110,7 @@ test('a script that already runs the tool alone is reused, never overwritten; a 
     { name: 'build', command: 'npm run lint:js && astro build' },
   ]);
   const fixer = input({ lint: 'eslint . --fix', 'lint:js': 'tsc', 'lint:eslint': 'echo', build: 'astro build' });
-  assert.deepEqual(plan(fixer, 'eslint', 'on').scripts[0], { name: 'stacki:eslint', command: 'eslint .' }, 'a --fix script never runs in a build');
+  assert.deepEqual(plan(fixer, 'eslint', 'on').scripts[0], { name: 'webstudio:eslint', command: 'eslint .' }, 'a --fix script never runs in a build');
   const elsewhere = input({ check: 'stylelint "src/**/*.css"', build: 'astro build' });
   assert.deepEqual(plan(elsewhere, 'stylelint', 'on').scripts, [{ name: 'build', command: 'npm run check && astro build' }]);
 });
@@ -145,7 +145,7 @@ test('a missing or complex build is manual, with the exact script and what build
   assert.equal(chainOf('astro check && astro build').kind, 'simple');
 });
 
-test('already on: through a script, directly, through npm prebuild; a gate Stacki cannot take out cleanly says so', () => {
+test('already on: through a script, directly, through npm prebuild; a gate Webstudio cannot take out cleanly says so', () => {
   assert.deepEqual(buildGates(input({ build: 'eslint . && astro build' })).eslint, { state: 'on', removable: true });
   assert.deepEqual(plan(input({ build: 'eslint . && astro build' }), 'eslint', 'off').scripts, [{ name: 'build', command: 'astro build' }]);
   // A script that also does other work: turning it off would drop that too.
@@ -174,7 +174,7 @@ test('partly: pre scripts the manager skips, and a build that names a missing sc
   assert.equal(buildGates(applied(missing, fixed)).stylelint.state, 'on');
 });
 
-test('off keeps a script Stacki added once the person changed it or something else still runs it, and says why', () => {
+test('off keeps a script Webstudio added once the person changed it or something else still runs it, and says why', () => {
   const start = input({ build: 'astro build' });
   const on = applied(start, plan(start, 'eslint', 'on'));
   const changed = { ...on, scripts: new Map([...(on.scripts ?? [])].map(([name, line]) => [name, name === 'lint' ? 'eslint src' : line] as const)) };
@@ -185,7 +185,7 @@ test('off keeps a script Stacki added once the person changed it or something el
   const used = { ...on, scripts: new Map([...(on.scripts ?? []), ['test', 'npm run lint && node test.js']]) };
   const offUsed = plan(used, 'eslint', 'off');
   assert.deepEqual(offUsed.kept, [{ script: 'lint', reason: 'used' }]);
-  assert.deepEqual([...offUsed.record], [['lint', 'eslint .']], 'still Stacki’s, still recorded');
+  assert.deepEqual([...offUsed.record], [['lint', 'eslint .']], 'still Webstudio’s, still recorded');
 });
 
 test('Lighthouse CI gets a script of its own for a CI, never a place in build', () => {

@@ -1,7 +1,7 @@
 # Restarting the preview
 
-Stacki's preview is the project's Astro dev server. Some project changes reach a running server at once; others
-are only read when it starts. When one of the second kind happens (Stacki adds an integration, an agent edits
+Webstudio's preview is the project's Astro dev server. Some project changes reach a running server at once; others
+are only read when it starts. When one of the second kind happens (Webstudio adds an integration, an agent edits
 `astro.config.mjs`, someone runs `npm install`), the preview restarts by itself, once, and comes back on the same
 page at the same scroll position, with the same selection. When it cannot restart safely, the person is offered it
 instead: a toast reads "Restart needed — restart the preview to apply this." with one button.
@@ -14,13 +14,13 @@ Desktop only: it owns the dev server. Studio previews through its own server (se
 ## What a running server picks up by itself (measured)
 
 Measured on Astro 7.4.13 with Vite 8.4 (the version Studio's `node_modules` carries), with the dev server started the
-way Stacki starts it: `astro dev --config node_modules/.avb/astro.config.mjs`, a generated config that imports the
+way Webstudio starts it: `astro dev --config node_modules/.avb/astro.config.mjs`, a generated config that imports the
 project's own. A throwaway project, one change at a time, each observed by a page that prints the value the change
-affects, polled for 10 seconds; when the page did not change, a Stacki restart was made to confirm a restart is the
+affects, polled for 10 seconds; when the page did not change, a Webstudio restart was made to confirm a restart is the
 fix. Packages were stand-ins written into `node_modules` (no network). The same run with the project's own config
 (`bare`) is the second column.
 
-| Change | Stacki's config | Project's own config | Restart needed? |
+| Change | Webstudio's config | Project's own config | Restart needed? |
 |---|---|---|---|
 | `astro.config` edited (a redirect added) | **not picked up** | picked up (Astro restarts in place) | **yes** |
 | An integration added to `astro.config` | **not picked up** | picked up (Astro restarts in place) | **yes** |
@@ -34,8 +34,8 @@ fix. Packages were stand-ins written into `node_modules` (no network). The same 
 | A new dependency installed, `package.json` unchanged | **not picked up** | **not picked up** | **yes** |
 | A `package.json` script changed | Astro restarts in place (harmless) | same | no |
 
-Why Stacki's config misses `astro.config` edits: Astro restarts itself when the file it was started with changes,
-and Stacki starts it with the generated config, not the project's.
+Why Webstudio's config misses `astro.config` edits: Astro restarts itself when the file it was started with changes,
+and Webstudio starts it with the generated config, not the project's.
 
 Why upgrades are missed even after an in-place restart: Astro's in-place restart keeps the same Node process, and
 Node never loads a module twice. Only a new process loads the new version.
@@ -60,8 +60,8 @@ From the table (`electron/preview/restartTriggers.ts`):
   `bun.lockb`), or the file a package manager writes into `node_modules` when an install ends (npm's
   `.package-lock.json`, pnpm's `.modules.yaml`, Yarn's `.yarn-state.yml` and `.yarn-integrity`).
 
-Not triggers: `.env` and the content config (Astro and Vite reload them; Stacki's own `.env` and first-content-config
-restarts are unchanged), `package.json` alone, and every dot folder in `node_modules` (`.vite`, and `.avb`, which Stacki
+Not triggers: `.env` and the content config (Astro and Vite reload them; Webstudio's own `.env` and first-content-config
+restarts are unchanged), `package.json` alone, and every dot folder in `node_modules` (`.vite`, and `.avb`, which Webstudio
 writes on every start: counting it would make each restart cause the next). Any other change to `node_modules`' own
 entries is **install activity**: it holds a pending restart back and restarts nothing by itself.
 
@@ -74,7 +74,7 @@ the project folder and its `node_modules` (`electron/preview/restartWatcher.ts`)
 `src/features/preview/server/restartScheduler.ts` decides; `src/app/state/appPreviewServer.ts` feeds it.
 
 1. **Debounce.** One second after the last trigger or install activity. Several changes are one restart.
-2. **Installs.** While an install Stacki started runs (the project's first install, the sitemap setup, EmDash), nothing
+2. **Installs.** While an install Webstudio started runs (the project's first install, the sitemap setup, EmDash), nothing
    restarts (`electron/preview/installActivity.ts`). EmDash restarts the preview itself; the scheduler then finds the
    server already current and does nothing. An outside install holds the restart through its activity; the lockfile
    or marker it writes last is the trigger.
@@ -90,7 +90,7 @@ the project folder and its `node_modules` (`electron/preview/restartWatcher.ts`)
    then the stopped screen with the output and Restart, `previewSupervisor.ts`) is unchanged.
 6. **Already current.** Main compares the change's time with the time the running server was spawned; a server that
    started after the change answers `current` and nothing restarts. This is what stops a second restart after
-   Stacki's own restarts (EmDash, `.env`, network mode) and after a branch switch.
+   Webstudio's own restarts (EmDash, `.env`, network mode) and after a branch switch.
 
 What is deliberately **not** a hold: dialogs and publishing. Publishing builds with its own process and never uses the
 dev server; Settings, page and component dialogs do not either. The only dialog that drives the server (EmDash setup)
@@ -130,8 +130,8 @@ Pressing it opens the shared menu: the state as its first row, Start (when stopp
 server output" (the same output view the stopped screen's "Show diagnostics" opens). Stop's tooltip says the preview
 goes blank until it is started again and the files stay as they are.
 
-Stop is graceful and bounded (`electron/preview/ownedProcesses.ts`): SIGTERM to the process group Stacki spawned,
-5 seconds, then SIGKILL to the same group, 3 seconds more. Only a process in the registry of processes Stacki
+Stop is graceful and bounded (`electron/preview/ownedProcesses.ts`): SIGTERM to the process group Webstudio spawned,
+5 seconds, then SIGKILL to the same group, 3 seconds more. Only a process in the registry of processes Webstudio
 spawned is ever signalled; asking to stop any other is an assertion failure. On Windows the tree is ended with
 `taskkill /T /F`.
 
@@ -146,7 +146,7 @@ time, so the project's config and its imports are read afresh, and a config that
 last one that did ("Continuing with previous valid configuration"). The Studio Desktop starts beside the preview
 (`editing: 'source'`) skips this: it is restarted with the preview.
 
-Studio's preview is served by Studio's own server (`studio/`), not by an Astro dev server Stacki starts per project,
+Studio's preview is served by Studio's own server (`studio/`), not by an Astro dev server Webstudio starts per project,
 and it has no `DevServers`, no project watcher and no preview supervisor. None of the rest is added there: the dot is
 passed to Desktop's address bar only (`UrlGroup`'s `beside`), and every new renderer file sits outside
 `studio/scripts/shared-source.json`. Shared files Studio vendors that changed: `shared/ipc/preferences.ts` and

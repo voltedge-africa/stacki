@@ -1,4 +1,4 @@
-import { VOID_TAGS } from '../../../vendor/stacki/src/editor/elementSchemas';
+import { VOID_TAGS } from '../../../vendor/webstudio/src/editor/elementSchemas';
 import type { Component } from '../project/projectClient';
 import { resolveImport } from '../source/imports';
 import { nodeAt, parsePage } from '../source/source';

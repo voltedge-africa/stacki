@@ -46,7 +46,7 @@ test('a review request that is never answered is given up after thirty seconds',
 });
 
 function signedInSite(context: TestContext): string {
-  const root = longTemporaryFolder('stacki-publish-requests-');
+  const root = longTemporaryFolder('webstudio-publish-requests-');
   context.onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const bin = path.join(root, 'node_modules', '.bin');
   mkdirSync(bin, { recursive: true });

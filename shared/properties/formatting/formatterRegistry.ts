@@ -1,8 +1,8 @@
-// The code formatters Stacki can run for a project (docs/formatting.md). This table is the only place a formatter is
+// The code formatters Webstudio can run for a project (docs/formatting.md). This table is the only place a formatter is
 // described: detection, the stdin call, the file types, the new-project scaffold, the logo and the defaults all read it,
-// so adding one (dprint, deno fmt) is an entry here plus its words and nothing else in Stacki.
+// so adding one (dprint, deno fmt) is an entry here plus its words and nothing else in Webstudio.
 //
-// Stacki never bundles a formatter: a runner names the package the PROJECT installed, and main runs that package's
+// Webstudio never bundles a formatter: a runner names the package the PROJECT installed, and main runs that package's
 // own bin entry with the text on stdin (electron/project/formatting/formatRunner.ts).
 // i18n-ignore-file: formatter names, package names, file names and CLI flags, spelled as the tools spell them.
 

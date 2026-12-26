@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { homedir } from 'node:os';
-import { ensureToolPath, setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
-import { createNetlifySite } from '../../../vendor/stacki/electron/project/publishNetlify';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { parseNetlifySiteRequest } from '../../../vendor/stacki/shared/properties/publishNetlify';
+import { ensureToolPath, setToolPathHome } from '../../../vendor/webstudio/electron/lib/nodeTools';
+import { createNetlifySite } from '../../../vendor/webstudio/electron/project/publishNetlify';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { parseNetlifySiteRequest } from '../../../vendor/webstudio/shared/properties/publishNetlify';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

@@ -118,24 +118,24 @@ const NAMING = { words: ABBREVIATIONS, quantityWords: QUANTITY_WORDS };
 
 // Rules that read syntax only, so they hold for JavaScript and TypeScript
 // alike. Type-aware and TypeScript-syntax rules join in the TS block.
-const STACKI_SYNTAX_RULES: Rules = {
-  'stacki/bounded-recursion': 'error',
-  'stacki/comment-sentence': 'error',
-  'stacki/division-intent': 'error',
-  'stacki/naming': ['error', NAMING],
-  'stacki/no-compound-assert': 'error',
-  'stacki/no-null': 'error',
-  'stacki/no-unbounded-loop': 'error',
-  'stacki/require-disable-reason': 'error',
+const WEBSTUDIO_SYNTAX_RULES: Rules = {
+  'webstudio/bounded-recursion': 'error',
+  'webstudio/comment-sentence': 'error',
+  'webstudio/division-intent': 'error',
+  'webstudio/naming': ['error', NAMING],
+  'webstudio/no-compound-assert': 'error',
+  'webstudio/no-null': 'error',
+  'webstudio/no-unbounded-loop': 'error',
+  'webstudio/require-disable-reason': 'error',
 };
-const STACKI_TYPESCRIPT_RULES: Rules = {
-  ...STACKI_SYNTAX_RULES,
-  'stacki/callback-last': 'error',
-  'stacki/catch-unknown': 'error',
-  'stacki/no-boolean-parameter': 'error',
-  'stacki/no-enum': 'error',
-  'stacki/no-overloads': 'error',
-  'stacki/no-partial-parameter': 'error',
+const WEBSTUDIO_TYPESCRIPT_RULES: Rules = {
+  ...WEBSTUDIO_SYNTAX_RULES,
+  'webstudio/callback-last': 'error',
+  'webstudio/catch-unknown': 'error',
+  'webstudio/no-boolean-parameter': 'error',
+  'webstudio/no-enum': 'error',
+  'webstudio/no-overloads': 'error',
+  'webstudio/no-partial-parameter': 'error',
 };
 
 // no-restricted-syntax lists replace each other between config blocks rather
@@ -440,7 +440,7 @@ const TYPESCRIPT_FILES = ['**/*.{ts,tsx,mts}'];
 
 export const lintConfig: LintConfig = {
   plugins: ['typescript', 'react'],
-  jsPlugins: [{ name: 'stacki', specifier: path.join(ROOT, 'scripts/eslintPlugin/index.mts') }],
+  jsPlugins: [{ name: 'webstudio', specifier: path.join(ROOT, 'scripts/eslintPlugin/index.mts') }],
   categories: { correctness: 'off' },
   options: {
     // The rules that need types. `typeCheck` stays off: tsc checks every build target under its own
@@ -467,13 +467,13 @@ export const lintConfig: LintConfig = {
       // The JavaScript left in the tree: a build hook or two (test/ holds none
       // since 2026-12-24). No types, so only the syntax rules apply.
       files: ['scripts/**/*.js'],
-      rules: { curly: ['error', 'all'], ...STACKI_SYNTAX_RULES },
+      rules: { curly: ['error', 'all'], ...WEBSTUDIO_SYNTAX_RULES },
     },
     {
       files: TYPESCRIPT_FILES,
       rules: {
         ...TYPESCRIPT_RECOMMENDED,
-        ...STACKI_TYPESCRIPT_RULES,
+        ...WEBSTUDIO_TYPESCRIPT_RULES,
         // AGENTS.md non-negotiables.
         // The migration ratchet is zero, so unchecked files cannot re-enter the
         // tree; a type test's expected error must say what it proves.
@@ -481,7 +481,7 @@ export const lintConfig: LintConfig = {
         'typescript/no-explicit-any': 'error',
         // Reached zero in the alignment pass; AGENTS.md forbids `x!` outright.
         'typescript/no-non-null-assertion': 'error',
-        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION],
+        'webstudio/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION],
         'typescript/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
         curly: ['error', 'all'],
         // Effect dependencies are correctness: a stale closure is a real bug.
@@ -520,7 +520,7 @@ export const lintConfig: LintConfig = {
       // The Result constructor pair is the canonical `ok`/`err` of AGENTS.md §3;
       // `err` means exactly that and nothing else anywhere in the tree.
       files: ['shared/core/result.ts'],
-      rules: { 'stacki/naming': ['error', { ...NAMING, allowedNames: ['err'] }] },
+      rules: { 'webstudio/naming': ['error', { ...NAMING, allowedNames: ['err'] }] },
     },
     {
       // shared/ is the validated-constructor layer (AGENTS.md §2): assertions
@@ -528,7 +528,7 @@ export const lintConfig: LintConfig = {
       // rule stands at error.
       files: ['shared/**/*.{ts,tsx}'],
       rules: {
-        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+        'webstudio/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
       },
     },
     {
@@ -536,11 +536,11 @@ export const lintConfig: LintConfig = {
       // never a native <select>. Studio's config (studio/eslint.config.ts) holds
       // studio/src and the demo to the same rule.
       files: ['src/**/*.{ts,tsx}'],
-      rules: { 'stacki/source-layers': ['error', SOURCE_LAYERS], 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
+      rules: { 'webstudio/source-layers': ['error', SOURCE_LAYERS], 'webstudio/no-native-select': 'error', 'webstudio/no-native-title': 'error' },
     },
     {
       files: ['electron/**/*.ts'],
-      rules: { 'stacki/source-layers': ['error', ELECTRON_AREAS] },
+      rules: { 'webstudio/source-layers': ['error', ELECTRON_AREAS] },
     },
     {
       // AGENTS.md rule 11: no fixed cap on user content in the folders that read, walk and write it. The allowlist
@@ -553,11 +553,11 @@ export const lintConfig: LintConfig = {
         'electron/previewServer/**/*.ts',
         'src/**/*.{ts,tsx}',
       ],
-      rules: { 'stacki/no-fixed-user-content-cap': ['error', USER_CONTENT_CAP_ALLOWLIST] },
+      rules: { 'webstudio/no-fixed-user-content-cap': ['error', USER_CONTENT_CAP_ALLOWLIST] },
     },
     {
       files: ['shared/**/*.ts'],
-      rules: { 'stacki/source-layers': ['error', SHARED_AREAS] },
+      rules: { 'webstudio/source-layers': ['error', SHARED_AREAS] },
     },
     {
       // These adapters validate values from PostCSS, DOM storage, and the host
@@ -570,7 +570,7 @@ export const lintConfig: LintConfig = {
         'src/features/style/model/webflow.ts',
       ],
       rules: {
-        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
+        'webstudio/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION],
       },
     },
     {
@@ -585,21 +585,21 @@ export const lintConfig: LintConfig = {
     {
       files: ASTRO_PRINTER_BOUNDARY,
       rules: {
-        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_MARKDOWN_PRINTING],
+        'webstudio/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_MARKDOWN_PRINTING],
       },
     },
     {
       // Both printers, and the tests that pin their round trips.
       files: [...PRINTER_BOUNDARY, 'test/**/*.ts'],
       rules: {
-        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS],
+        'webstudio/no-restricted-syntax': ['error', ...NO_ASSERTIONS],
       },
     },
     {
       files: ENGINE_CONTRACTS,
       rules: {
         ...DETERMINISM_RULES,
-        'stacki/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
+        'webstudio/no-restricted-syntax': ['error', ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
       },
     },
     {
@@ -611,7 +611,7 @@ export const lintConfig: LintConfig = {
       excludeFiles: ['test/simulator/**/*.test.ts', 'test/simulator/**/*.bench.ts', 'test/simulator/**/*.entry.ts'],
       rules: {
         ...DETERMINISM_RULES,
-        'stacki/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
+        'webstudio/no-restricted-syntax': ['error', ...NO_ASSERTIONS, ...NO_WHOLE_FILE_REGENERATION, ...NO_ASYNC],
       },
     },
   ],

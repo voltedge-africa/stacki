@@ -279,7 +279,7 @@ function commitWidth(kind: PanelKind, width: number): void {
 function readWidth(kind: PanelKind): number {
   const fallback = kind === 'code' ? clampWidth(window.innerWidth * 0.34, kind) : PANEL_WIDTH_PX_MIN[kind];
   try {
-    return parsePanelWidth(localStorage.getItem(`stacki.panel.width.${kind}`), kind) ?? fallback;
+    return parsePanelWidth(localStorage.getItem(`webstudio.panel.width.${kind}`), kind) ?? fallback;
   } catch {
     // Storage can be unavailable; resizing must still work for this session.
     return fallback;
@@ -289,7 +289,7 @@ function readWidth(kind: PanelKind): number {
 function storeWidth(kind: PanelKind, width: number): void {
   assert(width === clampWidth(width, kind), 'Stored panel width must be within bounds');
   try {
-    localStorage.setItem(`stacki.panel.width.${kind}`, String(width));
+    localStorage.setItem(`webstudio.panel.width.${kind}`, String(width));
   } catch {
     // Storage failures must not interrupt an editor gesture.
   }

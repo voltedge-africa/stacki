@@ -232,11 +232,11 @@ export function fromSample(data: unknown, depth = 0): Value {
   }
   const list = toArray(data);
   if (list !== undefined) {
-    const items = list.filter((item) => toRecord(item)?.['__stacki'] !== 'more');
+    const items = list.filter((item) => toRecord(item)?.['__webstudio'] !== 'more');
     return { kind: 'array', items: items.map((item) => fromSample(item, depth + 1)), complete: items.length === list.length, varies: true };
   }
   const record = toRecord(data);
-  if (record === undefined || typeof record['__stacki'] === 'string') {
+  if (record === undefined || typeof record['__webstudio'] === 'string') {
     return UNKNOWN; // A date or a value nested past the sampler's depth.
   }
   const keys = Object.keys(record);

@@ -14,7 +14,7 @@ import { PLATFORM_LIMITS } from '#dist/shared/core/limits.js';
 // Null as a boundary receives it, parsed from JSON: inputs may hold it; our values never do.
 const jsonNull: unknown = JSON.parse('null');
 
-// Text is bounded only by the string: a longer one cannot be built, and Stacki has no product size limit.
+// Text is bounded only by the string: a longer one cannot be built, and Webstudio has no product size limit.
 const textLarge = 'x'.repeat(4 * 1024 * 1024);
 const pathOverLimit = 'p'.repeat(BOUNDARY_LIMITS.pathLengthMax + 1);
 

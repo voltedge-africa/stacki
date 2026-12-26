@@ -24,7 +24,7 @@ const prettierRunner = FORMATTERS.prettier.runners[0];
 assert.ok(prettierRunner !== undefined, 'Prettier has a runner');
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-format-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-format-'));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);
@@ -60,12 +60,12 @@ test('unsupported type, no formatter, not installed', async () => {
   assert.deepEqual(await formatTextIn(root, 'Makefile', 'all:', host), { ok: false, error: { code: 'unsupported' } });
   const empty = project({ 'package.json': '{}' });
   assert.deepEqual(await formatTextIn(empty, 'a.css', 'a{}', host), { ok: false, error: { code: 'no-formatter' } });
-  const chosen = project({ 'package.json': '{}', '.stacki/formatting.json': '{ "version": 1, "formatter": "biome" }' });
+  const chosen = project({ 'package.json': '{}', '.webstudio/formatting.json': '{ "version": 1, "formatter": "biome" }' });
   assert.deepEqual(await formatTextIn(chosen, 'a.css', 'a{}', host), { ok: false, error: { code: 'not-installed' } });
-  const off = project({ 'package.json': '{}', '.stacki/formatting.json': '{ "version": 1, "formatter": "none" }' });
+  const off = project({ 'package.json': '{}', '.webstudio/formatting.json': '{ "version": 1, "formatter": "none" }' });
   assert.deepEqual(await formatTextIn(off, 'a.css', 'a{}', host), { ok: false, error: { code: 'no-formatter' } });
   // An unreadable setting is the default, and said so.
-  const unreadable = project({ 'package.json': '{}', '.stacki/formatting.json': '{ nope' });
+  const unreadable = project({ 'package.json': '{}', '.webstudio/formatting.json': '{ nope' });
   assert.equal(formatInfoOf(unreadable).settingReadable, false);
 });
 
@@ -146,7 +146,7 @@ test('code:format routes by the project choice: Prettier to its process, Biome a
   const prettier = standIn(UPPER);
   assert.deepEqual(routeCodeFormat(prettier, 'src/a.css'), { kind: 'prettier' });
   assert.deepEqual(routeCodeFormat(prettier, 'src/pages/index.astro'), { kind: 'reply', reply: { kind: 'needs-astro-plugin' } });
-  const off = project({ 'package.json': '{}', '.stacki/formatting.json': '{ "version": 1, "formatter": "none" }' });
+  const off = project({ 'package.json': '{}', '.webstudio/formatting.json': '{ "version": 1, "formatter": "none" }' });
   assert.deepEqual(routeCodeFormat(off, 'a.css'), { kind: 'reply', reply: { kind: 'off' } });
   const biomeMissing = project({ 'package.json': '{}', 'biome.json': '{}' });
   assert.deepEqual(routeCodeFormat(biomeMissing, 'a.css'), { kind: 'reply', reply: { kind: 'not-installed', formatter: 'Biome' } });

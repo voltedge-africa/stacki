@@ -5,8 +5,8 @@ import { assert } from '../../../shared/core/assert';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { CheckIcon, CopyIcon } from '../../ui/Icons';
 
-/** What `npm create stacki` runs: the way to add or manage Studio without this window. */
-export const STUDIO_CREATE_COMMAND = 'npm create stacki@latest';
+/** What `npm create webstudio` runs: the way to add or manage Studio without this window. */
+export const STUDIO_CREATE_COMMAND = 'npm create webstudio@latest';
 
 // A shell command to run in the project folder, highlighted, on a fill (never a border), with a Copy button in the
 // shared secondary style. The Studio card shows it inside its "Run it yourself" disclosure.

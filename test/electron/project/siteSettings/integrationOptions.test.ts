@@ -197,7 +197,7 @@ test('edit: a removal takes the item and its unused import out and keeps the lis
 });
 
 function project() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-addons-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-addons-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{ "name": "site", "dependencies": { "astro": "*", "@astrojs/mdx": "*" } }\n');
   fs.writeFileSync(path.join(root, 'astro.config.mjs'), CONFIG);
   const snapshot = () => Object.fromEntries(['package.json', 'astro.config.mjs'].map((file) => [file, fs.readFileSync(path.join(root, file), 'utf8')]));

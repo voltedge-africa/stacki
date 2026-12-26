@@ -1,8 +1,8 @@
-// Studio's reads for a Stacki app's page index (vendor/stacki/src/features/apps/appPageIndex.ts):
+// Studio's reads for a Webstudio app's page index (vendor/webstudio/src/features/apps/appPageIndex.ts):
 // each file's modification stamp from `/studio/api/file-stamps` (pageFileStamps.ts),
 // and a file's source from `/studio/api/file`, parsed here with the parser the
 // editor opens pages with, so ids match what opening the file would give.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { request } from '../project/projectClient';
 import { parsePage, type ParserNode } from '../source/source';
 import { record, string } from '../../shared/validation';

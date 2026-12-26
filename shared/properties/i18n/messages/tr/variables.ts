@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Bu başlık bir ad önekidir, CSS yorumu değildir.',
   'variables.error.rename': 'Yeniden adlandırılamadı.',
   'variables.error.renamedTwice': '{name} tek seferde iki kez yeniden adlandırılıyor.',
-  'variables.error.restart': 'Bunun kullanılabilmesi için Stacki’nin yeniden başlatılması gerekiyor.',
+  'variables.error.restart': 'Bunun kullanılabilmesi için Webstudio’nin yeniden başlatılması gerekiyor.',
   'variables.error.restoreRename': 'Yeniden adlandırma geri yüklenemedi.',
   'variables.error.restoreStylesheet': 'Bu stil sayfası geri yüklenemedi.',
   'variables.error.ruleGone': '{selector} artık {file} içinde değil.',

@@ -1,18 +1,18 @@
-import type { MessageKey } from '../../vendor/stacki/src/lib/i18n/localeContext';
-import { railActionOf, shortcutOf } from '../../vendor/stacki/src/app/railShortcuts';
-import { useTranslate } from '../../vendor/stacki/src/lib/i18n/useTranslate';
+import type { MessageKey } from '../../vendor/webstudio/src/lib/i18n/localeContext';
+import { railActionOf, shortcutOf } from '../../vendor/webstudio/src/app/railShortcuts';
+import { useTranslate } from '../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { canStudioPanel } from '../features/roles/roleStore';
 import { useStudioRole } from '../features/roles/useEditorRole';
-import type { AppSummary } from '../../vendor/stacki/shared/properties/apps';
-import { FEATURE_ICONS } from '../../vendor/stacki/src/app/featureIcons';
-import { AppsRailBadge } from '../../vendor/stacki/src/features/apps/appUpdates';
-import { CommitReminderRailDot, CommitReminderRailTip } from '../../vendor/stacki/src/features/git/GitChipView';
+import type { AppSummary } from '../../vendor/webstudio/shared/properties/apps';
+import { FEATURE_ICONS } from '../../vendor/webstudio/src/app/featureIcons';
+import { AppsRailBadge } from '../../vendor/webstudio/src/features/apps/appUpdates';
+import { CommitReminderRailDot, CommitReminderRailTip } from '../../vendor/webstudio/src/features/git/GitChipView';
 import { useStudioGit } from '../features/history/GitPanel';
-import { AppTile } from '../../vendor/stacki/src/features/apps/AppTile';
-import { RailAppFace, openPinnedApp, railAppId, usePinnedRailApps, useShownPinnedApp } from '../../vendor/stacki/src/app/railApps';
-import { RailMore, type RailMoreItem } from '../../vendor/stacki/src/app/RailMore';
-import { useRailOverflow, type RailOverflowItem } from '../../vendor/stacki/src/app/railOverflow';
+import { AppTile } from '../../vendor/webstudio/src/features/apps/AppTile';
+import { RailAppFace, openPinnedApp, railAppId, usePinnedRailApps, useShownPinnedApp } from '../../vendor/webstudio/src/app/railApps';
+import { RailMore, type RailMoreItem } from '../../vendor/webstudio/src/app/RailMore';
+import { useRailOverflow, type RailOverflowItem } from '../../vendor/webstudio/src/app/railOverflow';
 
 // Each button draws its access feature's icon (featureIcons.tsx), shared with Desktop's
 // rail and the Roles permission grid, so none of them can drift apart. As on Desktop,

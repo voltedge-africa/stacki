@@ -4,7 +4,7 @@ import { Effect } from 'effect';
 import { studioGit, publishObject, type PublishGit } from '../publishing/publishGit';
 import { studioRefused, studioResult, toResult, type StudioFailure } from '../publishing/publishFailure';
 import type { PublishSource } from '../publishing/publishSource';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
 import type { PublishConnection } from '../../shared/publishConnection';
 
 import type { PublishReceipt } from '../../shared/publishSource';

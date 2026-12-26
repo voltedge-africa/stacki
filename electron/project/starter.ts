@@ -203,7 +203,7 @@ async function startSiteHistory(directory: string, label: string, onLog?: OnLog)
     // repository or global configuration behind their back.
     await run(
       'git',
-      ['-c', 'user.name=Stacki', '-c', 'user.email=stacki@local.invalid', 'commit', '-m', `Start ${path.basename(directory)} from ${label}`],
+      ['-c', 'user.name=Webstudio', '-c', 'user.email=webstudio@local.invalid', 'commit', '-m', `Start ${path.basename(directory)} from ${label}`],
       directory,
     );
   } catch (error: unknown) {

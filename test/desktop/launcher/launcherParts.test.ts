@@ -45,7 +45,7 @@ test('the command line says what to open', () => {
   assert.deepEqual(requestOf(`file://${repoPath('test/helpers')}`), { kind: 'folder', folder: repoPath('test/helpers') });
   assert.deepEqual(requestOf('README.md', 'no-such-folder'), { kind: 'focus' }, 'a file is not a project');
   // Not judged here, whatever it holds: the server refuses a bad link with a reason the person can read.
-  assert.deepEqual(requestOf('STACKI://$(id)'), { kind: 'link', link: 'STACKI://$(id)' });
+  assert.deepEqual(requestOf('WEBSTUDIO://$(id)'), { kind: 'link', link: 'WEBSTUDIO://$(id)' });
   assert.deepEqual(requestOf('--integrate'), { kind: 'integrate', change: 'add' });
 });
 
@@ -61,7 +61,7 @@ test('a command comes first on the command line, and no command opens', () => {
 });
 
 test('a windowless server is found by its record while it runs, and each server has its own', (context) => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-server-record-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-server-record-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const running = { server: referenceTo(process.pid), origin: 'http://127.0.0.1:47610', handOffToken: 'a' };
   const ended = { server: { pid: 2 ** 22 + 1, startedAt: 'long ago' }, origin: 'http://127.0.0.1:47611', handOffToken: 'b' };
@@ -83,7 +83,7 @@ test('the ready line is found among other output, and only for this computer', (
   const ready = { url: 'http://127.0.0.1:4321/?token=a', handOffToken: 'b' };
   assert.deepEqual(parseReadyLine(formatReadyLine(ready).trim()), ready);
   assert.equal(parseReadyLine('Server listening'), undefined);
-  assert.equal(parseReadyLine(JSON.stringify({ type: 'stacki-ready', ...ready, url: 'http://127.0.0.1.evil.example/' })), undefined);
+  assert.equal(parseReadyLine(JSON.stringify({ type: 'webstudio-ready', ...ready, url: 'http://127.0.0.1.evil.example/' })), undefined);
 });
 
 test('a request with an unknown kind is refused', () => {
@@ -193,7 +193,7 @@ test('the settings file says where the server listens, what it opens and which s
     assert.equal(parseSettings(refused, home).ok, false, refused);
   }
 
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-settings-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-settings-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   assert.deepEqual(readSettings(folder, home), { ok: true, value: DEFAULT_SETTINGS }, 'no file is every default');
   assert.equal(writeFirstSettings(folder), 'written');
@@ -231,9 +231,9 @@ test('the page can be inspected only when the launch was asked for a port, and t
   assert.ok(isRecord(asked));
   assert.deepEqual([asked['enableInspector'], asked['openInspectorOnStartup']], [true, false]);
   assert.equal(inspectorPort({}), undefined);
-  assert.equal(inspectorPort({ STACKI_INSPECT_PORT: '9333' }), 9333);
+  assert.equal(inspectorPort({ WEBSTUDIO_INSPECT_PORT: '9333' }), 9333);
   for (const refused of ['', '0', '-1', '70000', 'abc', '1.5']) {
-    assert.equal(inspectorPort({ STACKI_INSPECT_PORT: refused }), undefined, refused);
+    assert.equal(inspectorPort({ WEBSTUDIO_INSPECT_PORT: refused }), undefined, refused);
   }
 });
 
@@ -241,24 +241,24 @@ test('the Linux menu entry quotes its command', () => {
   const entry = desktopEntry({ launcherCommand: ['/opt/My "Apps"/100%/node', '/opt/$x/launcher.mjs'], iconFile: '/opt/icon.png' });
   // Written with the two layers of the specification: the quoting of an argument, then the escaping of a value.
   assert.ok(entry.includes('Exec="/opt/My \\\\"Apps\\\\"/100%%/node" "/opt/\\\\$x/launcher.mjs" %u\n'), entry);
-  assert.ok(entry.includes('MimeType=x-scheme-handler/stacki;'));
+  assert.ok(entry.includes('MimeType=x-scheme-handler/webstudio;'));
 });
 
 test('taking the integration away leaves the rest of the person’s defaults as they were', () => {
   const other = '[Default Applications]\ntext/html=firefox.desktop\nx-scheme-handler/mailto=mail.desktop;\n';
-  assert.equal(withoutHandler(`${other}x-scheme-handler/stacki=stacki.desktop\n`), other);
-  assert.equal(withoutHandler(`${other}x-scheme-handler/stacki=stacki.desktop;mine.desktop;\n`), `${other}x-scheme-handler/stacki=mine.desktop;\n`);
+  assert.equal(withoutHandler(`${other}x-scheme-handler/webstudio=webstudio.desktop\n`), other);
+  assert.equal(withoutHandler(`${other}x-scheme-handler/webstudio=webstudio.desktop;mine.desktop;\n`), `${other}x-scheme-handler/webstudio=mine.desktop;\n`);
   assert.equal(withoutHandler(other), other);
 });
 
 test('Windows gets the keys of a link scheme', () => {
-  const calls = windowsRegistryCalls({ launcherCommand: ['C:\\Stacki\\node.exe', 'C:\\Stacki\\launcher.mjs'], iconFile: '' }, 'add');
+  const calls = windowsRegistryCalls({ launcherCommand: ['C:\\Webstudio\\node.exe', 'C:\\Webstudio\\launcher.mjs'], iconFile: '' }, 'add');
   assert.deepEqual(calls.at(-1)?.args, [
     'add',
-    'HKCU\\Software\\Classes\\stacki\\shell\\open\\command',
+    'HKCU\\Software\\Classes\\webstudio\\shell\\open\\command',
     '/ve',
     '/d',
-    '"C:\\Stacki\\node.exe" "C:\\Stacki\\launcher.mjs" "%1"',
+    '"C:\\Webstudio\\node.exe" "C:\\Webstudio\\launcher.mjs" "%1"',
     '/f',
   ]);
   assert.ok(calls.some((call) => call.args.includes('URL Protocol')));
@@ -266,7 +266,7 @@ test('Windows gets the keys of a link scheme', () => {
 
 test('macOS passes a link on as a quoted argument', () => {
   const script = launcherScript('runtime/node', 'launcher/launcher.mjs');
-  assert.match(script, /on open location theLink\n\s+startStacki\(theLink\)/);
+  assert.match(script, /on open location theLink\n\s+startWebstudio\(theLink\)/);
   assert.match(script, /quoted form of theTarget/);
 });
 
@@ -282,10 +282,10 @@ test('a message is an argument on every system', () => {
 });
 
 test('settings stay in the folder they have always been in', () => {
-  assert.equal(defaultDataFolder({ XDG_CONFIG_HOME: '/config' }, 'linux'), path.join('/config', 'Stacki'));
-  assert.match(defaultDataFolder({ XDG_CONFIG_HOME: 'relative' }, 'linux'), /\.config.Stacki$/);
-  assert.match(defaultDataFolder({}, 'macos'), /Application Support.Stacki$/);
-  assert.equal(defaultDataFolder({ APPDATA: '/roaming' }, 'windows'), path.join('/roaming', 'Stacki'));
+  assert.equal(defaultDataFolder({ XDG_CONFIG_HOME: '/config' }, 'linux'), path.join('/config', 'Webstudio'));
+  assert.match(defaultDataFolder({ XDG_CONFIG_HOME: 'relative' }, 'linux'), /\.config.Webstudio$/);
+  assert.match(defaultDataFolder({}, 'macos'), /Application Support.Webstudio$/);
+  assert.equal(defaultDataFolder({ APPDATA: '/roaming' }, 'windows'), path.join('/roaming', 'Webstudio'));
 });
 
 test('only the driver that draws is named, and only when no other could be the answer', () => {

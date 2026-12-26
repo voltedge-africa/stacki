@@ -22,8 +22,8 @@ const BUNDLE_FILE = 'resources.neu';
 const BUNDLE_FOLDER = 'shell-run';
 const REMOTE_BUNDLE_FOLDER = 'shell-remote';
 
-/** The variable a developer, or a measurement, starts Stacki with to inspect its page: a port on this computer. */
-export const INSPECT_PORT_VARIABLE = 'STACKI_INSPECT_PORT';
+/** The variable a developer, or a measurement, starts Webstudio with to inspect its page: a port on this computer. */
+export const INSPECT_PORT_VARIABLE = 'WEBSTUDIO_INSPECT_PORT';
 
 /**
  * The port the page's inspector is served on, when the launch was asked for one. Off unless asked: an inspectable
@@ -86,7 +86,7 @@ export function shellConfiguration(template: unknown, start: ShellStart): Readon
 /** Writes the bundle for this launch and returns the folder Neutralino is pointed at. */
 export function writeShellBundle(dataFolder: string, configFile: string, iconFile: string, start: ShellStart): string {
   const configuration = shellConfiguration(parseJson(fs.readFileSync(configFile, 'utf8')), start);
-  // A window on another computer's server has a bundle of its own: this computer's Stacki may be starting beside it.
+  // A window on another computer's server has a bundle of its own: this computer's Webstudio may be starting beside it.
   const folder = path.join(dataFolder, start.owner === 'window' ? REMOTE_BUNDLE_FOLDER : BUNDLE_FOLDER);
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   const file = path.join(folder, BUNDLE_FILE);

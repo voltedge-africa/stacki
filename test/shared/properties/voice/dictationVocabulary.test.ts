@@ -21,11 +21,11 @@ import {
 
 // localStorage's JSON writes an absent field as null.
 const storedNull: unknown = JSON.parse('null');
-const vocabulary = [{ word: 'Stacki', misheard: 'stack ee' }, { word: 'Lumos' }, { word: 'Astro' }, { word: 'Tailwind' }, { word: 'kubernetes' }];
+const vocabulary = [{ word: 'Webstudio', misheard: 'stack ee' }, { word: 'Lumos' }, { word: 'Astro' }, { word: 'Tailwind' }, { word: 'kubernetes' }];
 
 test('an explicit pair replaces its misheard phrase as a whole, whatever its case and punctuation', () => {
-  assert.equal(applyVocabulary('Open Stack Ee and add a card.', vocabulary), 'Open Stacki and add a card.');
-  assert.equal(applyVocabulary('open stack-ee.', vocabulary), 'open Stacki.');
+  assert.equal(applyVocabulary('Open Stack Ee and add a card.', vocabulary), 'Open Webstudio and add a card.');
+  assert.equal(applyVocabulary('open stack-ee.', vocabulary), 'open Webstudio.');
   assert.equal(applyVocabulary('a haystack eel', vocabulary), 'a haystack eel', 'never inside other words');
 });
 
@@ -70,7 +70,7 @@ test('snippets expand longest first, ignoring case and punctuation, after an opt
 });
 
 test('stored words are parsed with their bounds; a damaged entry is dropped and the rest kept', () => {
-  assert.deepEqual(parseVocabularyEntry({ word: ' Stacki ', misheard: 'stack ee' }), { word: 'Stacki', misheard: 'stack ee' });
+  assert.deepEqual(parseVocabularyEntry({ word: ' Webstudio ', misheard: 'stack ee' }), { word: 'Webstudio', misheard: 'stack ee' });
   assert.deepEqual(parseVocabularyEntry({ word: 'Lumos', misheard: storedNull }), { word: 'Lumos' });
   for (const bad of [{ word: '' }, { word: 'x'.repeat(65) }, { word: 'two\nlines' }, { word: 3 }, { word: 'ok', misheard: '' }]) {
     assert.throws(() => parseVocabularyEntry(bad), /Expected/);
@@ -79,12 +79,12 @@ test('stored words are parsed with their bounds; a damaged entry is dropped and 
   assert.throws(() => parseSnippet({ trigger: 'a', expansion: 'x'.repeat(4_001) }), /expansion within/);
   assert.throws(() => parseSnippet({ trigger: 'a', expansion: '   ' }), /non-empty expansion/);
   const stored = parseDictationWords({
-    vocabulary: [{ word: 'Stacki' }, { word: '' }, { word: 'stacki' }, 'Lumos', { word: 'Lumos' }],
+    vocabulary: [{ word: 'Webstudio' }, { word: '' }, { word: 'webstudio' }, 'Lumos', { word: 'Lumos' }],
     snippets: [{ trigger: 'sig', expansion: 'Tim' }, { trigger: 'SIG.', expansion: 'again' }, { trigger: 7 }],
   });
   assert.deepEqual(
     stored,
-    { vocabulary: [{ word: 'Stacki' }, { word: 'Lumos' }], snippets: [{ trigger: 'sig', expansion: 'Tim' }] },
+    { vocabulary: [{ word: 'Webstudio' }, { word: 'Lumos' }], snippets: [{ trigger: 'sig', expansion: 'Tim' }] },
     'duplicates and damage dropped',
   );
   assert.deepEqual(parseDictationWords('nonsense'), { vocabulary: [], snippets: [] });
@@ -100,7 +100,7 @@ test('a single word changed right after dictation is offered for the vocabulary;
   assert.equal(correctedWord('Open the page', 'page'), undefined, 'the text is shorter than what was dictated');
 });
 
-test("Stacki's own names are corrected out of the box, as turbo mishears them", () => {
-  assert.equal(applyVocabulary('Open Stacky and switch the Loomis theme.', BUILT_IN_VOCABULARY), 'Open Stacki and switch the Lumos theme.');
-  assert.equal(applyVocabulary('Open stachy.', BUILT_IN_VOCABULARY), 'Open Stacki.');
+test("Webstudio's own names are corrected out of the box, as turbo mishears them", () => {
+  assert.equal(applyVocabulary('Open Stacky and switch the Loomis theme.', BUILT_IN_VOCABULARY), 'Open Webstudio and switch the Lumos theme.');
+  assert.equal(applyVocabulary('Open stachy.', BUILT_IN_VOCABULARY), 'Open Webstudio.');
 });

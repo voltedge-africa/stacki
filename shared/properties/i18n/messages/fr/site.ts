@@ -7,15 +7,16 @@ export const messages = {
   'site.block.astroMissingHelp': 'Installez d’abord les paquets du projet. D’ici là, ces réglages ne peuvent être que consultés.',
   'site.block.astroUntested': 'Consultation seule avec cette version d’Astro',
   'site.block.astroUntestedHelp':
-    'Ce projet utilise Astro {version}. Stacki a vérifié ces réglages avec Astro 7, donc il ne les modifiera pas ici. Modifiez-les en code.',
+    'Ce projet utilise Astro {version}. Webstudio a vérifié ces réglages avec Astro 7, donc il ne les modifiera pas ici. Modifiez-les en code.',
   'site.block.configCode': 'Réglages construits par du code',
-  'site.block.configCodeHelp': 'Votre astro.config construit ses réglages avec du code, donc Stacki ne peut pas les modifier sans risque. Modifiez-le en code.',
+  'site.block.configCodeHelp':
+    'Votre astro.config construit ses réglages avec du code, donc Webstudio ne peut pas les modifier sans risque. Modifiez-le en code.',
   'site.block.configMissing': 'Pas d’astro.config',
   'site.block.configMissingHelp':
     'Ce projet n’a pas de fichier astro.config, donc les valeurs par défaut d’Astro s’appliquent et rien ne peut être modifié ici.',
   'site.block.configUnreadable': 'Impossible de lire astro.config',
   'site.block.configUnreadableHelp':
-    'Votre astro.config est trop volumineux ou contient une erreur, donc Stacki ne le modifiera pas. Corrigez-le d’abord en code.',
+    'Votre astro.config est trop volumineux ou contient une erreur, donc Webstudio ne le modifiera pas. Corrigez-le d’abord en code.',
   'site.cancel': 'Annuler',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'Chaque page a son propre dossier',

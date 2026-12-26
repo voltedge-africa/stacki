@@ -40,7 +40,7 @@ export function registerAppAccessHandlers(
     readonly vault: SecretVault;
     /** Opens a URL in the person's own browser (Electron's shell.openExternal). */
     readonly openBrowser: (url: string) => Promise<void>;
-    /** The Stacki connections broker's origin (appConnections.ts stackiBrokerOrigin). */
+    /** The Webstudio connections broker's origin (appConnections.ts webstudioBrokerOrigin). */
     readonly broker: string;
     /** Where request bodies uploaded by apps wait: this server's own, emptied as it starts. */
     readonly uploads: () => string;
@@ -178,7 +178,7 @@ async function connect(
  */
 function writeAppBinary(absolute: string, bytes: Uint8Array): void {
   assert(path.isAbsolute(absolute), 'An app writes a resolved project path');
-  const temporary = path.join(path.dirname(absolute), `.stacki-write-${randomUUID()}.tmp`);
+  const temporary = path.join(path.dirname(absolute), `.webstudio-write-${randomUUID()}.tmp`);
   assert(isAtomicTemporary(temporary), 'The staging file is one the project watcher ignores');
   try {
     fs.writeFileSync(temporary, bytes, { flag: 'wx' });
@@ -189,8 +189,8 @@ function writeAppBinary(absolute: string, bytes: Uint8Array): void {
 }
 
 function callbackPage(outcome: FlowOutcome): string {
-  const message = outcome.ok ? 'Signed in. You can close this window and return to Stacki.' : 'The sign-in did not finish. Return to Stacki to see why.';
-  return `<!doctype html><meta charset="utf-8"><title>Stacki</title><p style="font:16px system-ui;margin:3em">${message}</p>`;
+  const message = outcome.ok ? 'Signed in. You can close this window and return to Webstudio.' : 'The sign-in did not finish. Return to Webstudio to see why.';
+  return `<!doctype html><meta charset="utf-8"><title>Webstudio</title><p style="font:16px system-ui;margin:3em">${message}</p>`;
 }
 
 // The renderer hears an app's file change as it hears one on disk: the files, and the panels they concern.

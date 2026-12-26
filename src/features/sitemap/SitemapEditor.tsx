@@ -48,7 +48,7 @@ import { sitemapStatus, type SitemapStatus, type SitemapVersion } from './sitema
 import { StaticSitemap } from './StaticSitemap';
 import './sitemap.css';
 
-const NAMES_KEY = 'stacki.sitemap.names';
+const NAMES_KEY = 'webstudio.sitemap.names';
 /** Under a minute, a build is "just now": the language's own "now" reads as a clock, not as an age. */
 const JUST_NOW_MS = 60_000;
 

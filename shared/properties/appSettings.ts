@@ -1,24 +1,24 @@
 // App settings: values an app needs from each person who installs it, such as
 // their own API key, declared in the manifest (`settings`) and read by the app
-// with `stacki.settings.get()` (docs/apps.md, "App settings"). This module is
+// with `webstudio.settings.get()` (docs/apps.md, "App settings"). This module is
 // the contract: the declarations' parser, the values' parser and the
 // questions asked of them (which are missing, which are secret).
 //
 // Where values live is the point of the design. A `secret` value never goes in
-// `.stacki/`, which is committed to git: Desktop seals it with the operating
+// `.webstudio/`, which is committed to git: Desktop seals it with the operating
 // system's keychain in its own user data, and a local Studio seals it in the
 // user's home folder (electron/project/appSettingsStore.ts). `text` and `url`
-// values are shared with the project in `.stacki/apps/settings.json`.
+// values are shared with the project in `.webstudio/apps/settings.json`.
 //
 // The bounds match the marketplace Worker's own settings parser, so a manifest
-// Stacki accepts is one review accepts too.
+// Webstudio accepts is one review accepts too.
 import { PLATFORM_LIMITS } from '../core/limits';
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
 import { toArray } from '../core/record';
 
 /** The project file for settings that are not secret; tracked, so collaborators share them. */
-export const APP_SETTINGS_FILE = '.stacki/apps/settings.json';
+export const APP_SETTINGS_FILE = '.webstudio/apps/settings.json';
 
 export const APP_SETTINGS_LIMITS = {
   /** Settings one app declares. */
@@ -59,7 +59,7 @@ export interface AppSettingDeclaration {
 /** Values by setting id; a setting with no value is absent. */
 export type AppSettingValues = Readonly<Record<string, string>>;
 
-// The Worker's rule (worker/marketplace/bundle.ts SETTING_ID), so review accepts what Stacki does.
+// The Worker's rule (worker/marketplace/bundle.ts SETTING_ID), so review accepts what Webstudio does.
 const SETTING_ID = /^[a-z][a-z0-9_-]*$/;
 
 /** The manifest's `settings`: at most 16, ids unique, each bounded. Absent is none. */
@@ -229,7 +229,7 @@ export function parseAppSettingValuesReply(input: unknown): AppSettingValues {
 // The project's settings file
 // ---------------------------------------------------------------------------
 
-/** `.stacki/apps/settings.json`: non-secret values by app id, then setting id. */
+/** `.webstudio/apps/settings.json`: non-secret values by app id, then setting id. */
 export interface AppSettingsFile {
   readonly version: 1;
   readonly apps: Readonly<Record<string, AppSettingValues>>;

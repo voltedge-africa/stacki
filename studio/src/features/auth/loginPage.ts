@@ -1,5 +1,5 @@
-import { githubIconPath } from '../../../vendor/stacki/src/ui/iconPaths';
-import { stackiFavicon, stackiMarkPath } from '../../shared/stackiBrand';
+import { githubIconPath } from '../../../vendor/webstudio/src/ui/iconPaths';
+import { webstudioFavicon, webstudioMarkPath } from '../../shared/webstudioBrand';
 import { signInMessageKeys, signInNeutralMessageKeys, type SignInProblem } from './signInFailure';
 import { translatorForLanguages } from '../../shared/requestTranslate';
 import { loginCountdown } from './loginCountdown';
@@ -41,7 +41,7 @@ export function loginPage(problem?: SignInProblem, status = 200, reference = '',
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(translate('studio.login.title'))}</title>
-<link rel="icon" type="image/svg+xml" href="${stackiFavicon}">
+<link rel="icon" type="image/svg+xml" href="${webstudioFavicon}">
 <style>
 body{background:#111;color:#eee;font:14px system-ui;display:grid;place-items:center;
   min-height:100dvh;margin:0}
@@ -58,8 +58,8 @@ p{color:#999;line-height:1.6}
 </head>
 <body><main>
 <svg class="studio-logo" width="48" height="48" viewBox="0 0 458 458"
-  role="img" aria-label="Stacki">
-  <path d="${stackiMarkPath}" fill="currentColor" />
+  role="img" aria-label="Webstudio">
+  <path d="${webstudioMarkPath}" fill="currentColor" />
 </svg>
 <h1>${escapeHtml(translate(problem ? 'studio.login.failedHeading' : 'studio.login.welcomeHeading'))}</h1>
 <p id="login-message">${message}</p>

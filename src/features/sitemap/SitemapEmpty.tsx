@@ -6,7 +6,7 @@
 //   - building: the same card, its one line and the blue button busy with its own thin moving bar (never a spinner,
 //     never a stack of skeleton bars: owner rule);
 //   - start-preview: a sitemap the site's own code serves, shown once the preview runs;
-//   - desktop: hosted Studio cannot build; a '?' says building is in Stacki Desktop;
+//   - desktop: hosted Studio cannot build; a '?' says building is in Webstudio Desktop;
 //   - nothing: neither a build nor the preview can show it here.
 //
 // A failed build is a toast once; its words stay in the warning mark's tip beside the button.

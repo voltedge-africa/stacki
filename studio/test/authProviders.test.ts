@@ -15,8 +15,8 @@ import {
   identitySubject,
   parseProviderId,
   parseQualifiedIdentity,
-} from '../vendor/stacki/shared/properties/memberIdentity';
-import { memberRole, parseProjectRoles, resolveRole, ROLE_LIMITS } from '../vendor/stacki/shared/properties/projectRoles';
+} from '../vendor/webstudio/shared/properties/memberIdentity';
+import { memberRole, parseProjectRoles, resolveRole, ROLE_LIMITS } from '../vendor/webstudio/shared/properties/projectRoles';
 import {
   AUTH_LIMITS,
   field,

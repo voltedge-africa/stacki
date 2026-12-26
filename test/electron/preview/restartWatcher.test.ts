@@ -1,7 +1,7 @@
 // Goal: the restart watcher (electron/preview/restartWatcher.ts) reports a change a running preview never loads, once
 // per burst, and nothing else: a config edit is one trigger; the same bytes written again are none; a local file the
 // config imports (in any folder) is part of the config, and an import added later is followed; a folder appearing
-// in node_modules is install activity; the marker an install writes last is a dependency trigger; Stacki's own cache
+// in node_modules is install activity; the marker an install writes last is a dependency trigger; Webstudio's own cache
 // folder (.avb, written on every start) and .env are silent. Closing stops every report.
 // Method: the real watcher over a temporary project on disk and real fs.watch, with a recorder for what it sends. The
 // test owns the two clocks a fixed pause would guess at. The operating system's events are observed as they reach
@@ -27,7 +27,7 @@ interface Delivered {
 }
 
 function project(context: { onTestFinished: (run: () => void) => void }, files: Readonly<Record<string, string>> = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-restart-watch-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-restart-watch-')));
   fs.writeFileSync(path.join(root, 'astro.config.mjs'), 'export default {};\n');
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
@@ -139,7 +139,7 @@ test('an install: packages are activity, its finishing marker is the trigger, ca
     [packages, '.avb'],
     [root, '.env'],
   ]);
-  assert.deepEqual(sent, [], 'Stacki’s own cache and .env are not changes a restart is for');
+  assert.deepEqual(sent, [], 'Webstudio’s own cache and .env are not changes a restart is for');
   mark = delivered.length;
   fs.mkdirSync(path.join(packages, 'left-pad'));
   await settle(mark, [[packages, 'left-pad']]);

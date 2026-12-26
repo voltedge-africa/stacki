@@ -34,7 +34,7 @@ export type FormatTextReply = Result<{ readonly text: string }, FormatError>;
 /** What the editors and Settings know about a project's formatting. */
 export interface FormatInfo {
   readonly setting: FormattingSetting;
-  /** False when `.stacki/formatting.json` exists but is not a file Stacki reads (the defaults are in use). */
+  /** False when `.webstudio/formatting.json` exists but is not a file Webstudio reads (the defaults are in use). */
   readonly settingReadable: boolean;
   readonly detection: FormatterDetection;
   readonly resolved: ResolvedFormatter;

@@ -51,7 +51,7 @@ test('a new file on GitHub is taken in and every draft change stays', async (con
   assert.ok(manifest);
   assert.equal(gitWorkspaceBranch(manifest).head, remote);
   assert.equal(manifest.remote.find((entry) => entry.name === 'main')?.head, remote);
-  assert.deepEqual(JSON.parse(await readFile(path.join(setup.root, '.stacki/studio/state/github-base.json'), 'utf8')), { sha: remote });
+  assert.deepEqual(JSON.parse(await readFile(path.join(setup.root, '.webstudio/studio/state/github-base.json'), 'utf8')), { sha: remote });
   assert.equal(await gitHubAhead(setup.workspace), undefined, 'level with GitHub afterwards');
   assert.deepEqual(await setup.follow(), { kind: 'current' }, 'a second follow has nothing to do');
 });

@@ -1,5 +1,5 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { ErrorToast } from '../../../vendor/stacki/src/ui/ErrorToast';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { ErrorToast } from '../../../vendor/webstudio/src/ui/ErrorToast';
 import { useEffect, useMemo, useState } from 'react';
 import { request, type Project } from '../project/projectClient';
 import { parseModels, type ModelConfiguration } from './chatContracts';

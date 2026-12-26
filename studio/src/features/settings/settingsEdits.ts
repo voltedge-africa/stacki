@@ -1,13 +1,13 @@
-import { LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 import { relativeImport } from '../source/imports';
 import { frontmatterRange } from '../source/frontmatter';
 import { parsePage } from '../source/source';
-import type { Attr } from '../../../vendor/stacki/shared/page/pageNode';
-import type { InlineNode } from '../../../vendor/stacki/src/features/props/RichContent';
-import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSerialize';
+import type { Attr } from '../../../vendor/webstudio/shared/page/pageNode';
+import type { InlineNode } from '../../../vendor/webstudio/src/features/props/RichContent';
+import { serializeNodes } from '../../../vendor/webstudio/electron/parse/astroSerialize';
 import { applyEdits, attributeEdit, bounds, nodeAt, type Edit, type ParserNode } from '../source/source';
 import { writeAttributes } from './attributeEdit';
-import type { PropPlacements } from '../../../vendor/stacki/src/editor/editGestures';
+import type { PropPlacements } from '../../../vendor/webstudio/src/editor/editGestures';
 
 export function setAttributes(source: string, id: string, values: Readonly<Record<string, Attr | undefined>>) {
   for (const [name, value] of Object.entries(values)) {

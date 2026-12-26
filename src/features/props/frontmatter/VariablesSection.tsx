@@ -205,7 +205,7 @@ export default function VariablesSection(props: {
             const expression = codeExpressionOf(variable, source);
             const query = markedQueryOf(statementLine(source, variable.statement), expression);
             if (query !== undefined) {
-              // Stacki's own query line (markedQuery.ts): named for what it reads, read-only, opened in the CMS.
+              // Webstudio's own query line (markedQuery.ts): named for what it reads, read-only, opened in the CMS.
               const { openCollection } = host;
               const openInCms =
                 openCollection === undefined ? undefined : () => openCollection(query.collection, query.kind === 'entry' ? query.id : undefined);
@@ -319,7 +319,7 @@ export default function VariablesSection(props: {
   );
 }
 
-// The statement's last line, through its end, so a trailing `// stacki:query` mark is read with it. Only that line: the
+// The statement's last line, through its end, so a trailing `// webstudio:query` mark is read with it. Only that line: the
 // statement's span starts with the comment above it, which can be the line before's own trailing mark.
 function statementLine(source: string, statement: { readonly from: number; readonly to: number }): string {
   assert(statement.from < statement.to, 'A statement has text');

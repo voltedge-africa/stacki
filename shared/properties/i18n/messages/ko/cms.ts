@@ -115,7 +115,7 @@ export const messages = {
   'cms.fileFields.undoAdd': '필드 추가',
   'cms.fileFields.undoRemove': '필드 삭제',
   'cms.fileFields.undoReorder': '필드 순서 변경',
-  'cms.fileFields.unavailable': '파일 설정을 사용하려면 Stacki를 다시 시작하세요.',
+  'cms.fileFields.unavailable': '파일 설정을 사용하려면 Webstudio를 다시 시작하세요.',
   'cms.fileFields.value': '값',
   'cms.fileFields.valueFalse': '거짓',
   'cms.fileFields.valueTrue': '참',

@@ -142,7 +142,7 @@ export const messages = {
   'componentProps.variants.badValue': '따옴표나 백슬래시 없는 짧은 이름을 사용하세요.',
   'componentProps.variants.booleanOptions': '{name}은(는) true 또는 false이므로 두 옵션을 추가, 이름 변경, 제거할 수 없습니다.',
   'componentProps.variants.cannotAttach': '{name}은(는) 모든 옵션이 공유하는 props에 선언되어 있지 않으므로 여기서 변형 규칙을 지정할 수 없습니다.',
-  'componentProps.variants.cannotGroup': 'Props가 Stacki에서 변형 규칙을 추가할 수 있는 타입으로 작성되어 있지 않습니다.',
+  'componentProps.variants.cannotGroup': 'Props가 Webstudio에서 변형 규칙을 추가할 수 있는 타입으로 작성되어 있지 않습니다.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': '조건부',
   'componentProps.variants.duplicateOption': '{value} 옵션이 이미 있습니다.',
@@ -155,7 +155,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': '컴포넌트의 런타임 타입에 여기서 새 속성을 추가할 수 없습니다.',
   'componentProps.variants.noType': '{name}에는 허용할 타입이 없습니다. 먼저 타입을 지정하세요.',
   'componentProps.variants.notAllowedThere': '{name}은(는) {value}에 허용되지 않습니다.',
-  'componentProps.variants.optionInCode': '컴포넌트 코드가 Stacki에서 업데이트할 수 없는 방식으로 {value}을(를) 사용합니다. 소스에서 변경하세요.',
+  'componentProps.variants.optionInCode': '컴포넌트 코드가 Webstudio에서 업데이트할 수 없는 방식으로 {value}을(를) 사용합니다. 소스에서 변경하세요.',
   'componentProps.variants.optionPassed': '{file}이(가) {value}을(를) {name}(으)로 전달합니다. 먼저 해당 인스턴스를 변경하세요.',
   'componentProps.variants.optionsLimit': '속성은 옵션을 최대 {max}개까지 가질 수 있습니다.',
   'componentProps.variants.readOnly': '{name}이(가) 제어하는 변형 규칙은 소스에서만 변경할 수 있습니다.',

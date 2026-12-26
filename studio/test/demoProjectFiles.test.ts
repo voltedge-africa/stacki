@@ -1,5 +1,5 @@
 // Goal: the demo saves what Studio writes beyond page source in the browser, the way
-// it saves page edits: project settings under `.stacki/` (the column guide), CSS
+// it saves page edits: project settings under `.webstudio/` (the column guide), CSS
 // variables, and uploads. Each change reads back, survives a reload, and is gone after
 // Reset. Publish runs Studio's real flow against a short script and touches nothing
 // outside the page.
@@ -15,8 +15,8 @@ import type { BakeSnapshot } from '../src/features/bake/bakeSnapshot';
 import { BAKE_PROTOCOL } from '../src/features/bake/bakeProtocol';
 import type { PublishState } from '../src/features/publishing/publish';
 import { parsePublishState } from '../src/features/publishing/publishClient';
-import { parseMetadataFile } from '../vendor/stacki/shared/properties/projectMetadata';
-import { parsePublishAvailability } from '../vendor/stacki/shared/properties/publishState';
+import { parseMetadataFile } from '../vendor/webstudio/shared/properties/projectMetadata';
+import { parsePublishAvailability } from '../vendor/webstudio/shared/properties/publishState';
 import { record } from '../src/shared/validation';
 import { AsyncLocalStorage } from '../demo/asyncLocalStorage';
 import { assetSiteURL, publicAssetResolver } from '../demo/assetURLs';
@@ -26,10 +26,10 @@ import * as posix from '../demo/posixPath';
 import { DemoFiles, UPLOAD_LIMITS } from '../demo/projectFiles';
 import { CONNECTIONS_REASON } from '../demo/publishConnections';
 import { DEMO_CLOUDFLARE_PROJECT, DEMO_PUBLISH_STATE_FILE, DEMO_REPOSITORY, DemoPublish, PUBLISH_NOTE } from '../demo/publish';
-import { parsePublishSource } from '../vendor/stacki/shared/properties/publishConfig';
-import { parsePublishDiscovery } from '../vendor/stacki/shared/properties/publishDiscovery';
-import { parseRepositoryResult } from '../vendor/stacki/shared/ipc/publishRepository';
-import { parseAccountState } from '../vendor/stacki/shared/ipc/publishAccount';
+import { parsePublishSource } from '../vendor/webstudio/shared/properties/publishConfig';
+import { parsePublishDiscovery } from '../vendor/webstudio/shared/properties/publishDiscovery';
+import { parseRepositoryResult } from '../vendor/webstudio/shared/ipc/publishRepository';
+import { parseAccountState } from '../vendor/webstudio/shared/ipc/publishAccount';
 import { DemoRooms, type RoomHost } from '../demo/room';
 import { ASSET_CHANGE_REASON, demoRoutes, SETTINGS_CONFLICT, UPLOAD_FOLDER_REASON } from '../demo/routes';
 import { VARIABLE_CONFLICT } from '../demo/variables';
@@ -47,7 +47,7 @@ const SNAPSHOT: BakeSnapshot = {
   project: { name: 'Site', pages: ['src/pages/index.astro'], collections: [], assets: [], components: [], classes: [] },
   assets: { entries: [{ rel: 'public/og.png', abs: 'public/og.png', name: 'og.png', parent: 'public', root: 'public', isDir: false, size: 3 }] },
   variables: { versions: {} },
-  sources: { 'src/pages/index.astro': '<main><h1>Hi</h1></main>\n', 'src/styles/base.css': CSS, '.stacki/guide.json': GUIDE },
+  sources: { 'src/pages/index.astro': '<main><h1>Hi</h1></main>\n', 'src/styles/base.css': CSS, '.webstudio/guide.json': GUIDE },
   pages: [{ file: 'src/pages/index.astro', route: '/', document: 'index.html' }],
   sections: [],
   components: { templates: [], instances: {} },
@@ -128,7 +128,7 @@ test('a guide change round-trips, survives a reload and is cleared by Reset', as
   assert.equal(saved.status, 200);
   assert.equal(saved.body['source'], visible, 'The save answers with what is now stored');
   assert.equal(await readGuide(first.call), visible);
-  assert.ok(storage.rooms.has('.stacki/guide.json'), 'A baked settings file is saved through its room');
+  assert.ok(storage.rooms.has('.webstudio/guide.json'), 'A baked settings file is saved through its room');
 
   const reloaded = openPage(storage);
   assert.equal(await readGuide(reloaded.call), visible, 'The guide survives a reload');
@@ -155,13 +155,13 @@ test('a settings file the bake lacked is created, kept, and gone after Reset', a
   const pages = '{"version":1,"entries":[]}\n';
   const created = await answer(first.call, '/studio/api/metadata', post({ kind: 'pages', source: pages }));
   assert.equal(created.status, 200);
-  assert.equal(storage.texts.get('.stacki/pages.json'), pages, 'A new settings file is saved beside the rooms');
+  assert.equal(storage.texts.get('.webstudio/pages.json'), pages, 'A new settings file is saved beside the rooms');
   const reloaded = openPage(storage);
   assert.deepEqual((await answer(reloaded.call, '/studio/api/metadata?kind=pages')).body, { source: pages });
   assert.deepEqual((await answer(openPage(emptyStorage()).call, '/studio/api/metadata?kind=pages')).body, {});
   const invalid = await answer(reloaded.call, '/studio/api/metadata', post({ kind: 'pages', source: '{"version":2}', base: pages }));
   assert.equal(invalid.status, 400, 'Content is checked by the same validator as the server');
-  assert.equal(storage.texts.get('.stacki/pages.json'), pages);
+  assert.equal(storage.texts.get('.webstudio/pages.json'), pages);
 });
 
 test('a variable edit writes the stylesheet through its room and survives a reload', async (context) => {
@@ -322,11 +322,16 @@ test('publish settings show the connected accounts and never start a sign-in', a
   const github = await discover('github');
   assert.equal(github.kind === 'ready' ? github.accounts.length : 0, 1);
   assert.equal((await discover('vercel')).kind, 'failed');
-  const repositories = parseRepositoryResult((await answer(call, '/studio/api/publish/repository', post({ action: 'list', account: 'stacki-demo' }))).body);
+  const repositories = parseRepositoryResult((await answer(call, '/studio/api/publish/repository', post({ action: 'list', account: 'webstudio-demo' }))).body);
   assert.equal(repositories.ok ? repositories.value.connected : '', DEMO_REPOSITORY);
   const create = parseRepositoryResult(
-    (await answer(call, '/studio/api/publish/repository', post({ action: 'create', account: 'stacki-demo', owner: 'stacki-demo', name: 'x', private: true })))
-      .body,
+    (
+      await answer(
+        call,
+        '/studio/api/publish/repository',
+        post({ action: 'create', account: 'webstudio-demo', owner: 'webstudio-demo', name: 'x', private: true }),
+      )
+    ).body,
   );
   assert.deepEqual(create, { ok: false, error: CONNECTIONS_REASON });
   const signIn = parseAccountState(

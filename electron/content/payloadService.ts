@@ -243,7 +243,7 @@ class Content {
       const raw = latest[field.name];
       const schemaField = remoteSchemaField(field, context.locales);
       const value = toRemoteValue(field, raw, context);
-      // Rich text with formatting Stacki cannot rebuild is shown and not written.
+      // Rich text with formatting Webstudio cannot rebuild is shown and not written.
       const locked = field.kind === 'richText' && !lexicalEditable(raw);
       fields.push({ ...schemaField, ...(locked ? { readOnly: 'always' as const } : {}), value });
     }

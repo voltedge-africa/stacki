@@ -17,7 +17,7 @@ test('Baseline, add, atomic save, directory rename, delete, and close', (context
   context.onTestFinished(() => {
     vi.useRealTimers();
   });
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-notices-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-astro-notices-'));
   const directory = path.join(root, 'src/components');
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(path.join(directory, 'Existing.astro'), '<p>Existing</p>');
@@ -62,7 +62,7 @@ test('Baseline, add, atomic save, directory rename, delete, and close', (context
 });
 
 test('Desktop watcher reports additions and removals once', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-watch-notices-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-watch-notices-'));
   fs.mkdirSync(path.join(root, 'src'));
   const changes: AstroFileChange[] = [];
   const channels: string[] = [];
@@ -86,11 +86,11 @@ test('Desktop watcher reports additions and removals once', async (context) => {
     fs.rmSync(root, { recursive: true, force: true });
   });
   const file = path.join(root, 'src/Own.astro');
-  fs.writeFileSync(file, '<p>Created in Stacki</p>');
+  fs.writeFileSync(file, '<p>Created in Webstudio</p>');
   await waitForChanges(changes, 1);
   assert.deepEqual([...changes], [{ kind: 'added', file: 'src/Own.astro' }]);
   channels.length = 0;
-  fs.writeFileSync(file, '<p>Edited in Stacki</p>');
+  fs.writeFileSync(file, '<p>Edited in Webstudio</p>');
   await waitFor({ what: 'the edit announced', read: () => channels.length, until: (count) => count > 0 });
   assert.equal(changes.length, 1);
   fs.unlinkSync(file);
@@ -105,7 +105,7 @@ test('Desktop watcher reports additions and removals once', async (context) => {
 });
 
 test('Desktop watcher reconciles empty page folders without Astro files', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folder-notices-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-folder-notices-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   const notifications: unknown[] = [];
   let watcherReady = false;

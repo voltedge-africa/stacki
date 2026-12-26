@@ -11,7 +11,7 @@ is not the owner's approval, so these edits are written here, exactly, for the o
 Append after item 10 of "Non-negotiables":
 
 ```markdown
-11. **No limit on user content — this rule overrides every other rule here, including §10.** Stacki works with any size page, project, file, collection, tree or stylesheet a user has. Code never rejects, truncates, refuses to render, or asserts on user content because it exceeds a fixed count or size. Loops over user content are still bounded (§10), but the bound is derived from the input itself (a walk visits at most the nodes it was given), never a fixed constant. Fixed limits are allowed only where the outside world imposes them: platform maximums, data from third-party services, and untrusted input from outside the user's project. Where a huge input would be slow, make it fast (batch, virtualize, work incrementally); never cap it.
+11. **No limit on user content — this rule overrides every other rule here, including §10.** Webstudio works with any size page, project, file, collection, tree or stylesheet a user has. Code never rejects, truncates, refuses to render, or asserts on user content because it exceeds a fixed count or size. Loops over user content are still bounded (§10), but the bound is derived from the input itself (a walk visits at most the nodes it was given), never a fixed constant. Fixed limits are allowed only where the outside world imposes them: platform maximums, data from third-party services, and untrusted input from outside the user's project. Where a huge input would be slow, make it fast (batch, virtualize, work incrementally); never cap it.
 ```
 
 ## AGENTS.md: §10
@@ -50,7 +50,7 @@ Add after the `@AGENTS.md` line:
 ```markdown
 ## Non-negotiable
 
-Stacki works with any size page or project: never cap user content (AGENTS.md rule 11).
+Webstudio works with any size page or project: never cap user content (AGENTS.md rule 11).
 ```
 
 ## docs/enforcement.md and a guard
@@ -58,7 +58,7 @@ Stacki works with any size page or project: never cap user content (AGENTS.md ru
 (docs/enforcement.md was deleted on 2026-12-24.)
 
 Once rule 11 is in AGENTS.md, map it in `docs/enforcement.md` to a new ESLint rule in
-`scripts/eslintPlugin/`, `stacki/no-fixed-user-content-cap`: it reports an `assert(...)` or an early
+`scripts/eslintPlugin/`, `webstudio/no-fixed-user-content-cap`: it reports an `assert(...)` or an early
 `return` whose condition compares an index, count or `.length` against a numeric literal or a `*Max`
 member of a limits object, inside the user-content folders (`shared/page`, `shared/properties`,
 `electron/parse`, `electron/properties`, `electron/previewServer`, `src/`), with an allowlist file
@@ -77,7 +77,7 @@ pattern of `test/helpers/scrollGutterAllowlist.json`.
 
 A scan finds about 1,600 `*Max: <number>` constants in `shared/`, `electron/` and `src/`, among them
 user-content caps such as `DEFAULT_LIMITS` (insertion recipes: 256 nodes, 32 children, 12 levels, 256 KiB
-`.stacki/components.json`), `RICH_DOM_LIMITS` (20,000 rich-text nodes), `PROPERTY_LIMITS.nodesMax`
+`.webstudio/components.json`), `RICH_DOM_LIMITS` (20,000 rich-text nodes), `PROPERTY_LIMITS.nodesMax`
 (200,000, asserted in `electron/properties/*` and `electron/parse/astroSyntax.ts`), `LIMITS.treeDepthMax`
 (64, in the protected `shared/core/limits.ts`) and `PASTE_LIMITS`. Each needs its own change and tests:
 the recipe resolver's node budget, for one, is what stops a recipe that nests recipes from expanding
@@ -88,6 +88,6 @@ scoped follow-ups once rule 11 is adopted, with the guard above listing what rem
 
 The owner approved rule 11 and the guard directly. The caps named above are converted on that branch (rich text,
 property walks, tree depth, paste, Files panel listings, the astro.config and Redirects reader, insertion recipes),
-and `stacki/no-fixed-user-content-cap` runs with `test/helpers/userContentCapAllowlist.json`: its `outside-world`
+and `webstudio/no-fixed-user-content-cap` runs with `test/helpers/userContentCapAllowlist.json`: its `outside-world`
 entries are the limits that stay, with their reasons, and its `pending` entries are the caps still to convert. Each
 pending entry leaves the list in the change that converts it.

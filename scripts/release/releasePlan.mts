@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage (release.yml's `plan` job and publish-create-stacki.yml's first step):
+// Usage (release.yml's `plan` job and publish-create-webstudio.yml's first step):
 //
 //   node --experimental-strip-types scripts/release/releasePlan.mts --sha=<sha> [--wait-minutes=45] [--force-tests=true|false]
 //

@@ -1,7 +1,7 @@
 // Hosted Studio's door for the robots.txt and sitemap editors (src/lib/seoHost.ts in Desktop's tree): each
 // reply is parsed before use, and the person's role decides what the screens offer. The server enforces it.
-import { storedRevert } from '../../../vendor/stacki/shared/ipc/storedStep';
-import { parseGeneratedReply } from '../../../vendor/stacki/shared/properties/seo/seoGenerated';
+import { storedRevert } from '../../../vendor/webstudio/shared/ipc/storedStep';
+import { parseGeneratedReply } from '../../../vendor/webstudio/shared/properties/seo/seoGenerated';
 import {
   parseSeoChanged,
   parseSeoResult,
@@ -9,11 +9,11 @@ import {
   parseSeoState,
   type SeoChanged,
   type SeoResult,
-} from '../../../vendor/stacki/shared/properties/seo/seoContract';
-import { SeoRefusal, type SeoHost, type SeoUndo } from '../../../vendor/stacki/src/lib/seoHost';
+} from '../../../vendor/webstudio/shared/properties/seo/seoContract';
+import { SeoRefusal, type SeoHost, type SeoUndo } from '../../../vendor/webstudio/src/lib/seoHost';
 import { StudioRequestError } from '../project/responseError';
-import { requestSettingsSection } from '../../../vendor/stacki/src/lib/settingsSections';
-import { onWindowReturn } from '../../../vendor/stacki/src/lib/windowReturn';
+import { requestSettingsSection } from '../../../vendor/webstudio/src/lib/settingsSections';
+import { onWindowReturn } from '../../../vendor/webstudio/src/lib/windowReturn';
 import { request } from '../project/projectClient';
 
 const CHANGED_EVENT = 'studio:source-updated';

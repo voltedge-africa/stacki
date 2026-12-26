@@ -241,7 +241,7 @@ export function useComponentManagement(app: ShellView): PaletteManagement {
   );
 }
 
-// The configured component folders (`.stacki/folders.json`, else `src/components`), read once per project.
+// The configured component folders (`.webstudio/folders.json`, else `src/components`), read once per project.
 function useComponentRoots(projectPath: string): readonly string[] {
   const [roots, setRoots] = useState<readonly string[]>(foldersFor('components', undefined));
   useEffect(() => {

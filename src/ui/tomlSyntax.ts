@@ -94,7 +94,7 @@ export const tomlLanguage: Language = StreamLanguage.define<{ lexerState: TomlSt
     assert(stream.pos > before, 'toml: every token moves forward');
     // eslint-disable-next-line no-param-reassign -- StreamParser advances its state in place.
     state.lexerState = next.state;
-    // eslint-disable-next-line stacki/no-null -- StreamParser spells "no style" as null.
+    // eslint-disable-next-line webstudio/no-null -- StreamParser spells "no style" as null.
     return next.style ?? null;
   },
   tokenTable: TOKEN_TAGS,

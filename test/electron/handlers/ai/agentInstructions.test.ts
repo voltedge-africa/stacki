@@ -1,4 +1,4 @@
-// Goal: Gemini is pointed at AGENTS.md through a system defaults file Stacki keeps in its own folder, and only Gemini:
+// Goal: Gemini is pointed at AGENTS.md through a system defaults file Webstudio keeps in its own folder, and only Gemini:
 // the file is written when missing or different and left alone when it already says the same, a variable the person
 // set wins, and a file that cannot be written leaves Gemini on its own default (GEMINI.md) instead of failing the start.
 // Methodology: withInstructionFiles from dist/ with an in-memory writer.
@@ -13,7 +13,7 @@ import {
   withInstructionFiles,
 } from '#dist/electron/handlers/ai/agentInstructions.js';
 
-const USER_DATA = path.resolve('/stacki-data');
+const USER_DATA = path.resolve('/webstudio-data');
 
 function memoryWriter(initial: Record<string, string> = {}) {
   const files = new Map(Object.entries(initial));

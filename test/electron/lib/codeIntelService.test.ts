@@ -35,7 +35,7 @@ function site(
   files: Readonly<Record<string, string>>,
   options: { readonly libraries?: LibraryFiles; readonly bare?: 'bare'; readonly watching?: ProjectWatching } = {},
 ): Site {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-intel-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-intel-')));
   const service = createCodeIntelService({
     ...(options.libraries === undefined ? {} : { libraries: options.libraries }),
     ...(options.watching === undefined ? {} : { watching: options.watching }),
@@ -317,7 +317,7 @@ async function changedFileIsReadAgain(context: TestContext, watching: ProjectWat
 // everything changed and the generation moves, even though nothing asked for the file list. The type checker asks for
 // the list only after the generation moves, so an expiry checked only inside the walk never fired (the Linux bug).
 test('without a watch, the interval expires on the next question, not only on the next walk', (context) => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-intel-index-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-intel-index-')));
   let nowMs = 1_000;
   const index = createProjectIndex(root, { clock: () => nowMs, watching: 'walk' });
   context.onTestFinished(() => {
@@ -339,7 +339,7 @@ test('without a watch, the interval expires on the next question, not only on th
 });
 
 test("the packaged app's copy of TypeScript's libraries is enough", (context) => {
-  const shipped = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-intel-libraries-'));
+  const shipped = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-intel-libraries-'));
   context.onTestFinished(() => fs.rmSync(shipped, { recursive: true, force: true }));
   const installed = repositoryPath('node_modules/typescript/lib');
   for (const name of fs.readdirSync(installed).filter((entry) => /^lib(\..+)?\.d\.ts$/.test(entry))) {
@@ -351,7 +351,7 @@ test("the packaged app's copy of TypeScript's libraries is enough", (context) =>
 });
 
 test('no question runs any of the project', (context) => {
-  const marker = path.join(os.tmpdir(), `stacki-intel-ran-${process.pid}`);
+  const marker = path.join(os.tmpdir(), `webstudio-intel-ran-${process.pid}`);
   context.onTestFinished(() => fs.rmSync(marker, { force: true }));
   const runs = `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "ran");\nmodule.exports = () => ({});\n`;
   const project = site(context, {

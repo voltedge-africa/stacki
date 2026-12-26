@@ -5,7 +5,7 @@ import { build, type Plugin } from 'esbuild';
 import { STUDIO_CHUNK_DIRECTORY } from '../src/shared/studioChunks';
 import { assertAssetsWithinLimit } from './assetSizes';
 import path from 'node:path';
-import { stackiFavicon } from '../src/shared/stackiBrand';
+import { webstudioFavicon } from '../src/shared/webstudioBrand';
 import { prepareSiteCache } from './siteCache';
 import { prepareAuthProvider } from './authProviderSlot';
 import { mkdir, writeFile, copyFile } from 'node:fs/promises';
@@ -55,7 +55,7 @@ await build({
   format: 'esm',
 });
 await build({
-  entryPoints: ['vendor/stacki/electron/previewClient/morphClient.ts'],
+  entryPoints: ['vendor/webstudio/electron/previewClient/morphClient.ts'],
   bundle: true,
   outfile: 'dist/morph.js',
   platform: 'browser',
@@ -72,9 +72,9 @@ await build({
 });
 await writeFile(
   'dist/index.html',
-  `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Stacki</title><link rel="icon" type="image/svg+xml" href="${stackiFavicon}"><link rel="stylesheet" href="/studio/studio.css"></head><body><div id="root"></div><script type="module" src="/studio/studio.js"></script></body></html>`,
+  `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Webstudio</title><link rel="icon" type="image/svg+xml" href="${webstudioFavicon}"><link rel="stylesheet" href="/studio/studio.css"></head><body><div id="root"></div><script type="module" src="/studio/studio.js"></script></body></html>`,
 );
-await copyFile('vendor/stacki/LICENSE', 'dist/STACKI-LICENSE');
+await copyFile('vendor/webstudio/LICENSE', 'dist/WEBSTUDIO-LICENSE');
 await copyFile('vendor/phosphor/LICENSE', 'dist/PHOSPHOR-LICENSE');
 await build({
   entryPoints: ['scripts/cli.ts'],
@@ -102,7 +102,7 @@ await build({
   bundle: true,
   outfile: 'dist/bake.mjs',
   // The content reader's workers travel inside the bake tool, which ships alone.
-  define: { __STACKI_CONTENT_WORKERS__: await contentWorkersDefine() },
+  define: { __WEBSTUDIO_CONTENT_WORKERS__: await contentWorkersDefine() },
   platform: 'node',
   format: 'esm',
   packages: 'external',

@@ -1,4 +1,4 @@
-// Generated fixture projects for the Stacki CLI suites: a temporary Astro project, never a real one.
+// Generated fixture projects for the Webstudio CLI suites: a temporary Astro project, never a real one.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,7 +7,7 @@ const created: string[] = [];
 
 /** A new temporary project with an Astro config, one component, and the given files (project-relative path to text). */
 export function makeProject(files: Readonly<Record<string, string>> = {}): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-cli-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-cli-')));
   created.push(root);
   const base: Record<string, string> = { 'astro.config.mjs': 'export default {};\n', 'src/components/Card.astro': '<div>card</div>\n' };
   for (const [relative, text] of Object.entries({ ...base, ...files })) {

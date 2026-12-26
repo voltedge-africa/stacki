@@ -1,4 +1,4 @@
-// The content config's text for feed sources: a collection declared with Stacki's feedLoader() and the feed's fixed
+// The content config's text for feed sources: a collection declared with Webstudio's feedLoader() and the feed's fixed
 // schema, its link replaced, and the collection taken out again. Built on the same content config engine as the CSV
 // source (astroSchemaSyntax.ts): the config is read as TypeScript and never run, every edit is a span the parser
 // found, and the rest of the file comes back byte for byte. A config written in a way the engine cannot follow is
@@ -130,7 +130,7 @@ export function feedUrlOf(source: string, collection: string): string | undefine
 
 /**
  * The config without the feed collection, and without the feedLoader import when nothing else uses it any more;
- * `loaderUnused` says so, and the caller then removes the loader file too (when it is still as Stacki wrote it).
+ * `loaderUnused` says so, and the caller then removes the loader file too (when it is still as Webstudio wrote it).
  */
 export function removeFeedCollection(source: string, collection: string): Result<{ readonly text: string; readonly loaderUnused: boolean }, ConfigRefusal> {
   if (loaderOptions(source, collection) === undefined) {
@@ -199,7 +199,7 @@ function quoteStyle(file: ts.SourceFile): '"' | "'" {
 // --- imports -----------------------------------------------------------------------------------
 
 // The import edits that bind defineCollection, z and feedLoader, reusing what the config already imports from a
-// module that provides them. A name bound to anything else is a refusal: Stacki's code would mean another thing.
+// module that provides them. A name bound to anything else is a refusal: Webstudio's code would mean another thing.
 function importEdits(file: ts.SourceFile, loaderModule: string): Result<readonly SpanEdit[], ConfigRefusal> {
   const wanted: readonly { readonly name: string; readonly modules: readonly string[] }[] = [
     { name: 'defineCollection', modules: MODULES.defineCollection },
@@ -247,14 +247,14 @@ function importEdits(file: ts.SourceFile, loaderModule: string): Result<readonly
   return ok(edits);
 }
 
-// The loader's import path from the config's folder: `./loaders/stacki-feed` from src/content.config.ts.
+// The loader's import path from the config's folder: `./loaders/webstudio-feed` from src/content.config.ts.
 function loaderSpecifier(configFile: string): string {
   const relative = path.posix.relative(path.posix.dirname(configFile), SOURCE_LOADER_FILES['rss-feed'].replace(/\.ts$/, ''));
   return relative.startsWith('.') ? relative : `./${relative}`;
 }
 
 function isLoaderModule(module: string | undefined): boolean {
-  return module !== undefined && /(^|\/)loaders\/stacki-feed(\.[cm]?[jt]s)?$/.test(module);
+  return module !== undefined && /(^|\/)loaders\/webstudio-feed(\.[cm]?[jt]s)?$/.test(module);
 }
 
 function moduleOf(statement: ts.ImportDeclaration): string | undefined {

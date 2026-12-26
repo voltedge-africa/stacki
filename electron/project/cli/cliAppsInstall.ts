@@ -1,11 +1,11 @@
-// `stacki apps add <folder-or-zip>` and `stacki apps remove <app>`: the local side of installing an app, as a plan.
+// `webstudio apps add <folder-or-zip>` and `webstudio apps remove <app>`: the local side of installing an app, as a plan.
 //
 // Add reads a local app folder or .zip archive with the app's own readers (`readFolderBundle`, `readAppBundle`: the same checks an upload gets:
 // file types, bounds, no code loaded from another host), then plans the folder's files (an effect) and the lockfile entry (an edit of
-// `.stacki/apps/apps.json`, written with the app's own serializer). A download is never the CLI's job: a URL, a GitHub or npm reference is refused with the way to
+// `.webstudio/apps/apps.json`, written with the app's own serializer). A download is never the CLI's job: a URL, a GitHub or npm reference is refused with the way to
 // install it (the Apps panel, which holds the signed-in account, the marketplace approvals and the update policy). Remove plans deleting the folder's files (the
-// effect is journalled byte for byte, so undo restores them), the lock entry, the app's trust record in `.stacki/cli.json` and its non-secret values in
-// `.stacki/apps/settings.json`. The app platform has no dependency between apps (no manifest key names another app), so there is nothing for a removal to
+// effect is journalled byte for byte, so undo restores them), the lock entry, the app's trust record in `.webstudio/cli.json` and its non-secret values in
+// `.webstudio/apps/settings.json`. The app platform has no dependency between apps (no manifest key names another app), so there is nothing for a removal to
 // refuse on that ground; an app's sealed secrets live in the app's own vault outside the project and are not touched.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -14,8 +14,8 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { toArray, toRecord } from '../../../shared/core/record';
 import { readAppBundle, type AppBundle, type BundleFile } from '../../../shared/properties/appBundle';
 import { APP_LIMITS } from '../../../shared/properties/apps';
-import { fileSchemaById } from '../../../shared/properties/cli/stackiFiles';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
+import { fileSchemaById } from '../../../shared/properties/cli/webstudioFiles';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
 import { appFolderDigest, readFolderBundle } from '../appScan';
 import type { CommandContext, Handler, Outcome } from './cliCommands';
 import type { EffectRecord } from './cliEffects';
@@ -30,7 +30,7 @@ const ARCHIVE_BYTES_MAX = 64 * 1024 * 1024;
 function readSource(context: CommandContext, source: string): Result<AppBundle, CliError> {
   if (REMOTE.test(source)) {
     return refused(
-      'The CLI installs only an app that is already on this machine: a download needs the account, approvals and update policy the Apps panel holds. Install it from the Apps panel (marketplace, GitHub or a file), or download it yourself and run "stacki apps add <folder or .zip>".',
+      'The CLI installs only an app that is already on this machine: a download needs the account, approvals and update policy the Apps panel holds. Install it from the Apps panel (marketplace, GitHub or a file), or download it yourself and run "webstudio apps add <folder or .zip>".',
     );
   }
   const absolute = path.isAbsolute(source) ? source : path.resolve(context.root, source);
@@ -56,13 +56,13 @@ function readSource(context: CommandContext, source: string): Result<AppBundle, 
       );
     }
   } catch (error: unknown) {
-    return refused(`That is not an app Stacki accepts: ${error instanceof Error ? error.message : String(error)}`);
+    return refused(`That is not an app Webstudio accepts: ${error instanceof Error ? error.message : String(error)}`);
   }
-  return refused('An app source is a folder holding stacki-app.json, or a .zip of one.');
+  return refused('An app source is a folder holding webstudio-app.json, or a .zip of one.');
 }
 
 const inEntries = (files: readonly BundleFile[], id: string): readonly { readonly file: string; readonly base64: string }[] =>
-  files.map((file) => ({ file: `.stacki/apps/${id}/${file.path}`, base64: Buffer.from(file.bytes).toString('base64') }));
+  files.map((file) => ({ file: `.webstudio/apps/${id}/${file.path}`, base64: Buffer.from(file.bytes).toString('base64') }));
 
 export const appsAdd: Handler = (context) => {
   const source = context.args['source'];
@@ -75,8 +75,8 @@ export const appsAdd: Handler = (context) => {
     return bundle;
   }
   const id = bundle.value.manifest.id;
-  if (fs.existsSync(path.join(context.root, '.stacki', 'apps', id))) {
-    return refused(`.stacki/apps/${id}/ already exists: remove it first (stacki apps remove ${id}), or keep it.`, 'exists');
+  if (fs.existsSync(path.join(context.root, '.webstudio', 'apps', id))) {
+    return refused(`.webstudio/apps/${id}/ already exists: remove it first (webstudio apps remove ${id}), or keep it.`, 'exists');
   }
   const entry = {
     id,
@@ -95,7 +95,7 @@ export const appsAdd: Handler = (context) => {
         return refused(`A project lists at most ${APP_LIMITS.appsMax} apps.`);
       }
       if (apps.some((app) => toRecord(app)?.['id'] === id)) {
-        return refused(`${id} is already in .stacki/apps/apps.json.`, 'exists');
+        return refused(`${id} is already in .webstudio/apps/apps.json.`, 'exists');
       }
       return ok(
         lock.serialize === undefined
@@ -113,13 +113,13 @@ export const appsAdd: Handler = (context) => {
     notes: [
       bundle.value.manifest.name === ''
         ? ''
-        : `Source recorded as "local". If the app declares CLI commands, run "stacki apps enable ${id}" to review and trust them.`,
+        : `Source recorded as "local". If the app declares CLI commands, run "webstudio apps enable ${id}" to review and trust them.`,
     ].filter((line) => line !== ''),
   } satisfies Outcome);
 };
 
 function folderFiles(root: string, id: string): Result<readonly BundleFile[], CliError> {
-  const base = path.join(root, '.stacki', 'apps', id);
+  const base = path.join(root, '.webstudio', 'apps', id);
   const files: BundleFile[] = [];
   const pending: string[] = [''];
   for (let visited = 0; pending.length > 0; visited += 1) {
@@ -180,7 +180,7 @@ export const appsRemove: Handler = (context) => {
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(id)) {
     return refused('apps remove <app id>', 'usage');
   }
-  const folder = path.join(context.root, '.stacki', 'apps', id);
+  const folder = path.join(context.root, '.webstudio', 'apps', id);
   const lockSchema = fileSchemaById('apps');
   const lock = lockSchema === undefined ? undefined : readFileState(context.root, lockSchema);
   const listed = lock?.ok === true && lock.value.source !== undefined && lock.value.source.includes(`"${id}"`);
@@ -201,6 +201,6 @@ export const appsRemove: Handler = (context) => {
     edits,
     effects,
     summary: `Remove the ${id} app: ${files.value.length} files, its lock entry, its trust record and its non-secret settings.`,
-    notes: ['The app\'s sealed secrets live in the app vault outside the project and are not touched. "stacki undo" puts the folder back byte for byte.'],
+    notes: ['The app\'s sealed secrets live in the app vault outside the project and are not touched. "webstudio undo" puts the folder back byte for byte.'],
   } satisfies Outcome);
 };

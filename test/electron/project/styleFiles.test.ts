@@ -15,15 +15,15 @@ async function writeFixture(root: string, relative: string, content: string): Pr
 }
 
 test('style inventories exclude Studio and preserve website variables', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-style-files-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-style-files-'));
   try {
     await writeFixture(root, 'src/styles/base.css', ':root { --component-green: lime; }');
     await writeFixture(root, 'public/theme.css', ':root { --brand: blue; }');
     await writeFixture(root, 'styles/extra.scss', '$color: red;');
     await writeFixture(root, 'src/Layout.astro', '<style is:global>:root { --gap: 1rem; }</style>');
     for (const directory of ['studio', 'src/studio']) {
-      await writeFixture(root, `${directory}/package.json`, '{"name":"@stacki/studio"}');
-      await writeFixture(root, `${directory}/vendor/stacki/src/app/styles.css`, ':root { --component-green: #79e09c; --collection-purple: #c4afff; }');
+      await writeFixture(root, `${directory}/package.json`, '{"name":"@webstudio/studio"}');
+      await writeFixture(root, `${directory}/vendor/webstudio/src/app/styles.css`, ':root { --component-green: #79e09c; --collection-purple: #c4afff; }');
       await writeFixture(root, `${directory}/src/App.astro`, '<style is:global>html { color: red; }</style>');
     }
     assert.deepEqual(
@@ -40,7 +40,7 @@ test('style inventories exclude Studio and preserve website variables', async ()
 });
 
 test('ordinary studio folders survive missing, invalid and unrelated metadata', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-style-folder-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-style-folder-'));
   try {
     await writeFixture(root, 'src/studio/theme.css', ':root { --brand: blue; }');
     await writeFixture(root, 'src/studio/Layout.astro', '<style is:global>html { color: blue; }</style>');
@@ -66,7 +66,7 @@ test('ordinary studio folders survive missing, invalid and unrelated metadata', 
 test('the stylesheet list stays out of unrelated root folders', async () => {
   // A backup or download folder beside the site is not the site's CSS, and a
   // large one stalled the synchronous walk (issue #67).
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-style-roots-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-style-roots-'));
   try {
     await writeFixture(root, 'root.css', 'body { margin: 0; }');
     await writeFixture(root, 'src/styles/base.css', 'body { color: red; }');

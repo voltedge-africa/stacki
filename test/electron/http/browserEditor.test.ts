@@ -3,13 +3,13 @@
 // preview proxy, selects what is clicked on the canvas (even before the site's deferred scripts have run), writes a style edit to the file on disk, shows the edited
 // site without a reload of the editor, and undoes and redoes the edit with the menu's keys, pressed in the canvas
 // and in the page, which a browser tab has no menu for.
-// Method: launchStacki (test/helpers/stacki.ts) on a small site with a real Astro (Studio's install): the server in
+// Method: launchWebstudio (test/helpers/webstudio.ts) on a small site with a real Astro (Studio's install): the server in
 // this process on ports the system gives, and this computer's Chromium driven over its DevTools pipe with real mouse
 // and key events. The canvas is another origin; its document is read through its own execution context. What reached
 // disk is read from disk; the site's own document tries the editor's socket and is refused. Every wait polls the
 // state it is about, and the page must end without an error. Skipped
-// where no browser of the Chromium family is installed (failed instead under STACKI_REQUIRE_BROWSER=1).
-// When STACKI_SERVE_MEASURES names a file, a second test runs the built server as a process of its own and writes its
+// where no browser of the Chromium family is installed (failed instead under WEBSTUDIO_REQUIRE_BROWSER=1).
+// When WEBSTUDIO_SERVE_MEASURES names a file, a second test runs the built server as a process of its own and writes its
 // memory and the time from process start to a usable editor there, for docs/plans/thin-client.md's budget.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ import { withHeadlessPage } from '#dist/electron/host/node/headlessBrowser.js';
 import { linkStudioModules } from '../../helpers/linkedStudioModules.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { startServeProcess } from '../../helpers/serveProcess.ts';
-import { launchStacki, requireBrowser, type BrowserDocument, type BrowserPage } from '../../helpers/stacki.ts';
+import { launchWebstudio, requireBrowser, type BrowserDocument, type BrowserPage } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const PAGE = (headScripts: string): string => `---
@@ -141,33 +141,33 @@ async function clickInCanvas(page: BrowserPage, canvas: BrowserDocument, selecto
 }
 
 test('in a browser the editor opens the project, selects on the canvas, saves an edit and undoes it with the menu keys', async (context) => {
-  const root = longTemporaryFolder('stacki-browser-editor-');
+  const root = longTemporaryFolder('webstudio-browser-editor-');
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const held = await startHeldScript(context);
   const site = makeSite(root, heldScripts(held.url));
   const file = path.join(site, 'src', 'pages', 'index.astro');
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: { width: 1500, height: 900 } });
-  const { page } = stacki;
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: { width: 1500, height: 900 } });
+  const { page } = webstudio;
   const onDisk = (what: string, until: (source: string) => boolean): Promise<string> =>
     waitFor({ what, read: () => fs.readFileSync(file, 'utf8'), until, pollCountMax: 400 });
 
   // The launch link: the token was exchanged for the session and the page landed on the interface.
-  assert.equal(await page.evaluate('location.href'), `${stacki.server.url.origin}/`);
+  assert.equal(await page.evaluate('location.href'), `${webstudio.server.url.origin}/`);
   // The bridge is the page's own, built over the socket; paths are the server's, keys this browser's.
   assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function');
   assert.equal(await page.evaluate('window.avb.platform'), process.platform);
   assert.equal(await page.evaluate('document.documentElement.dataset.platform'), 'browser');
-  assert.equal(await page.evaluate('window.stackiBoot.seed.pendingProject'), site);
+  assert.equal(await page.evaluate('window.webstudioBoot.seed.pendingProject'), site);
 
   // The project is open: the page's tree is in the Navigator.
   await page.waitUntil('the Navigator lists the page', NAVIGATOR_LISTS_PAGE, { pollCountMax: 1200 });
 
   // The canvas holds the site, from the proxy's own port, not the dev server's and not the editor's.
-  const canvas = await stacki.frame();
+  const canvas = await webstudio.frame();
   const canvasAddress = new URL(String(await page.evaluate(`${CANVAS}.src`)));
   assert.equal(canvasAddress.hostname, '127.0.0.1');
-  assert.notEqual(canvasAddress.port, String(stacki.server.port));
-  assert.equal(stacki.server.previewPort(), Number(canvasAddress.port));
+  assert.notEqual(canvasAddress.port, String(webstudio.server.port));
+  assert.equal(webstudio.server.previewPort(), Number(canvasAddress.port));
   await canvas.waitUntil('the site answers in the canvas', `getComputedStyle(document.querySelector('.headline')).width.endsWith('px')`, {
     pollCountMax: 1200,
   });
@@ -175,7 +175,7 @@ test('in a browser the editor opens the project, selects on the canvas, saves an
   // The site in the canvas cannot call the services: its document is refused the editor's socket, though the browser
   // sends it the session cookie (Electron answered only its window's top frame; lib/ipcSenders.ts).
   const fromSite = await canvas.evaluate(`new Promise((resolve) => {
-    const socket = new WebSocket('ws://127.0.0.1:${String(stacki.server.port)}/socket');
+    const socket = new WebSocket('ws://127.0.0.1:${String(webstudio.server.port)}/socket');
     socket.onopen = () => (socket.close(), resolve('opened'));
     socket.onerror = () => resolve('refused');
   })`);
@@ -217,7 +217,7 @@ test('in a browser the editor opens the project, selects on the canvas, saves an
   assert.ok(edited.includes('<h1 class="headline">Walking skeleton</h1>'), 'the markup is as it was');
 
   // The canvas shows the edited site: the dev server's live reload reached the frame through the proxy.
-  const reloaded = await stacki.frame();
+  const reloaded = await webstudio.frame();
   await reloaded.waitUntil('the canvas shows the new width', `getComputedStyle(document.querySelector('.headline')).width === '321px'`, { pollCountMax: 400 });
   assert.equal(await page.evaluate('typeof window.avb.readPage'), 'function', 'the editor itself was not reloaded');
 
@@ -231,10 +231,10 @@ test('in a browser the editor opens the project, selects on the canvas, saves an
   await page.press({ key: 'Z', code: 'KeyZ', shift: true, ...commandKey });
   await onDisk('redo put the edit back', (source) => source.includes('width: 321px'));
 
-  await stacki.close();
+  await webstudio.close();
 });
 
-const measures = process.env['STACKI_SERVE_MEASURES'];
+const measures = process.env['WEBSTUDIO_SERVE_MEASURES'];
 
 /** What a process holds, in kilobytes, with shared pages divided among their sharers (Linux's Pss). Undefined elsewhere. */
 function proportionalKilobytes(pid: number): number | undefined {
@@ -280,7 +280,7 @@ function descendants(pid: number): readonly number[] {
 // Written for a person, asserted nowhere, since every figure depends on the computer.
 test.runIf(measures !== undefined && measures !== '')('the served editor’s memory and time to interactive, measured for the budget', async (context) => {
   const browser = requireBrowser(context);
-  const root = longTemporaryFolder('stacki-browser-measure-');
+  const root = longTemporaryFolder('webstudio-browser-measure-');
   const site = makeSite(root);
   const server = await startServeProcess(context, { root, project: site });
   const visit = await withHeadlessPage({ browser, viewport: { width: 1500, height: 900 }, timeoutMs: 150_000 }, async (page) => {

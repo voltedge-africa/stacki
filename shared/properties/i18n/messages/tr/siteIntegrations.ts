@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': '{option} içine ekle',
   'siteIntegrations.addItemPlaceholder': 'Ekle…',
-  'siteIntegrations.codeHelp': 'Kod tarafından hesaplanır, bu yüzden Stacki onu gösterir ama değiştirmez. Düzenlemek için kod olarak açın.',
+  'siteIntegrations.codeHelp': 'Kod tarafından hesaplanır, bu yüzden Webstudio onu gösterir ama değiştirmez. Düzenlemek için kod olarak açın.',
   'siteIntegrations.done.option': 'Eklenti seçeneği kaydedildi.',
   'siteIntegrations.done.remove': 'Eklenti astro.config içinden çıkarıldı.',
-  'siteIntegrations.error.code': 'Bu eklenti, Stacki’nin güvenle değiştiremeyeceği bir biçimde yazılmış. Kod olarak değiştirin.',
+  'siteIntegrations.error.code': 'Bu eklenti, Webstudio’nin güvenle değiştiremeyeceği bir biçimde yazılmış. Kod olarak değiştirin.',
   'siteIntegrations.error.undo': 'Eklentideki bu değişiklik geri alınamadı. astro.config o zamandan beri değişmiş olabilir.',
   'siteIntegrations.invalidNumber': '{option} bir sayı alır.',
   'siteIntegrations.notDirect':

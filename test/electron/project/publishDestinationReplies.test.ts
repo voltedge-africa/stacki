@@ -35,7 +35,7 @@ import {
   type ServiceAnswers,
 } from '../../helpers/publishDestinations.ts';
 
-// The null a host sends, read from JSON as it arrives; Stacki's own values never hold one.
+// The null a host sends, read from JSON as it arrives; Webstudio's own values never hold one.
 const SENT_NULL: unknown = JSON.parse('null');
 
 type Reply = Readonly<Record<string, unknown>>;
@@ -446,7 +446,7 @@ for (const [name, reply] of [
   });
 }
 
-test('publishing is refused for a Pages source or a Vercel link Stacki does not know', async (context) => {
+test('publishing is refused for a Pages source or a Vercel link Webstudio does not know', async (context) => {
   const pages = await guarded(context, { kind: 'host', hosting: PAGES });
   const pagesAnswers: ServiceAnswers = {
     pagesProject: async (_root, hosting) => parsePagesProject(envelope({ ...PAGES_RESULT, domains: [], source: { type: 'new' } }), listed(), hosting),
@@ -467,7 +467,7 @@ test('a documented reply with nothing in common with production publishes', asyn
 });
 
 test('an unread field refuses only where a check has something to compare', async (context) => {
-  // Netlify's guide shows a site without aliases or build settings. Stacki deploys this production itself and knows no
+  // Netlify's guide shows a site without aliases or build settings. Webstudio deploys this production itself and knows no
   // hostname for it, so neither the domains nor the repository could clash with anything.
   const { domain_aliases: aliases, build_settings: settings, ...abbreviated } = SITE;
   void aliases;
@@ -510,7 +510,7 @@ for (const [name, file] of [
     assert.deepEqual(await finished(publisher, project.root), { kind: 'done', github: false, hosting: true });
     assert.deepEqual(scriptsRun(project.calls()), ['before', 'build', 'after']);
     assert.deepEqual(
-      deployCalls(project.calls()).map((call) => [call.argv, call.env['STACKI_PUBLISH_DESTINATION'], call.env['STACKI_PUBLISH_ENV']]),
+      deployCalls(project.calls()).map((call) => [call.argv, call.env['WEBSTUDIO_PUBLISH_DESTINATION'], call.env['WEBSTUDIO_PUBLISH_ENV']]),
       [[['deploy', '--prod', '--yes'], undefined, undefined]],
     );
     const availability = await readPublishAvailability(project.root);

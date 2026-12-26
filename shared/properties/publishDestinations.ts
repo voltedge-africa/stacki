@@ -1,8 +1,8 @@
-// `.stacki/publish-destinations.json`: the places a project publishes besides production, such as staging and review
-// sites. Production stays where it always was (`.stacki/publish.json`, publishConfig.ts); every other destination is
+// `.webstudio/publish-destinations.json`: the places a project publishes besides production, such as staging and review
+// sites. Production stays where it always was (`.webstudio/publish.json`, publishConfig.ts); every other destination is
 // one entry of this bounded list, with an id that never changes and a label the person can rename at any time.
 //
-// Why a file of its own: Stacki 1.4.21 rebuilds publish.json from the keys it knows, and rewrites it on its own when
+// Why a file of its own: Webstudio 1.4.21 rebuilds publish.json from the keys it knows, and rewrites it on its own when
 // it learns the published site's address. A destination kept there would be silently erased by a teammate on that
 // version. It never reads or writes this file, so it can neither lose a destination nor deploy one's settings anywhere.
 //
@@ -96,11 +96,11 @@ export type DestinationTarget =
   | { readonly kind: 'netlify'; readonly alias: string }
   /** An account and project of the destination's own: it is published as that project's live site. */
   | { readonly kind: 'host'; readonly hosting: OwnHosting }
-  /** A host that builds a branch by itself: Stacki pushes to that branch only. */
+  /** A host that builds a branch by itself: Webstudio pushes to that branch only. */
   | { readonly kind: 'github-branch'; readonly branch: string }
-  /** Stacki builds, then runs a package.json script. GitHub is not touched. */
+  /** Webstudio builds, then runs a package.json script. GitHub is not touched. */
   | { readonly kind: 'script'; readonly script: string }
-  /** Stacki pushes to the destination's branch only, then sends the destination's own deploy link. */
+  /** Webstudio pushes to the destination's branch only, then sends the destination's own deploy link. */
   | { readonly kind: 'link'; readonly branch: string };
 
 export type DestinationKind = DestinationTarget['kind'];
@@ -301,7 +301,7 @@ function parseOwnHosting(input: unknown): OwnHosting {
 function requireKeys(value: Readonly<Record<string, unknown>>, allowed: readonly string[]): void {
   if (Object.keys(value).some((key) => !allowed.includes(key))) {
     // The key is not echoed: a pasted link could be the key itself.
-    throw new Error('Publish destinations hold a setting Stacki does not know. A deploy link is never saved in this file.');
+    throw new Error('Publish destinations hold a setting Webstudio does not know. A deploy link is never saved in this file.');
   }
 }
 
@@ -363,7 +363,7 @@ function parseDestinationSiteURL(input: unknown): string {
   }
 }
 
-/** Whether Stacki's own build produces what the destination serves; where the host builds, a build script is not offered. */
+/** Whether Webstudio's own build produces what the destination serves; where the host builds, a build script is not offered. */
 export function destinationBuildsLocally(target: DestinationTarget): boolean {
   switch (target.kind) {
     case 'cloudflare-environment':

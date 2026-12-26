@@ -11,9 +11,9 @@ import {
   identityProvider,
   identitySubject,
   GITHUB_PROVIDER_ID,
-} from '../../../vendor/stacki/shared/properties/memberIdentity';
-import type { QualifiedIdentity } from '../../../vendor/stacki/shared/properties/memberIdentity';
-import { parseGitHubLogin, ROLE_LIMITS } from '../../../vendor/stacki/shared/properties/projectRoles';
+} from '../../../vendor/webstudio/shared/properties/memberIdentity';
+import type { QualifiedIdentity } from '../../../vendor/webstudio/shared/properties/memberIdentity';
+import { parseGitHubLogin, ROLE_LIMITS } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { IncomingMessage } from 'node:http';
 
 export interface RequestPerson {

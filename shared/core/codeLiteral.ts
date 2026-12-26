@@ -1,4 +1,4 @@
-// Values written into generated JavaScript, and the bodies of string literals Stacki rewrites in place.
+// Values written into generated JavaScript, and the bodies of string literals Webstudio rewrites in place.
 //
 // `JSON.stringify` gives a correct JavaScript literal, but not one that is safe everywhere code is placed: inside an
 // HTML `<script>` or an Astro template, a string holding `</script>` or `<!--` ends or bends the block around it, and

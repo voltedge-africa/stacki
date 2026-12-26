@@ -1,5 +1,5 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/folders.json`: which folders each panel reads its files from, and what the CMS panel and the data picker list.
+// `.webstudio/folders.json`: which folders each panel reads its files from, and what the CMS panel and the data picker list.
 import {
   DEFAULT_PROJECT_FOLDERS,
   PROJECT_FOLDER_KINDS,
@@ -9,7 +9,7 @@ import {
   serializeProjectFolders,
   type ProjectFolderKind,
 } from '../../projectFolders';
-import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../webstudioSchema';
 
 // One folder name as the app accepts it (`SEGMENT`): letters, digits, `_`, `-`, `.` and spaces, never starting with a dot or a space,
 // never ending in a space, at most segmentCharsMax characters. `node_modules` and `dist` are refused by the parser, not the pattern.
@@ -42,7 +42,7 @@ function serializeFoldersDocument(document: Record<string, unknown>): string {
 
 export const FOLDERS_FILE: FileSchema = {
   id: 'folders',
-  file: '.stacki/folders.json',
+  file: '.webstudio/folders.json',
   description:
     'Which folders the Components, Layouts, Assets, Styles and Variables panels read from, and which data files, collections and sources the CMS panel and the data picker list. A missing file or key means the defaults. Pages are fixed at src/pages.',
   requires: 'settings:folders',

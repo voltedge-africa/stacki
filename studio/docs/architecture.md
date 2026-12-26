@@ -4,7 +4,7 @@
 
 `src/features` groups source editing, collaboration, component discovery, settings, navigator, preview, pages, assets, collections, GitHub synchronization, publishing, authentication, storage, and AI. Each feature owns its domain functions and UI where applicable. `src/app` composes the editor. `src/server` adapts these features to Astro/Vite HTTP and WebSocket transports. `src/cloudflare` handles cloud bindings and the authenticated gateway. Shared code contains validation, a bounded serialization queue, and generic value controls.
 
-The code uses Stacki's strict TypeScript approach: unchecked-index and exact-optional-property checking, explicit unknown-value validation, source-preserving edits, bounded work, and no `any`, non-null assertions, or ignored compiler errors. Vendored Stacki code is attributed and type-checked separately from our formatting rules.
+The code uses Webstudio's strict TypeScript approach: unchecked-index and exact-optional-property checking, explicit unknown-value validation, source-preserving edits, bounded work, and no `any`, non-null assertions, or ignored compiler errors. Vendored Webstudio code is attributed and type-checked separately from our formatting rules.
 
 ## Drafts, collaboration, and preview
 
@@ -57,12 +57,12 @@ The default has no AI provider and incurs no AI token charges. A compatible mode
 
 ## Runtime dependencies
 
-- React: the editor UI, matching Stacki's component approach.
+- React: the editor UI, matching Webstudio's component approach.
 - Yjs and y-indexeddb: merged source text, local undo, and pending-edit persistence.
 - ws: the Node preview server's collaboration transport.
-- Stacki native navigator drag/drop plus a touch adapter; dnd-kit remains for collection list sorting.
+- Webstudio native navigator drag/drop plus a touch adapter; dnd-kit remains for collection list sorting.
 - CodeMirror and its language packages/Lezer: Astro, CSS, JavaScript, and Markdown code fields.
-- PostCSS, postcss-selector-parser, known-css-properties: Stacki stylesheet editing, selectors and CSS completion.
+- PostCSS, postcss-selector-parser, known-css-properties: Webstudio stylesheet editing, selectors and CSS completion.
 - Astro compiler: validation of AI-authored Astro markup.
 - TypeScript: safe parsing of imported type declarations without executing them.
 - JSON5: literal object/list props without `eval`.
@@ -76,8 +76,8 @@ Build/type-check/test tools remain development dependencies. The deployment temp
 
 ## Known boundaries before a production release
 
-- This is an initial working implementation, not certified parity with every Stacki feature. The navigator, props/rich text, styles, code, component palette, responsive canvas and outline renderer reuse Stacki directly. Desktop-only terminal/Git workflows, variables panel, cross-file clipboard imports, layout switching, component creation, and complete accessibility parity are not implemented. Loop binding renames require Code so references are not silently broken.
-- Static component props and the shapes Stacki's parser understands are inferred. Arbitrary runtime-generated props, complex type-programming, custom alias configurations beyond `@/`/relative imports, computed routes, framework-island internals, and generated loop children may need source editing. No automated claim is made that every Astro project can be edited without limitations.
+- This is an initial working implementation, not certified parity with every Webstudio feature. The navigator, props/rich text, styles, code, component palette, responsive canvas and outline renderer reuse Webstudio directly. Desktop-only terminal/Git workflows, variables panel, cross-file clipboard imports, layout switching, component creation, and complete accessibility parity are not implemented. Loop binding renames require Code so references are not silently broken.
+- Static component props and the shapes Webstudio's parser understands are inferred. Arbitrary runtime-generated props, complex type-programming, custom alias configurations beyond `@/`/relative imports, computed routes, framework-island internals, and generated loop children may need source editing. No automated claim is made that every Astro project can be edited without limitations.
 - Markdown body editing is plain Markdown, not a rich text editor. Existing fields are inferred from content; collection validation schemas and reference pickers are not yet implemented.
 - The GitHub sync service handles source-file changes. External binary assets or dependency/config changes stop synchronization with a message and require an operator-managed refresh. Do not discard R2 documents to refresh a repository without first exporting/backing up the draft.
 - GitHub file history, branch switching, deployment rollback, file renaming/deletion UI, and granular client roles are not implemented. In repository-access mode, accepted GitHub collaborators with Write or Admin permission can edit and publish. The alternative numeric-ID allowlist remains available.
@@ -98,7 +98,7 @@ Numeric props with a verified direct CSS variable binding can update the existin
 
 Preview sockets negotiate gzip for large HTML payloads, including enum snapshots. Old clients retain plain HTML. The browser limits expanded HTML to 4 MB and ignores superseded asynchronous decodes; compression never changes the rendered markup.
 
-Stacki's insertion recipes initialize the requested Lumos text, nested children and numeric props only when adding a new component instance. Recipes reuse existing imports and insert missing nested dependencies without rewriting unrelated source. Component definitions and existing instances are unchanged.
+Webstudio's insertion recipes initialize the requested Lumos text, nested children and numeric props only when adding a new component instance. Recipes reuse existing imports and insert missing nested dependencies without rewriting unrelated source. Component definitions and existing instances are unchanged.
 
 Presence is aggregated across up to 100 file rooms (30 sockets per room). Connections retain server-verified GitHub identities; the people list chooses each account’s latest active connection. Each peer reports its source file, preview page, selection and repeated occurrence. Own-account selections are excluded from remote outlines. Avatar clicks make a one-time jump, select and reveal the peer’s element. Parent/frame messages verify both source window and origin.
 
@@ -108,14 +108,14 @@ Collaboration sockets send heartbeats and renew repository authorization in the 
 
 ### CMS collections
 
-`features/cms` adapts Stacki's CMS and Astro content collection controls. The panel
+`features/cms` adapts Webstudio's CMS and Astro content collection controls. The panel
 scans JSON, exported data modules, current-page frontmatter, and declared content
 loaders. Upstream handlers run against a temporary snapshot (2,000 paths / 32 MB),
 not the live draft. Changes are bounded to 50 source files, checked against client
 revisions, and applied through the project coordinator and shared rooms. Failed
 batches restore prior text. Path validation restricts content loaders, renames and
 entry writes to `src/` and `public/`. Schema inspection runs the project's config
-in Stacki's bounded worker process; the process and snapshot are removed after
+in Webstudio's bounded worker process; the process and snapshot are removed after
 each request. Preview events refresh other open CMS sessions.
 
 Reserved `src/data/studio-cms-schema.json` and `studio-cms-deleted.json` hold field

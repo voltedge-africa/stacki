@@ -339,7 +339,7 @@ function exprKeys(initial: ExprInputProps, refs: ExprRefs): readonly KeyBinding[
 
 // CodeMirror's side of the completions: it reads null, not undefined, as "none".
 function exprCompletionSource(context: CompletionContext, props: ExprInputProps) {
-  // eslint-disable-next-line stacki/no-null -- CodeMirror reads null as "no completions".
+  // eslint-disable-next-line webstudio/no-null -- CodeMirror reads null as "no completions".
   return exprCompletions(context, props) ?? null;
 }
 

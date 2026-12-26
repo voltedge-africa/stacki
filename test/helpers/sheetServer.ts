@@ -1,6 +1,6 @@
 // A local stand-in for Google Sheets and a CSV host, for the sheet source suites: an HTTPS server on 127.0.0.1 whose
 // certificate (test/fixtures/cmsSources/sheetCertificates.json, from a throwaway CA) names docs.google.com,
-// *.googleusercontent.com and *.example.com, so links keep their real shapes. Stacki's side reaches it through
+// *.googleusercontent.com and *.example.com, so links keep their real shapes. Webstudio's side reaches it through
 // safeFetch's test seams (names resolve to a public address, every dial lands here); a site's generated loader reaches
 // it in a child Node process through `NODE_EXTRA_CA_CERTS` and a preload that answers those names with 127.0.0.1.
 // Nothing here touches the network or a real service.
@@ -149,7 +149,7 @@ export function preloadImportFlag(file: string, options: { readonly windows: boo
 }
 
 /**
- * A temporary folder, removed when the test ends. Stacki's content config runners are stopped first, and waited for:
+ * A temporary folder, removed when the test ends. Webstudio's content config runners are stopped first, and waited for:
  * a runner works in its project folder, and Windows refuses to remove a folder a live process works in (EBUSY).
  */
 export function scratchFolder(context: { onTestFinished: (run: () => Promise<void>) => void }, prefix: string): string {

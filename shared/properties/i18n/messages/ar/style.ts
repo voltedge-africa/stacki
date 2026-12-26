@@ -553,7 +553,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'القيمة المستخدمة (المصدر غير مدرج)',
   'style.provenanceList.usedValueIn': 'القيمة المستخدمة من {condition} (المصدر غير مدرج)',
   'style.provenanceList.usedValueTip':
-    'تستخدم الصفحة هذه القيمة، لكن لا توجد قاعدة مدرجة هنا تنتجها. قد تأتي من المتصفح أو سكربت أو استعلام آخر أو قاعدة لم يستطع Stacki قراءتها.',
+    'تستخدم الصفحة هذه القيمة، لكن لا توجد قاعدة مدرجة هنا تنتجها. قد تأتي من المتصفح أو سكربت أو استعلام آخر أو قاعدة لم يستطع Webstudio قراءتها.',
   'style.radiusControl.borderRadius': 'نصف قطر الحد',
   'style.radiusControl.bottomLeft': 'أسفل اليسار',
   'style.radiusControl.bottomRight': 'أسفل اليمين',

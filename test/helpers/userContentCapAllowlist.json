@@ -129,7 +129,7 @@
     {
       "kind": "pending",
       "bound": "128",
-      "files": ["shared/page/placement.ts", "shared/properties/cli/stackiAppCli.ts", "shared/properties/voice/whisperModels.ts"],
+      "files": ["shared/page/placement.ts", "shared/properties/cli/webstudioAppCli.ts", "shared/properties/voice/whisperModels.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -260,7 +260,7 @@
     {
       "kind": "pending",
       "bound": "512",
-      "files": ["shared/properties/cli/stackiSchema.ts", "shared/properties/publishDiscovery.ts"],
+      "files": ["shared/properties/cli/webstudioSchema.ts", "shared/properties/publishDiscovery.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -279,7 +279,7 @@
       "kind": "pending",
       "bound": "64",
       "files": [
-        "shared/properties/cli/stackiAppCli.ts",
+        "shared/properties/cli/webstudioAppCli.ts",
         "shared/properties/cmsRemote.ts",
         "shared/properties/mediaHosting.ts",
         "shared/properties/pageBulkRemove.ts",
@@ -562,49 +562,49 @@
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.inputNameCharsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.inputsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.literalValueJsonCharsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.patternCharsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.schemaNodesMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_CLI_LIMITS.toolNameCharsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_FILE_LIMITS.depthMax",
-      "files": ["shared/properties/cli/stackiFiles.ts"],
+      "files": ["shared/properties/cli/webstudioFiles.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "APP_FILE_LIMITS.nameCharsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts", "shared/properties/cli/stackiFiles.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts", "shared/properties/cli/webstudioFiles.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -628,7 +628,7 @@
     {
       "kind": "pending",
       "bound": "APP_FILE_LIMITS.totalMax",
-      "files": ["shared/properties/cli/stackiFiles.ts"],
+      "files": ["shared/properties/cli/webstudioFiles.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -1132,13 +1132,13 @@
     {
       "kind": "pending",
       "bound": "ARGS_LIMITS.tokensMax",
-      "files": ["shared/properties/cli/stackiArgs.ts"],
+      "files": ["shared/properties/cli/webstudioArgs.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "ARGS_LIMITS.valueCharsMax",
-      "files": ["shared/properties/cli/stackiArgs.ts"],
+      "files": ["shared/properties/cli/webstudioArgs.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -1602,19 +1602,19 @@
     {
       "kind": "pending",
       "bound": "CONFIG_PATH_LIMITS.pathCharsMax",
-      "files": ["shared/properties/cli/stackiConfigPath.ts"],
+      "files": ["shared/properties/cli/webstudioConfigPath.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "CONFIG_PATH_LIMITS.segmentCharsMax",
-      "files": ["shared/properties/cli/stackiConfigPath.ts"],
+      "files": ["shared/properties/cli/webstudioConfigPath.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "CONFIG_PATH_LIMITS.segmentsMax",
-      "files": ["shared/properties/cli/stackiConfigPath.ts"],
+      "files": ["shared/properties/cli/webstudioConfigPath.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -3180,13 +3180,13 @@
     {
       "kind": "pending",
       "bound": "SCHEMA_LIMITS.depthMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts", "shared/properties/cli/stackiDescribe.ts", "shared/properties/cli/stackiSchema.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts", "shared/properties/cli/webstudioDescribe.ts", "shared/properties/cli/webstudioSchema.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
       "kind": "pending",
       "bound": "SCHEMA_LIMITS.fieldsMax",
-      "files": ["shared/properties/cli/stackiAppCli.ts"],
+      "files": ["shared/properties/cli/webstudioAppCli.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -3431,7 +3431,7 @@
     },
     {
       "kind": "pending",
-      "bound": "STACKI_RANGE_CHARS_MAX",
+      "bound": "WEBSTUDIO_RANGE_CHARS_MAX",
       "files": ["shared/properties/apps.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },

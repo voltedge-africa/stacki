@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': 'सबसे बड़ा सर्वर आइलैंड अनुरोध',
   'configServer.islandBodySizeHelp': 'कोई सर्वर आइलैंड ज़्यादा से ज़्यादा कितना डेटा, बाइट में, वापस भेज सकता है। डिफ़ॉल्ट 1 MB है।',
   'configServer.open': 'ब्राउज़र टैब खोलें',
-  'configServer.openHelp': 'जब Astro का अपना सर्वर शुरू होता है तब आपका ब्राउज़र खोलता है। Stacki के प्रीव्यू को इसकी ज़रूरत नहीं।',
+  'configServer.openHelp': 'जब Astro का अपना सर्वर शुरू होता है तब आपका ब्राउज़र खोलता है। Webstudio के प्रीव्यू को इसकी ज़रूरत नहीं।',
   'configServer.toolbarPlacement': 'टूलबार की जगह',
   'configServer.toolbarPlacement.center': 'नीचे बीच में',
   'configServer.toolbarPlacement.left': 'नीचे बाएँ',

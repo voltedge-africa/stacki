@@ -49,7 +49,7 @@ const items = (
 
   const sync = () => {
     const designing =
-      document.documentElement.classList.contains("stacki-designer");
+      document.documentElement.classList.contains("webstudio-designer");
 
     for (const accordion of accordions) {
       const preview = designing && accordion.classList.contains("preview");
@@ -67,7 +67,7 @@ const items = (
           delete item.dataset.accordionName;
         }
 
-        if (preview || item.classList.contains("stacki-opened")) {
+        if (preview || item.classList.contains("webstudio-opened")) {
           item.open = true;
         }
       }

@@ -535,7 +535,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Used value (source not listed)',
   'style.provenanceList.usedValueIn': 'Used value from {condition} (source not listed)',
   'style.provenanceList.usedValueTip':
-    'The page uses this value, but no rule listed here produces it. It may come from the browser, a script, another query or a rule Stacki could not read.',
+    'The page uses this value, but no rule listed here produces it. It may come from the browser, a script, another query or a rule Webstudio could not read.',
   'style.radiusControl.borderRadius': 'Border radius',
   'style.radiusControl.bottomLeft': 'Bottom left',
   'style.radiusControl.bottomRight': 'Bottom right',

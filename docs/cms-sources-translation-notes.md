@@ -9,7 +9,7 @@ A machine cannot judge word choice, so the list below is what a native speaker s
 
 | Rule | Why |
 |---|---|
-| "Google Sheets", "Google Sheet", ".env", "CSV", "RSS", "Atom", "JSON", "API", "Astro", "Stacki" are never translated | They are product and file names the person sees elsewhere (a link, a file, a menu in Google's own app). |
+| "Google Sheets", "Google Sheet", ".env", "CSV", "RSS", "Atom", "JSON", "API", "Astro", "Webstudio" are never translated | They are product and file names the person sees elsewhere (a link, a file, a menu in Google's own app). |
 | `// same` only for cognates and format names (Link, Text, Date, Type, Collection, RSS, Atom, Google Sheet, example addresses) | The check then still catches a forgotten translation. |
 | "Refresh" is the action; "update" words are used for "Couldn't update" and "Not updated" | English separates the button from the state; each locale keeps that split where the language allows. |
 

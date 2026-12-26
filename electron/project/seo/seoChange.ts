@@ -103,7 +103,7 @@ function listChange(port: SeoFilePort, list: HideList, edit: Extract<SitemapEdit
   return edited(port, { file: list.file, failure: 'unusual-config' }, (text) => editHideList(text, list.file, { name: list.name, add, remove: edit.remove }));
 }
 
-// The first hide, or the first address added, where the config has no filter or list yet: Stacki's filter and the
+// The first hide, or the first address added, where the config has no filter or list yet: Webstudio's filter and the
 // settings file are added (as "Choose pages here" does) and the change is made in that file, as one step.
 async function connectedChange(port: SeoFilePort, model: SiteModel, description: SitemapDescription, edit: SitemapEdit): Promise<PlannedStep> {
   const config = model.configFile;

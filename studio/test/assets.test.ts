@@ -10,20 +10,20 @@ import { mutateAsset } from '../src/features/assets/assetOperations';
 import { assetCatalog } from '../src/features/assets/assetCatalog';
 import { readAssetState, restoreAssetState } from '../src/features/assets/assetState';
 import { saveAsset } from '../src/features/storage/assetStorage';
-import { parseAssetListing } from '../vendor/stacki/src/features/assets/assetPanelBridge';
+import { parseAssetListing } from '../vendor/webstudio/src/features/assets/assetPanelBridge';
 import { Publisher } from '../src/features/publishing/publish';
 import type { PublishSource } from '../src/features/publishing/publishSource';
-import { ok } from '../vendor/stacki/shared/core/result';
+import { ok } from '../vendor/webstudio/shared/core/result';
 
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-assets-'));
-  for (const directory of ['src/assets', 'public', '.stacki/studio/state', 'node_modules']) {
+  for (const directory of ['src/assets', 'public', '.webstudio/studio/state', 'node_modules']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   return root;
 }
-test('Stacki listing and real folder, upload, rename, move, delete and recovery', async () => {
+test('Webstudio listing and real folder, upload, rename, move, delete and recovery', async () => {
   const root = await fixture();
   try {
     await mkdir(path.join(root, 'src/assets/images'));

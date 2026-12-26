@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { ElementContextMenu } from '../../../vendor/stacki/src/features/structure/ElementContextMenu';
-import { parsePageTree } from '../../../vendor/stacki/shared/page/pageNode';
+import { ElementContextMenu } from '../../../vendor/webstudio/src/features/structure/ElementContextMenu';
+import { parsePageTree } from '../../../vendor/webstudio/shared/page/pageNode';
 import { studioElementActions } from './studioElementActions';
 import type { EditorProps } from '../../app/Editor';
 import type { useEditor } from '../project/useEditor';

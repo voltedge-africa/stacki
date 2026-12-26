@@ -97,7 +97,7 @@ async function serve(context: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-data-limit-'));
   const files: Readonly<Record<string, string>> = {
     'package.json': '{"type":"module"}',
-    '.stacki/roles.json': JSON.stringify(ROLES),
+    '.webstudio/roles.json': JSON.stringify(ROLES),
     'src/pages/index.astro': '---\nimport items from "../data/items.json";\n---\n<main>{items.length}</main>\n',
     [DATA]: DATA_SOURCE,
   };

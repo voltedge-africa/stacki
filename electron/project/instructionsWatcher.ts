@@ -3,7 +3,7 @@
 // (projectWatcher.ts) never looks at, so this watches the project itself and
 // sends `instructions:changed` with the project-relative files a burst touched.
 // The app's own saves are skipped (`isSelfWrite`): the panel already holds what
-// it wrote. `.stacki/instructions.json` is announced too, Git checkouts
+// it wrote. `.webstudio/instructions.json` is announced too, Git checkouts
 // included, because it decides what the panel lists.
 //
 // Recursive watching is cheap where the operating system offers it (macOS and
@@ -123,8 +123,8 @@ export function concerns(relative: string): boolean {
   if (relative === INSTRUCTIONS_FILE) {
     return true;
   }
-  // Settings > Agents lists these too: a Codex definition and a paired agent's fields (inside the skipped `.stacki`).
-  if (isCodexAgentFile(relative) || /^\.stacki\/agents\/[^/]+\.json$/.test(relative)) {
+  // Settings > Agents lists these too: a Codex definition and a paired agent's fields (inside the skipped `.webstudio`).
+  if (isCodexAgentFile(relative) || /^\.webstudio\/agents\/[^/]+\.json$/.test(relative)) {
     return true;
   }
   const segments = relative.split('/');

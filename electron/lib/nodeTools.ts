@@ -429,12 +429,12 @@ export function stopProcessTree(proc: StoppableProcess | undefined, host: Proces
 }
 
 /**
- * The variable every program of the site's own carries that Stacki starts from the site's packages: its dev server, a
+ * The variable every program of the site's own carries that Webstudio starts from the site's packages: its dev server, a
  * preview of another branch, a build. The site's memory is the site's, not the editor's (docs/plans/thin-client.md,
  * "The limits"), and a measurement tells the two apart by this, never by a program's name
  * (scripts/reports/resourceReport.mts). Whatever such a program starts inherits it.
  */
-export const SITE_PROGRAM_VARIABLE = 'STACKI_SITE_PROGRAM';
+export const SITE_PROGRAM_VARIABLE = 'WEBSTUDIO_SITE_PROGRAM';
 
 // A dev server for a project that is not open, kept apart from the app's own:
 // `devServer` belongs to the canvas, and a thumbnail must not disturb what the
@@ -452,7 +452,7 @@ export function spawnAstroServer(projectPath: string, localBin: string, args: re
     detached: !isWin,
     stdio: ['ignore', 'pipe', 'pipe'],
     // ASTRO_DEV_BACKGROUND keeps the server this process: Astro >= 7 otherwise forks a detached one when it finds an
-    // AI agent's variables in the environment (Stacki started from an agent's shell). Nothing hears that one exit, so
+    // AI agent's variables in the environment (Webstudio started from an agent's shell). Nothing hears that one exit, so
     // a dead preview went unnoticed and left the canvas blank (docs/canvas-recovery.md).
     env: {
       ...node.environment(process.env),

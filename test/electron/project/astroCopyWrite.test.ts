@@ -36,7 +36,7 @@ interface Fixture {
 }
 
 function fixture(files: Readonly<Record<string, string>> = SITE): Fixture {
-  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-astro-copy-')));
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-astro-copy-')));
   const source = path.join(parent, 'shop');
   for (const [relative, content] of Object.entries(files)) {
     const file = path.join(source, relative);

@@ -2,7 +2,7 @@
 // The Worker calls this inside the Durable Object only after core's own checks (a verified session, the Studio origin and
 // `canManage`), and it parses its input again here: a command is untrusted until it has been parsed (AGENTS.md §2).
 // Invite codes are shown once, when created, and stored only as hashes; a list never contains a code.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { parseDisplayName, parseHandle, type PasskeyStore } from './passkeyStore';
 
 export type PasskeyAdminCommand =

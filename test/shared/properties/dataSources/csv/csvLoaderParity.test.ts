@@ -1,5 +1,5 @@
-// Goal: the loader file Stacki writes into a project (CSV_LOADER_SOURCE) reads every file exactly
-// as Stacki's own codec does — same columns, rows, line numbers, entries and problems — is valid
+// Goal: the loader file Webstudio writes into a project (CSV_LOADER_SOURCE) reads every file exactly
+// as Webstudio's own codec does — same columns, rows, line numbers, entries and problems — is valid
 // strict TypeScript, states the same limits, stays under its size cap, and makes a broken file
 // fail the Astro build instead of building an empty collection (stage S0's finding).
 // Method: the template is transpiled with the TypeScript compiler and run as a CommonJS module
@@ -54,8 +54,8 @@ interface LoaderModule {
   readonly csvBooleanValue: (value: string) => boolean | undefined;
 }
 
-// What Stacki's introspection reads off a file() loader; the wrapper must keep it.
-const FILE_TAG = Symbol('stacki-file-loader');
+// What Webstudio's introspection reads off a file() loader; the wrapper must keep it.
+const FILE_TAG = Symbol('webstudio-file-loader');
 // The text file() would read, set per test.
 let fileText = '';
 
@@ -119,7 +119,7 @@ function loadTemplate(): LoaderModule {
     return { file: fakeFile };
   };
   factory(requireStub, module, module.exports);
-  assert.ok(isLoaderModule(module.exports), 'the loader exports what Stacki writes into content.config.ts');
+  assert.ok(isLoaderModule(module.exports), 'the loader exports what Webstudio writes into content.config.ts');
   return module.exports;
 }
 
@@ -211,14 +211,14 @@ test('field keys, slugs, numbers and switches agree', () => {
   }
 });
 
-test('tableParser: every row has an id and no empty cells, and says it is Stacki’s', () => {
+test('tableParser: every row has an id and no empty cells, and says it is Webstudio’s', () => {
   const parse = loader.tableParser({ delimiter: 'comma', idColumn: 'slug' });
   assert.deepEqual(parse('slug,name,photo\nAnna,Anna,\nben,,https://x.test/b.png\n'), [
     { slug: 'Anna', name: 'Anna', id: 'anna' },
     { slug: 'ben', photo: 'https://x.test/b.png', id: 'ben' },
   ]);
-  assert.deepEqual(parse.source, { stacki: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug', header: 'first-row' });
-  // The descriptor is what the registry's parser accepts as Stacki's own CSV source.
+  assert.deepEqual(parse.source, { webstudio: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug', header: 'first-row' });
+  // The descriptor is what the registry's parser accepts as Webstudio's own CSV source.
   assert.deepEqual(parseSourceConfig(parse.source), { ok: true, value: { kind: 'csv-file', delimiter: 'comma', idColumn: 'slug', header: 'first-row' } });
 });
 
@@ -227,7 +227,7 @@ test('tableFile: a parser error fails the build; a good file loads; file()’s o
   assert.equal(loaderObject[FILE_TAG], 'src/data/team.csv', 'spread keeps file()’s properties');
   assert.equal(loaderObject.name, 'file-loader');
   // The wrapper's own parser hides tableParser's descriptor, so the loader carries it (sourceConfig.ts contract).
-  assert.deepEqual(Reflect.get(loaderObject, 'source'), { stacki: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug', header: 'first-row' });
+  assert.deepEqual(Reflect.get(loaderObject, 'source'), { webstudio: 1, kind: 'csv-file', delimiter: 'comma', idColumn: 'slug', header: 'first-row' });
   fileText = 'slug\na\nb\n';
   const good: string[] = [];
   await loaderObject.load({ logged: good });
@@ -240,7 +240,7 @@ test('tableFile: a parser error fails the build; a good file loads; file()’s o
   await loaderObject.load({ logged: [] });
 });
 
-test('the template opens with the csv-file marker and its helpers check the patterns Stacki reads', () => {
+test('the template opens with the csv-file marker and its helpers check the patterns Webstudio reads', () => {
   assert.equal(hasSourceMarker(CSV_LOADER_SOURCE, 'csv-file'), true);
   assert.equal(hasSourceMarker(CSV_LOADER_SOURCE, 'sheet-link'), false);
   assert.deepEqual(
@@ -273,7 +273,7 @@ test('the template states no limit on the file and stays small', () => {
 });
 
 test('the template is strict TypeScript', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-csv-loader-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-csv-loader-'));
   try {
     const loaderFile = path.join(folder, 'table-file.ts');
     fs.writeFileSync(loaderFile, CSV_LOADER_SOURCE);

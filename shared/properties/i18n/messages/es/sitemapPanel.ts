@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Tus páginas aparecen aquí cuando termine la compilación.',
   'sitemapPanel.empty.buildingTitle': 'Compilando tu sitemap',
   'sitemapPanel.empty.desktop': 'Tu sitemap se crea cuando se compila tu sitio.',
-  'sitemapPanel.empty.desktopNote': 'Compilar en Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Compilar en Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'Tu sitemap aparece cuando tu sitio se compila o cuando se ejecuta su vista previa.',
   'sitemapPanel.empty.preview': 'Tu propio código crea este sitemap. Inicia la vista previa para verlo.',
   'sitemapPanel.empty.title': 'Aún no hay sitemap',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': 'Ver {name}',
   'sitemapPanel.help.current': 'Actualizado: esta compilación coincide con tus páginas y ajustes actuales.',
   'sitemapPanel.help.desktop':
-    'La compilación se ejecuta en tu equipo, así que está disponible en Stacki Desktop. Abre este proyecto allí para compilarlo y ver su sitemap.',
+    'La compilación se ejecuta en tu equipo, así que está disponible en Webstudio Desktop. Abre este proyecto allí para compilarlo y ver su sitemap.',
   'sitemapPanel.help.earlier':
     'Compilación anterior: el sitemap que dejó tu última compilación. Puede que ya no coincida con tus páginas; recompila para asegurarte.',
   'sitemapPanel.help.extra': 'Direcciones añadidas a mano: aparecen en tu sitemap aunque ninguna página de este proyecto las genere.',

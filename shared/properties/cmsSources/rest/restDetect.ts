@@ -1,4 +1,4 @@
-// What Stacki guesses from a sample reply, for the person to confirm in the Add source step: where the lists of
+// What Webstudio guesses from a sample reply, for the person to confirm in the Add source step: where the lists of
 // items are (a picker over every array found), which fields the items hold (nested objects one
 // level deep, as their own fields; anything deeper kept as JSON text), each field's type, and the field most likely
 // to give page addresses. Guesses only: the person can change every one before anything is written.

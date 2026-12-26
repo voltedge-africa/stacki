@@ -44,7 +44,7 @@ async function carryOut(command: PageMenuCommand, translate: Translator): Promis
     case 'restartPreview':
       raiseMenuCommand(command);
       return;
-    // Clearing the browser's cache first is the browser's to do; Stacki's preview servers send nothing a refresh would find stale.
+    // Clearing the browser's cache first is the browser's to do; Webstudio's preview servers send nothing a refresh would find stale.
     case 'refreshSite':
     case 'hardRefreshSite':
       raiseMenuCommand('refreshPreview');
@@ -54,7 +54,7 @@ async function carryOut(command: PageMenuCommand, translate: Translator): Promis
       // The only way a page reaches the focused field's own editing; browsers keep it for exactly this.
       document.execCommand(command);
       return;
-    case 'reloadStacki':
+    case 'reloadWebstudio':
       window.location.reload();
       return;
     case 'toggleFullScreen':
@@ -120,7 +120,7 @@ async function showAbout(translate: Translator): Promise<void> {
     id: crypto.randomUUID(),
     tone: 'info',
     title: translate('menu.app.about'),
-    message: `Stacki ${version}`,
+    message: `Webstudio ${version}`,
     detail: translate(clientKind() === 'shell' ? 'host.menu.aboutWindow' : 'host.menu.aboutTab'),
     buttons: [translate('ui.close')],
     answer: () => undefined,

@@ -84,7 +84,7 @@ export const messages = {
   'selectors.filter.unknown': 'غير معروفة',
   'selectors.filter.unused': 'غير مستخدمة',
   'selectors.folder.root': 'جذر المشروع',
-  'selectors.keepList.readError': 'تعذّرت قراءة .stacki/styles.json: {error}',
+  'selectors.keepList.readError': 'تعذّرت قراءة .webstudio/styles.json: {error}',
   'selectors.lock.changeSheet': 'تغيير قفل ورقة الأنماط',
   'selectors.lock.unlockStyle': 'فتح قفل النمط',
   'selectors.more': 'عرض المزيد',

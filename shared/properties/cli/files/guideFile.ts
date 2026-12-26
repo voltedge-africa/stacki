@@ -1,5 +1,5 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/guide.json`: the column guide drawn over the canvas (visibility, color, columns, margin, gutter, maximum width).
+// `.webstudio/guide.json`: the column guide drawn over the canvas (visibility, color, columns, margin, gutter, maximum width).
 import { GUIDE_LIMITS } from '../../guideLimits';
 import {
   bool,
@@ -14,7 +14,7 @@ import {
   type FieldSchema,
   type FileSchema,
   type ValueSchema,
-} from '../stackiSchema';
+} from '../webstudioSchema';
 
 const VARIABLE = '^--[A-Za-z0-9_-]+$';
 
@@ -39,7 +39,7 @@ const sizeField = (what: string): FieldSchema =>
 
 export const GUIDE_FILE: FileSchema = {
   id: 'guide',
-  file: '.stacki/guide.json',
+  file: '.webstudio/guide.json',
   description: 'The column guide the canvas draws: shared by Desktop and Studio.',
   requires: 'settings:editor',
   metadataKind: 'guide',

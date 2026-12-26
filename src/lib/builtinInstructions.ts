@@ -1,4 +1,4 @@
-// The instructions Stacki bundles for the AI panel's built-in chips (App builder
+// The instructions Webstudio bundles for the AI panel's built-in chips (App builder
 // instructions). The text belongs to the feature that owns it (the Apps panel
 // generates it from docs/apps-prompt.md), and the chip that carries it belongs to
 // the AI panel; features may not import each other, so the owner provides its text

@@ -12,8 +12,8 @@
 // them. Turning any permission on also turns the app on (rolesEdits.ts). Under "Every
 // app" (`app:*`) every app is on and its switch is fixed until Every app goes off.
 //
-// Stacki enforces only its own access: these values are signals the app reads
-// through `stacki.role.get()` and `stacki.role.can()` and must respect itself.
+// Webstudio enforces only its own access: these values are signals the app reads
+// through `webstudio.role.get()` and `webstudio.role.can()` and must respect itself.
 import InfoHint from '../../ui/InfoHint';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { assert } from '../../../shared/core/assert';

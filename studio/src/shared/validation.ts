@@ -41,5 +41,5 @@ export function textChange(before: string, after: string) {
     insert: after.slice(start, after.length - end),
   };
 }
-import { METADATA_FILES } from '../../vendor/stacki/shared/properties/projectMetadata';
-import { isDefaultsCanvas } from '../../vendor/stacki/shared/properties/defaultsCanvas';
+import { METADATA_FILES } from '../../vendor/webstudio/shared/properties/projectMetadata';
+import { isDefaultsCanvas } from '../../vendor/webstudio/shared/properties/defaultsCanvas';

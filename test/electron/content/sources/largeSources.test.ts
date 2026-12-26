@@ -16,7 +16,7 @@ import { CSV_LOADER_SOURCE } from '#dist/shared/properties/dataSources/csv/csvLo
 import { REST_LOADER_SOURCE } from '#dist/shared/properties/cmsSources/rest/restLoaderSource.js';
 
 test('every table file is listed, however deep or many, and a large one previews whole', (context) => {
-  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-large-sources-'));
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-large-sources-'));
   context.onTestFinished(() => fs.rmSync(project, { recursive: true, force: true }));
   const deep = `src/${Array.from({ length: 12 }, (_, index) => `d${index}`).join('/')}`;
   fs.mkdirSync(path.join(project, deep), { recursive: true });

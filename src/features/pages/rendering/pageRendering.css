@@ -24,7 +24,7 @@
   align-items: center;
   border-radius: 3px;
 }
-/* Keyboard focus is a fill, as Stacki marks focus and areas with fills, never lines. */
+/* Keyboard focus is a fill, as Webstudio marks focus and areas with fills, never lines. */
 .page-server-mark [data-page-rendering]:focus-visible {
   outline: none;
   background: var(--accent-soft);

@@ -7,14 +7,14 @@ export const messages = {
   'site.block.astroMissingHelp': 'Installeer eerst de pakketten van het project. Tot die tijd kun je deze instellingen alleen bekijken.',
   'site.block.astroUntested': 'Alleen kijken met deze Astro',
   'site.block.astroUntestedHelp':
-    'Dit project gebruikt Astro {version}. Stacki heeft deze instellingen met Astro 7 gecontroleerd, dus het wijzigt ze hier niet. Bewerk ze als code.',
+    'Dit project gebruikt Astro {version}. Webstudio heeft deze instellingen met Astro 7 gecontroleerd, dus het wijzigt ze hier niet. Bewerk ze als code.',
   'site.block.configCode': 'Instellingen gebouwd met code',
-  'site.block.configCodeHelp': 'Je astro.config bouwt zijn instellingen met code, dus Stacki kan ze niet veilig wijzigen. Bewerk het als code.',
+  'site.block.configCodeHelp': 'Je astro.config bouwt zijn instellingen met code, dus Webstudio kan ze niet veilig wijzigen. Bewerk het als code.',
   'site.block.configMissing': 'Geen astro.config',
   'site.block.configMissingHelp':
     'Dit project heeft geen astro.config-bestand, dus de standaardinstellingen van Astro gelden en hier kan niets worden gewijzigd.',
   'site.block.configUnreadable': 'astro.config kan niet worden gelezen',
-  'site.block.configUnreadableHelp': 'Je astro.config is te groot of bevat een fout, dus Stacki wijzigt het niet. Los het eerst op als code.',
+  'site.block.configUnreadableHelp': 'Je astro.config is te groot of bevat een fout, dus Webstudio wijzigt het niet. Los het eerst op als code.',
   'site.cancel': 'Annuleren',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'Elke pagina krijgt een eigen map',

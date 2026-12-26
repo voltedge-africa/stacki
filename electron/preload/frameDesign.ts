@@ -1,7 +1,7 @@
 import { isCanvasTextEditing } from './frameTextEditing';
 import { canvasCursorCSS, canvasInert, canvasSelects, guardCanvasNavigation, trackCanvasGesture } from './frameInteraction';
 // Which frame this is, and what that changes. A class on <html> says canvas
-// (`stacki-designer`) or interactive preview (`stacki-preview`); a design-mode
+// (`webstudio-designer`) or interactive preview (`webstudio-preview`); a design-mode
 // frame (#avb-design) also gets an editor cursor, inert links and forms, and
 // passes the editor's own shortcuts to the app.
 
@@ -9,15 +9,15 @@ import { canvasCursorCSS, canvasInert, canvasSelects, guardCanvasNavigation, tra
 // that is still being created certainly has one.
 export function markFrameMode(): void {
   // Which frame the page is in, as a class on <html>, so a project can style
-  // for the editor: `stacki-designer` in the canvas, `stacki-preview` in the
+  // for the editor: `webstudio-designer` in the canvas, `webstudio-preview` in the
   // interactive preview. Read from the frame's own URL rather than waited for
   // over a message — the page paints before the app can say anything, and a
   // canvas that started out looking like the preview would flash.
   //
   // The patcher leaves it alone: it applies the classes the SERVER's two
   // renderings disagree about, and neither of them has ever heard of these.
-  const stackiMode = location.hash.includes('avb-design') ? 'stacki-designer' : 'stacki-preview';
-  const markMode = () => document.documentElement?.classList.add(stackiMode);
+  const webstudioMode = location.hash.includes('avb-design') ? 'webstudio-designer' : 'webstudio-preview';
+  const markMode = () => document.documentElement?.classList.add(webstudioMode);
   // <html> exists by the time a preload runs, but not always in a frame that
   // is still being created — so try again at the first two moments it
   // certainly does.
@@ -53,9 +53,9 @@ function announceLeaving(): void {
 }
 
 // A site can ship its own in-page editor for a CMS's preview (Sanity's visual editing, and outlines a site draws
-// beside it to look like Stacki's). On the canvas they print a second, dead tag over the editor's own: one with a
+// beside it to look like Webstudio's). On the canvas they print a second, dead tag over the editor's own: one with a
 // component's name and no way to open it. Hidden here only; the site is unchanged anywhere else.
-const SITE_EDITOR_OVERLAY_CSS = 'sanity-visual-editing, [data-stacki-pick], [data-stacki-marks], [data-stacki-bubble] { display: none !important; }';
+const SITE_EDITOR_OVERLAY_CSS = 'sanity-visual-editing, [data-webstudio-pick], [data-webstudio-marks], [data-webstudio-bubble] { display: none !important; }';
 
 function hideSiteEditorOverlays(): void {
   if (document.getElementById('avb-site-overlays')) {

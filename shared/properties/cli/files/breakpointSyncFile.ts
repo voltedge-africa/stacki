@@ -1,8 +1,8 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/breakpoint-sync.json`: the places a breakpoint's sync was told to leave alone, or has changed, per breakpoint id.
+// `.webstudio/breakpoint-sync.json`: the places a breakpoint's sync was told to leave alone, or has changed, per breakpoint id.
 import { LIMITS, PLATFORM_LIMITS } from '../../../core/limits';
 import { BREAKPOINT_SYNC_FILE as BREAKPOINT_SYNC_PATH, parseBreakpointSyncRecord, serializeBreakpointSyncRecord } from '../../breakpointSyncRecord';
-import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../webstudioSchema';
 
 // A project-relative path with `/` separators that stays inside the project (`isProjectPath`): no leading slash, no
 // backslash, no NUL, no empty, `.` or `..` segment.

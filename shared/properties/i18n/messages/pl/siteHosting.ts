@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Gdzie publikujesz',
-  'siteHosting.adapterOther': 'Ten adapter nie jest jednym z tych, które instaluje Stacki, więc zostaje tak, jak jest zapisany. Zmień go w kodzie.',
+  'siteHosting.adapterOther': 'Ten adapter nie jest jednym z tych, które instaluje Webstudio, więc zostaje tak, jak jest zapisany. Zmień go w kodzie.',
   'siteHosting.done.adapter': 'Adapter hostingu ustawiony na {adapter}.',
   'siteHosting.done.adapterServer': 'Dodano {adapter}. Strony są teraz tworzone przy każdej wizycie, chyba że zdecydują inaczej.',
   'siteHosting.done.mode': 'Tryb hostingu ustawiony na {mode}.',
   'siteHosting.done.noAdapter': 'Usunięto adapter hostingu.',
-  'siteHosting.error.adapterOther': 'Adapter tej witryny nie jest jednym z tych, które instaluje Stacki. Zmień go w kodzie.',
+  'siteHosting.error.adapterOther': 'Adapter tej witryny nie jest jednym z tych, które instaluje Webstudio. Zmień go w kodzie.',
   'siteHosting.error.changed': 'astro.config zmienił się od tego przeglądu. Wybierz ponownie, aby zobaczyć najnowszą wersję.',
-  'siteHosting.error.configCode': '{file} jest zapisany w sposób, którego Stacki nie może bezpiecznie zmienić. Zmień hosting w kodzie.',
+  'siteHosting.error.configCode': '{file} jest zapisany w sposób, którego Webstudio nie może bezpiecznie zmienić. Zmień hosting w kodzie.',
   'siteHosting.error.install': 'Nie udało się zainstalować pakietu {package}, więc nic nie zostało zmienione.',
   'siteHosting.error.noConfig': 'Ta witryna nie ma pliku astro.config do zmiany.',
   'siteHosting.error.remove': 'Nie udało się usunąć pakietu {package}, więc nadal jest zainstalowany. Usuń go w Pakietach.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'Cofnięcie przywraca astro.config.',
   'siteHosting.review.undoInstalled': 'Cofnięcie przywraca astro.config. Pakiet pozostaje zainstalowany.',
   'siteHosting.review.undoRemoved': 'Cofnięcie przywraca astro.config, ale nie usunięty pakiet: dodaj go ponownie w Pakietach.',
-  'siteHosting.unavailable': 'Hosting zmienia się w Stacki Desktop.',
+  'siteHosting.unavailable': 'Hosting zmienia się w Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Zmień adapter hostingu',
   'siteHosting.undo.mode': 'Zmień tryb hostingu',
 } as const satisfies CatalogOf<MessageKey>;

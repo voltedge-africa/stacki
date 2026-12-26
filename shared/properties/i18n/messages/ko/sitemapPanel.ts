@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': '빌드가 끝나면 페이지가 여기에 나타납니다.',
   'sitemapPanel.empty.buildingTitle': '사이트맵 빌드 중',
   'sitemapPanel.empty.desktop': '사이트맵은 사이트를 빌드할 때 만들어집니다.',
-  'sitemapPanel.empty.desktopNote': 'Stacki Desktop에서 빌드',
+  'sitemapPanel.empty.desktopNote': 'Webstudio Desktop에서 빌드',
   'sitemapPanel.empty.nothing': '사이트를 빌드하거나 미리보기를 실행하면 사이트맵이 나타납니다.',
   'sitemapPanel.empty.preview': '이 사이트맵은 직접 작성한 코드가 만듭니다. 미리보기를 시작해 확인하세요.',
   'sitemapPanel.empty.title': '아직 사이트맵이 없습니다',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': '{name} 보기',
   'sitemapPanel.help.current': '최신 상태: 이 빌드는 현재 페이지와 설정에 일치합니다.',
   'sitemapPanel.help.desktop':
-    '빌드는 내 컴퓨터에서 실행되므로 Stacki Desktop에서 사용할 수 있습니다. 그곳에서 이 프로젝트를 열어 빌드하고 사이트맵을 확인하세요.',
+    '빌드는 내 컴퓨터에서 실행되므로 Webstudio Desktop에서 사용할 수 있습니다. 그곳에서 이 프로젝트를 열어 빌드하고 사이트맵을 확인하세요.',
   'sitemapPanel.help.earlier': '이전 빌드: 마지막 빌드가 남긴 사이트맵입니다. 지금의 페이지와 다를 수 있으니 다시 빌드해 확인하세요.',
   'sitemapPanel.help.extra': '직접 추가한 주소: 이 프로젝트의 어떤 페이지도 만들지 않지만 사이트맵에 나열됩니다.',
   'sitemapPanel.help.listed': '검색 엔진이 찾을 수 있도록 사이트맵에 나열된 모든 페이지입니다.',

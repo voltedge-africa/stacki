@@ -1,5 +1,5 @@
 // Reads and writes the sign-in variables in a project's `studio/cloudflare/wrangler.jsonc`. The text
-// edit itself is shared with `npm create stacki` (shared/ipc/studioAuthConfigFile.ts), so Desktop and
+// edit itself is shared with `npm create webstudio` (shared/ipc/studioAuthConfigFile.ts), so Desktop and
 // the command line write byte-identical files. This layer only does the file work: a bounded read of
 // a regular file, and an atomic replace so a crash never leaves half a config.
 import { lstat, readFile, rename, writeFile } from 'node:fs/promises';
@@ -51,7 +51,7 @@ export async function writeStudioSignInFile(
     return err(edited.error.kind === 'alreadySet' ? 'alreadySet' : 'unreadable');
   }
   if (edited.value !== text) {
-    const temporary = `${file}.stacki-${process.pid}`;
+    const temporary = `${file}.webstudio-${process.pid}`;
     await writeFile(temporary, edited.value, { flag: 'w' });
     await rename(temporary, file);
   }

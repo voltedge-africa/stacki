@@ -55,13 +55,13 @@ export async function prepareStudioBranch(repository: string, head: string, rele
   const commit = record(
     await request(`${prefix}/commits`, 'POST', {
       // i18n-ignore: a git commit message written to the person's repository (developer-facing history), not interface text.
-      message: `Update Stacki Studio to ${release.version}\n\nReplaces Studio customizations; retains project configuration and drafts.`,
+      message: `Update Webstudio Studio to ${release.version}\n\nReplaces Studio customizations; retains project configuration and drafts.`,
       tree: string(combined['sha'], 64),
       parents: [head],
     }),
   );
   const sha = string(commit['sha'], 64);
-  const branch = `stacki/studio-${release.version}-${sha.slice(0, 10)}`;
+  const branch = `webstudio/studio-${release.version}-${sha.slice(0, 10)}`;
   await request(`${prefix}/refs`, 'POST', { ref: `refs/heads/${branch}`, sha });
   return {
     sha,

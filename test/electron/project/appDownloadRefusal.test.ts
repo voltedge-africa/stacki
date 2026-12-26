@@ -24,7 +24,7 @@ import { createAppService } from '#dist/electron/project/appService.js';
 import { downloadPinnedAsset, downloadReleaseAsset, listReleases } from '#dist/electron/project/appGitHub.js';
 import { readAppsLock } from '#dist/electron/project/appStore.js';
 
-const STACKI_VERSION = '1.1.0';
+const WEBSTUDIO_VERSION = '1.1.0';
 const INDEX_URL = 'https://index.test/apps.json';
 const DIRECT_URL = 'https://github.com/octocat/heat-map/releases/download/v1.0.0/heat-map.zip';
 const API_RELEASE_URL = 'https://api.github.com/repos/octocat/heat-map/releases/tags/v1.0.0';
@@ -40,7 +40,7 @@ const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 function project(): string {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-download-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-download-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
@@ -48,7 +48,7 @@ function project(): string {
 function appZip(version: string, extra = ''): Uint8Array {
   const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version, entry: 'index.html' };
   return writeStoredZip([
-    { path: 'stacki-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
+    { path: 'webstudio-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
     { path: 'index.html', bytes: encoder.encode(`<p>v${version}${extra}</p>`) },
   ]);
 }
@@ -144,7 +144,7 @@ function fetcher(state: World) {
 
 function service(state: World, options: { readonly token?: string } = {}) {
   return createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: fetcher(state),
     now: () => Date.parse('2026-11-10T14:00:00Z'),
     marketplaceIndexURL: INDEX_URL,
@@ -179,7 +179,7 @@ test('a pinned download whose bytes are not the pin installs nothing and does no
   const refused = await service(state).installMarketplace(root, 'heat-map', '1.0.0');
   assert.match(refused.ok ? '' : refused.message, /does not match the SHA-256 the marketplace approved; nothing was installed/);
   assert.deepEqual(apiCalls(state), [], 'the API path cannot fix a wrong digest, so it is not tried');
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 });
 
 test('when github.com does not serve the pinned asset, the API path installs it', async () => {
@@ -216,7 +216,7 @@ test('when both paths fail, the API path’s rate limit is reported with the tim
   state.api = 'rate-limited-no-reset';
   const unknown = await service(state).installMarketplace(root, 'heat-map', '1.0.0');
   assert.equal(unknown.ok ? '' : unknown.message, 'GitHub is limiting requests from this network, so it did not answer for octocat/heat-map. Try again later.');
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 });
 
 test('a 403 that is not the rate limit names the host that answered it', async () => {

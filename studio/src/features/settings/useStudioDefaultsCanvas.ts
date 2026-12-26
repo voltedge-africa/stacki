@@ -1,11 +1,11 @@
-import { useDefaultsKeyboard } from '../../../vendor/stacki/src/features/componentDefaults/useDefaultsKeyboard';
-import { canvasNodeAt } from '../../../vendor/stacki/src/features/componentDefaults/defaultsCanvasModel';
+import { useDefaultsKeyboard } from '../../../vendor/webstudio/src/features/componentDefaults/useDefaultsKeyboard';
+import { canvasNodeAt } from '../../../vendor/webstudio/src/features/componentDefaults/defaultsCanvasModel';
 import { getStudioRole } from '../roles/roleStore';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { pathFor } from '../project/previewSelection';
-import { isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isDefaultsCanvas } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { useEffect, useRef } from 'react';
-import { useDefaultsCanvas } from '../../../vendor/stacki/src/features/componentDefaults/useDefaultsCanvas';
+import { useDefaultsCanvas } from '../../../vendor/webstudio/src/features/componentDefaults/useDefaultsCanvas';
 import { studioDefaultsHost } from './defaultsHost';
 import { parsePage } from '../source/source';
 import { resolveImport } from '../source/imports';

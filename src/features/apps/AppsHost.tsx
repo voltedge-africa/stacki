@@ -80,7 +80,7 @@ export function AppsHost({
     },
     [projectPath],
   );
-  // Stacki's pickers ask running apps first while the editor is open (docs/apps.md, "Overrides").
+  // Webstudio's pickers ask running apps first while the editor is open (docs/apps.md, "Overrides").
   useEffect(() => {
     setAppOverrideSlot(appOverrideSlot);
     return () => setAppOverrideSlot(undefined);
@@ -95,7 +95,7 @@ export function AppsHost({
   useThemeEvents();
   useUpdateChecks(projectPath, role, notify);
   useKeptApps(projectPath);
-  // `.stacki/apps/` changed: the lists read again, running apps reload or stop (appFolderChanges.ts).
+  // `.webstudio/apps/` changed: the lists read again, running apps reload or stop (appFolderChanges.ts).
   useAppFolderChanges(projectPath);
   useAppCommandKeys(projectPath, roleRef);
   return <AppWindows projectPath={projectPath} role={role} />;
@@ -140,7 +140,7 @@ function useStateEvents(state: AppEventState, role: RoleView, projectPath: strin
 // App commands (appCommands.ts): the installed apps' commands, read again whenever
 // the installed apps change, and their reserved keys heard wherever focus is in
 // the editor's own document. Capture, so a panel's own key handler cannot take a
-// reserved key first; no Stacki shortcut is in the range (held by review).
+// reserved key first; no Webstudio shortcut is in the range (held by review).
 function useAppCommandKeys(projectPath: string, roleRef: MutableRefObject<RoleView>): void {
   const refreshTick = useAppsRefresh();
   useEffect(() => {

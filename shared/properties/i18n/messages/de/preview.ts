@@ -80,10 +80,10 @@ export const messages = {
     'Astro wurde in node_modules nicht gefunden. Beim Start des Servers werden die Abhängigkeiten automatisch installiert. Schlägt das weiter fehl, findest du unter „Diagnose anzeigen“ Details.',
   'preview.offline.noDeps.title': 'Die Abhängigkeiten dieses Projekts sind nicht installiert.',
   'preview.offline.noNode.detail':
-    'Astro benötigt Node.js. Stacki hat im Systempfad, im Pfad deiner Login-Shell und an den üblichen Orten von Homebrew, nvm, fnm, volta, asdf und mise gesucht und nichts gefunden. Installiere Node und starte den Server dann erneut.',
+    'Astro benötigt Node.js. Webstudio hat im Systempfad, im Pfad deiner Login-Shell und an den üblichen Orten von Homebrew, nvm, fnm, volta, asdf und mise gesucht und nichts gefunden. Installiere Node und starte den Server dann erneut.',
   'preview.offline.noNode.title': 'Node.js ist nicht installiert oder für diese App nicht auffindbar.',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} benötigt Node {requires}. Installiere ein neueres Node. Wenn du einen Versionsmanager nutzt, verwendet Stacki die Version, die er im Ordner dieses Projekts wählt.',
+    'astro {astroVersion} benötigt Node {requires}. Installiere ein neueres Node. Wenn du einen Versionsmanager nutzt, verwendet Webstudio die Version, die er im Ordner dieses Projekts wählt.',
   'preview.offline.nodeOld.title': 'Node {version} ist für dieses Projekt zu alt.',
   'preview.offline.start': 'Dev-Server starten',
   'preview.offline.title': 'Die Vorschau ist offline.',
@@ -100,7 +100,7 @@ export const messages = {
   'preview.phone.error.busy': 'Die Vorschau wird bereits neu gestartet. Versuche es gleich noch einmal.',
   'preview.phone.error.copy': 'Die Adresse konnte nicht kopiert werden.',
   'preview.phone.error.external':
-    'Diese Vorschau läuft in deinem eigenen Terminal, daher kann Stacki sie nicht im Netzwerk öffnen. Starte sie dort mit --host.',
+    'Diese Vorschau läuft in deinem eigenen Terminal, daher kann Webstudio sie nicht im Netzwerk öffnen. Starte sie dort mit --host.',
   'preview.phone.error.failed': 'Die Bereitstellung der Vorschau konnte nicht geändert werden: {message}',
   'preview.phone.error.noAddress':
     'Dieser Computer ist in keinem Netzwerk, das ein Telefon erreichen kann. Verbinde dich mit einem WLAN und versuche es erneut.',
@@ -123,7 +123,7 @@ export const messages = {
   'preview.server.configInvalid':
     'Die Astro-Konfiguration enthält einen Fehler, daher zeigt die Vorschau weiterhin die letzte funktionierende Version. {message}',
   'preview.server.dotLabel': '{status}. Vorschauoptionen',
-  'preview.server.external': 'Diese Vorschau läuft außerhalb von Stacki, daher kann Stacki sie nicht neu starten.',
+  'preview.server.external': 'Diese Vorschau läuft außerhalb von Webstudio, daher kann Webstudio sie nicht neu starten.',
   'preview.server.menu': 'Vorschau',
   'preview.server.noOutput': 'Die Vorschau hat noch nichts ausgegeben.',
   'preview.server.output': 'Server-Ausgabe anzeigen',

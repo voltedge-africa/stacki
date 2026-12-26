@@ -5,10 +5,10 @@ import { openLocation, previewFileOf, resolveLocation, type EditorLocation, type
 import type { StudioLocation } from './studioRouter';
 import { routeFor } from './projectClient';
 import { useStudioRole } from '../roles/useEditorRole';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { Peer } from '../collaboration/presence';
 import type { FollowTarget } from '../collaboration/useCollaborators';
-import { clearAssetRequest, getPendingAsset } from '../../../vendor/stacki/src/ui/assetPick';
+import { clearAssetRequest, getPendingAsset } from '../../../vendor/webstudio/src/ui/assetPick';
 
 export interface ComponentFocus {
   readonly path: string;
@@ -140,4 +140,4 @@ function clearPendingAsset() {
     clearAssetRequest();
   }
 }
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';

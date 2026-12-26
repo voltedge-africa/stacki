@@ -530,7 +530,7 @@ export const messages = {
   'style.provenanceList.loss.other': '已被 {selector} 覆寫：頁面改為套用該宣告',
   'style.provenanceList.usedValue': '使用值（未列出來源）',
   'style.provenanceList.usedValueIn': '來自 {condition} 的使用值（未列出來源）',
-  'style.provenanceList.usedValueTip': '頁面使用此值，但這裡列出的規則都不會產生它。它可能來自瀏覽器、指令碼、其他查詢，或 Stacki 無法讀取的規則。',
+  'style.provenanceList.usedValueTip': '頁面使用此值，但這裡列出的規則都不會產生它。它可能來自瀏覽器、指令碼、其他查詢，或 Webstudio 無法讀取的規則。',
   'style.radiusControl.borderRadius': '框線圓角',
   'style.radiusControl.bottomLeft': '左下',
   'style.radiusControl.bottomRight': '右下',

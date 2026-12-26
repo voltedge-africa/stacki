@@ -16,7 +16,7 @@ const PIXELS = Buffer.from('the whole picture').toString('base64');
 const IMAGE = { mimeType: 'image/png', data: PIXELS } as const;
 
 function world(context: TestContext) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-chat-images-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-chat-images-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const project = path.join(root, 'site');
   fs.mkdirSync(project);

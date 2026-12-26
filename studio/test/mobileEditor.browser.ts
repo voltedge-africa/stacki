@@ -48,8 +48,8 @@ try {
   await page.setViewportSize({ width: 320, height: 844 });
   await settle(page);
   await checkOverflow(page);
-  await page.screenshot({ path: '/tmp/stacki-mobile-toolbar.png' });
-  await page.getByLabel('Stacki account menu', { exact: true }).tap();
+  await page.screenshot({ path: '/tmp/webstudio-mobile-toolbar.png' });
+  await page.getByLabel('Webstudio account menu', { exact: true }).tap();
   await page.getByRole('menuitemradio', { name: 'Client', exact: true }).tap();
   await page.locator('.account-popover').waitFor({ state: 'detached' });
   await page.locator('.preview-toolbar').getByRole('button', { name: 'Show style and settings panel', exact: true }).tap();
@@ -68,10 +68,10 @@ async function checkInspectors(page: Page) {
   const inspector = page.locator('.studio-right.mobile-open');
   await inspector.getByRole('button', { name: 'Settings', exact: true }).tap();
   await inspector.getByText('Content', { exact: true }).waitFor();
-  await page.screenshot({ path: '/tmp/stacki-mobile-settings.png' });
+  await page.screenshot({ path: '/tmp/webstudio-mobile-settings.png' });
   await inspector.getByRole('button', { name: 'Style', exact: true }).tap();
   await inspector.getByText('CSS Code', { exact: true }).waitFor();
-  await page.screenshot({ path: '/tmp/stacki-mobile-style.png' });
+  await page.screenshot({ path: '/tmp/webstudio-mobile-style.png' });
   await inspector.getByRole('button', { name: 'Close settings', exact: true }).tap();
   await page.frameLocator('iframe[title="Site preview"]').locator('h1').tap();
   assert.equal(await page.locator('.studio-left').count(), 0);
@@ -96,7 +96,7 @@ async function checkOverflow(page: Page) {
   );
   await page.getByRole('button', { name: 'More preview actions', exact: true }).tap();
   await menu.waitFor();
-  await page.screenshot({ path: '/tmp/stacki-mobile-overflow.png' });
+  await page.screenshot({ path: '/tmp/webstudio-mobile-overflow.png' });
   await menu.getByRole('button', { name: 'Column guide', exact: true }).tap();
   await page.getByRole('dialog', { name: 'Column guide', exact: true }).waitFor();
   await page.keyboard.press('Escape');

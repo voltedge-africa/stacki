@@ -44,7 +44,7 @@ test('undoing back to the baked text hides Reset again', () => {
 test('a returning visitor with edits sees Reset on load, one whose edits were undone does not', () => {
   assert.equal(presence({ edited: new Map([['src/pages/index.astro', '<h1>Saved</h1>\n']]) }).tracker.has(), true);
   assert.equal(presence({ edited: new Map([['src/pages/index.astro', BAKED['src/pages/index.astro'] ?? '']]) }).tracker.has(), false);
-  assert.equal(presence({ savedFiles: ['.stacki/guide.json'] }).tracker.has(), true, 'a saved setting is an edit');
+  assert.equal(presence({ savedFiles: ['.webstudio/guide.json'] }).tracker.has(), true, 'a saved setting is an edit');
   assert.equal(presence({ savedFiles: [DEMO_PUBLISH_STATE_FILE] }).tracker.has(), false, 'a pretend publish is not');
 });
 

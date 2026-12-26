@@ -1,12 +1,12 @@
-// Goal: the registry of `.stacki/components.json` accepts the recipes the app writes (props, text, nested children) and refuses
+// Goal: the registry of `.webstudio/components.json` accepts the recipes the app writes (props, text, nested children) and refuses
 // shapes the parser would reject or silently drop.
 // Method: a realistic recipe file in the shape componentRenamePlan writes passes the registry and the app parser; known-bad
 // documents (unknown key, wrong type, bad path, out-of-bounds list, missing required) are refused by the registry.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { COMPONENTS_FILE } from '#dist/shared/properties/cli/files/componentsFile.js';
-import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const registryRefusal = (document: unknown): string | undefined => checkValue({ kind: 'object', fields: COMPONENTS_FILE.fields }, document, 'components');
 

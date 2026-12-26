@@ -1,4 +1,4 @@
-// Hears `.stacki/apps/` change, so the Installed list follows the folder within
+// Hears `.webstudio/apps/` change, so the Installed list follows the folder within
 // about a second (docs/apps.md, "Apps added as a folder"): an app copied in, an
 // agent writing a bundle, a pull, a removed folder, an edited manifest. Part of
 // the project watcher (projectWatcher.ts), closed with it.
@@ -31,15 +31,15 @@ const defaultSchedule = (delayMs: number, run: () => void): (() => void) => {
   return () => clearTimeout(timer);
 };
 
-/** Starts hearing `.stacki/apps/`; undefined when the project has no `.stacki` folder yet (its first save re-arms the watch). */
+/** Starts hearing `.webstudio/apps/`; undefined when the project has no `.webstudio` folder yet (its first save re-arms the watch). */
 export function watchAppFolders(deps: AppsWatcherDeps): { readonly close: () => void } | undefined {
-  const directory = path.join(deps.projectPath, '.stacki');
+  const directory = path.join(deps.projectPath, '.webstudio');
   if (!fs.existsSync(directory)) {
     return undefined;
   }
   const watch = deps.watch ?? fs.watch;
   const listener = createAppFoldersListener(deps);
-  // Recursive over `.stacki`, not `.stacki/apps`: the apps folder may be created after the watch starts.
+  // Recursive over `.webstudio`, not `.webstudio/apps`: the apps folder may be created after the watch starts.
   const watcher = watch(directory, { recursive: true }, (_event, filename) => listener.heard(filename ? String(filename) : undefined));
   return {
     close: () => {
@@ -53,7 +53,7 @@ export function watchAppFolders(deps: AppsWatcherDeps): { readonly close: () => 
 export function createAppFoldersListener(deps: AppsWatcherDeps): { readonly heard: (name: string | undefined) => void; readonly close: () => void } {
   const schedule = deps.schedule ?? defaultSchedule;
   const readStamps = deps.readStamps ?? readAppFolderStamps;
-  const appsPrefix = path.relative('.stacki', APPS_DIRECTORY);
+  const appsPrefix = path.relative('.webstudio', APPS_DIRECTORY);
   let last = readStamps(deps.projectPath);
   let cancel: (() => void) | undefined;
   let closed = false;
@@ -75,7 +75,7 @@ export function createAppFoldersListener(deps: AppsWatcherDeps): { readonly hear
       if (closed) {
         return;
       }
-      // Another part of `.stacki` (folders.json, the generated preview) is not the apps folder.
+      // Another part of `.webstudio` (folders.json, the generated preview) is not the apps folder.
       if (name !== undefined) {
         if (!isUnder(appsPrefix, name)) {
           return;
@@ -92,7 +92,7 @@ export function createAppFoldersListener(deps: AppsWatcherDeps): { readonly hear
   };
 }
 
-// Whether a name `fs.watch` reported under `.stacki` is the apps folder or inside it.
+// Whether a name `fs.watch` reported under `.webstudio` is the apps folder or inside it.
 function isUnder(prefix: string, name: string): boolean {
   if (name === prefix) {
     return true;

@@ -90,7 +90,7 @@ export class PublishRun {
     this.inFlight = step;
   }
 
-  /** Code of the project's own is about to run, a script or a Git hook. What it sends is not Stacki's to know. */
+  /** Code of the project's own is about to run, a script or a Git hook. What it sends is not Webstudio's to know. */
   runningOwnCode(): void {
     this.ownCode = true;
   }
@@ -139,7 +139,7 @@ export class PublishRun {
     return { github: this.parts.has('github'), hosting: this.parts.has('hosting') };
   }
 
-  /** What a custom host was handed; absent for Stacki's own providers. */
+  /** What a custom host was handed; absent for Webstudio's own providers. */
   handoff(): { readonly handoff?: CustomDeploy } {
     if (this.custom === undefined) {
       return {};

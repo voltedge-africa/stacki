@@ -16,9 +16,9 @@ setToolPathHome(os.homedir());
 
 export const REPOSITORY_URL = 'https://github.com/example/fixture.git';
 
-// Records each run of a package script: its name and the variables Stacki promises scripts.
+// Records each run of a package script: its name and the variables Webstudio promises scripts.
 const RECORD_SCRIPT = `const fs = require('node:fs');
-const names = ['STACKI_PUBLISH_ENV', 'STACKI_PUBLISH_TARGET', 'STACKI_PUBLISH_DESTINATION', 'CLOUDFLARE_ENV', 'WRANGLER_CI_OVERRIDE_NAME'];
+const names = ['WEBSTUDIO_PUBLISH_ENV', 'WEBSTUDIO_PUBLISH_TARGET', 'WEBSTUDIO_PUBLISH_DESTINATION', 'CLOUDFLARE_ENV', 'WRANGLER_CI_OVERRIDE_NAME'];
 const env = Object.fromEntries(names.flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name]]])));
 fs.appendFileSync(LOG, JSON.stringify({ tool: 'script', argv: [process.argv[2]], env }) + '\\n');
 fs.mkdirSync('dist', { recursive: true });
@@ -29,7 +29,7 @@ if (process.argv[2] === 'broken') process.exit(7);
 const FAKE_CLI = `#!/usr/bin/env node
 const fs = require('node:fs');
 const argv = process.argv.slice(2);
-const names = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_ENV', 'WRANGLER_CI_OVERRIDE_NAME', 'STACKI_PUBLISH_ENV', 'STACKI_PUBLISH_DESTINATION', 'VERCEL_PROJECT_ID', 'VERCEL_ORG_ID'];
+const names = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_ENV', 'WRANGLER_CI_OVERRIDE_NAME', 'WEBSTUDIO_PUBLISH_ENV', 'WEBSTUDIO_PUBLISH_DESTINATION', 'VERCEL_PROJECT_ID', 'VERCEL_ORG_ID'];
 const env = Object.fromEntries(names.flatMap((name) => (process.env[name] === undefined ? [] : [[name, process.env[name]]])));
 const at = argv.indexOf('--config');
 const config = at === -1 ? undefined : JSON.parse(fs.readFileSync(argv[at + 1], 'utf8'));
@@ -56,22 +56,22 @@ export interface SiteOptions {
 const DEFAULT_SCRIPTS = ['build', 'build:staging', 'before', 'after', 'ship', 'deploy', 'deploy:staging', 'staging-before', 'broken'];
 
 export async function publishSite(context: TestContext, options: SiteOptions) {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-custom-publish-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-custom-publish-')));
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const root = path.join(directory, 'site');
   const remote = path.join(directory, 'remote.git');
   const userData = path.join(directory, 'user-data');
   const log = path.join(directory, 'calls.jsonl');
-  for (const folder of [root, remote, userData, path.join(root, '.stacki'), path.join(root, 'node_modules', '.bin')]) {
+  for (const folder of [root, remote, userData, path.join(root, '.webstudio'), path.join(root, 'node_modules', '.bin')]) {
     fs.mkdirSync(folder, { recursive: true });
   }
   const scripts = Object.fromEntries((options.scripts ?? DEFAULT_SCRIPTS).map((name) => [name, `node record.cjs ${name}`]));
   write(root, 'package.json', JSON.stringify({ scripts }));
   write(root, 'record.cjs', RECORD_SCRIPT.replaceAll('LOG', JSON.stringify(log)));
   write(root, '.gitignore', 'node_modules/\ndist/\n');
-  write(root, '.stacki/publish.json', JSON.stringify(options.publish));
+  write(root, '.webstudio/publish.json', JSON.stringify(options.publish));
   if (options.destinations !== undefined) {
-    write(root, '.stacki/publish-destinations.json', JSON.stringify(options.destinations));
+    write(root, '.webstudio/publish-destinations.json', JSON.stringify(options.destinations));
   }
   for (const [name, content] of Object.entries(options.files ?? {})) {
     write(root, name, content);
@@ -105,7 +105,7 @@ export function write(root: string, name: string, content: string): void {
   fs.writeFileSync(path.join(root, name), content);
 }
 
-// The site's own copy of each CLI, the one every Stacki lookup prefers, so no installed tool can run.
+// The site's own copy of each CLI, the one every Webstudio lookup prefers, so no installed tool can run.
 function installFakeCLI(root: string, tool: string, log: string): void {
   const packageName = tool === 'netlify' ? 'netlify-cli' : tool;
   const home = path.join(root, 'node_modules', packageName);

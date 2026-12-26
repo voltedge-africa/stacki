@@ -217,7 +217,7 @@ export class StaticReader {
       return dataValue(false, undefined);
     }
     if (expression.kind === ts.SyntaxKind.NullKeyword) {
-      // eslint-disable-next-line stacki/no-null -- JavaScript's null in the code read, kept as the data it is.
+      // eslint-disable-next-line webstudio/no-null -- JavaScript's null in the code read, kept as the data it is.
       return dataValue(null, undefined);
     }
     if (ts.isTemplateExpression(expression)) {

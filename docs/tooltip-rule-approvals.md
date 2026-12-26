@@ -10,7 +10,7 @@ with a human's approval (AGENTS.md "Enforcement"), so they are written out here 
 Insert after the "Dropdowns" section, before "Scroll containers":
 
 ```diff
- row the same everywhere. `stacki/no-native-select` rejects `<select>` and `createElement('select')`.
+ row the same everywhere. `webstudio/no-native-select` rejects `<select>` and `createElement('select')`.
  
 +## Tooltips
 +
@@ -18,7 +18,7 @@ Insert after the "Dropdowns" section, before "Scroll containers":
 +`GlobalTooltip`, `src/ui/GlobalTooltip.tsx`), never `title`, in Desktop, Studio and the demo alike;
 +an icon-only control also keeps an `aria-label`. Why: the browser's tooltip is drawn by the operating
 +system, cannot be styled or themed, waits its own long delay and covers the app's own tips.
-+`stacki/no-native-title` and `test/renderer/ui/nativeTitleCollision.test.ts` reject a `title`
++`webstudio/no-native-title` and `test/renderer/ui/nativeTitleCollision.test.ts` reject a `title`
 +(an iframe's `title`, its accessible name, is the one exception).
 +
  ## Scroll containers
@@ -117,7 +117,7 @@ function isIntrinsic(tag: string): boolean {
 ```
 
 The one `.title =` that stays, `src/features/palette/snapshotProducer.ts` (`frame.title`, the hidden preview iframe's
-accessible name), takes an `eslint-disable-next-line stacki/no-native-title -- names an iframe, never shown on hover`.
+accessible name), takes an `eslint-disable-next-line webstudio/no-native-title -- names an iframe, never shown on hover`.
 
 ## 3. `scripts/eslintPlugin/index.mts`
 
@@ -140,26 +140,26 @@ accessible name), takes an `eslint-disable-next-line stacki/no-native-title -- n
      // studio/src and the demo to the same rule.
 +    // AGENTS.md "Tooltips": hover text is data-tooltip (src/ui/GlobalTooltip.tsx), never a native title.
      files: ['src/**/*.{ts,tsx}'],
--    rules: { 'stacki/source-layers': ['error', SOURCE_LAYERS], 'stacki/no-native-select': 'error' },
-+    rules: { 'stacki/source-layers': ['error', SOURCE_LAYERS], 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
+-    rules: { 'webstudio/source-layers': ['error', SOURCE_LAYERS], 'webstudio/no-native-select': 'error' },
++    rules: { 'webstudio/source-layers': ['error', SOURCE_LAYERS], 'webstudio/no-native-select': 'error', 'webstudio/no-native-title': 'error' },
    },
 ```
 
 ## 5. `studio/eslint.config.ts`
 
 ```diff
- import { noNativeSelect } from './vendor/stacki/scripts/eslintPlugin/noNativeSelect.mts';
-+import { noNativeTitle } from './vendor/stacki/scripts/eslintPlugin/noNativeTitle.mts';
+ import { noNativeSelect } from './vendor/webstudio/scripts/eslintPlugin/noNativeSelect.mts';
++import { noNativeTitle } from './vendor/webstudio/scripts/eslintPlugin/noNativeTitle.mts';
 @@
      // The editor and the stacki.build demo choose from lists with the custom
--    // dropdown (vendor/stacki/src/ui/Dropdown.tsx), never a native <select>.
-+    // dropdown (vendor/stacki/src/ui/Dropdown.tsx), never a native <select>, and show
-+    // hover text with data-tooltip (vendor/stacki/src/ui/GlobalTooltip.tsx), never a native title.
+-    // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>.
++    // dropdown (vendor/webstudio/src/ui/Dropdown.tsx), never a native <select>, and show
++    // hover text with data-tooltip (vendor/webstudio/src/ui/GlobalTooltip.tsx), never a native title.
      files: ['src/**/*.{ts,tsx}', 'demo/**/*.{ts,tsx}'],
--    plugins: { stacki: { rules: { 'no-native-select': noNativeSelect } } },
--    rules: { 'stacki/no-native-select': 'error' },
-+    plugins: { stacki: { rules: { 'no-native-select': noNativeSelect, 'no-native-title': noNativeTitle } } },
-+    rules: { 'stacki/no-native-select': 'error', 'stacki/no-native-title': 'error' },
+-    plugins: { webstudio: { rules: { 'no-native-select': noNativeSelect } } },
+-    rules: { 'webstudio/no-native-select': 'error' },
++    plugins: { webstudio: { rules: { 'no-native-select': noNativeSelect, 'no-native-title': noNativeTitle } } },
++    rules: { 'webstudio/no-native-select': 'error', 'webstudio/no-native-title': 'error' },
    },
 ```
 
@@ -173,5 +173,5 @@ accessible name), takes an `eslint-disable-next-line stacki/no-native-title -- n
 ## 7. `docs/enforcement.md` row, after "Dropdowns" (that file was deleted on 2026-12-24)
 
 ```diff
-+| — | Tooltips: hover text is `data-tooltip` (GlobalTooltip), never a native `title` | lint: `stacki/no-native-title` in `src/` via `eslint.config.mjs`, and in `studio/src/` and `studio/demo/` via `studio/eslint.config.ts`; test: `test/renderer/ui/nativeTitleCollision.test.ts` (scanner `test/helpers/nativeTitleScan.ts`) |
++| — | Tooltips: hover text is `data-tooltip` (GlobalTooltip), never a native `title` | lint: `webstudio/no-native-title` in `src/` via `eslint.config.mjs`, and in `studio/src/` and `studio/demo/` via `studio/eslint.config.ts`; test: `test/renderer/ui/nativeTitleCollision.test.ts` (scanner `test/helpers/nativeTitleScan.ts`) |
 ```

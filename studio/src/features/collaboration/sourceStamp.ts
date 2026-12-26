@@ -9,9 +9,9 @@
 // Web Crypto has no synchronous digest, so the stamp is worked out after each change and read
 // synchronously when an edit is made; an edit made before it is ready carries no base and settles
 // on the next rendering, as before.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { toDigest } from '../../../vendor/stacki/shared/core/brand';
-import { stampData, stampPathProblem } from '../../../vendor/stacki/shared/page/previewToken';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { toDigest } from '../../../vendor/webstudio/shared/core/brand';
+import { stampData, stampPathProblem } from '../../../vendor/webstudio/shared/page/previewToken';
 import { MAX_SOURCE } from '../../shared/validation';
 
 export class SourceStamp {

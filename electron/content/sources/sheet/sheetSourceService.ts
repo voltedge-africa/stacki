@@ -237,7 +237,7 @@ function keepAfterWrite(projectPath: string, request: SheetServicePlan, changes:
 
 // --- in words ----------------------------------------------------------------------------------
 
-/** A pasted link as Stacki fetches it, or a refusal in words. */
+/** A pasted link as Webstudio fetches it, or a refusal in words. */
 function linkOf(text: string): SheetLink {
   const link = parseSheetLink(text);
   if (!link.ok) {

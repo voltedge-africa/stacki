@@ -1,9 +1,9 @@
 // Studio's publish job reports stages; the shared publish popup accepts `DesktopPublishState`.
 // This is the only translation between the two, so Studio shows the same popup, steps and
 // results as Desktop. The mapping is pure, so both repositories' tests can run it directly.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { DesktopPublishState } from '../../../vendor/stacki/shared/properties/publishState';
-import { described, type Described, type MessageKey, type TypedMessageRef } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { DesktopPublishState } from '../../../vendor/webstudio/shared/properties/publishState';
+import { described, type Described, type MessageKey, type TypedMessageRef } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import type { PublishStage, PublishState } from './publish';
 
 export interface PublishStatusView {

@@ -5,9 +5,9 @@
 //
 // GitHub sessions keep the byte-for-byte payload they had before providers existed, so a session
 // minted before an update still verifies after it. Other providers' sessions carry `v: 2`.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
-import { githubIdentity } from '../../../vendor/stacki/shared/properties/memberIdentity';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { githubIdentity } from '../../../vendor/webstudio/shared/properties/memberIdentity';
 import { GITHUB_PROVIDER_ID, identityProvider, parsePerson, parseProviderId, type PersonClaims, type Principal } from './authProvider';
 import { signClaims, signSession, verifyClaims, verifySession, type Identity } from './session';
 

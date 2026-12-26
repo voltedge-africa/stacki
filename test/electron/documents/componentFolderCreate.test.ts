@@ -20,7 +20,7 @@ const card = { id: 'a', kind: 'element', name: 'div', props: {}, children: [] };
 const button = { id: 'b', kind: 'component', name: 'Button', props: {}, children: undefined };
 
 function scratchProject(): { readonly root: string; readonly pagePath: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-component-folder-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-component-folder-'));
   fs.mkdirSync(path.join(root, 'src', 'components'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src', 'pages', 'blog'), { recursive: true });
   return { root, pagePath: path.join(root, 'src', 'pages', 'index.astro') };

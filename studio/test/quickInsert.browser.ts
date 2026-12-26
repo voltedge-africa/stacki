@@ -1,6 +1,6 @@
 import { PARAGRAPH_TEXT } from '../src/features/source/instanceDefaults';
 // Verify real browser shortcuts in the inspector, canvas and code editor, plus
-// the Stacki palette's search, navigation, insertion and source-backed undo.
+// the Webstudio palette's search, navigation, insertion and source-backed undo.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { record, string } from '../src/shared/validation';

@@ -59,7 +59,7 @@ try {
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-checked'), 'true');
   assert.deepEqual(errors, []);
-  console.log('Stacki audio plays by default, mutes, persists after reload, syncs between tabs, and toggles by keyboard and on mobile.');
+  console.log('Webstudio audio plays by default, mutes, persists after reload, syncs between tabs, and toggles by keyboard and on mobile.');
 } finally {
   await browser.close();
 }
@@ -74,7 +74,7 @@ async function saved(target: Page) {
 }
 
 async function openMenu(target: Page, enabled: boolean) {
-  await target.getByLabel('Stacki account menu', { exact: true }).click();
+  await target.getByLabel('Webstudio account menu', { exact: true }).click();
   const toggle = target.getByRole('switch', { name: 'Sound effects' });
   await toggle.waitFor();
   assert.equal(await toggle.getAttribute('aria-checked'), String(enabled));
@@ -97,7 +97,7 @@ async function checkPlayback(target: Page, enabled: boolean) {
   const before = await voices();
   await target.locator('.props-group-head').filter({ hasText: 'Settings' }).click();
   if (enabled) {
-    assert.ok((await voices()) > before, 'A settings button must play a real Stacki voice');
+    assert.ok((await voices()) > before, 'A settings button must play a real Webstudio voice');
   } else {
     assert.equal(await voices(), before, 'Muted settings must not create audio voices');
   }

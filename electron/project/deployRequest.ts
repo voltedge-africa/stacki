@@ -99,7 +99,7 @@ function sendOnce(address: string, transport: DeployTransport, deadline: AbortSi
         method: 'POST',
         redirect: 'manual',
         credentials: 'omit',
-        headers: { 'user-agent': 'Stacki' },
+        headers: { 'user-agent': 'Webstudio' },
         signal: AbortSignal.any([deadline, interrupted]),
       }),
     catch: () => requestFailure(described(deadline.aborted ? 'publish.custom.request.timedOut' : 'publish.custom.request.unreachable')),

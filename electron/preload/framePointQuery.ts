@@ -1,4 +1,4 @@
-// What is under a point of the canvas, for a Stacki app dragging one of its
+// What is under a point of the canvas, for a Webstudio app dragging one of its
 // overlay items (src/features/apps/overlayDrag.ts). The overlay layer holds the
 // pointer during the drag, so the frame never sees it move; the editor asks
 // with `{ type: 'avb:point-query', id, x, y }` (viewport CSS pixels) and the

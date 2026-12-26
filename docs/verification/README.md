@@ -12,7 +12,7 @@ and the Claude Code team's [“How the Claude Code team thinks about verificatio
 
 ## Why
 
-The static gate is strong. The weak spot is the real app: the Style-panel soak is opt-in behind `STACKI_SOAK`,
+The static gate is strong. The weak spot is the real app: the Style-panel soak is opt-in behind `WEBSTUDIO_SOAK`,
 the Design-mode soaks skip on a clean CI runner (the fixture's `node_modules` is not installed), and a
 passing run leaves no record of what was exercised.
 

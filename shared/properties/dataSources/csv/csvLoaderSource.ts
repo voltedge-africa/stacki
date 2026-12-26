@@ -1,9 +1,9 @@
-// The text of `src/loaders/table-file.ts`, the file Stacki writes into a project so the built
-// site reads CSV and TSV files the way Stacki does — with no dependency but Astro, and no Stacki.
+// The text of `src/loaders/table-file.ts`, the file Webstudio writes into a project so the built
+// site reads CSV and TSV files the way Webstudio does — with no dependency but Astro, and no Webstudio.
 //
 // Astro facts this text relies on (docs/cms-sources-astro-facts.md, stage S0, Astro 5–7):
 //   - file() swallows a parser error and builds an empty collection, so `tableFile` wraps it and
-//     rethrows after load; spreading file()'s loader keeps Stacki's `kind: 'file'` recognition;
+//     rethrows after load; spreading file()'s loader keeps Webstudio's `kind: 'file'` recognition;
 //   - empty cells are left out of each row, because `.optional()` refuses "" but accepts absent;
 //   - every row carries `id` (the address column's slug), since file() skips a row with neither
 //     `id` nor `slug`; the generated schema imports `z` from 'astro/zod'.
@@ -26,9 +26,9 @@ export const CSV_LOADER_VERSION = 2;
 
 export const CSV_LOADER_PATH = 'src/loaders/table-file.ts';
 
-export const CSV_LOADER_SOURCE = String.raw`// stacki:source csv-file v1. Written by Stacki; safe to edit.
+export const CSV_LOADER_SOURCE = String.raw`// webstudio:source csv-file v1. Written by Webstudio; safe to edit.
 // Reads CSV and TSV files for Astro's file() loader. This file is yours: edit it freely.
-// Stacki only updates it while it is unchanged. It needs nothing but Astro.
+// Webstudio only updates it while it is unchanged. It needs nothing but Astro.
 
 import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -51,7 +51,7 @@ export interface Table {
   readonly rows: readonly { readonly cells: readonly string[]; readonly line: number }[];
 }
 
-// A file of any size is read, as Stacki reads it.
+// A file of any size is read, as Webstudio reads it.
 const MESSAGES = {
   'quote-unclosed': (line: number) => 'A quote opened on line ' + line + ' is never closed.',
   'id-column-missing': () => 'The column used for page addresses is not in this file.',
@@ -292,7 +292,7 @@ export function tableFile(fileName: string, options: TableParserOptions) {
       }
     },
   });
-  // The spread keeps file()'s own properties, so Stacki still reads this as a file collection.
+  // The spread keeps file()'s own properties, so Webstudio still reads this as a file collection.
   return {
     ...inner,
     source: sourceOf(options),
@@ -312,9 +312,9 @@ export function tableParser(options: TableParserOptions) {
   return Object.assign(parse, { source: sourceOf(options) });
 }
 
-// Lets Stacki tell its own loader from any other when it reads content.config.ts. Plain data only.
+// Lets Webstudio tell its own loader from any other when it reads content.config.ts. Plain data only.
 function sourceOf(options: TableParserOptions) {
-  return { stacki: 1, kind: 'csv-file', delimiter: options.delimiter, idColumn: options.idColumn, header: options.header ?? 'first-row' };
+  return { webstudio: 1, kind: 'csv-file', delimiter: options.delimiter, idColumn: options.idColumn, header: options.header ?? 'first-row' };
 }
 
 // Column types for the schema. Every cell is text; these read it as the value it stands for, and

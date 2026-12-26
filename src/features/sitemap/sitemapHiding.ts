@@ -2,10 +2,10 @@
 // each choice means for how this site hides pages (IntegrationView['exclude']), or why it cannot be made here.
 // Pure, so every choice and every refusal is testable without a screen.
 //
-//   - `ready`: a rule in Stacki's settings file. A folder or a content group is one rule (`/blog/*`), and the
+//   - `ready`: a rule in Webstudio's settings file. A folder or a content group is one rule (`/blog/*`), and the
 //     pages under it show as hidden through it. The settings' filter has no "list again" rule, so a page inside a
 //     hidden folder cannot be shown on its own: its action says so.
-//   - `connectable`: the same rules; the first one also adds Stacki's filter to astro.config, reviewed first.
+//   - `connectable`: the same rules; the first one also adds Webstudio's filter to astro.config, reviewed first.
 //   - `list`: an entry in the list of paths the site's own filter reads. The list names single pages, so a folder
 //     or a group would be many entries: those actions say so instead.
 //   - `custom`: the site's code decides; nothing here changes it.

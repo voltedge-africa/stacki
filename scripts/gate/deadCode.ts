@@ -131,7 +131,7 @@ function findingsOf(report: DeadCodeReport, type: string): readonly DeadCodeFind
 /** Runs knip over the repository and returns its parsed report. The report goes through a temporary file, so its
  * size is bounded by nothing but the tree it describes. */
 function runKnip(root: string): DeadCodeReport {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-dead-code-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-dead-code-'));
   const output = path.join(folder, 'knip.json');
   try {
     const knip = path.join(root, 'node_modules', 'knip', 'bin', 'knip.js');

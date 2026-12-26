@@ -1,10 +1,10 @@
 // One app document in a sandboxed frame: the app's panel UI, its floating
 // window, or one of its overlay frames. No `allow-same-origin`, so the frame's
 // origin is opaque whatever address it loads from: it can reach none of
-// Stacki's storage, cookies or DOM, and talks to Stacki only through the RPC.
+// Webstudio's storage, cookies or DOM, and talks to Webstudio only through the RPC.
 // The host also serves each document under a content security policy with the
 // same sandbox (shared/properties/appSdk.ts), so even opened on its own it is
-// never Stacki's origin.
+// never Webstudio's origin.
 import { useEffect, useRef } from 'react';
 import type { AppSummary } from '../../../shared/properties/apps';
 import type { AppFrameInfo } from '../../../shared/properties/appsRpc';

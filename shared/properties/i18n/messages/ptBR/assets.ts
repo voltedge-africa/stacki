@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Conectar com o Bunny',
   'assets.connect.bunny.choose': 'Zona de armazenamento',
   'assets.connect.bunny.explain':
-    'Cole a chave de API da sua conta: o Stacki encontra suas zonas de armazenamento com ela e guarda criptografada apenas a senha da zona escolhida. A chave da conta não é guardada.', // review
+    'Cole a chave de API da sua conta: o Webstudio encontra suas zonas de armazenamento com ela e guarda criptografada apenas a senha da zona escolhida. A chave da conta não é guardada.', // review
   'assets.connect.bunny.find': 'Buscar zonas de armazenamento',
   'assets.connect.bunny.keyLabel': 'Chave de API da conta do Bunny',
   'assets.connect.bunny.noZones': 'Esta conta ainda não tem zonas de armazenamento.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Conectar com a Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'A Cloudflare abre com um token de leitura e escrita do R2 já preenchido. Crie-o e cole aqui: o Stacki encontra seus buckets com ele e guarda criptografadas apenas as chaves desse bucket.', // review
+    'A Cloudflare abre com um token de leitura e escrita do R2 já preenchido. Crie-o e cole aqui: o Webstudio encontra seus buckets com ele e guarda criptografadas apenas as chaves desse bucket.', // review
   'assets.connect.r2.find': 'Buscar buckets',
   'assets.connect.r2.keyLabel': 'Token de API da Cloudflare',
   'assets.connect.r2.noBuckets': 'Este token não alcança nenhum bucket do R2. Crie um bucket primeiro ou verifique as contas do token.',
@@ -246,7 +246,7 @@ export const messages = {
   'assets.sort.type': 'Tipo',
   'assets.source.addConnector': 'Adicionar conector',
   'assets.source.project': 'Projeto',
-  'assets.source.removeBody': 'O Stacki esquece este host e suas chaves. Os arquivos no host não são alterados e os links para eles continuam funcionando.',
+  'assets.source.removeBody': 'O Webstudio esquece este host e suas chaves. Os arquivos no host não são alterados e os links para eles continuam funcionando.',
   'assets.source.removeTitle': 'Remover {label}?',
   'assets.source.switch': 'Trocar de origem',
   'assets.tile.clickToEdit': '{path} — clique para editar',

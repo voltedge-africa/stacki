@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': '名为“{name}”的集合已存在。',
   'cmsBackend.config.collectionsNotClosed': '内容配置中的 collections 导出未闭合。',
   'cmsBackend.config.nameUsed': '“{name}”已在内容配置中使用。',
-  'cmsBackend.config.noCollections': 'Stacki 在内容配置中找不到 `export const collections = {{ … }}`。',
+  'cmsBackend.config.noCollections': 'Webstudio 在内容配置中找不到 `export const collections = {{ … }}`。',
   'cmsBackend.config.notListed': '{collection} 不在内容配置的 collections 中。',
   'cmsBackend.config.tooLarge': '内容配置过大，无法在此编辑。',
   'cmsBackend.connection.cannotTest': '无法测试此连接。',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': '无法读取内容集合。',
   'cmsBackend.data.parseFailed': '无法解析 {file} — {detail}',
   'cmsBackend.data.readFailed': '无法读取 {file} — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki 暂时无法读取 {extension} 数据文件。',
+  'cmsBackend.data.unreadableFormat': 'Webstudio 暂时无法读取 {extension} 数据文件。',
   'cmsBackend.entries.customLoader': '{collection} 由此项目中的 loader 生成，并未存储在文件中。每次同步都会从头重建其条目，因此在此写入的任何内容都会被覆盖。',
   'cmsBackend.entries.idsGenerated': '{collection} 在 loader 中根据条目自身的字段生成 ID。此处显示的 ID 是文件路径，而不是其他集合所引用的 ID。',
   'cmsBackend.entries.parserNote':

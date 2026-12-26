@@ -2,7 +2,7 @@ import { verifyGitWorkspaceLease } from '../history/gitWorkspaceLease';
 import { loadInsertionDefaults } from '../settings/loadDefaults';
 import { leftOutAssets } from '../source/instanceDefaults';
 import { resolveImport } from '../source/imports';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { maintainConnection } from './connectionLease';
 import { parseSaveSequence } from './saveProtocol';
 import { selectionRequest } from './selectionIntent';
@@ -31,11 +31,11 @@ import { BatchedWriter } from '../storage/batchedWriter';
 import { DraftStorage } from '../storage/draftStorage';
 import { SerialQueue } from '../../shared/serialQueue';
 import { readSource, preparePath } from '../project/projectServer';
-import { ADMIN_VIEW, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { ADMIN_VIEW, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { assertComponentInsertAllowed, assertDocumentActionAllowed, assertDocumentChangeAllowed, assertEditorContentAllowed } from '../roles/documentAccess';
 import { EditorUndo } from '../roles/editorUndo';
 import { CodeGuard, writesCode } from '../roles/codeGuard';
-import { limitsEditing } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { limitsEditing } from '../../../vendor/webstudio/shared/properties/projectRoles';
 
 /** A person signed in by another authentication provider: presence by name and a provider-qualified key, no GitHub avatar. */
 export interface ProviderPresence {

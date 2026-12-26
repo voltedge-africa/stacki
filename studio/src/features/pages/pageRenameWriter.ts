@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { err, ok } from '../../../vendor/stacki/shared/core/result';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import type { RenameWriter } from '../../../vendor/stacki/electron/project/pageRenameWrite';
+import { err, ok } from '../../../vendor/webstudio/shared/core/result';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import type { RenameWriter } from '../../../vendor/webstudio/electron/project/pageRenameWrite';
 
 /** Called only while the Studio coordinator owns all flushed collaboration documents. */
 export const studioRenameWriter: RenameWriter = {

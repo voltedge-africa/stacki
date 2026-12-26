@@ -91,7 +91,7 @@ const ROWS: ReadonlyArray<readonly [string, Press, 'undo' | 'redo' | undefined]>
 
 test('the frame forwards undo and redo by the printed letter, and the editor reads the same step', async () => {
   const { forwardPreviewKeys } = await import('../src/features/preview/previewKeys');
-  const { historyStepOfPress } = await import('../vendor/stacki/shared/properties/keyPress');
+  const { historyStepOfPress } = await import('../vendor/webstudio/shared/properties/keyPress');
   const posted: unknown[] = [];
   forwardPreviewKeys(
     (message) => posted.push(message),

@@ -8,7 +8,7 @@ import { createStore, useStoreSelector } from '../../../ui/createStore';
 
 export type CmsItemsView = 'list' | 'table';
 
-const STORAGE_KEY = 'stacki:cms-items-view';
+const STORAGE_KEY = 'webstudio:cms-items-view';
 // Undefined until first asked: storage is read once.
 const chosen = createStore<CmsItemsView | undefined>(undefined);
 

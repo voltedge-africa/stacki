@@ -1,7 +1,7 @@
 // A small stand-in identity service for the tests: a callback carrying `?token=<name>` is "the identity service saying
 // this is <name>". It is not shipped and not a model to copy for production (it has no secret); docs/auth-providers.md
 // has the worked examples. People: alice (may edit and manage), bob (may edit), mallory (verified, but not allowed to edit).
-import { err, ok } from '../vendor/stacki/shared/core/result';
+import { err, ok } from '../vendor/webstudio/shared/core/result';
 import type { AuthProvider, ProviderPerson } from '../src/features/auth/authProvider';
 
 export const FAKE_PROVIDER_ID = 'fake';

@@ -26,13 +26,13 @@ what each duplicate became. The rule is held by `shared/properties/settingHomes.
 | Settings > Packages | `src/features/packages/` | package.json dependencies; "Switch it on" adds an `integrations` entry |
 | Settings > Secrets | `src/features/projectSettings/SecretsTab.tsx` | `.env*` files, `.gitignore` |
 | Settings > MCP | `src/features/projectSettings/Mcp*.tsx` | `.mcp.json` |
-| Settings > Instructions, Agents | `src/features/instructions/`, `src/app/settings/AgentsSettings.tsx` | skill, rule and doc files, `.stacki/instructions.json`, agent definitions |
+| Settings > Instructions, Agents | `src/features/instructions/`, `src/app/settings/AgentsSettings.tsx` | skill, rule and doc files, `.webstudio/instructions.json`, agent definitions |
 | Settings > robots.txt | `src/features/robots/` | `public/robots.txt` or `src/pages/robots.txt.ts` |
 | Settings > Sitemap | `src/features/sitemap/`, `electron/project/seo/` | `@astrojs/sitemap` options, `src/sitemap.settings.json`, `public/sitemap.xml`; setup writes `site` when unset |
 | Settings > Redirects | `src/features/redirects/` | astro.config `redirects` or `public/_redirects` |
-| Publish settings | `src/features/publishing/` | `.stacki/publish.json`, `publish-destinations.json`, `wrangler.jsonc` |
+| Publish settings | `src/features/publishing/` | `.webstudio/publish.json`, `publish-destinations.json`, `wrangler.jsonc` |
 | Page settings | `src/app/shell/PageSettingsDesktop.tsx`, `electron/handlers/pageSettingsPlan.ts` | page files, `prerender`; "Add a server adapter" writes astro.config `adapter` |
-| App Settings | `src/app/settings/` | app preferences (`stacki.locale`, rail order, `<userData>/settings.json`), `.stacki/folders.json`, `roles.json` |
+| App Settings | `src/app/settings/` | app preferences (`webstudio.locale`, rail order, `<userData>/settings.json`), `.webstudio/folders.json`, `roles.json` |
 
 Studio and the static demo show none of Site, Config, Fonts, Packages or Redirects (Studio lists Secrets, MCP,
 robots.txt, Sitemap and Roles), so nothing there duplicates.
@@ -61,9 +61,9 @@ robots.txt, Sitemap and Roles), so nothing there duplicates.
 | Fonts | `fonts` | Fonts; Config > Other options (read-only "set in code") | yes | Fonts only; Config has no row, its search links there |
 | Environment variables (declared) | `env.schema` | Site (read-only); Config > Environment variables (read-only) | shown twice, edited nowhere | Settings > Secrets: each .env row says what the schema declares; declared variables missing from the file are flagged |
 | Check secrets on start | `env.validateSecrets` | Config > Environment variables | no | Settings > Secrets, one switch |
-| Published site URL | `.stacki/publish.json` `publishedSite.url` | Publish settings | no (another file, another meaning: where the site was published) | unchanged; see Decisions to review |
+| Published site URL | `.webstudio/publish.json` `publishedSite.url` | Publish settings | no (another file, another meaning: where the site was published) | unchanged; see Decisions to review |
 | Source folder | `srcDir` | Config; Folders (read-only) | no (Folders only shows it) | unchanged |
-| Interface language | localStorage `stacki.locale` | App Settings | no (Stacki's language, not the site's) | unchanged |
+| Interface language | localStorage `webstudio.locale` | App Settings | no (Webstudio's language, not the site's) | unchanged |
 
 Counts: 13 panels audited; 24 settings appeared in more than one place or moved home; 19 were real duplicates (two places could
 edit the same key), 3 were one-time prerequisites, 1 was shown twice but edited nowhere. All now have one home.

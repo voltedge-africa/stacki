@@ -60,7 +60,7 @@ function Fact({
   );
 }
 
-/** The lead line: Stacki's translated words, else the README's opening paragraph, else the package's own words. */
+/** The lead line: Webstudio's translated words, else the README's opening paragraph, else the package's own words. */
 export function PackageLead({ row, readme }: { readonly row: Row; readonly readme: string | undefined }) {
   const translate = useTranslate();
   const known = purposeOf(translate, row);
@@ -74,7 +74,7 @@ export function PackageLead({ row, readme }: { readonly row: Row; readonly readm
   }
   return (
     <TipAnchor text={lead.own ? translate('packages.ownDescription') : undefined}>
-      <p className="packages-details-lead packages-details-purpose" data-lead={lead.own ? 'own' : 'stacki'}>
+      <p className="packages-details-lead packages-details-purpose" data-lead={lead.own ? 'own' : 'webstudio'}>
         {lead.text}
       </p>
     </TipAnchor>

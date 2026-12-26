@@ -11,7 +11,7 @@
 //
 // Who may open it: only the devices that scanned the code, which is how the app turns the preview on every time,
 // or anyone on the network, chosen in the card's setting. For the first, main makes a random key when it is turned on and keeps it in memory only, never
-// in settings or `.stacki`; the dev server gets it in its environment (PREVIEW_KEY_ENV). The code carries
+// in settings or `.webstudio`; the dev server gets it in its environment (PREVIEW_KEY_ENV). The code carries
 // it as a query parameter; the dev server answers that request with a cookie and a redirect to the page
 // without it, and from then on the cookie is the device's way in (electron/previewServer/loopbackGuard.ts).
 // Every device that scans the code gets in; a new key, made each time the option is turned on, locks out
@@ -49,9 +49,9 @@ export type PreviewKey = Brand<string, 'PreviewKey'>;
 const PREVIEW_KEY_RE = /^[A-Za-z0-9_-]{43}$/;
 
 /** The query parameter the code carries the key in, the cookie a device keeps it in, and the dev server's variable. */
-export const PREVIEW_KEY_PARAM = 'stacki-key';
-export const PREVIEW_KEY_COOKIE = 'stacki-preview-key';
-export const PREVIEW_KEY_ENV = 'STACKI_PREVIEW_KEY';
+export const PREVIEW_KEY_PARAM = 'webstudio-key';
+export const PREVIEW_KEY_COOKIE = 'webstudio-preview-key';
+export const PREVIEW_KEY_ENV = 'WEBSTUDIO_PREVIEW_KEY';
 
 export function toPreviewKey(value: string): PreviewKey {
   if (!PREVIEW_KEY_RE.test(value)) {

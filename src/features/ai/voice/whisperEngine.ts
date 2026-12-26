@@ -1,4 +1,4 @@
-// Stacki's own dictation engine on the page's side: the Whisper worker's lifecycle, the live loop that
+// Webstudio's own dictation engine on the page's side: the Whisper worker's lifecycle, the live loop that
 // turns the microphone into words, and the adapter that makes it look like the platform recognizer
 // useDictation already drives (`Recognition`, voiceEnvironment.ts). So hold-to-talk, hands-free, the
 // cleanup and the spoken commands work the same whichever engine hears the words.
@@ -569,14 +569,14 @@ export function createWhisperRecognition(deps: WhisperSessionDeps): Recognition 
   return recognition;
 }
 
-/** Words the filter left out and why, in the console of a debug session only (`localStorage['stacki.debug.dictation'] = '1'`); never stored. */
+/** Words the filter left out and why, in the console of a debug session only (`localStorage['webstudio.debug.dictation'] = '1'`); never stored. */
 function logDropped(dropped: readonly { readonly text: string; readonly reason: string }[]): void {
   if (dropped.length === 0) {
     return;
   }
   let enabled = false;
   try {
-    enabled = localStorage.getItem('stacki.debug.dictation') === '1';
+    enabled = localStorage.getItem('webstudio.debug.dictation') === '1';
   } catch {
     enabled = false;
   }

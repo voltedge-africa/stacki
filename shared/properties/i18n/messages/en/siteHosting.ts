@@ -5,14 +5,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Where you publish',
-  'siteHosting.adapterOther': 'This adapter isn’t one Stacki installs, so it’s kept as written. Change it as code.',
+  'siteHosting.adapterOther': 'This adapter isn’t one Webstudio installs, so it’s kept as written. Change it as code.',
   'siteHosting.done.adapter': 'Hosting adapter set to {adapter}.',
   'siteHosting.done.adapterServer': 'Added {adapter}. Pages now build on each visit unless they say otherwise.',
   'siteHosting.done.mode': 'Hosting mode set to {mode}.',
   'siteHosting.done.noAdapter': 'Removed the hosting adapter.',
-  'siteHosting.error.adapterOther': 'This site’s adapter isn’t one Stacki installs. Change it as code.',
+  'siteHosting.error.adapterOther': 'This site’s adapter isn’t one Webstudio installs. Change it as code.',
   'siteHosting.error.changed': 'astro.config changed since this review. Choose again to see the latest.',
-  'siteHosting.error.configCode': '{file} is written in a way Stacki can’t change safely. Change hosting as code.',
+  'siteHosting.error.configCode': '{file} is written in a way Webstudio can’t change safely. Change hosting as code.',
   'siteHosting.error.install': 'The {package} package couldn’t be installed, so nothing was changed.',
   'siteHosting.error.noConfig': 'This site has no astro.config file to change.',
   'siteHosting.error.remove': 'The {package} package couldn’t be removed, so it’s still installed. Remove it in Packages.',
@@ -30,7 +30,7 @@ export const messages = {
   'siteHosting.review.undo': 'Undo puts astro.config back.',
   'siteHosting.review.undoInstalled': 'Undo puts astro.config back. The package stays installed.',
   'siteHosting.review.undoRemoved': 'Undo puts astro.config back, but not the removed package: add it again in Packages.',
-  'siteHosting.unavailable': 'Hosting is changed in Stacki Desktop.',
+  'siteHosting.unavailable': 'Hosting is changed in Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Change hosting adapter',
   'siteHosting.undo.mode': 'Change hosting mode',
 } as const satisfies CatalogOf<`siteHosting.${string}`>;

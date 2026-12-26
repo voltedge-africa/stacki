@@ -3,7 +3,7 @@
 // with a P-256 key), and every claim core relies on is checked: issuer, audience, expiry, not-before, nonce, `at_hash`.
 // Why an allow-list and a key-bound algorithm: `alg: none` and "verify an RS256 token with the public key as an HMAC secret"
 // are the classic ways a token check is bypassed. Here the header chooses nothing the key does not already allow.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { decodeBase64url, encodeBase64url, sameText, sha256, utf8Bytes } from './base64url';
 
 export const JWT_LIMITS = {

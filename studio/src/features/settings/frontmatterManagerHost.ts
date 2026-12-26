@@ -1,12 +1,12 @@
-// Studio's host for Desktop's Frontmatter manager (vendor/stacki/src/features/props/frontmatter): the page parsed
+// Studio's host for Desktop's Frontmatter manager (vendor/webstudio/src/features/props/frontmatter): the page parsed
 // as Desktop parses it, and every edit written through the same gesture Desktop sends (frontmatterManagerGesture)
 // onto the shared document's text, so it is one change and one undo step there too. Studio has no thumbnail
 // loader or file search of its own here, so asset rows wear their file icon and the file pickers are not offered.
 import { useMemo } from 'react';
-import type { FrontmatterManagerHost } from '../../../vendor/stacki/src/features/props/frontmatter/managerHost';
-import type { ManagerProblem } from '../../../vendor/stacki/shared/engine/frontmatterManager/managerTypes';
-import { frontmatterManagerGesture } from '../../../vendor/stacki/src/editor/frontmatterManagerGesture';
-import type { ScanComponent } from '../../../vendor/stacki/shared/properties/projectScan';
+import type { FrontmatterManagerHost } from '../../../vendor/webstudio/src/features/props/frontmatter/managerHost';
+import type { ManagerProblem } from '../../../vendor/webstudio/shared/engine/frontmatterManager/managerTypes';
+import { frontmatterManagerGesture } from '../../../vendor/webstudio/src/editor/frontmatterManagerGesture';
+import type { ScanComponent } from '../../../vendor/webstudio/shared/properties/projectScan';
 import { pageOrigin, writeGesture } from '../source/gestureWrite';
 import type { Component } from '../project/projectClient';
 

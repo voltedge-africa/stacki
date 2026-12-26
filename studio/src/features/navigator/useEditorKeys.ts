@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { copyNode, pasteNode } from './clipboard';
 import { getStudioRole } from '../roles/roleStore';
-import { readOnlyEditor, type EditorPart } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { menuPasteClaimed } from '../../../vendor/stacki/src/ui/menuPasteClaim';
-import { historyStepOfPress } from '../../../vendor/stacki/shared/properties/keyPress';
+import { readOnlyEditor, type EditorPart } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { menuPasteClaimed } from '../../../vendor/webstudio/src/ui/menuPasteClaim';
+import { historyStepOfPress } from '../../../vendor/webstudio/shared/properties/keyPress';
 import type { SharedDocument } from '../collaboration/useDocument';
 import type { TreeAction } from '../source/source';
 import type { Component } from '../project/projectClient';

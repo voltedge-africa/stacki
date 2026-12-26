@@ -335,7 +335,7 @@ async function drivenLaunch(options: SessionOptions, notes: string[], agentProgr
     await page.until('the settings to close', `document.querySelector('.app-settings-layout') === null`);
     options.log(`interactive: ${seconds(app.startedAtMs, interactiveAtMs).toFixed(2)} s`);
 
-    // Open a project: the call is a second launch with the folder, as the system makes for a folder opened with Stacki.
+    // Open a project: the call is a second launch with the folder, as the system makes for a folder opened with Webstudio.
     await page.evaluate('true');
     const openAskedAtMs = app.launchAgain(options.referenceSite);
     const openedAtMs = await untilCanvasSelects(page, 'the canvas answering a selection', options.log);

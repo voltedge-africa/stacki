@@ -56,7 +56,7 @@ test('app frames load their files through signed links that open nothing else', 
 
   await context.test('relative loads under the link reach sibling files; HEAD works', async () => {
     const link = await mint('notes', 'index.html');
-    const sibling = link.replace(/index\.html$/, '__stacki/ui.js');
+    const sibling = link.replace(/index\.html$/, '__webstudio/ui.js');
     const response = await runtime.fetch(sibling, { method: 'HEAD', redirect: 'manual' });
     assert.equal(response.status, 200);
     assert.ok(reached(response));

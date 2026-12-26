@@ -1,10 +1,10 @@
-// Goal: the registry of .stacki/variables.json holds exactly what the app accepts: a document written the way the app writes it passes the registry and the app's own parser, and documents the app would ignore or refuse are refused by the registry.
+// Goal: the registry of .webstudio/variables.json holds exactly what the app accepts: a document written the way the app writes it passes the registry and the app's own parser, and documents the app would ignore or refuse are refused by the registry.
 // Method: one known-good document through checkValue and refusalOfSource, the empty document through both, then known-bad documents (unknown key, legacy key, wrong type, out of bounds, missing required) through the registry alone.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { toRecord } from '#dist/shared/core/record.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 import { VARIABLES_FILE } from '#dist/shared/properties/cli/files/variablesFile.js';
 
 // JSON.parse answers any; bound to unknown so the checks below narrow it.

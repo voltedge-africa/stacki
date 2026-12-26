@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { readSpreads } from '../vendor/stacki/src/editor/spread/spreadFields';
+import { readSpreads } from '../vendor/webstudio/src/editor/spread/spreadFields';
 import { parsePage } from '../src/features/source/source';
 
 const run = promisify(execFile);
@@ -47,7 +47,7 @@ const { id, ...props } = Astro.props;
 `;
 
 test('what the panel says a spread passes is what an Astro build renders', { timeout: 120_000 }, async (context) => {
-  const root = await mkdtemp(join(tmpdir(), 'stacki-spread-'));
+  const root = await mkdtemp(join(tmpdir(), 'webstudio-spread-'));
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'src/pages'), { recursive: true });
   await symlink(modules, join(root, 'node_modules'), 'dir');

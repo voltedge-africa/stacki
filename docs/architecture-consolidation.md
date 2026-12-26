@@ -6,7 +6,7 @@
 > and so were the `.js` suites this text once named).
 
 **Branch:** `refactor/architecture-consolidation`, 183 commits on top of `main` at `cbd5168`.
-**Audience:** everyone who works on Stacki, from your first week to the person who reviews the
+**Audience:** everyone who works on Webstudio, from your first week to the person who reviews the
 editor core. Read the first two sections whatever your level; after that, follow the reading
 path for what you are about to do.
 
@@ -18,7 +18,7 @@ plain terms first, then gives the detail and links to the documents that own it.
 
 ## 1. The short version
 
-Stacki is a visual editor for Astro projects. Its users also edit the same files by hand and
+Webstudio is a visual editor for Astro projects. Its users also edit the same files by hand and
 with AI assistants, so **the file on disk is the source of truth, never the app's own model.**
 This branch makes that promise hold, and makes the codebase easier to change safely:
 
@@ -64,7 +64,7 @@ If you read nothing else, read this list.
 |---|---|
 | New to the codebase | §1–§4, then [`docs/codebase.md`](codebase.md) top to bottom |
 | Building a feature or fixing a bug in a panel | §2, §3.1–§3.4, §4, §9 |
-| Touching saving, parsing, IPC or the engine | All of this page, then [`docs/contracts.md`](contracts.md) and [`docs/stacki-editor-core-plan.md`](stacki-editor-core-plan.md) |
+| Touching saving, parsing, IPC or the engine | All of this page, then [`docs/contracts.md`](contracts.md) and [`docs/webstudio-editor-core-plan.md`](webstudio-editor-core-plan.md) |
 | Reviewing this branch | §10, then the tracker [`docs/editor-core-tracker.md`](editor-core-tracker.md) |
 | Changing tooling, lint rules or gates | §5, then AGENTS.md |
 
@@ -79,7 +79,7 @@ you changed the tree, and the app **printed the whole file again** from the tree
 disk. Two things went wrong with that:
 
 - **Lost work.** The write never checked what was on disk. If you, a teammate or an AI assistant
-  edited the file while Stacki had an unsaved change, Stacki's autosave silently overwrote it.
+  edited the file while Webstudio had an unsaved change, Webstudio's autosave silently overwrote it.
 - **Unwanted churn.** Reprinting a file risks changing parts the user never touched, which shows
   up as noise in their git history and, at worst, changes what the page does.
 
@@ -228,7 +228,7 @@ lib        ← generic utilities
 
 Arrows point downward only. A feature may import another feature only along a few listed edges
 (variables → the style panel's value editors, component properties → the props panel's fields,
-history → git's widgets). The ESLint rule `stacki/source-layers` enforces all of this, and
+history → git's widgets). The ESLint rule `webstudio/source-layers` enforces all of this, and
 `shared/` imports nothing outside itself.
 
 `scripts/` is grouped by job (`build/`, `gate/`, `release/`, `install/`, `reports/`,
@@ -467,7 +467,7 @@ rather than hand-editing imports.
 - [`docs/codebase.md`](codebase.md): the architecture, the write path and the directory map.
 - [`docs/contracts.md`](contracts.md): every cross-process contract. Read it before changing
   page trees, IPC, saves or the engine.
-- [`docs/stacki-editor-core-plan.md`](stacki-editor-core-plan.md): the editor-core design.
+- [`docs/webstudio-editor-core-plan.md`](webstudio-editor-core-plan.md): the editor-core design.
   Code comments cite it as "plan §".
 - [`docs/editor-core-tracker.md`](editor-core-tracker.md): step-by-step record and measurements.
 - [`test/README.md`](../test/README.md): running tests, the round-trip gate and the simulator.

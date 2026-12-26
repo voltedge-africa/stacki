@@ -15,7 +15,7 @@
 //
 // Everything a provider returns is untrusted input to core and is parsed by `parsePerson`,
 // `parseAliases` and `validateAuthProvider` below before it is used (AGENTS.md §2).
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 import {
   GITHUB_PROVIDER_ID,
   IDENTITY_LIMITS,
@@ -24,7 +24,7 @@ import {
   parseQualifiedIdentity,
   type ProviderId,
   type QualifiedIdentity,
-} from '../../../vendor/stacki/shared/properties/memberIdentity';
+} from '../../../vendor/webstudio/shared/properties/memberIdentity';
 import type { SignInProblem } from './signInFailure';
 import type { GitHubProfile } from './profile';
 
@@ -125,7 +125,7 @@ export interface AuthProvider {
    * Whether this person may edit this instance, called on sign-in (`fresh`) and on every request (`cached`:
    * a recent answer is fine, so a provider that asks a remote service should cache briefly).
    * Omitted: nobody may edit unless the instance sets `EDITOR_ACCESS` to `authenticated` (any verified person).
-   * Roles in `.stacki/roles.json` still decide WHAT an allowed person may do.
+   * Roles in `.webstudio/roles.json` still decide WHAT an allowed person may do.
    */
   readonly canEdit?: (principal: Principal, freshness: FreshnessRequest) => Promise<boolean>;
   /**
@@ -135,7 +135,7 @@ export interface AuthProvider {
   readonly canManage?: (principal: Principal) => Promise<boolean>;
   /**
    * Other identities the same person is known by, all in this provider's own namespace, matched against the
-   * members of `.stacki/roles.json` roles in addition to `principal.identity` (for example the same person's
+   * members of `.webstudio/roles.json` roles in addition to `principal.identity` (for example the same person's
    * `email:` identity and the stable `google:<sub>` one). Core drops any alias outside the provider's namespace.
    */
   readonly memberKeys?: (principal: Principal) => readonly string[];

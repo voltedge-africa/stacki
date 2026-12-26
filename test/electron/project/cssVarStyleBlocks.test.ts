@@ -30,7 +30,7 @@ type Model = ReturnType<typeof readVariables>;
 type FileModel = Model['files'][number];
 
 function project(context: TestContext, files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-style-blocks-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-style-blocks-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

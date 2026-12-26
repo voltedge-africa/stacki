@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': '你發布的位置',
-  'siteHosting.adapterOther': '這個轉接器不是 Stacki 會安裝的轉接器，所以會保持原樣。請在程式碼中變更。',
+  'siteHosting.adapterOther': '這個轉接器不是 Webstudio 會安裝的轉接器，所以會保持原樣。請在程式碼中變更。',
   'siteHosting.done.adapter': '代管轉接器已設為 {adapter}。',
   'siteHosting.done.adapterServer': '已新增 {adapter}。除非頁面另行指定，現在頁面會在每次造訪時產生。',
   'siteHosting.done.mode': '代管模式已設為 {mode}。',
   'siteHosting.done.noAdapter': '已移除代管轉接器。',
-  'siteHosting.error.adapterOther': '這個網站的轉接器不是 Stacki 會安裝的轉接器。請在程式碼中變更。',
+  'siteHosting.error.adapterOther': '這個網站的轉接器不是 Webstudio 會安裝的轉接器。請在程式碼中變更。',
   'siteHosting.error.changed': '自這次檢視以來 astro.config 已變更。請重新選擇以查看最新內容。',
-  'siteHosting.error.configCode': '{file} 的寫法讓 Stacki 無法安全地變更。請在程式碼中變更代管設定。',
+  'siteHosting.error.configCode': '{file} 的寫法讓 Webstudio 無法安全地變更。請在程式碼中變更代管設定。',
   'siteHosting.error.install': '無法安裝 {package} 套件，所以沒有任何變更。',
   'siteHosting.error.noConfig': '這個網站沒有可變更的 astro.config 檔案。',
   'siteHosting.error.remove': '無法移除 {package} 套件，所以它仍已安裝。請在「套件」中移除。',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': '復原會還原 astro.config。',
   'siteHosting.review.undoInstalled': '復原會還原 astro.config。套件仍保持已安裝。',
   'siteHosting.review.undoRemoved': '復原會還原 astro.config，但不會還原已移除的套件：請在「套件」中重新新增。',
-  'siteHosting.unavailable': '代管需要在 Stacki Desktop 中變更。',
+  'siteHosting.unavailable': '代管需要在 Webstudio Desktop 中變更。',
   'siteHosting.undo.adapter': '變更代管轉接器',
   'siteHosting.undo.mode': '變更代管模式',
 } as const satisfies CatalogOf<MessageKey>;

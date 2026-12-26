@@ -1,4 +1,4 @@
-// `stacki mcp`: a Model Context Protocol server over the same commands, on stdio.
+// `webstudio mcp`: a Model Context Protocol server over the same commands, on stdio.
 //
 // Hand-written on purpose (a written justification, AGENTS.md section 17): the protocol subset an agent needs is small (initialize, tools/list,
 // tools/call, resources/list, resources/read, ping, notifications) and is plain newline-delimited JSON-RPC 2.0; the official SDK would add a
@@ -10,11 +10,11 @@
 // is a dry run unless the call says `apply: true`, which the tool description tells the agent to send only after the person approves the plan.
 // Memory per request is bounded by reading the input as a stream of lines, one message at a time; a message is held only until its newline.
 import { toRecord } from '../../../shared/core/record';
-import { checkArgs } from '../../../shared/properties/cli/stackiArgs';
-import { COMMANDS, toolNameOf, type ArgSpec, type CommandSpec } from '../../../shared/properties/cli/stackiCommands';
-import { exitCodeOf, type CliEnvelope } from '../../../shared/properties/cli/stackiOutput';
-import { allFiles } from '../../../shared/properties/cli/stackiFiles';
-import { describeFileSchema } from '../../../shared/properties/cli/stackiDescribe';
+import { checkArgs } from '../../../shared/properties/cli/webstudioArgs';
+import { COMMANDS, toolNameOf, type ArgSpec, type CommandSpec } from '../../../shared/properties/cli/webstudioCommands';
+import { exitCodeOf, type CliEnvelope } from '../../../shared/properties/cli/webstudioOutput';
+import { allFiles } from '../../../shared/properties/cli/webstudioFiles';
+import { describeFileSchema } from '../../../shared/properties/cli/webstudioDescribe';
 import { findProject, readFileState } from './cliFiles';
 import { runCommand, visibleCommands } from './cliRun';
 import { resolveRoleContext, roleDenial, type RoleContext } from './cliRole';
@@ -140,7 +140,7 @@ export class McpSession {
         return rpcResult(id, {
           protocolVersion: version,
           capabilities: { tools: { listChanged: true }, resources: { listChanged: true } },
-          serverInfo: { name: 'stacki', version: '1' },
+          serverInfo: { name: 'webstudio', version: '1' },
         });
       }
       case 'ping':
@@ -257,7 +257,7 @@ export class McpSession {
 
   #resourceList(context: { readonly root: string; readonly role: RoleContext }): ReadonlyArray<{ readonly uri: string }> {
     const schemas = allFiles().map((file) => ({
-      uri: `stacki://schema/${file.id}`,
+      uri: `webstudio://schema/${file.id}`,
       name: `Key reference: ${file.file}`,
       mimeType: 'application/json',
       description: file.description,
@@ -265,7 +265,7 @@ export class McpSession {
     const states = allFiles().flatMap((file) => {
       const state = readFileState(context.root, file);
       return state.ok && state.value.source !== undefined
-        ? [{ uri: `stacki://state/${file.id}`, name: `Current: ${file.file}`, mimeType: 'application/json', description: `What ${file.file} holds now.` }]
+        ? [{ uri: `webstudio://state/${file.id}`, name: `Current: ${file.file}`, mimeType: 'application/json', description: `What ${file.file} holds now.` }]
         : [];
     });
     return [...schemas, ...(roleDenial(context.role.view, 'cli:read', 'cli.state') === undefined ? states : [])];
@@ -273,7 +273,7 @@ export class McpSession {
 
   async #readResource(id: unknown, params: Json): Promise<Json> {
     const uri = typeof params['uri'] === 'string' ? params['uri'] : '';
-    const match = /^stacki:\/\/(schema|state)\/([A-Za-z0-9._-]+)$/.exec(uri);
+    const match = /^webstudio:\/\/(schema|state)\/([A-Za-z0-9._-]+)$/.exec(uri);
     const context = await this.#context();
     if (!('failure' in context)) {
       await loadExtensions(context.root);
@@ -323,14 +323,14 @@ export async function handleLine(session: McpSession, line: string): Promise<Jso
   return session.handle(message);
 }
 
-/** `stacki mcp [--project <dir>] [--role <id>] [--login <github-login>]`; returns when stdin closes. */
+/** `webstudio mcp [--project <dir>] [--role <id>] [--login <github-login>]`; returns when stdin closes. */
 export async function startMcpServer(argv: readonly string[], cwd: string): Promise<number> {
   const options = new Map<string, string>();
   for (let index = 0; index < argv.length; index += 2) {
     const flag = argv[index] ?? '';
     const value = argv[index + 1];
     if (!['--project', '--role', '--as-role', '--login'].includes(flag) || value === undefined) {
-      process.stderr.write(`stacki mcp: unknown or incomplete option "${flag}". Use --project <dir> --role <role> --login <github-login>.\n`);
+      process.stderr.write(`webstudio mcp: unknown or incomplete option "${flag}". Use --project <dir> --role <role> --login <github-login>.\n`);
       return 2;
     }
     options.set(flag === '--as-role' ? '--role' : flag, value);
@@ -341,7 +341,7 @@ export async function startMcpServer(argv: readonly string[], cwd: string): Prom
   const root = findProject(project);
   const role = root.ok ? resolveRoleContext(root.value, { role: options.get('--role'), login: options.get('--login'), unnamed: 'require' }) : root;
   if (!role.ok) {
-    process.stderr.write(`stacki mcp: ${role.error.message}\n`);
+    process.stderr.write(`webstudio mcp: ${role.error.message}\n`);
   }
   let pending = '';
   let oversized = false;

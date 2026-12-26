@@ -2,7 +2,7 @@
 // refused before anything reads the project or the network: http and credentials in an address, a header name with
 // CR/LF or a reserved name, a PUBLIC_ variable, a key value with a line break, a list path or field path that could
 // reach a prototype, a spec whose address field is missing or not a plain value, unknown operations and kinds. A
-// refusal names the rule, never a typed key. The snapshot/cache file parser refuses anything Stacki did not write.
+// refusal names the rule, never a typed key. The snapshot/cache file parser refuses anything Webstudio did not write.
 // Method: one known-good request per operation passes and round-trips; each field is then broken in turn.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -23,7 +23,7 @@ const SPEC = {
   collection: 'products',
   url: 'https://api.example.com/v1/products?lang=en',
   itemsPath: 'data.items',
-  key: { kind: 'bearer', env: 'STACKI_API_PRODUCTS' },
+  key: { kind: 'bearer', env: 'WEBSTUDIO_API_PRODUCTS' },
   idField: 'slug',
   fields: [
     { key: 'slug', path: ['slug'], kind: 'value', type: 'text' },
@@ -149,7 +149,7 @@ test('answers are bounded and carry no key field', () => {
   assert.equal(parseSourceURL('  https://xn--xample-2of.com/a  '), 'https://xn--xample-2of.com/a');
 });
 
-test('snapshot and cache files: Stacki’s own shape only, bounded, prototype-safe', () => {
+test('snapshot and cache files: Webstudio’s own shape only, bounded, prototype-safe', () => {
   const snapshot = { fetchedAtMs: Date.UTC(2026, 11, 2), rows: [{ id: 'mug', data: { slug: 'mug', tags: ['a', 1, true] } }], skipped: 1 };
   assert.equal(snapshotPathOf('products'), 'src/data/products.snapshot.json');
   assert.throws(() => snapshotPathOf('../x'), /plain file name/);
@@ -157,7 +157,7 @@ test('snapshot and cache files: Stacki’s own shape only, bounded, prototype-sa
   assert.equal(parseRestSnapshot(cacheText({ ...snapshot, failedAtMs: snapshot.fetchedAtMs + 1 }))?.failedAtMs, snapshot.fetchedAtMs + 1);
   const text = snapshotText(snapshot);
   for (const broken of [
-    text.replace('"stacki": 1', '"stacki": 2'),
+    text.replace('"webstudio": 1', '"webstudio": 2'),
     text.replace('"rest-api"', '"csv-file"'),
     text.replace('"mug",\n      "data"', '"",\n      "data"'),
     text.replace('"slug": "mug"', '"__proto__": "mug"'),
@@ -168,7 +168,7 @@ test('snapshot and cache files: Stacki’s own shape only, bounded, prototype-sa
     assert.equal(parseRestSnapshot(broken), undefined, broken.slice(0, 120));
   }
   const twice = JSON.stringify({
-    stacki: 1,
+    webstudio: 1,
     kind: 'rest-api',
     fetchedAt: '2026-12-02T00:00:00.000Z',
     items: [
@@ -176,6 +176,6 @@ test('snapshot and cache files: Stacki’s own shape only, bounded, prototype-sa
       { id: 'a', data: {} },
     ],
   });
-  assert.equal(parseRestSnapshot(twice), undefined, 'a repeated id is not a copy Stacki wrote');
+  assert.equal(parseRestSnapshot(twice), undefined, 'a repeated id is not a copy Webstudio wrote');
   assert.equal(Object.keys(Object.prototype).length, 0);
 });

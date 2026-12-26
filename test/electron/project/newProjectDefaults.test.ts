@@ -1,5 +1,5 @@
-// Goal: a site Stacki creates starts with the new style tag written out as `is:global`, and nothing else
-// in `.stacki/styles.json` is lost; a site that never goes through creation gets the same default.
+// Goal: a site Webstudio creates starts with the new style tag written out as `is:global`, and nothing else
+// in `.webstudio/styles.json` is lost; a site that never goes through creation gets the same default.
 // Method: real folders under the OS temp directory: an empty site, a site whose starter shipped a
 // styles file (keep list and a locked stylesheet), one that already chose a scoped tag, and an
 // unreadable file that must be left byte for byte. The pure rule is checked on its own too.
@@ -13,14 +13,14 @@ import { DEFAULT_NEW_STYLE_TAG } from '#dist/shared/properties/newStyleTag.js';
 import { newProjectStylesSource, parseStyleKeepList } from '#dist/shared/properties/styleKeepList.js';
 
 const site = (content?: string): string => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-new-site-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-new-site-'));
   if (content !== undefined) {
-    fs.mkdirSync(path.join(directory, '.stacki'));
-    fs.writeFileSync(path.join(directory, '.stacki', 'styles.json'), content);
+    fs.mkdirSync(path.join(directory, '.webstudio'));
+    fs.writeFileSync(path.join(directory, '.webstudio', 'styles.json'), content);
   }
   return directory;
 };
-const read = (directory: string): string => fs.readFileSync(path.join(directory, '.stacki', 'styles.json'), 'utf8');
+const read = (directory: string): string => fs.readFileSync(path.join(directory, '.webstudio', 'styles.json'), 'utf8');
 
 test('a new site gets is:global and no template', () => {
   const directory = site();

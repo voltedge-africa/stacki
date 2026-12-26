@@ -2,14 +2,14 @@
 //
 // Why a lock besides the app's per-file locks: a command can change several files, and the app's lock covers one file at a time, so two
 // commands (an agent and a script, say) could interleave their files. This lock makes a whole apply one unit between CLI writers. Against a
-// running Stacki Desktop or Studio the protection is the per-file lock and byte witness of the document actors, which the CLI writes through
-// (cliFiles.ts); the app has no project-wide lock to take, and none is invented here (docs/stacki-cli.md, "Running app").
-// The lock is `.stacki/io/cli-project.lock`: created exclusively, naming its owner; stale when its owner is gone or it is older than ten minutes.
+// running Webstudio Desktop or Studio the protection is the per-file lock and byte witness of the document actors, which the CLI writes through
+// (cliFiles.ts); the app has no project-wide lock to take, and none is invented here (docs/webstudio-cli.md, "Running app").
+// The lock is `.webstudio/io/cli-project.lock`: created exclusively, naming its owner; stale when its owner is gone or it is older than ten minutes.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toRecord } from '../../../shared/core/record';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
 
 export const LOCK_LIMITS = {
   /** A lock older than this is abandoned: an apply holds it for a few file writes. */
@@ -25,7 +25,7 @@ export interface ProjectLock {
 }
 
 export function lockFileOf(root: string): string {
-  return path.join(root, '.stacki', 'io', 'cli-project.lock');
+  return path.join(root, '.webstudio', 'io', 'cli-project.lock');
 }
 
 export async function acquireProjectLock(root: string, options: { readonly waitSeconds: number }): Promise<Result<ProjectLock, CliError>> {
@@ -45,7 +45,7 @@ export async function acquireProjectLock(root: string, options: { readonly waitS
       return taken;
     }
   }
-  return err({ code: 'locked', message: 'The project is locked by another Stacki command.' });
+  return err({ code: 'locked', message: 'The project is locked by another Webstudio command.' });
 }
 
 function tryTake(file: string): Result<ProjectLock, CliError> {
@@ -67,7 +67,10 @@ function breakIfStale(file: string): Result<ProjectLock, CliError> {
   const owner = readOwner(file);
   const abandoned = owner === undefined ? true : Date.now() - owner.at > LOCK_LIMITS.staleMsMax || !alive(owner.pid);
   if (!abandoned) {
-    return err({ code: 'locked', message: `Another Stacki command (process ${owner?.pid ?? 'unknown'}) holds this project; retry, or pass --wait <seconds>.` });
+    return err({
+      code: 'locked',
+      message: `Another Webstudio command (process ${owner?.pid ?? 'unknown'}) holds this project; retry, or pass --wait <seconds>.`,
+    });
   }
   fs.rmSync(file, { force: true });
   return tryTake(file);

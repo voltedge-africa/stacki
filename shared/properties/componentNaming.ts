@@ -1,5 +1,5 @@
 // How a typed component name becomes the real file name and import identifier: one normalizer for the Rename dialog, the Create
-// component dialog, new folder names and the CLI (`stacki components rename "Accordion Cards"`), so they cannot disagree.
+// component dialog, new folder names and the CLI (`webstudio components rename "Accordion Cards"`), so they cannot disagree.
 //
 // A person types words. "Accordion Cards", "accordion-cards", "accordion_cards" and "accordionCards" all mean the same component, so
 // spaces, hyphens, underscores and dots are separators and the words are joined in the project's own style:
@@ -23,7 +23,7 @@ export interface NormalizedName {
   readonly rejected: readonly string[];
 }
 
-/** Names Astro or Stacki already gives a meaning to; a component cannot take one. */
+/** Names Astro or Webstudio already gives a meaning to; a component cannot take one. */
 export const RESERVED_COMPONENT_NAMES: ReadonlySet<string> = new Set(['Fragment', 'Astro', 'Component', 'Props', 'Slot']);
 
 export const NAMING_LIMITS = {

@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'İmleç sohbeti (/)',
   'studio.account.cursorChatUnavailable': 'Sayfa düzenleme önizlemesinde kullanılabilir',
   'studio.account.github': 'GitHub hesabı',
-  'studio.account.label': 'Stacki hesabı',
+  'studio.account.label': 'Webstudio hesabı',
   'studio.account.loading': 'Hesap yükleniyor…',
   'studio.account.local': 'Yerel geliştirme · oturum açmak gerekmez',
-  'studio.account.menu': 'Stacki hesap menüsü',
+  'studio.account.menu': 'Webstudio hesap menüsü',
   'studio.account.signOut': 'Oturumu kapat',
   'studio.account.signOutTitle': 'Bu studio oturumunu kapat',
   'studio.account.signOutWait': 'Düzenlemelerinizin kaydedilmesini bekleyin',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Kaydetmeyi yeniden dene',
   'studio.attention.draftFailed.text': 'Sunucu taslağınızı saklayamadı. Düzenlemeleriniz bu tarayıcıda korunuyor.',
   'studio.attention.draftFailed.title': 'Taslak kaydedilmedi',
@@ -94,7 +94,7 @@ export const messages = {
   'studio.login.neutral.rateLimit': 'Oturum açma geçici olarak sınırlandı. Yeniden denemeden önce lütfen bekleyin.',
   'studio.login.neutral.unavailable': 'Oturum açma geçici olarak kullanılamıyor. Lütfen aşağıdan yeniden deneyin. Sürerse site sahibiyle iletişime geçin.',
   'studio.login.problem.access': 'GitHub hesabınızın bu depoda Yazma erişimine ihtiyacı var. Davetini kabul edip yeniden oturum açın.',
-  'studio.login.problem.cancelled': 'GitHub yetkilendirmesi iptal edildi. Yeniden deneyip Stacki Studio’yu yetkilendirin.',
+  'studio.login.problem.cancelled': 'GitHub yetkilendirmesi iptal edildi. Yeniden deneyip Webstudio Studio’yu yetkilendirin.',
   'studio.login.problem.configuration':
     'GitHub ile oturum açma, site sahibinin ilgilenmesini gerektiriyor. Lütfen GitHub App kimlik bilgilerini ve geri çağırma URL’sini kontrol etmesini isteyin.',
   'studio.login.problem.email':
@@ -106,7 +106,7 @@ export const messages = {
   'studio.login.prompt': 'Web sitenizi düzenlemek ve yayımlamak için oturum açın.',
   'studio.login.ready': 'Aşağıdan yeniden oturum açmayı deneyebilirsiniz.',
   'studio.login.reference': 'Referans: {reference}',
-  'studio.login.title': 'Oturum aç · Stacki Studio',
+  'studio.login.title': 'Oturum aç · Webstudio Studio',
   'studio.login.tryAgainIn': '{time} sonra tekrar deneyin',
   'studio.login.welcomeHeading': 'Studio’nuza hoş geldiniz',
   'studio.panel.close': 'Paneli kapat',

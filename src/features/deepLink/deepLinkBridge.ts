@@ -1,4 +1,4 @@
-// The renderer's calls about `stacki://` links (shared/ipc/deepLinkChannel.ts). Every reply is parsed before it
+// The renderer's calls about `webstudio://` links (shared/ipc/deepLinkChannel.ts). Every reply is parsed before it
 // reaches a component; a reply that is not the contract's shape is a failure, never trusted.
 // What the start screen asks on its own passes its payload as it is (typed by the contract, checked by the server):
 // reading the parsers for it would cost every start (src/ipc/payloads.ts).

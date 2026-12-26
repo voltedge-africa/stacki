@@ -37,7 +37,7 @@ export const messages = {
     'Une intégration configurée dans ce fichier crée robots.txt à partir de ses options, il est donc affiché en lecture seule. Ouvrez le code pour les modifier.',
   'seo.file.readOnly.other': 'Du code crée ce robots.txt, il est donc affiché en lecture seule. Ouvrez le code pour le modifier.',
   'seo.file.readOnly.route':
-    "Ce code crée robots.txt d'une façon que Stacki ne peut pas modifier en toute sécurité, il est donc affiché en lecture seule. Ouvrez le code pour le modifier.",
+    "Ce code crée robots.txt d'une façon que Webstudio ne peut pas modifier en toute sécurité, il est donc affiché en lecture seule. Ouvrez le code pour le modifier.",
   'seo.file.writes': 'Les modifications sont écrites dans ce fichier.',
   'seo.generated.approximate': 'Approximatif',
   'seo.generated.approximateHelp': 'L’aperçu peut différer : du code personnalisé change cela.',
@@ -246,7 +246,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Avancé',
   'seo.sitemap.block.code':
     'Le code propre de votre site décide des pages listées, donc cela ne peut pas être modifié ici. Ouvrez-le comme code pour le changer.',
-  'seo.sitemap.block.entryUnwritable': '{name} dans {file} écrit cette page d’une manière que Stacki ne touche pas. Ouvrez {file} pour la retirer.',
+  'seo.sitemap.block.entryUnwritable': '{name} dans {file} écrit cette page d’une manière que Webstudio ne touche pas. Ouvrez {file} pour la retirer.',
   'seo.sitemap.block.groupRoot': 'Ces pages se trouvent à la racine du site, donc les masquer ensemble masquerait toutes les pages. Masquez-les une par une.',
   'seo.sitemap.block.groupShared':
     'D’autres pages partagent ce dossier, donc masquer le groupe les masquerait aussi. Masquez plutôt le dossier, ou les pages une par une.',

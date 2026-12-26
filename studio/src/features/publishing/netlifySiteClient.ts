@@ -3,7 +3,7 @@ import {
   parseNetlifySiteResult,
   type NetlifySiteRequest,
   type NetlifySiteResult,
-} from '../../../vendor/stacki/shared/properties/publishNetlify';
+} from '../../../vendor/webstudio/shared/properties/publishNetlify';
 import { request } from '../project/projectClient';
 
 // Studio's stand-in for Desktop's Netlify bridge: the same request and result, over HTTP to the Studio server.

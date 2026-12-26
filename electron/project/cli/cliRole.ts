@@ -1,15 +1,15 @@
-// Who the CLI acts as: a role from the project's own `.stacki/roles.json`, and the one question every command asks, `can`.
+// Who the CLI acts as: a role from the project's own `.webstudio/roles.json`, and the one question every command asks, `can`.
 //
 // Tiers, honest about what each can enforce:
-//   - A person at a shell: no role claimed means the project owner (admin); `--login <github login>` (or `STACKI_LOGIN`) acts as the role roles.json
+//   - A person at a shell: no role claimed means the project owner (admin); `--login <github login>` (or `WEBSTUDIO_LOGIN`) acts as the role roles.json
 //     gives that member, and as the default role for a login it does not list. `--as-role <id>` acts as that role for the command.
-//   - An AI agent over MCP: `stacki mcp --role <id>` pins the server to a role; tool inputs cannot change it. In a project with roles.json a server
+//   - An AI agent over MCP: `webstudio mcp --role <id>` pins the server to a role; tool inputs cannot change it. In a project with roles.json a server
 //     started without --role or --login refuses every tool (it never falls back to admin), so an agent's power is always chosen on purpose.
 //     An unclaimed roles.json (no member in any role) is treated as no file here, as everywhere (projectRoles.ts `rolesClaimed`).
 //   Both are COOPERATIVE guardrails on a local machine: anyone who can run the CLI as the owner can edit roles.json or run another role. The real
-//   enforcement is the Studio server, which resolves the authenticated identity and answers for it (docs/stacki-cli.md, "Roles and identity").
+//   enforcement is the Studio server, which resolves the authenticated identity and answers for it (docs/webstudio-cli.md, "Roles and identity").
 import { err, ok, type Result } from '../../../shared/core/result';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
 import {
   ADMIN_VIEW,
   ADMIN_ROLE_ID,
@@ -21,7 +21,7 @@ import {
   type ProjectRoles,
   type RoleView,
 } from '../../../shared/properties/projectRoles';
-import { accessFeatureOf, cliFeatureAllowed, type CliAccessFeature } from '../../../shared/properties/cli/stackiFeatures';
+import { accessFeatureOf, cliFeatureAllowed, type CliAccessFeature } from '../../../shared/properties/cli/webstudioFeatures';
 import { readProjectMetadata } from '../projectMetadata';
 
 export interface RoleRequest {
@@ -53,7 +53,7 @@ export function loadRoles(root: string): Result<ProjectRoles | undefined, CliErr
   try {
     return ok(parseProjectRolesSource(read.value.source));
   } catch (error: unknown) {
-    return err({ code: 'invalid-file', message: `.stacki/roles.json is refused by the app: ${error instanceof Error ? error.message : String(error)}` });
+    return err({ code: 'invalid-file', message: `.webstudio/roles.json is refused by the app: ${error instanceof Error ? error.message : String(error)}` });
   }
 }
 
@@ -66,12 +66,12 @@ export function resolveRoleContext(root: string, request: RoleRequest): Result<R
     if (roles.value === undefined) {
       return request.role === ADMIN_ROLE_ID
         ? ok({ view: ADMIN_VIEW, basis: 'role' })
-        : err({ code: 'usage', message: `There is no .stacki/roles.json, so the only role is "${ADMIN_ROLE_ID}"; "${request.role}" does not exist.` });
+        : err({ code: 'usage', message: `There is no .webstudio/roles.json, so the only role is "${ADMIN_ROLE_ID}"; "${request.role}" does not exist.` });
     }
     const known = roles.value.roles.some((role) => role.id === request.role);
     return known
       ? ok({ view: roleViewOf(roles.value, request.role), basis: 'role' })
-      : err({ code: 'usage', message: `"${request.role}" is not a role in .stacki/roles.json (${roles.value.roles.map((role) => role.id).join(', ')}).` });
+      : err({ code: 'usage', message: `"${request.role}" is not a role in .webstudio/roles.json (${roles.value.roles.map((role) => role.id).join(', ')}).` });
   }
   if (request.login !== undefined && roles.value !== undefined) {
     return ok({ view: resolveRole(roles.value, request.login, 'default'), basis: 'login' });
@@ -80,7 +80,7 @@ export function resolveRoleContext(root: string, request: RoleRequest): Result<R
   if (roles.value !== undefined && rolesClaimed(roles.value) && request.unnamed === 'require') {
     return err({
       code: 'usage',
-      message: `This project has .stacki/roles.json, so the MCP server needs a role: start it with --role <role> (${roles.value.roles
+      message: `This project has .webstudio/roles.json, so the MCP server needs a role: start it with --role <role> (${roles.value.roles
         .map((role) => role.id)
         .join(', ')}) or --login <github-login>. It never acts as admin unless --role admin is given.`,
     });

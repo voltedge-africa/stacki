@@ -17,7 +17,7 @@ export interface PropertyRemovalUsage {
  * A place the deletion leaves for a person to look at, by 1-based line.
  * `reads`: the component's own code reads the prop; deleting it would break
  * that code, so the deletion is refused until it is gone. `spread`: an
- * instance spreads an object Stacki cannot see into (`{...props}`), which may
+ * instance spreads an object Webstudio cannot see into (`{...props}`), which may
  * still carry the prop; the deletion goes ahead and the object keeps its key.
  */
 export type PropertyRemovalReviewKind = 'reads' | 'spread';

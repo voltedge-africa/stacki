@@ -1,7 +1,7 @@
 // The node a palette pick writes, apart from the writer (insertContent.ts) so the browser can
 // build the same node for the canvas stand-in shown before the write (QuickInsert.tsx,
 // shared/page/canvasInsert.ts): the stand-in and the rendered node then agree. Pure.
-import { VOID_TAGS } from '../../../vendor/stacki/src/editor/elementSchemas';
+import { VOID_TAGS } from '../../../vendor/webstudio/src/editor/elementSchemas';
 import type { InsertContent } from './insertContentContract';
 import type { ParserNode } from './source';
 

@@ -1,6 +1,6 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): what the window says after its next reload, kept in the
 // window's session storage, which a reload keeps. Entering, leaving and sending each reload the window (designActions.ts).
-const NOTICE_KEY = 'stacki-design-mode-notice';
+const NOTICE_KEY = 'webstudio-design-mode-notice';
 export type DesignNotice = 'entered' | 'left' | 'sent';
 
 export function noteForReload(notice: DesignNotice): void {

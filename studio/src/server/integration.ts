@@ -3,15 +3,15 @@ import { PREVIEW_ERROR_BEACON } from '../features/preview/previewHandshake';
 import { withGitWorkspaceLease, isGitWorkspaceRead } from '../features/history/gitWorkspaceLease';
 import { GITHUB_PUSH_PATH } from '../features/history/gitWorkspaceContract';
 import { createAstroNotifications } from '../features/notifications/astroNotificationServer';
-import { readPackagePreviews } from '../../vendor/stacki/electron/lib/componentSources';
-import { METADATA_FILES } from '../../vendor/stacki/shared/properties/projectMetadata';
-import { readProjectFolders } from '../../vendor/stacki/electron/lib/projectFolders';
-import { configOf } from '../../vendor/stacki/shared/properties/projectFolders';
-import { isDefaultsCanvas } from '../../vendor/stacki/shared/properties/defaultsCanvas';
+import { readPackagePreviews } from '../../vendor/webstudio/electron/lib/componentSources';
+import { METADATA_FILES } from '../../vendor/webstudio/shared/properties/projectMetadata';
+import { readProjectFolders } from '../../vendor/webstudio/electron/lib/projectFolders';
+import { configOf } from '../../vendor/webstudio/shared/properties/projectFolders';
+import { isDefaultsCanvas } from '../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { instrumentVariant } from '../features/preview/variantRuntime';
 import { mutateAsset } from '../features/assets/assetOperations';
 import { relinkMovedDefaults } from '../features/settings/projectMetadata';
-import { describeReplacementRefusal } from '../../vendor/stacki/shared/properties/mediaHosting';
+import { describeReplacementRefusal } from '../../vendor/webstudio/shared/properties/mediaHosting';
 import { configureRenderPush } from '../features/preview/renderPushServer';
 import { managedAsset, MEDIA_EXT } from '../features/assets/assetStateTypes';
 import { PASTE_REQUEST_BYTES_MAX, importStudioPasteImages } from '../features/assets/pasteImagesServer';
@@ -22,28 +22,28 @@ import { projectCatalogs } from '../features/project/projectCatalogs';
 import { sourceWatch } from '../features/project/sourceWatch';
 import { parseProfile } from '../features/auth/profile';
 import { requestPerson } from '../features/auth/requestPerson';
-import { GITHUB_PROVIDER_ID, identityProvider } from '../../vendor/stacki/shared/properties/memberIdentity';
+import { GITHUB_PROVIDER_ID, identityProvider } from '../../vendor/webstudio/shared/properties/memberIdentity';
 import { parseStudioChunkPath, studioChunkContentType, STUDIO_CHUNK_CACHE_CONTROL, STUDIO_CHUNK_DIRECTORY } from '../shared/studioChunks';
 import type { Duplex } from 'node:stream';
 import type { AstroIntegration } from 'astro';
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
-import { prepareStudioLocal } from '../../vendor/stacki/electron/previewServer/studioLocalMove';
-import { STUDIO_STATE_DIRECTORY } from '../../vendor/stacki/shared/properties/studioLocal';
+import { prepareStudioLocal } from '../../vendor/webstudio/electron/previewServer/studioLocalMove';
+import { STUDIO_STATE_DIRECTORY } from '../../vendor/webstudio/shared/properties/studioLocal';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
-import { markSourceFile, sectionGuardPlugin } from '../../vendor/stacki/electron/previewServer/previewMarkers';
-import { componentPreviewPlugin, previewSupportFiles, renderComponentPreviewPage } from '../../vendor/stacki/electron/previewServer/componentPreview';
-import { CANVAS_ROUTE_FILE, CANVAS_ROUTE_PATTERN } from '../../vendor/stacki/electron/previewServer/canvasRoute';
-import { astroConfigFile, configImportFiles } from '../../vendor/stacki/electron/preview/configImports';
+import { markSourceFile, sectionGuardPlugin } from '../../vendor/webstudio/electron/previewServer/previewMarkers';
+import { componentPreviewPlugin, previewSupportFiles, renderComponentPreviewPage } from '../../vendor/webstudio/electron/previewServer/componentPreview';
+import { CANVAS_ROUTE_FILE, CANVAS_ROUTE_PATTERN } from '../../vendor/webstudio/electron/previewServer/canvasRoute';
+import { astroConfigFile, configImportFiles } from '../../vendor/webstudio/electron/preview/configImports';
 import { createRooms } from '../features/collaboration/rooms';
-import { assert } from '../../vendor/stacki/shared/core/assert';
+import { assert } from '../../vendor/webstudio/shared/core/assert';
 import { safePath, preparePath, readSource } from '../features/project/projectServer';
 import { filePath, sourcePath, string, record } from '../shared/validation';
 import { bodyBytes, routeBody } from './boundedBody';
 import { SOURCE_REQUEST_BYTES_MAX } from '../shared/dataFileLimit';
 import { featureRoutes } from './featureRoutes';
-import { DescribedError } from '../../vendor/stacki/shared/properties/describedError';
+import { DescribedError } from '../../vendor/webstudio/shared/properties/describedError';
 import { ReferencedError } from '../shared/referencedError';
 import { fileStamps, parseFileStampRequest } from '../features/apps/pageFileStamps';
 import { saveAsset } from '../features/storage/assetStorage';
@@ -51,7 +51,7 @@ import { interceptBrowserReloads } from '../features/preview/browserReloads';
 import { slashRedirect } from './pageNavigation';
 import { localRequestAllowed, requestOrigin, trustedPeer } from './localAccess';
 import { connectionRole, requestRole, RoleRefusal } from '../features/roles/serverAccess';
-import type { RoleView } from '../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../vendor/webstudio/shared/properties/projectRoles';
 import { assertRequestAllowed } from '../features/roles/requestGate';
 import { CodeRefusal } from '../features/roles/codeGuard';
 import { assertCreateAllowed } from '../features/roles/writeRules';
@@ -69,15 +69,15 @@ interface PreviewOptions extends Options {
 }
 import type { ViteDevServer, Plugin } from 'vite';
 declare global {
-  var stackiStudioIntegration: ((options: Options) => AstroIntegration) | undefined;
+  var webstudioStudioIntegration: ((options: Options) => AstroIntegration) | undefined;
 }
 
 // Astro restarts the dev server by evaluating the config again, and with it a second copy of this whole
 // module. Only the first copy ever runs: its workspace runtimes, Git leases and error classes are module
 // state, and a second copy beside them would not see a running Git command or a storage recovery.
 export default function studio(options: Options): AstroIntegration {
-  globalThis.stackiStudioIntegration ??= studioIntegration;
-  return globalThis.stackiStudioIntegration(options);
+  globalThis.webstudioStudioIntegration ??= studioIntegration;
+  return globalThis.webstudioStudioIntegration(options);
 }
 interface StudioRuntime {
   readonly rooms: ReturnType<typeof createRooms>;
@@ -122,11 +122,11 @@ function studioIntegration(options: Options): AstroIntegration {
       'astro:config:setup': async ({ updateConfig, addMiddleware, injectRoute, addWatchFile, command, config }) => {
         if (command === 'dev') {
           watchProjectConfig(options, addWatchFile);
-          // `.stacki/studio/` ignores its own contents; an older `.studio-state` moves in.
+          // `.webstudio/studio/` ignores its own contents; an older `.studio-state` moves in.
           prepareStudioLocal(options.root);
           await mkdir(path.join(options.root, STUDIO_STATE_DIRECTORY), { recursive: true });
-          const entrypoint = path.join(options.root, '.stacki/studio/state/component-preview.astro');
-          // The route's globs follow the project's component folders (.stacki/folders.json) at start.
+          const entrypoint = path.join(options.root, '.webstudio/studio/state/component-preview.astro');
+          // The route's globs follow the project's component folders (.webstudio/folders.json) at start.
           await writeFile(entrypoint, renderComponentPreviewPage(configOf(readProjectFolders(options.root))));
           // The page imports the recipe node, attempt and guard components from beside it, as Desktop's
           // dev server writes them (electron/handlers/devServers.ts); a missing one fails every preview.
@@ -311,7 +311,7 @@ async function handleRequestInWorkspace(
     await createFile(await requestRole(options.root, request), readBody, response, options, rooms);
     return;
   }
-  // The modification stamps a Stacki app's page index keys its cache by (pageFileStamps.ts).
+  // The modification stamps a Webstudio app's page index keys its cache by (pageFileStamps.ts).
   if (url.pathname === '/studio/api/file-stamps' && request.method === 'POST') {
     json(response, 200, await fileStamps(options.root, parseFileStampRequest(JSON.parse(await readBody()))));
     return;

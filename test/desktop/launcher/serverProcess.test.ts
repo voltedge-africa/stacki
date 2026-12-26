@@ -10,7 +10,7 @@ import { formatReadyLine } from '../../../desktop/bridge/launchProtocol.ts';
 import { SERVER_RUNTIME_FLAGS, startServer } from '../../../desktop/launcher/serverProcess.mts';
 
 test('the server starts with its runtime settings ahead of its script and arguments', async (context) => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-server-start-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-server-start-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const script = path.join(folder, 'server.js');
   const ready = formatReadyLine({ url: 'http://127.0.0.1:4321/?token=a', handOffToken: 'b' });

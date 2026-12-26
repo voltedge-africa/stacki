@@ -1,4 +1,4 @@
-// AST helpers shared by the stacki rules. Every helper is pure: it takes nodes
+// AST helpers shared by the webstudio rules. Every helper is pure: it takes nodes
 // and returns values, so each rule keeps its own control flow (AGENTS.md §11).
 
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';

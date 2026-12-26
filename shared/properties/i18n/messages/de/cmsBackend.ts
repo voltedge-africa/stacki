@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'Eine Sammlung namens „{name}“ gibt es schon.',
   'cmsBackend.config.collectionsNotClosed': 'Der collections-Export der Inhaltskonfiguration ist nicht geschlossen.',
   'cmsBackend.config.nameUsed': '„{name}“ wird in der Inhaltskonfiguration schon verwendet.',
-  'cmsBackend.config.noCollections': 'Stacki hat `export const collections = {{ … }}` in der Inhaltskonfiguration nicht gefunden.',
+  'cmsBackend.config.noCollections': 'Webstudio hat `export const collections = {{ … }}` in der Inhaltskonfiguration nicht gefunden.',
   'cmsBackend.config.notListed': '{collection} steht nicht in den Sammlungen der Inhaltskonfiguration.',
   'cmsBackend.config.tooLarge': 'Die Inhaltskonfiguration ist zu groß, um sie hier zu bearbeiten.',
   'cmsBackend.connection.cannotTest': 'Diese Verbindung lässt sich nicht testen.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'Die Inhaltssammlung konnte nicht gelesen werden.',
   'cmsBackend.data.parseFailed': '{file} konnte nicht gelesen werden — {detail}',
   'cmsBackend.data.readFailed': '{file} konnte nicht gelesen werden — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki kann {extension}-Datendateien noch nicht lesen.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio kann {extension}-Datendateien noch nicht lesen.',
   'cmsBackend.entries.customLoader':
     '{collection} wird von einem Loader in diesem Projekt erzeugt und nicht in einer Datei gespeichert. Die Einträge werden bei jeder Synchronisierung neu aufgebaut, daher würde alles, was hier geschrieben wird, überschrieben.', // review
   'cmsBackend.entries.idsGenerated':

@@ -2,9 +2,9 @@
 //
 // A frame on Design mode's canvas is a snapshot of the page the one live canvas draws. The renderer cannot read
 // that page (it is the dev server's origin), so it asks the frame's preload, over postMessage:
-// `stacki:design-snapshot` answers with a copy of the document as drawn now, each element that stands for a node
-// of the open file marked with that node's path; `stacki:design-watch` makes the frame say when its styles change;
-// `stacki:design-page-html` answers with the page as the dev server renders it now, markers and all, which is what
+// `webstudio:design-snapshot` answers with a copy of the document as drawn now, each element that stands for a node
+// of the open file marked with that node's path; `webstudio:design-watch` makes the frame say when its styles change;
+// `webstudio:design-page-html` answers with the page as the dev server renders it now, markers and all, which is what
 // unlinking a component reads (src/app/designMode/designUnlink.ts).
 // Both ends parse what they receive: the page on the canvas is the person's own site, and may post anything.
 import { assert } from '../core/assert';
@@ -49,7 +49,7 @@ export interface DesignLiveElement {
 }
 
 /** `window.name` of a canvas frame's iframe, which the preload reads to install nothing in it. */
-export const DESIGN_FRAME_WINDOW_NAME = 'stacki-design-frame';
+export const DESIGN_FRAME_WINDOW_NAME = 'webstudio-design-frame';
 
 /** An element's nodes, space separated marks (designNodeMark). The copy numbers a node drawn once per loop item. */
 export const DESIGN_NODE_ATTRIBUTE = 'data-dm-node';
@@ -98,9 +98,9 @@ export function deepestDesignNode(attribute: string): DesignNodeAt | undefined {
 export type DesignWalking = 'allowed' | 'held';
 
 export type DesignSnapshotRequest =
-  | { readonly type: 'stacki:design-snapshot'; readonly nonce: string; readonly walking: DesignWalking }
-  | { readonly type: 'stacki:design-page-html'; readonly nonce: string }
-  | { readonly type: 'stacki:design-watch' };
+  | { readonly type: 'webstudio:design-snapshot'; readonly nonce: string; readonly walking: DesignWalking }
+  | { readonly type: 'webstudio:design-page-html'; readonly nonce: string }
+  | { readonly type: 'webstudio:design-watch' };
 
 export interface DesignSnapshot {
   /** A whole document: scripts removed, stylesheets and fonts inlined, nodes marked. */
@@ -120,28 +120,28 @@ export type DesignPageHtmlFailure = (typeof DESIGN_PAGE_HTML_FAILURES)[number];
 export type DesignSnapshotFailure = (typeof DESIGN_SNAPSHOT_FAILURES)[number];
 
 export type DesignCanvasMessage =
-  | { readonly type: 'stacki:design-snapshot-reply'; readonly nonce: string; readonly ok: true; readonly snapshot: DesignSnapshot }
+  | { readonly type: 'webstudio:design-snapshot-reply'; readonly nonce: string; readonly ok: true; readonly snapshot: DesignSnapshot }
   | {
-      readonly type: 'stacki:design-snapshot-reply';
+      readonly type: 'webstudio:design-snapshot-reply';
       readonly nonce: string;
       readonly ok: false;
       readonly failure: DesignSnapshotFailure;
       readonly detail: string;
     }
   /** The canvas heard a snapshot request: its answer may take as long as walking the page does. */
-  | { readonly type: 'stacki:design-snapshot-started'; readonly nonce: string }
+  | { readonly type: 'webstudio:design-snapshot-started'; readonly nonce: string }
   /** What a live preview changed on the page: rules and variable overrides, and elements' own styles and classes. */
   | {
-      readonly type: 'stacki:design-live';
+      readonly type: 'webstudio:design-live';
       readonly sheets: readonly DesignLiveSheet[];
       readonly elements: readonly DesignLiveElement[];
       readonly variables: string;
     }
   /** The page as the dev server renders it now: its text, unchanged, markers and all. */
-  | { readonly type: 'stacki:design-page-html-reply'; readonly nonce: string; readonly ok: true; readonly html: string }
-  | { readonly type: 'stacki:design-page-html-reply'; readonly nonce: string; readonly ok: false; readonly failure: DesignPageHtmlFailure }
+  | { readonly type: 'webstudio:design-page-html-reply'; readonly nonce: string; readonly ok: true; readonly html: string }
+  | { readonly type: 'webstudio:design-page-html-reply'; readonly nonce: string; readonly ok: false; readonly failure: DesignPageHtmlFailure }
   /** The page's styles changed under the watch (a stylesheet replaced by the dev server, a live rule). */
-  | { readonly type: 'stacki:design-changed' };
+  | { readonly type: 'webstudio:design-changed' };
 
 function bounded(input: unknown, charsMax: number, what: string): string {
   const value = text(input);
@@ -179,17 +179,17 @@ export function parseDesignSnapshotRequest(input: unknown): DesignSnapshotReques
   if (typeof input !== 'object' || !input || !('type' in input)) {
     return undefined;
   }
-  if (input.type === 'stacki:design-watch') {
+  if (input.type === 'webstudio:design-watch') {
     return { type: input.type };
   }
-  if ((input.type !== 'stacki:design-snapshot' && input.type !== 'stacki:design-page-html') || !('nonce' in input)) {
+  if ((input.type !== 'webstudio:design-snapshot' && input.type !== 'webstudio:design-page-html') || !('nonce' in input)) {
     return undefined;
   }
   const { nonce } = input;
   if (typeof nonce !== 'string' || nonce.length > DESIGN_SNAPSHOT_LIMITS.nonceCharsMax) {
     return undefined;
   }
-  if (input.type === 'stacki:design-page-html') {
+  if (input.type === 'webstudio:design-page-html') {
     return { type: input.type, nonce };
   }
   const walking = 'walking' in input ? input.walking : undefined;
@@ -206,7 +206,7 @@ function parseDesignLive(value: Readonly<Record<string, unknown>>): DesignCanvas
   const optionalText = (input: unknown, what: string): string | undefined =>
     input === undefined ? undefined : bounded(input, DESIGN_SNAPSHOT_LIMITS.assetCharsMax, what);
   return {
-    type: 'stacki:design-live',
+    type: 'webstudio:design-live',
     sheets: listed(value['sheets'], DESIGN_SNAPSHOT_LIMITS.liveSheetsMax, 'Design live sheets').map((sheet) => ({
       id: count(sheet['id']),
       css: bounded(sheet['css'], DESIGN_SNAPSHOT_LIMITS.htmlCharsMax, 'Design live sheet'),
@@ -225,24 +225,24 @@ export function parseDesignCanvasMessage(input: unknown): DesignCanvasMessage | 
   if (typeof input !== 'object' || !input || !('type' in input)) {
     return undefined;
   }
-  if (input.type === 'stacki:design-changed') {
+  if (input.type === 'webstudio:design-changed') {
     return { type: input.type };
   }
-  if (input.type === 'stacki:design-snapshot-started') {
+  if (input.type === 'webstudio:design-snapshot-started') {
     const nonce = 'nonce' in input ? input.nonce : undefined;
     return typeof nonce === 'string' && nonce.length <= DESIGN_SNAPSHOT_LIMITS.nonceCharsMax ? { type: input.type, nonce } : undefined;
   }
-  if (input.type === 'stacki:design-live') {
+  if (input.type === 'webstudio:design-live') {
     try {
       return parseDesignLive(record(input));
     } catch {
       return undefined;
     }
   }
-  if (input.type === 'stacki:design-page-html-reply') {
+  if (input.type === 'webstudio:design-page-html-reply') {
     return parsePageHtmlReply(input);
   }
-  if (input.type !== 'stacki:design-snapshot-reply') {
+  if (input.type !== 'webstudio:design-snapshot-reply') {
     return undefined;
   }
   try {
@@ -265,10 +265,10 @@ function parsePageHtmlReply(input: object): DesignCanvasMessage | undefined {
     const nonce = bounded(value['nonce'], DESIGN_SNAPSHOT_LIMITS.nonceCharsMax, 'Design nonce');
     if (value['ok'] === true) {
       const html = bounded(value['html'], DESIGN_SNAPSHOT_LIMITS.htmlCharsMax, 'Design page text');
-      return { type: 'stacki:design-page-html-reply', nonce, ok: true, html };
+      return { type: 'webstudio:design-page-html-reply', nonce, ok: true, html };
     }
     const failure = DESIGN_PAGE_HTML_FAILURES.find((entry) => entry === value['failure']) ?? 'failed';
-    return { type: 'stacki:design-page-html-reply', nonce, ok: false, failure };
+    return { type: 'webstudio:design-page-html-reply', nonce, ok: false, failure };
   } catch {
     return undefined;
   }

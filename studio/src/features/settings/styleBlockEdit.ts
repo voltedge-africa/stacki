@@ -8,9 +8,9 @@ import {
   styleBlockFileSupported,
   styleBlockInner,
   UNSUPPORTED_FILE_MESSAGE,
-} from '../../../vendor/stacki/src/features/style/model/firstStyleBlock';
-import type { StyleBlockRequest } from '../../../vendor/stacki/src/features/style/model/host';
-import { newStyleTagOpening } from '../../../vendor/stacki/shared/properties/newStyleTag';
+} from '../../../vendor/webstudio/src/features/style/model/firstStyleBlock';
+import type { StyleBlockRequest } from '../../../vendor/webstudio/src/features/style/model/host';
+import { newStyleTagOpening } from '../../../vendor/webstudio/shared/properties/newStyleTag';
 import { addStyleClass } from './styleClassEdit';
 
 /**

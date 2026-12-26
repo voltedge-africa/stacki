@@ -1,4 +1,4 @@
-import type { ElementActionProps } from '../../../vendor/stacki/src/features/structure/ElementContextMenu';
+import type { ElementActionProps } from '../../../vendor/webstudio/src/features/structure/ElementContextMenu';
 import type { NavigatorProps } from './Navigator';
 import { copyNode, pasteNode, hasCopiedNode } from './clipboard';
 import { getStudioRole } from '../roles/roleStore';

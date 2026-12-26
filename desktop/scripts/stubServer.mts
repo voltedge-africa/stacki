@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A stand-in for Stacki's server: the smallest program that keeps the contract in desktop/README.md ("What the server
+// A stand-in for Webstudio's server: the smallest program that keeps the contract in desktop/README.md ("What the server
 // must do"). The tests and the smoke test start it, and it shows how the real server uses `startShellSession`.
 //
 // It writes what happens to it as JSON lines on standard output, which the launcher sends to `logs/server.log`.
@@ -14,7 +14,7 @@ const oneTimeToken = randomBytes(32).toString('hex');
 const handOffToken = randomBytes(32).toString('hex');
 const report = (what: string, detail: unknown = undefined): void => console.log(JSON.stringify({ stub: what, detail }));
 
-const PAGE = `<!doctype html><title>Stacki</title><style>html { background: #111111; color: #f5f5f5 }</style><h1>Stub</h1>
+const PAGE = `<!doctype html><title>Webstudio</title><style>html { background: #111111; color: #f5f5f5 }</style><h1>Stub</h1>
 <script>
   // Two tasks after the content is in the page, which is what a hidden window can promise: it draws no frames.
   setTimeout(() => fetch('/first-frame', { method: 'POST' }));
@@ -56,10 +56,10 @@ async function moveWindow(request: http.IncomingMessage, response: http.ServerRe
   const { window } = session.bridge;
   const steps = {
     unmaximized: await window.unmaximize(),
-    titled: await window.setTitle('Stacki smoke test'),
+    titled: await window.setTitle('Webstudio smoke test'),
     placed: await window.setBounds({ x: 120, y: 90, width: 1100, height: 700 }),
     bounds: await window.getBounds(),
-    clipboard: await session.bridge.writeClipboardText('Stacki ✓'),
+    clipboard: await session.bridge.writeClipboardText('Webstudio ✓'),
     pasted: await session.bridge.readClipboardText(),
   };
   response.end(JSON.stringify(steps));

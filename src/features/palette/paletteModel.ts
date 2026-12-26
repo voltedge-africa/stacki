@@ -132,7 +132,7 @@ export function componentPreviewURL(
   // A basename cannot distinguish components in different folders or a layout
   // from a component. Match the scan's folder convention without exposing an absolute path.
   // The scan names the file itself when the host knows it (configured component folders,
-  // .stacki/folders.json); an older host leaves it out and the folder convention rebuilds it.
+  // .webstudio/folders.json); an older host leaves it out and the folder convention rebuilds it.
   const base = component.isLayout ? 'src' : 'src/components';
   const file =
     component.origin?.kind === 'package'

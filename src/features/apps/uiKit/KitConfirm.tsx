@@ -1,4 +1,4 @@
-// The app UI kit's `<stacki-confirm>`: a question asked inside the app, never
+// The app UI kit's `<webstudio-confirm>`: a question asked inside the app, never
 // through the browser's `confirm()`. It is the editor's confirmation
 // (src/ui/ConfirmDialog.tsx) on the editor's Popup: a modal centred in the
 // app's frame, or, given an anchor, a popover beside the control that asked.
@@ -61,7 +61,7 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
       open={true}
       anchor={anchor}
       onClose={() => props.onAnswer(false)}
-      className={anchor === undefined ? 'stacki-kit-confirm' : 'stacki-kit-confirm stacki-kit-confirm-anchored'}
+      className={anchor === undefined ? 'webstudio-kit-confirm' : 'webstudio-kit-confirm webstudio-kit-confirm-anchored'}
       role="alertdialog"
       labelledBy={question.heading === '' ? undefined : headingId}
       label={question.heading === '' ? question.message : undefined}
@@ -71,12 +71,12 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
       {({ close, finish }) => (
         <>
           {question.heading !== '' && (
-            <div id={headingId} className="stacki-kit-confirm-heading">
+            <div id={headingId} className="webstudio-kit-confirm-heading">
               {question.heading}
             </div>
           )}
-          {question.message !== '' && <div className="stacki-kit-confirm-message">{question.message}</div>}
-          <div className="stacki-kit-confirm-actions">
+          {question.message !== '' && <div className="webstudio-kit-confirm-message">{question.message}</div>}
+          <div className="webstudio-kit-confirm-actions">
             <button ref={cancelRef} type="button" onClick={close}>
               {question.cancelLabel}
             </button>
@@ -84,7 +84,7 @@ export function KitConfirm(props: { readonly question: KitConfirmQuestion; reado
               ref={confirmRef}
               type="button"
               variant="primary"
-              className={danger ? 'stacki-kit-confirm-danger' : undefined}
+              className={danger ? 'webstudio-kit-confirm-danger' : undefined}
               onClick={() => finish(() => props.onAnswer(true))}
             >
               {question.confirmLabel}

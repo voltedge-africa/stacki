@@ -1,7 +1,7 @@
 // Showing what hides an element the editor was asked to go to. An audit can name a button in a
 // closed modal, an inactive tab panel or a closed <details>: it draws no box, so the go-to
 // selected it with nothing on the canvas to outline. While that selection lasts, whatever hides
-// it is shown: a closed block gets `stacki-opened` (the class a component shows its open state
+// it is shown: a closed block gets `webstudio-opened` (the class a component shows its open state
 // with), a <details> or <dialog> that still hides is opened, and a panel hidden in a stack is
 // made visible with the panels drawn over it hidden. Only the canvas's copy of the page changes,
 // never the project's files, and every change is put back when the editor looks elsewhere.
@@ -11,7 +11,7 @@ import { PRELOAD_LIMITS, isElement } from './frameBasics';
 import { elementsWithPath, runsOf } from './frameRegions';
 
 const SIBLINGS_MAX = 200;
-const OPENED_CLASS = 'stacki-opened';
+const OPENED_CLASS = 'webstudio-opened';
 
 /** One change made to the page, and how to take it back. */
 type Undo = () => void;

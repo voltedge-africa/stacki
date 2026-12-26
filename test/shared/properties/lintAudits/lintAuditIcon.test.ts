@@ -1,7 +1,7 @@
 // Goal: an audit's icon is chosen from the WORDS of its name (docs/lint-audits.md, "How an audit's icon is chosen"):
 // whole tokens, never substrings; the first matching row wins; a name with no known word takes its category's icon.
 // Methodology: a table of real, well-known rule ids from ESLint core, eslint-plugin-astro (and its jsx-a11y rules),
-// Stylelint's standard rules and Lighthouse 13 audit ids with the icon each must get; every recommended audit Stacki
+// Stylelint's standard rules and Lighthouse 13 audit ids with the icon each must get; every recommended audit Webstudio
 // ships must resolve by a word, not by the fallback; substring traps; and totality: any string in, a panel icon out.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';

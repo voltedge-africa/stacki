@@ -15,7 +15,7 @@ export const messages = {
     'Meno di {count} download a settimana. Di per sé non è un problema, ma controlla chi lo mantiene prima che il tuo sito ci faccia affidamento.',
   'packages.add.installScripts': 'Esegue un passaggio di configurazione',
   'packages.add.installScriptsHelp':
-    'Questo pacchetto esegue un programma proprio quando viene installato. Stacki lo blocca se non lo consenti, perché gira sul tuo computer con i tuoi permessi.',
+    'Questo pacchetto esegue un programma proprio quando viene installato. Webstudio lo blocca se non lo consenti, perché gira sul tuo computer con i tuoi permessi.',
   'packages.add.integrationTag': 'Integrazione Astro',
   'packages.add.integrations': 'Integrazioni Astro',
   'packages.add.lastPublished': 'Ultima pubblicazione',
@@ -30,7 +30,7 @@ export const messages = {
   'packages.add.search': 'Cerca pacchetti',
   'packages.add.size': 'Dimensione',
   'packages.add.switchOn': 'Attivalo in astro.config',
-  'packages.add.switchOnCodeHelp': 'Stacki non sa come si configura questa integrazione, quindi mostra le righe da aggiungere tu.',
+  'packages.add.switchOnCodeHelp': 'Webstudio non sa come si configura questa integrazione, quindi mostra le righe da aggiungere tu.',
   'packages.add.switchOnHelp': 'La aggiunge all’elenco delle integrazioni in astro.config. Vedrai prima le righe esatte.',
   'packages.add.title': 'Aggiungi un pacchetto',
   'packages.add.unknown': 'Non indicato',
@@ -58,7 +58,7 @@ export const messages = {
   'packages.block.lockConflictHelp':
     'Questo progetto ha lockfile di più di un gestore di pacchetti. Tieni quello che usi ed elimina gli altri, poi potrai fare modifiche qui.',
   'packages.block.lockUnreadable': 'Impossibile leggere il lockfile',
-  'packages.block.lockUnreadableHelp': 'Il lockfile è troppo grande o danneggiato, quindi Stacki non modificherà i pacchetti qui.',
+  'packages.block.lockUnreadableHelp': 'Il lockfile è troppo grande o danneggiato, quindi Webstudio non modificherà i pacchetti qui.',
   'packages.block.manifestUnreadable': 'Impossibile leggere package.json',
   'packages.block.manifestUnreadableHelp': 'package.json contiene un errore o è troppo grande. Correggilo prima come codice.',
   'packages.block.noLockfile': 'Nessun lockfile',
@@ -70,9 +70,9 @@ export const messages = {
   'packages.block.notInstalledHelp': 'Installa prima i pacchetti del progetto. Fino ad allora questa schermata è solo da guardare.',
   'packages.block.notNpm': 'Solo lettura con questo gestore di pacchetti',
   'packages.block.notNpmHelp':
-    'Per ora Stacki modifica i pacchetti con npm. Questo progetto usa un altro gestore di pacchetti, quindi fai le modifiche con quello.',
+    'Per ora Webstudio modifica i pacchetti con npm. Questo progetto usa un altro gestore di pacchetti, quindi fai le modifiche con quello.',
   'packages.block.toolMissing': 'npm non trovato',
-  'packages.block.toolMissingHelp': 'Stacki non trova npm su questo computer. Viene installato insieme a Node.js.',
+  'packages.block.toolMissingHelp': 'Webstudio non trova npm su questo computer. Viene installato insieme a Node.js.',
   'packages.block.workspace': 'Parte di un workspace',
   'packages.block.workspaceHelp':
     'Questo sito condivide i suoi pacchetti con altri siti in un unico workspace. Modificali lì, così ogni sito viene controllato.',
@@ -84,7 +84,7 @@ export const messages = {
     'Attivandolo si interroga il servizio di sicurezza di npm sulle versioni dei pacchetti installate qui, ora e a ogni nuovo controllo. Vedi prima cosa viene inviato; nient’altro del tuo progetto lascia il tuo computer.',
   'packages.consent.allow': 'Consenti',
   'packages.consent.notNow': 'Non ora',
-  'packages.consent.private': 'Vede il tuo indirizzo di rete. Stacki non invia file del progetto, nome del progetto né password.',
+  'packages.consent.private': 'Vede il tuo indirizzo di rete. Webstudio non invia file del progetto, nome del progetto né password.',
   'packages.consent.securityBody':
     'Il controllo degli avvisi di sicurezza interroga il servizio di sicurezza di npm sui pacchetti installati qui, compresi quelli usati dai tuoi pacchetti, e sulle loro versioni. Vengono inviati solo pacchetti pubblici.',
   'packages.consent.securitySent': {
@@ -110,7 +110,7 @@ export const messages = {
   'packages.details.line': 'riga {line}',
   'packages.details.link.source': 'Codice sorgente',
   'packages.details.majorNote': 'La versione {version} potrebbe cambiare il funzionamento del tuo sito.',
-  'packages.details.noDescription': 'Nessuna descrizione. Stacki non conosce questo pacchetto e non si descrive da solo.',
+  'packages.details.noDescription': 'Nessuna descrizione. Webstudio non conosce questo pacchetto e non si descrive da solo.',
   'packages.details.noMatch': 'Nessuna corrispondenza',
   'packages.details.notImported': 'Non importato nel tuo codice',
   'packages.details.openAt': 'Apri {file} alla riga {line}',
@@ -129,7 +129,7 @@ export const messages = {
   'packages.details.tab.scripts': 'Script',
   'packages.details.tabsLabel': 'Tipi di file',
   'packages.details.updateNone': 'Hai già la versione più recente.',
-  'packages.details.updatePrivate': 'Non proviene dal registro pubblico, quindi Stacki non può aggiornarlo.',
+  'packages.details.updatePrivate': 'Non proviene dal registro pubblico, quindi Webstudio non può aggiornarlo.',
   'packages.details.updateUnchecked': 'Cerca prima gli aggiornamenti, in «Tieni tutto aggiornato».',
   'packages.details.usedIn': 'Dove viene usato',
   'packages.details.usedInCount': { one: 'Dove viene usato · {count} file', other: 'Dove viene usato · {count} file' },
@@ -138,7 +138,7 @@ export const messages = {
     'La versione {version} è un aggiornamento maggiore. Potrebbe cambiare il funzionamento del tuo sito, quindi controlla prima cosa è cambiato.',
   'packages.details.verdict.notChecked': 'Non è ancora stata cercata una versione più recente.',
   'packages.details.verdict.notInstalled': 'Elencato in package.json ma non ancora installato.',
-  'packages.details.verdict.private': 'Proviene da fuori del registro pubblico, quindi Stacki non può cercare una versione più recente.',
+  'packages.details.verdict.private': 'Proviene da fuori del registro pubblico, quindi Webstudio non può cercare una versione più recente.',
   'packages.details.verdict.small': 'La versione {version} è un piccolo aggiornamento, di solito sicuro da installare.',
   'packages.details.verdict.upToDate': 'Hai la versione più recente.',
   'packages.done.brokenBefore': 'Il tuo sito non si costruiva nemmeno prima di questa modifica.',
@@ -161,7 +161,7 @@ export const messages = {
   'packages.error.notFound': 'Pacchetto non trovato.',
   'packages.error.offline': 'Impossibile raggiungere il registro di npm. Controlla la connessione.',
   'packages.error.packageFilesChanged': 'package.json o il lockfile hanno modifiche non salvate. Salvale prima in Cronologia.',
-  'packages.error.registry': 'Il registro di npm ha inviato qualcosa che Stacki non è riuscito a leggere.',
+  'packages.error.registry': 'Il registro di npm ha inviato qualcosa che Webstudio non è riuscito a leggere.',
   'packages.error.undoGone': 'Questa modifica non si può più annullare.',
   'packages.fact.kept': 'Necessario per',
   'packages.fact.newest': 'Più recente',
@@ -217,14 +217,14 @@ export const messages = {
   'packages.health.managerMissingHelp': 'Installa {manager} per installare e modificare i pacchetti. npm viene installato insieme a Node.js.',
   'packages.health.noLockfile': 'Nessun lockfile',
   'packages.health.noLockfileHelp': 'Senza, ogni installazione può scegliere versioni diverse. Esegui {manager} install una volta per crearne uno.',
-  'packages.health.nodeMissing': 'Stacki non trova Node.js su questo computer',
-  'packages.health.nodeMissingHelp': 'Il tuo sito ha bisogno di Node.js per l’anteprima e la build. Stacki non lo installa mai da solo.',
+  'packages.health.nodeMissing': 'Webstudio non trova Node.js su questo computer',
+  'packages.health.nodeMissingHelp': 'Il tuo sito ha bisogno di Node.js per l’anteprima e la build. Webstudio non lo installa mai da solo.',
   'packages.health.nodeOld': 'Il tuo computer ha Node.js {installed}. Astro richiede {needed} o più recente.',
-  'packages.health.nodeOldHelp': 'Aggiorna Node.js, poi riapri Stacki. Stacki non lo installa mai da solo.',
+  'packages.health.nodeOldHelp': 'Aggiorna Node.js, poi riapri Webstudio. Webstudio non lo installa mai da solo.',
   'packages.health.notInstalled': 'I pacchetti non sono ancora installati',
   'packages.health.notInstalledHelp': 'Esegui {manager} install nella cartella del progetto.',
   'packages.health.otherManager': 'Questo progetto usa {manager}',
-  'packages.health.otherManagerHelp': 'Stacki mostra i suoi pacchetti, ma per ora li modifica solo con npm.',
+  'packages.health.otherManagerHelp': 'Webstudio mostra i suoi pacchetti, ma per ora li modifica solo con npm.',
   'packages.health.securityHelp': 'Dal servizio di sicurezza di npm. Un avviso non riguarda sempre il modo in cui il tuo sito usa un pacchetto.',
   'packages.health.securityUnchecked': 'Controllo di sicurezza disattivato',
   'packages.health.show': 'Mostra',
@@ -240,12 +240,12 @@ export const messages = {
   'packages.help.integration':
     'Un’integrazione Astro si collega ad Astro stesso tramite astro.config, per esempio per aggiungere pagine MDX o una sitemap. Gli altri pacchetti sono librerie che le tue pagine importano direttamente.',
   'packages.help.lockfile':
-    'Il lockfile registra la versione esatta di ogni pacchetto, così ogni computer installa le stesse. Stacki lo usa per annullare una modifica.',
+    'Il lockfile registra la versione esatta di ogni pacchetto, così ogni computer installa le stesse. Webstudio lo usa per annullare una modifica.',
   'packages.help.manager':
     'Il gestore di pacchetti è il programma che installa i pacchetti: npm, pnpm, Yarn o Bun. Ogni progetto ne usa uno, indicato dal suo lockfile.',
   'packages.help.offline':
     'Aggiornamenti, ricerca e controlli di sicurezza interrogano online il registro di npm. Tutto ciò che viene letto dal tuo progetto funziona anche offline.',
-  'packages.help.other': 'Pacchetti che Stacki non sa ordinare per scopo. Aprine uno per vedere cosa dice di sé e dove lo usa il tuo sito.',
+  'packages.help.other': 'Pacchetti che Webstudio non sa ordinare per scopo. Aprine uno per vedere cosa dice di sé e dove lo usa il tuo sito.',
   'packages.help.package':
     'Un pacchetto è codice già pronto che qualcuno ha pubblicato perché altri lo usino, come una libreria di animazioni o un set di icone. Il tuo sito lo installa invece di copiarne il codice.',
   'packages.help.peer':
@@ -259,7 +259,7 @@ export const messages = {
   'packages.help.updateKinds':
     'In 3.12.5 il primo numero è la versione principale. Un aggiornamento piccolo (3.13 o 3.12.6) porta correzioni e funzioni; uno grande (4.0) può cambiare il modo in cui funzionano le cose.',
   'packages.help.updateRisk':
-    'Qualsiasi aggiornamento può cambiare il comportamento di un pacchetto. Stacki salva prima il tuo lavoro, fa una build di prova del sito e rimette tutto com’era se la build non riesce.',
+    'Qualsiasi aggiornamento può cambiare il comportamento di un pacchetto. Webstudio salva prima il tuo lavoro, fa una build di prova del sito e rimette tutto com’era se la build non riesce.',
   'packages.help.usedIn':
     'I file del tuo progetto che usano questo pacchetto. Rimuovere un pacchetto che i tuoi file usano ancora impedisce la build del sito, quindi la modifica verrebbe annullata.',
   'packages.job.add': 'Aggiunta di {name}',
@@ -301,10 +301,10 @@ export const messages = {
   'packages.moreFiles': { one: 'e altro {count} file', other: 'e altri {count} file' },
   'packages.noManifest': 'Nessun package.json',
   'packages.noUse': 'Nessun uso diretto trovato',
-  'packages.noUseHelp': 'Questo non significa che sia sicuro rimuoverlo: codice e strumenti possono usarlo in modi che Stacki non vede.',
+  'packages.noUseHelp': 'Questo non significa che sia sicuro rimuoverlo: codice e strumenti possono usarlo in modi che Webstudio non vede.',
   'packages.node.stepDownload': 'Installa Node.js {version} o più recente da nodejs.org.',
   'packages.node.stepManager': 'Oppure, se usi un gestore di versioni:',
-  'packages.node.stepRestart': 'Chiudi e riapri Stacki.',
+  'packages.node.stepRestart': 'Chiudi e riapri Webstudio.',
   'packages.notInstalledShort': 'non installato',
   'packages.output.label': 'Output', // same
   'packages.output.show': 'Mostra l’output',
@@ -334,10 +334,10 @@ export const messages = {
   'packages.review.remove': 'Rimuovi {name}',
   'packages.review.scripts': 'Consenti gli script di installazione',
   'packages.review.scriptsHelp':
-    'Alcuni pacchetti eseguono un programma di configurazione quando vengono installati. Gira sul tuo computer con i tuoi permessi, quindi Stacki lo blocca a meno che tu non lo consenta solo per questa installazione. La maggior parte dei pacchetti non ne ha bisogno.',
+    'Alcuni pacchetti eseguono un programma di configurazione quando vengono installati. Gira sul tuo computer con i tuoi permessi, quindi Webstudio lo blocca a meno che tu non lo consenta solo per questa installazione. La maggior parte dei pacchetti non ne ha bisogno.',
   'packages.review.setInCode': 'Impostato nel codice',
   'packages.review.setInCodeHelp':
-    'Stacki non può modificare in sicurezza il tuo astro.config, quindi installa il pacchetto e mostra le righe da aggiungere tu.',
+    'Webstudio non può modificare in sicurezza il tuo astro.config, quindi installa il pacchetto e mostra le righe da aggiungere tu.',
   'packages.review.snippet': 'Aggiungi a astro.config',
   'packages.review.stepBack': 'Se qualcosa va storto, viene rimesso tutto a posto.',
   'packages.review.stepBuild': 'Il tuo sito viene costruito in prova e la modifica viene tenuta solo se si costruisce.',
@@ -358,9 +358,9 @@ export const messages = {
   'packages.severity.low': 'Bassa',
   'packages.severity.moderate': 'Media',
   'packages.source.private': 'Non il registro pubblico',
-  'packages.source.privateHelp': 'Un pacchetto locale, Git o di workspace. Stacki non lo invia mai da nessuna parte per controllarlo.',
+  'packages.source.privateHelp': 'Un pacchetto locale, Git o di workspace. Webstudio non lo invia mai da nessuna parte per controllarlo.',
   'packages.statusOnly': 'Solo stato',
-  'packages.statusOnlyHelp': 'Qui non si possono installare pacchetti. Modificali in Stacki sul tuo computer, poi pubblica.',
+  'packages.statusOnlyHelp': 'Qui non si possono installare pacchetti. Modificali in Webstudio sul tuo computer, poi pubblica.',
   'packages.suggest.fonts': 'Aggiungi font aperti, come Google Fonts, nella schermata Font',
   'packages.suggest.fontsName': 'Font',
   'packages.suggest.group.animation': 'Animazione',

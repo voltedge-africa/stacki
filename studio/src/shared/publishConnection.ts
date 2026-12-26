@@ -1,4 +1,4 @@
-import { ok, err, type Result } from '../../vendor/stacki/shared/core/result';
+import { ok, err, type Result } from '../../vendor/webstudio/shared/core/result';
 
 export interface PublishConnection {
   readonly repository: string;

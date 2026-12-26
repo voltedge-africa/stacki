@@ -263,10 +263,10 @@ function listenForOpenedFolders(handler: (choice: FolderOpenChoice) => void): ()
         if (result.ok) {
           result.value.forEach(receiveOpenedFolder);
         } else {
-          console.warn('[folder-open] the folders handed to Stacki could not be read:', result.error);
+          console.warn('[folder-open] the folders handed to Webstudio could not be read:', result.error);
         }
       },
-      (error: unknown) => console.error('[folder-open] the folders handed to Stacki could not be read:', error),
+      (error: unknown) => console.error('[folder-open] the folders handed to Webstudio could not be read:', error),
     );
   }
   const waiting = inboxWaiting;

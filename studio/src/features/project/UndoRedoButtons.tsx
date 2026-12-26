@@ -6,11 +6,11 @@
 // buttons, as it has no key (useEditorKeys.ts). A button is disabled while there is nothing to take, and for a client while
 // the newest step is an admin's, instead of failing when pressed.
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { readOnlyEditor } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { currentDesktopPlatform, shortcutLabel } from '../../../vendor/stacki/src/lib/shortcutLabel';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { RedoIcon, ResetIcon } from '../../../vendor/stacki/src/ui/Icons';
-import { useShortcutTip } from '../../../vendor/stacki/src/ui/shortcutTip';
+import { readOnlyEditor } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { currentDesktopPlatform, shortcutLabel } from '../../../vendor/webstudio/src/lib/shortcutLabel';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { RedoIcon, ResetIcon } from '../../../vendor/webstudio/src/ui/Icons';
+import { useShortcutTip } from '../../../vendor/webstudio/src/ui/shortcutTip';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { stepHistory } from '../navigator/useEditorKeys';
 import { useStudioRole } from '../roles/useEditorRole';

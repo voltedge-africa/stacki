@@ -1,7 +1,7 @@
 // A project's Astro content collections, answering the calls the CMS panel's
 // connected-CMS views make (cmsRemoteService.ts does the same for Sanity), so
 // the panel draws them with the same table and item editor. Desktop calls it
-// from its content handlers; Stacki Studio runs those same handlers on its
+// from its content handlers; Webstudio Studio runs those same handlers on its
 // server, inside the staging directory its CMS route commits from.
 //
 // Collections whose entries live in files — a glob loader's one file per entry,
@@ -124,12 +124,12 @@ export interface AstroRemoteHost {
   readonly trash: (file: string) => Promise<void>;
   /**
    * Runs a parsed file() collection's parser in the config reader, so the panel lists the rows the build makes
-   * (sources/buildCheck.ts). Absent where the host cannot run the config: Stacki's own reading of the file stands.
+   * (sources/buildCheck.ts). Absent where the host cannot run the config: Webstudio's own reading of the file stands.
    */
   readonly runParser?: ParserRunner;
   /**
    * The guarded fetch a sheet source's preview and Refresh use (Desktop main). Absent where the host does not fetch
-   * sources (Studio, plan decision 7): the panel then says Refresh is in Stacki Desktop.
+   * sources (Studio, plan decision 7): the panel then says Refresh is in Webstudio Desktop.
    */
   readonly sheetFetch?: SafeFetch | undefined;
   /** Asks the project's running dev server to sync these loaders' collections again (Desktop main). */
@@ -822,7 +822,7 @@ async function createEntry(projectPath: string, collection: Collection): Promise
   const base = cmsDirectoryPath(projectPath, String(loader.base ?? ''));
   const name = freeName(base, extension);
   if (!globMatcher(patterns)(name)) {
-    throw new Error(`Stacki can’t tell where new ${collection.name} entries go.`);
+    throw new Error(`Webstudio can’t tell where new ${collection.name} entries go.`);
   }
   const titled = astroSchemaFields(collection.schema, new Map()).some((field) => field.name === 'title');
   // A new collection's folder may not exist yet: Studio carries files, not empty folders.

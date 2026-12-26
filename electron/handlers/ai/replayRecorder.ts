@@ -1,4 +1,4 @@
-// The history an agent replays when a session started outside Stacki (a
+// The history an agent replays when a session started outside Webstudio (a
 // terminal, an editor, another app) is opened as a chat: `session/load` sends
 // the whole conversation as ordinary session updates before it answers. A
 // replay has no prompts and no prompt answers, so it has no turns of its own.

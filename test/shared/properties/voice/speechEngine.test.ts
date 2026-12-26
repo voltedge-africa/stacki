@@ -11,7 +11,7 @@ import { chooseSpeechEngine, classifyRecognitionError, isElectronUserAgent, type
 
 const online: FailureContext = { connection: 'online', microphone: 'allowed' };
 const ELECTRON_UA =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) stacki/1.4.11 Chrome/152.0.7977.167 Electron/44.9.0 Safari/537.36';
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) webstudio/1.4.11 Chrome/152.0.7977.167 Electron/44.9.0 Safari/537.36';
 const CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36';
 
 test('network is a missing service while online and the connection only while offline', () => {

@@ -2,7 +2,7 @@
 // Method: a key set is read once and reused for `cacheMs`; a token naming an unknown `kid` triggers at most one refetch
 // per `refetchCooldownMs` (a key rotation), so a stream of forged `kid`s cannot make the Worker hammer the service.
 // When the service is unreachable, an older key set is still used for `staleMs`, so a short outage does not lock people out.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { decodeBase64url } from './base64url';
 import { fetchJson, type Fetcher } from './boundedFetch';
 import { JWT_LIMITS, type JwtAlgorithm, type JwtKey } from './jwt';

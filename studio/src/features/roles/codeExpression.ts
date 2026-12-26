@@ -4,7 +4,7 @@
 // a call must be a known data method, and anything this does not recognise is code. The preview server runs the site's
 // code with its whole environment, so "unrecognised" must mean refused (codeGuard.ts).
 import ts from 'typescript';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 export interface CodeScope {
   /** Runtime names the code may read: the file's own bindings and the enclosing callbacks' parameters. */

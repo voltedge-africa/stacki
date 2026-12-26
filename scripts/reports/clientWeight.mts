@@ -39,7 +39,7 @@ const ENTRY_SCRIPT = 'src/main.tsx';
 const START_SCREEN_IMPORTS: readonly string[] = [];
 
 /** Chunks a window with a project open fetches before any panel is used. */
-const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/ProjectApp.tsx', 'virtual:stacki-messages/en/rest'];
+const PROJECT_OPEN_IMPORTS: readonly string[] = ['src/app/ProjectApp.tsx', 'virtual:webstudio-messages/en/rest'];
 
 /** What the start screen may show before a project is chosen, each loaded when it is: its words are in its message part too. */
 const START_SCREEN_DIALOGS: readonly string[] = [
@@ -116,7 +116,7 @@ type StaticImports = ReadonlyMap<string, readonly string[]>;
 async function buildRenderer(): Promise<{ readonly chunks: readonly BuiltChunk[]; readonly staticImports: StaticImports }> {
   const staticImports = new Map<string, readonly string[]>();
   const recorder: Plugin = {
-    name: 'stacki-static-imports',
+    name: 'webstudio-static-imports',
     generateBundle() {
       for (const id of this.getModuleIds()) {
         staticImports.set(sourceId(id), (this.getModuleInfo(id)?.importedIds ?? []).map(sourceId));

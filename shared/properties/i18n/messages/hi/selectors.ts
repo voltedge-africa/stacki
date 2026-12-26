@@ -38,7 +38,7 @@ export const messages = {
   'selectors.filter.unknown': 'पता नहीं',
   'selectors.filter.unused': 'अनुपयोगी',
   'selectors.folder.root': 'प्रोजेक्ट रूट',
-  'selectors.keepList.readError': '.stacki/styles.json पढ़ी नहीं जा सकी: {error}',
+  'selectors.keepList.readError': '.webstudio/styles.json पढ़ी नहीं जा सकी: {error}',
   'selectors.lock.changeSheet': 'स्टाइलशीट लॉक बदलें',
   'selectors.lock.unlockStyle': 'स्टाइल अनलॉक करें',
   'selectors.more': 'और दिखाएँ',

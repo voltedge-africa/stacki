@@ -19,7 +19,7 @@
 // Honest limit, a product contract (plan §5.2): a byte check cannot close the
 // kernel's check-to-use race against an uncooperative writer, because no
 // portable API offers compare-and-swap on a pathname. The lock excludes only
-// cooperating writers (another Stacki). So this actor never knowingly applies an
+// cooperating writers (another Webstudio). So this actor never knowingly applies an
 // intent to stale bytes — it re-reads and re-verifies under the lock — never
 // silently remaps an anchor — mapping is the planner's, and ambiguity rejects —
 // and reports `write-race` where the OS cannot guarantee atomicity: when the

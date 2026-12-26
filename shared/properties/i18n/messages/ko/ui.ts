@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': '{label} 제거',
   'ui.multiSelect.typeToFilter': '{label}: 입력하여 필터링',
   'ui.open': '열기',
-  'ui.overrideNote.title': '{owner}에서 열립니다. Stacki 자체 선택기를 쓰려면 Alt-클릭하세요.',
+  'ui.overrideNote.title': '{owner}에서 열립니다. Webstudio 자체 선택기를 쓰려면 Alt-클릭하세요.',
   'ui.overrideNote.via': '{owner} 경유',
   'ui.page.fallback': '페이지',
   'ui.page.home': '홈',

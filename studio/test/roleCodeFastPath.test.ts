@@ -14,7 +14,7 @@ import path from 'node:path';
 import { CodeGuard } from '../src/features/roles/codeGuard';
 import { InertEdits } from '../src/features/roles/codeInert';
 import { markupBesideStyles, readPageCode } from '../src/features/roles/codeMarkup';
-import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const PAGES: readonly string[] = [
   `---\nconst a = 'one';\n// x\n---\n<L>\n<p title="t u" data-n=2 lang='en'>Hi - there</p>\n{a && <b>it's {a} ok</b>}\n<a href="/x" onclick="y">go</a>\n</L>\n`,

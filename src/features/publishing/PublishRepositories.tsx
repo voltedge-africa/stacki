@@ -123,7 +123,7 @@ function ownersOf(state: SettledState | undefined): Owners | undefined {
   return { organizations: [], access: 'failed' };
 }
 
-/** The command that adds the one scope organizations need. A shell command, so it is shown as highlighted code; Stacki never handles the token. */
+/** The command that adds the one scope organizations need. A shell command, so it is shown as highlighted code; Webstudio never handles the token. */
 export const GRANT_ORGANIZATION_ACCESS_COMMAND = 'gh auth refresh --hostname github.com --scopes read:org';
 
 interface NewRepositoryProps extends Props {

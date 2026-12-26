@@ -37,7 +37,7 @@ export const messages = {
     'Integrasi yang diatur di file ini membuat robots.txt dari opsinya, jadi file ini ditampilkan hanya-baca. Buka kodenya untuk mengubahnya.',
   'seo.file.readOnly.other': 'Kode membuat robots.txt ini, jadi file ini ditampilkan hanya-baca. Buka kodenya untuk mengubahnya.',
   'seo.file.readOnly.route':
-    'Kode ini membuat robots.txt dengan cara yang tidak bisa diubah Stacki dengan aman, jadi file ini ditampilkan hanya-baca. Buka kodenya untuk mengubahnya.',
+    'Kode ini membuat robots.txt dengan cara yang tidak bisa diubah Webstudio dengan aman, jadi file ini ditampilkan hanya-baca. Buka kodenya untuk mengubahnya.',
   'seo.file.writes': 'Perubahan ditulis ke file ini.',
   'seo.generated.approximate': 'Perkiraan',
   'seo.generated.approximateHelp': 'Pratinjau bisa berbeda: kode khusus mengubahnya.',
@@ -245,7 +245,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Lanjutan',
   'seo.sitemap.block.code':
     'Kode situs Anda sendiri menentukan halaman mana yang dicantumkan, jadi ini tidak bisa diubah di sini. Buka sebagai kode untuk mengubahnya.',
-  'seo.sitemap.block.entryUnwritable': '{name} di {file} menulis halaman ini dengan cara yang tidak disentuh Stacki. Buka {file} untuk menghapusnya.',
+  'seo.sitemap.block.entryUnwritable': '{name} di {file} menulis halaman ini dengan cara yang tidak disentuh Webstudio. Buka {file} untuk menghapusnya.',
   'seo.sitemap.block.groupRoot':
     'Halaman ini berada di puncak situs, jadi menyembunyikannya sekaligus akan menyembunyikan semua halaman. Sembunyikan satu per satu.',
   'seo.sitemap.block.groupShared':

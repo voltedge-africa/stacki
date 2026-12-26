@@ -13,12 +13,12 @@ function repositoryRoot(): string {
   let directory = import.meta.dirname;
   for (let depth = 0; depth <= ROOT_SEARCH_DEPTH_MAX; depth += 1) {
     const manifest = join(directory, 'package.json');
-    if (existsSync(manifest) && readFileSync(manifest, 'utf8').includes('"name": "stacki"')) {
+    if (existsSync(manifest) && readFileSync(manifest, 'utf8').includes('"name": "webstudio"')) {
       return directory;
     }
     directory = dirname(directory);
   }
-  throw new Error('Clean build: no stacki package.json above the script.');
+  throw new Error('Clean build: no webstudio package.json above the script.');
 }
 
 async function main(): Promise<void> {

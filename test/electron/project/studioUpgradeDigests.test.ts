@@ -13,14 +13,14 @@ import { restoreBackup } from '#dist/electron/project/studioInstall.js';
 import { detectChangedFiles } from '#dist/shared/ipc/studioUpgrade.js';
 
 const files = {
-  'package.json': '{"name":"@stacki/studio"}\n',
+  'package.json': '{"name":"@webstudio/studio"}\n',
   'src/app.ts': 'export const a = 1;\nexport const b = 2;\n',
   'src/shared/release.json': '{"version":"1.4.10"}\n',
 };
 const release = { format: 1 as const, version: '1.4.10', files: Object.entries(files).map(([filePath, content]) => ({ path: filePath, content })) };
 
 function studioFolder(extra: (directory: string) => void = () => {}): string {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-upgrade-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-upgrade-'));
   for (const [file, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
     fs.writeFileSync(path.join(directory, file), content);
@@ -83,23 +83,23 @@ test('digests ignore line endings only', () => {
 });
 
 test('a restore puts the backed up folder back and keeps settings and state with the project', async () => {
-  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-restore-'));
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-restore-'));
   const studio = path.join(site, 'studio');
   fs.mkdirSync(path.join(studio, 'cloudflare'), { recursive: true });
   fs.writeFileSync(path.join(studio, 'cloudflare/wrangler.jsonc'), '{"live":true}');
   fs.writeFileSync(path.join(studio, 'package.json'), '{"version":"1.4.12"}');
-  const backup = path.join(site, '.stacki/studio/updates/backup-1.4.12-abc');
+  const backup = path.join(site, '.webstudio/studio/updates/backup-1.4.12-abc');
   fs.mkdirSync(backup, { recursive: true });
   fs.writeFileSync(path.join(backup, 'package.json'), '{"version":"1.4.10"}');
   await restoreBackup(studio, 'backup-1.4.12-abc');
   assert.equal(fs.readFileSync(path.join(studio, 'package.json'), 'utf8'), '{"version":"1.4.10"}');
   assert.equal(fs.readFileSync(path.join(studio, 'cloudflare/wrangler.jsonc'), 'utf8'), '{"live":true}', 'retained settings stay');
   assert.equal(fs.existsSync(backup), false, 'the backup became the folder');
-  assert.equal(fs.existsSync(path.join(site, '.stacki/studio/updates/update.lock')), false, 'the lock is released');
+  assert.equal(fs.existsSync(path.join(site, '.webstudio/studio/updates/update.lock')), false, 'the lock is released');
 });
 
 test('a restore refuses a name that is not a plain backup folder and a missing backup', async () => {
-  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-restore-'));
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-restore-'));
   fs.mkdirSync(path.join(site, 'studio'));
   for (const name of ['../studio', 'studio', 'backup-a/b', '']) {
     await assert.rejects(restoreBackup(path.join(site, 'studio'), name), /named backup/);

@@ -1,9 +1,9 @@
-// Where Stacki's own pickers ask a running app first (docs/apps.md, "Overrides").
+// Where Webstudio's own pickers ask a running app first (docs/apps.md, "Overrides").
 // The pickers live in the ui and props layers, below the Apps feature, so they
 // cannot import it; the Apps host installs its dispatcher here
 // (src/features/apps/appOverrides.ts) while the editor is open, and every
 // override point asks through this one seam. With nothing installed, or with the
-// gesture bypassing apps (Alt held), every answer is `default`: Stacki's own
+// gesture bypassing apps (Alt held), every answer is `default`: Webstudio's own
 // picker, exactly as before.
 import { useSyncExternalStore } from 'react';
 import { assert } from '../../shared/core/assert';

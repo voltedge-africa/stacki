@@ -7,7 +7,7 @@
 // carries no tag, and the collection it belongs to is read-only, because its
 // entries are regenerated from an API, a directory scan or a script on the
 // next sync.
-export const LOADER = Symbol.for('stacki.astro.loader');
+export const LOADER = Symbol.for('webstudio.astro.loader');
 
 const asPath = (value: unknown): string | undefined => {
   if (!value) {
@@ -50,7 +50,7 @@ export function file(fileName: unknown, options: { readonly parser?: unknown } =
       // A parser reshapes the file before Astro ever sees it, so what an entry
       // holds is not what the file holds, and writing back means reversing it.
       parser: parser !== undefined,
-      // Stacki's own CSV parser carries a plain `source` descriptor saying how
+      // Webstudio's own CSV parser carries a plain `source` descriptor saying how
       // it reads the file (shared/properties/cmsSources/sourceConfig.ts). It is
       // copied as bounded JSON; the app decides whether to believe it.
       parserSource: parser === undefined ? undefined : plainDescriptor(Object.getOwnPropertyDescriptor(parser, 'source')?.value),
@@ -62,7 +62,7 @@ export function file(fileName: unknown, options: { readonly parser?: unknown } =
 }
 
 // Where a file() loader's parser waits for the app's one question about it.
-export const PARSER = Symbol.for('stacki.astro.parser');
+export const PARSER = Symbol.for('webstudio.astro.parser');
 
 type Scalar = string | number | boolean;
 type FlatDescriptor = Readonly<Record<string, Scalar>>;

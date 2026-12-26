@@ -1,5 +1,5 @@
-// Goal: Stacki connections and requests through the host behave as docs/apps.md
-// says ("Connections", "Calling services from Stacki"). A `provider:` manifest
+// Goal: Webstudio connections and requests through the host behave as docs/apps.md
+// says ("Connections", "Calling services from Webstudio"). A `provider:` manifest
 // entry takes its endpoints from the registry and asks only for allowlisted
 // scopes; its sign-in starts at the broker with the editor's PKCE challenge,
 // state and loopback return, never a client id or secret; the exchange posts
@@ -17,7 +17,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseAppManifest } from '#dist/shared/properties/apps.js';
-import { STACKI_CONNECTION_PROVIDERS, parseBrokerOrigin, stackiBrokerOrigin } from '#dist/shared/properties/appConnections.js';
+import { WEBSTUDIO_CONNECTION_PROVIDERS, parseBrokerOrigin, webstudioBrokerOrigin } from '#dist/shared/properties/appConnections.js';
 import { APP_NET_LIMITS, parseAppNetRequest } from '#dist/shared/properties/appNet.js';
 import { createAppSignIns } from '#dist/electron/project/appSignIn.js';
 import { appNetFetch, createAppNetRate } from '#dist/electron/project/appNetFetch.js';
@@ -52,13 +52,13 @@ const MANIFEST_INPUT = {
 };
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-connections-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-connections-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
 
 function vault() {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-vault-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-vault-')));
   return {
     directory: () => directory,
     seal: {
@@ -70,7 +70,7 @@ function vault() {
 }
 
 /** For requests whose bodies fit one chunk: nothing is ever uploaded, so no folder is made. */
-const noStreams = () => createAppNetStreams(() => path.join(os.tmpdir(), 'stacki-no-uploads'));
+const noStreams = () => createAppNetStreams(() => path.join(os.tmpdir(), 'webstudio-no-uploads'));
 
 interface Call {
   readonly url: string;
@@ -92,22 +92,22 @@ test('a provider: entry takes the registry’s endpoints and only allowlisted sc
   assert.ok(provider !== undefined);
   assert.equal(provider.id, 'google');
   assert.equal(provider.connection, 'google');
-  assert.equal(provider.tokenURL, STACKI_CONNECTION_PROVIDERS.google.tokenURL);
+  assert.equal(provider.tokenURL, WEBSTUDIO_CONNECTION_PROVIDERS.google.tokenURL);
   const variant = (change: Record<string, unknown>) => ({ ...MANIFEST_INPUT, auth: [{ ...MANIFEST_INPUT.auth[0], ...change }] });
   assert.throws(() => parseAppManifest(variant({ scopes: ['https://www.googleapis.com/auth/drive'] })), /does not offer the scope/);
   assert.throws(() => parseAppManifest(variant({ provider: 'dropbox' })), /must be one of google, hubspot/);
-  assert.throws(() => parseAppManifest(variant({ tokenURL: 'https://evil.example.test/token' })), /endpoints from Stacki/);
-  // No client settings at all is the ordinary case: Stacki's own client.
+  assert.throws(() => parseAppManifest(variant({ tokenURL: 'https://evil.example.test/token' })), /endpoints from Webstudio/);
+  // No client settings at all is the ordinary case: Webstudio's own client.
   const plain = parseAppManifest({ ...MANIFEST_INPUT, settings: [], auth: [{ provider: 'hubspot', scopes: ['oauth', 'crm.objects.contacts.read'] }] });
   assert.equal(plain.auth[0]?.label, 'HubSpot');
   assert.equal(plain.auth[0]?.clientIdSetting, undefined);
   // The broker is stacki.build in a release, whatever the environment says.
-  assert.equal(stackiBrokerOrigin({ STACKI_OAUTH_BROKER: 'http://localhost:8787' }, 'release'), 'https://stacki.build');
-  assert.equal(stackiBrokerOrigin({ STACKI_OAUTH_BROKER: 'http://localhost:8787' }, 'development'), 'http://localhost:8787');
+  assert.equal(webstudioBrokerOrigin({ WEBSTUDIO_OAUTH_BROKER: 'http://localhost:8787' }, 'release'), 'https://stacki.build');
+  assert.equal(webstudioBrokerOrigin({ WEBSTUDIO_OAUTH_BROKER: 'http://localhost:8787' }, 'development'), 'http://localhost:8787');
   assert.throws(() => parseBrokerOrigin('http://broker.example.test'), /https/);
 });
 
-test('a Stacki connection signs in through the broker with PKCE and state, and refreshes there', async () => {
+test('a Webstudio connection signs in through the broker with PKCE and state, and refreshes there', async () => {
   const root = project();
   const secrets = vault();
   const manifest = parseAppManifest(MANIFEST_INPUT);
@@ -123,7 +123,7 @@ test('a Stacki connection signs in through the broker with PKCE and state, and r
   assert.equal(start.origin + start.pathname, `${BROKER}/api/oauth/google/start`);
   assert.equal(start.searchParams.get('return'), 'http://127.0.0.1:49200/callback');
   assert.equal(start.searchParams.get('scope'), 'https://www.googleapis.com/auth/analytics.readonly');
-  assert.equal(start.searchParams.has('client_id'), false, 'Stacki’s client id is the broker’s to add');
+  assert.equal(start.searchParams.has('client_id'), false, 'Webstudio’s client id is the broker’s to add');
   const state = start.searchParams.get('state') ?? undefined;
   const challenge = start.searchParams.get('challenge') ?? '';
   assert.match(challenge, /^[A-Za-z0-9_-]{43}$/);
@@ -157,14 +157,14 @@ test('a Stacki connection signs in through the broker with PKCE and state, and r
   assert.deepEqual(JSON.parse(String(refresh?.init.body)), { refresh_token: 'broker-refresh' });
 });
 
-test('a filled-in client id switches a Stacki connection to the installer’s own client', () => {
+test('a filled-in client id switches a Webstudio connection to the installer’s own client', () => {
   const root = project();
   const secrets = vault();
   const manifest = parseAppManifest(MANIFEST_INPUT);
   writeAppSettings(root, secrets, manifest, { 'own-client': 'my-client', 'own-secret': 'my-secret' });
   const signIns = createAppSignIns({ fetch: network(() => new Response('{}')).fetch, now: () => 0, vault: secrets, broker: BROKER });
   const url = new URL(signIns.begin(root, manifest, 'google', 'http://127.0.0.1:49201/callback').authorizeURL);
-  assert.equal(url.origin + url.pathname, STACKI_CONNECTION_PROVIDERS.google.authorizeURL);
+  assert.equal(url.origin + url.pathname, WEBSTUDIO_CONNECTION_PROVIDERS.google.authorizeURL);
   assert.equal(url.searchParams.get('client_id'), 'my-client');
   assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:49201/callback');
 });

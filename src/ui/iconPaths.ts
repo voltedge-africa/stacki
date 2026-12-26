@@ -415,9 +415,9 @@ export const emDashFramePath =
 export const emDashDashPath = 'M28.2598 53.3799H90.0645V63.6807H28.2598V53.3799Z';
 export const EMDASH_GRID_UNITS = 118;
 
-// The Stacki mark: the rounded square of the wordmark (welcome/StackiLogo.tsx),
+// The Webstudio mark: the rounded square of the wordmark (welcome/WebstudioLogo.tsx),
 // on its own 458-unit grid. Shared so the mark and the wordmark never drift apart.
-export const stackiMarkPath =
+export const webstudioMarkPath =
   'M335.866 0C403.319 0 458 54.6814 458 122.134V335.866C458 403.319 403.319 45' +
   '8 335.866 458H122.134C54.6814 458 0 403.319 0 335.866V122.134C0 54.6814 54.' +
   '6814 0 122.134 0H335.866ZM137.973 107.63C121.215 107.63 107.63 121.215 107.' +

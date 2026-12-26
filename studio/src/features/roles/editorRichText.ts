@@ -1,11 +1,11 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // Words with inline formatting, for the editor content check (editorContent.ts).
 // The canvas format bar adds bold, italics and links inside a text; it must not
 // be a way to add a class, a style, a script or code. So a tag in the new text is
 // either plain formatting, a link with a safe address, or a tag the text already
 // had, written exactly as it was. Free of Node imports: the browser runs it too.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { INLINE_TAGS } from '../../../vendor/stacki/src/features/props/richContentModel';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { INLINE_TAGS } from '../../../vendor/webstudio/src/features/props/richContentModel';
 import { parsePage, type ParserNode } from '../source/source';
 import { attributeSpans } from './editorImages';
 

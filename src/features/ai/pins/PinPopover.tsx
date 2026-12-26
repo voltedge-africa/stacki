@@ -1,7 +1,7 @@
 // A comment pin's popover: a small message box of its own beside the pin. The words are typed in the chat
 // composer's own input (ComposerInput, with the same `@` menu, chips and keys) and dictated through the same
 // microphone and recording line (MicButton, DictationLine, useComposerVoice), landing at the caret; images are pasted,
-// dropped or picked as in the composer and shown as its chips, and the crop Stacki took of the pinned area is the
+// dropped or picked as in the composer and shown as its chips, and the crop Webstudio took of the pinned area is the
 // first of them, removable like any other and taken again on request.
 //
 // What is typed is the box's working copy, kept on the board (so a crash loses nothing) and never sent: Save (the

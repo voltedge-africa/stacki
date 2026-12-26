@@ -12,8 +12,8 @@ import { once } from 'node:events';
 import { PublishStatusSource } from '../src/features/publishing/publishStatusSource';
 import { availabilityRoutes } from '../src/features/publishing/availabilityRoutes';
 import { parsePublishedStatusFiles, readDeployedStatusRevision } from '../src/features/publishing/publishStatusRemote';
-import { parsePublishAvailability, publishButtonState } from '../vendor/stacki/shared/properties/publishState';
-import { ok } from '../vendor/stacki/shared/core/result';
+import { parsePublishAvailability, publishButtonState } from '../vendor/webstudio/shared/properties/publishState';
+import { ok } from '../vendor/webstudio/shared/core/result';
 
 const revision = 'a'.repeat(40);
 const otherRevision = 'b'.repeat(40);
@@ -44,9 +44,9 @@ test('source comparison follows edits, undo, additions, modes, and explicit dele
   await rm(path.join(fixture.root, 'public/new.txt'));
   const assetTree = new Map([...remote, ['public/old.png', { sha: revision, mode: '100644' }]]);
   assert.equal(await status.differs(assetTree), false, 'Missing files are not implicit deletions');
-  await mkdir(path.join(fixture.root, '.stacki/studio/state'), { recursive: true });
+  await mkdir(path.join(fixture.root, '.webstudio/studio/state'), { recursive: true });
   await writeFile(
-    path.join(fixture.root, '.stacki/studio/state/asset-state.json'),
+    path.join(fixture.root, '.webstudio/studio/state/asset-state.json'),
     JSON.stringify({
       deleted: ['public/old.png'],
       directories: [],

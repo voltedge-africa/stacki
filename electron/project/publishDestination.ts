@@ -10,7 +10,7 @@
 // - A Netlify draft: `--alias` without `--prod` is a draft deploy. `--prod` and `--prod-if-unlocked` are never passed.
 // - An account and project of the destination's own is published as that project's live site, so the host is asked
 //   what that project is. It is refused when it serves a protected hostname, when it builds from this repository while
-//   Stacki does not deploy production itself (it may be production), or when it is the linked project Publish would
+//   Webstudio does not deploy production itself (it may be production), or when it is the linked project Publish would
 //   treat as production.
 // - A custom host: only the destination's branch is pushed, or only its script or its link is used.
 //
@@ -102,9 +102,9 @@ export function readPublishDestinations(root: string): PublishDestinations {
 export function destinationEnvironment(destination: Destination): Readonly<Record<string, string>> {
   const { target } = destination;
   return {
-    STACKI_PUBLISH_ENV: 'staging',
-    STACKI_PUBLISH_TARGET: 'staging',
-    STACKI_PUBLISH_DESTINATION: destination.id,
+    WEBSTUDIO_PUBLISH_ENV: 'staging',
+    WEBSTUDIO_PUBLISH_TARGET: 'staging',
+    WEBSTUDIO_PUBLISH_DESTINATION: destination.id,
     // The Cloudflare Vite adapter picks the Wrangler environment while building, not while deploying.
     ...(target.kind === 'cloudflare-environment' ? { CLOUDFLARE_ENV: target.environment } : {}),
   };
@@ -282,7 +282,7 @@ const checkProject = Effect.fnUntraced(function* (job: DestinationJob, project: 
     }
     yield* checkDomains(job, [...project.domains.hosts, ...(yield* vercelAliases(job))], protectedHosts);
   }
-  // Where Stacki does not deploy production itself, a project that builds from this repository may be production.
+  // Where Webstudio does not deploy production itself, a project that builds from this repository may be production.
   if (job.config.hosting.provider === 'none') {
     yield* checkRepository(job, project.repository);
   }
@@ -332,7 +332,7 @@ const vercelAliases = Effect.fnUntraced(function* (job: DestinationJob): Effect.
  */
 function isLinkedProduction(job: DestinationJob, hosting: PagesHosting | VercelHosting | NetlifyHosting): Effect.Effect<boolean> {
   return Effect.suspend(() => {
-    if (hosting.provider === 'cloudflare' || existsSync(path.join(job.project, '.stacki', 'publish.json'))) {
+    if (hosting.provider === 'cloudflare' || existsSync(path.join(job.project, '.webstudio', 'publish.json'))) {
       return Effect.succeed(false);
     }
     return findLinkedProject(job.project, hosting.provider).pipe(
@@ -438,7 +438,7 @@ export function pagesPreviewCommand(hosting: Hosting, branch: string): PublishCo
 
 // Vercel builds on its own servers, so what the build should know travels with the deploy.
 function withVercelBuildEnvironment(command: PublishCommand, destination: Destination): PublishCommand {
-  const variables = ['STACKI_PUBLISH_ENV=staging', `STACKI_PUBLISH_DESTINATION=${destination.id}`];
+  const variables = ['WEBSTUDIO_PUBLISH_ENV=staging', `WEBSTUDIO_PUBLISH_DESTINATION=${destination.id}`];
   return { ...command, arguments: [...command.arguments, ...variables.flatMap((variable) => ['--build-env', variable])] };
 }
 

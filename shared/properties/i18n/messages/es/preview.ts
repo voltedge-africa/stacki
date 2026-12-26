@@ -80,10 +80,10 @@ export const messages = {
     'Astro no está en node_modules. Al iniciar el servidor se instalan solas; si sigue fallando, usa «Mostrar diagnóstico» para ver los detalles.',
   'preview.offline.noDeps.title': 'Las dependencias de este proyecto no están instaladas.',
   'preview.offline.noNode.detail':
-    'Astro necesita Node.js para funcionar. Stacki busca en la ruta del sistema, en la de tu shell de inicio de sesión y en las ubicaciones habituales de Homebrew, nvm, fnm, volta, asdf y mise, y no encontró nada. Instala Node y vuelve a iniciar el servidor.',
+    'Astro necesita Node.js para funcionar. Webstudio busca en la ruta del sistema, en la de tu shell de inicio de sesión y en las ubicaciones habituales de Homebrew, nvm, fnm, volta, asdf y mise, y no encontró nada. Instala Node y vuelve a iniciar el servidor.',
   'preview.offline.noNode.title': 'Node.js no está instalado, o no está donde esta app puede verlo.',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} necesita Node {requires}. Instala un Node más reciente; si usas un gestor de versiones, Stacki usará la versión que elija en la carpeta de este proyecto.',
+    'astro {astroVersion} necesita Node {requires}. Instala un Node más reciente; si usas un gestor de versiones, Webstudio usará la versión que elija en la carpeta de este proyecto.',
   'preview.offline.nodeOld.title': 'Node {version} es demasiado antiguo para este proyecto.',
   'preview.offline.start': 'Iniciar servidor de desarrollo',
   'preview.offline.title': 'La vista previa está sin conexión.',
@@ -99,7 +99,7 @@ export const messages = {
   'preview.phone.copy': 'Copiar dirección',
   'preview.phone.error.busy': 'La vista previa ya se está reiniciando. Inténtalo de nuevo en un momento.',
   'preview.phone.error.copy': 'No se pudo copiar la dirección.',
-  'preview.phone.error.external': 'Esta vista previa se ejecuta en tu propia terminal, así que Stacki no puede abrirla en la red. Iníciala allí con --host.',
+  'preview.phone.error.external': 'Esta vista previa se ejecuta en tu propia terminal, así que Webstudio no puede abrirla en la red. Iníciala allí con --host.',
   'preview.phone.error.failed': 'No se pudo cambiar cómo se sirve la vista previa: {message}',
   'preview.phone.error.noAddress': 'Este equipo no está en una red a la que llegue un teléfono. Conéctate a una red wifi e inténtalo de nuevo.',
   'preview.phone.error.noServer': 'Inicia primero la vista previa.',
@@ -121,7 +121,7 @@ export const messages = {
   'preview.server.configInvalid':
     'La configuración de Astro tiene un error, así que la vista previa sigue mostrando la última versión que funcionaba. {message}',
   'preview.server.dotLabel': '{status}. Opciones de vista previa',
-  'preview.server.external': 'Esta vista previa se ejecuta fuera de Stacki, así que Stacki no puede reiniciarla.',
+  'preview.server.external': 'Esta vista previa se ejecuta fuera de Webstudio, así que Webstudio no puede reiniciarla.',
   'preview.server.menu': 'Vista previa',
   'preview.server.noOutput': 'La vista previa aún no ha escrito nada.',
   'preview.server.output': 'Mostrar salida del servidor',

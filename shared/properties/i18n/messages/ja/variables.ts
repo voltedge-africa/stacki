@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'この見出しは名前のプレフィックスであり、CSS コメントではありません。',
   'variables.error.rename': '名前を変更できませんでした。',
   'variables.error.renamedTwice': '{name} が一度に 2 回名前変更されています。',
-  'variables.error.restart': 'これを使用するには Stacki を再起動する必要があります。',
+  'variables.error.restart': 'これを使用するには Webstudio を再起動する必要があります。',
   'variables.error.restoreRename': '名前の変更を元に戻せませんでした。',
   'variables.error.restoreStylesheet': 'そのスタイルシートを復元できませんでした。',
   'variables.error.ruleGone': '{selector} は {file} にもうありません。',

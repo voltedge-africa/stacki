@@ -1,7 +1,7 @@
 // How a value given in a loop item's Settings reaches the item's data file (dynamicSettings.ts holds the panel): the
 // edits are written at the item's place, and each write is one step of the editor's history, so Undo and Redo take it
 // back and put it back. A value given to a prop the item leaves out adds a key the item never had, which the CMS then
-// shows as a new field of that item: that write asks first (Stacki's own confirm dialog), and Cancel writes nothing.
+// shows as a new field of that item: that write asks first (Webstudio's own confirm dialog), and Cancel writes nothing.
 // Editing or clearing a key the item already holds never asks.
 //
 // Undo writes the values the step replaced back at the same places in the file as it is now, never the whole file as
@@ -22,7 +22,7 @@ export interface DynamicWritePort {
   readonly projectPath: () => string;
   readonly read: (rel: string) => Promise<Result<Data, string>>;
   readonly write: (rel: string, data: Data) => Promise<Result<void, string>>;
-  /** Stacki's own confirm dialog: true when the person chose the confirm button. */
+  /** Webstudio's own confirm dialog: true when the person chose the confirm button. */
   readonly confirm: (question: { readonly title: string; readonly body: string; readonly confirmLabel: string }) => Promise<boolean>;
   readonly record: (command: Omit<UndoCommand, 'kind'>) => void;
   readonly toast: (message: string) => void;

@@ -1,5 +1,5 @@
 // Selected Central v1.35 outlines by Iconists. See docs/central-icons.md for asset terms.
-// The 24px drawings keep their geometry and inherit Stacki’s interface color.
+// The 24px drawings keep their geometry and inherit Webstudio’s interface color.
 //
 // Data, not JSX. As elements every one of these drawings was built when the module loaded, 1,150 of them, on a start
 // screen that shows a dozen; as path text they cost their characters until CentralIcon.tsx draws one.
@@ -4417,7 +4417,7 @@ export const brandNetlify: CentralGeometry = {
 export const mathNotes: CentralGeometry = {
   name: 'mathNotes',
   // "math-notes, function" (file ZzsjnrZ9Xq5MxLHjuvrYLm, central-icon-system-v1.35; component set 11191:25873): the x and
-  // y of a plotted function, a value held by a name. Stacki's frontmatter (JavaScript) variables; CSS variables keep `variables`.
+  // y of a plotted function, a value held by a name. Webstudio's frontmatter (JavaScript) variables; CSS variables keep `variables`.
   // Figma variant 11191:25946.
   compact: [
     'M12 3.75V20.25M3.75 12H20.25',

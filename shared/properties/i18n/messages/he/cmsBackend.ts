@@ -8,7 +8,7 @@ export const messages = {
   'cmsBackend.config.collectionExists': 'כבר קיים אוסף בשם “{name}”.',
   'cmsBackend.config.collectionsNotClosed': 'ייצוא ה-collections בהגדרות התוכן אינו סגור כראוי.',
   'cmsBackend.config.nameUsed': 'השם “{name}” כבר בשימוש בהגדרות התוכן.',
-  'cmsBackend.config.noCollections': 'Stacki לא מצא `export const collections = {{ … }}` בהגדרות התוכן.',
+  'cmsBackend.config.noCollections': 'Webstudio לא מצא `export const collections = {{ … }}` בהגדרות התוכן.',
   'cmsBackend.config.notListed': '{collection} אינו ברשימת ה-collections בהגדרות התוכן.',
   'cmsBackend.config.tooLarge': 'הגדרות התוכן גדולות מכדי לערוך אותן כאן.',
   'cmsBackend.connection.cannotTest': 'לא ניתן לבדוק את החיבור הזה.',
@@ -16,7 +16,7 @@ export const messages = {
   'cmsBackend.content.unreadable': 'לא ניתן לקרוא את אוסף התוכן.',
   'cmsBackend.data.parseFailed': 'לא ניתן לנתח את {file} — {detail}',
   'cmsBackend.data.readFailed': 'לא ניתן לקרוא את {file} — {detail}',
-  'cmsBackend.data.unreadableFormat': 'Stacki עדיין לא יכול לקרוא קובצי נתונים מסוג {extension}.',
+  'cmsBackend.data.unreadableFormat': 'Webstudio עדיין לא יכול לקרוא קובצי נתונים מסוג {extension}.',
   'cmsBackend.entries.customLoader':
     '{collection} נבנה על ידי loader בפרויקט הזה ואינו מאוחסן בקובץ. הרשומות שלו נבנות מחדש מאפס בכל סנכרון, ולכן כל מה שייכתב כאן יידרס.',
   'cmsBackend.entries.idsGenerated':

@@ -9,7 +9,7 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import type { ViteDevServer } from 'vite';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 const SCRIPT_MODULE = /\.(?:[cm]?[jt]s|json)$/i;
 

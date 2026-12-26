@@ -168,16 +168,16 @@ export const messages = {
   'git.error.mergeSelf': '“{branch}” é o branch em que você está: não há nada para mesclar nele.', // review
   'git.error.messageTooLong': 'Essa mensagem é longa demais. Encurte-a e tente de novo.',
   'git.error.noRemote': 'Este projeto ainda não tem um repositório do GitHub conectado. Publique-o primeiro.',
-  'git.error.notInstalled': 'O Git não está instalado ou o Stacki não consegue encontrá-lo. Instale o Git e reabra o projeto.',
+  'git.error.notInstalled': 'O Git não está instalado ou o Webstudio não consegue encontrá-lo. Instale o Git e reabra o projeto.',
   'git.error.nothingToCommit': 'Não há nada novo para salvar.',
   'git.error.offline': 'Não foi possível acessar o GitHub. Verifique sua conexão com a internet e tente de novo.',
   'git.error.operationInProgress':
     'Há um {operation} inacabado neste projeto. Conclua-o ou aborte-o primeiro (por exemplo com “git {operation} --abort”) e tente de novo.',
   'git.error.originExists': 'Este projeto já tem um remoto origin. Ele não foi alterado.',
   'git.error.outputTooLarge':
-    'Este projeto tem mais arquivos alterados do que o Stacki consegue listar. Adicione as pastas geradas (como node_modules) ao .gitignore.',
+    'Este projeto tem mais arquivos alterados do que o Webstudio consegue listar. Adicione as pastas geradas (como node_modules) ao .gitignore.',
   'git.error.pullBranchChanged': 'O branch atual mudou. Atualize o Git e tente puxar as alterações de novo.',
-  'git.error.pushRejected': 'O GitHub tem alterações que este projeto ainda não tem. Puxe primeiro e depois envie de novo — o Stacki nunca as sobrescreve.',
+  'git.error.pushRejected': 'O GitHub tem alterações que este projeto ainda não tem. Puxe primeiro e depois envie de novo — o Webstudio nunca as sobrescreve.',
   'git.error.refInvalid': 'Não foi possível encontrar essa versão.',
   'git.error.restoreMissing': 'Essa versão não tem este arquivo: ele foi adicionado depois.',
   'git.error.restoreUnsaved': 'Há alterações não salvas aqui. Salve-as primeiro: voltar atrás as sobrescreveria.',

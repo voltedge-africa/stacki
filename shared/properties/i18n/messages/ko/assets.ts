@@ -37,7 +37,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Bunny로 연결',
   'assets.connect.bunny.choose': '스토리지 존',
   'assets.connect.bunny.explain':
-    '계정 API 키를 붙여 넣으세요. Stacki가 이 키로 스토리지 존을 찾은 다음, 선택한 존의 스토리지 비밀번호만 암호화하여 보관합니다. 계정 키는 보관하지 않습니다.',
+    '계정 API 키를 붙여 넣으세요. Webstudio가 이 키로 스토리지 존을 찾은 다음, 선택한 존의 스토리지 비밀번호만 암호화하여 보관합니다. 계정 키는 보관하지 않습니다.',
   'assets.connect.bunny.find': '스토리지 존 찾기',
   'assets.connect.bunny.keyLabel': 'Bunny 계정 API 키',
   'assets.connect.bunny.noZones': '이 계정에는 아직 스토리지 존이 없습니다.',
@@ -68,7 +68,7 @@ export const messages = {
   'assets.connect.r2.button': 'Cloudflare로 연결',
   'assets.connect.r2.choose': '버킷',
   'assets.connect.r2.explain':
-    'R2 읽기 및 쓰기 토큰이 채워진 상태로 Cloudflare가 열립니다. 토큰을 만든 다음 여기에 붙여 넣으세요. Stacki가 이 토큰으로 버킷을 찾고, 해당 버킷의 키만 암호화하여 보관합니다.',
+    'R2 읽기 및 쓰기 토큰이 채워진 상태로 Cloudflare가 열립니다. 토큰을 만든 다음 여기에 붙여 넣으세요. Webstudio가 이 토큰으로 버킷을 찾고, 해당 버킷의 키만 암호화하여 보관합니다.',
   'assets.connect.r2.find': '버킷 찾기',
   'assets.connect.r2.keyLabel': 'Cloudflare API 토큰',
   'assets.connect.r2.noBuckets': '이 토큰으로 접근할 수 있는 R2 버킷이 없습니다. 먼저 버킷을 만들거나 토큰의 계정을 확인하세요.',
@@ -239,7 +239,7 @@ export const messages = {
   'assets.sort.type': '유형',
   'assets.source.addConnector': '커넥터 추가',
   'assets.source.project': '프로젝트',
-  'assets.source.removeBody': 'Stacki가 이 호스트와 키를 삭제합니다. 호스트의 파일은 그대로 유지되며, 파일 링크도 계속 작동합니다.',
+  'assets.source.removeBody': 'Webstudio가 이 호스트와 키를 삭제합니다. 호스트의 파일은 그대로 유지되며, 파일 링크도 계속 작동합니다.',
   'assets.source.removeTitle': '{label}을(를) 제거할까요?',
   'assets.source.switch': '소스 전환',
   'assets.tile.clickToEdit': '{path} — 클릭하여 편집',

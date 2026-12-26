@@ -1,4 +1,4 @@
-import { stackiPublishingFavicon } from '../../shared/stackiBrand';
+import { webstudioPublishingFavicon } from '../../shared/webstudioBrand';
 
 export function showPublishingFavicon(document: Document): () => void {
   const existing = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -6,7 +6,7 @@ export function showPublishingFavicon(document: Document): () => void {
   const original = { href: icon.getAttribute('href'), type: icon.getAttribute('type') };
   icon.rel = 'icon';
   icon.type = 'image/svg+xml';
-  icon.href = stackiPublishingFavicon;
+  icon.href = webstudioPublishingFavicon;
   if (!existing) {
     document.head.append(icon);
   }

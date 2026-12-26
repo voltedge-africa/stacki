@@ -98,7 +98,7 @@ test('negative space: renames, new entries, unknown documents and other operatio
     ok: false,
     message: 'This entry is not part of the demo.',
   });
-  assert.throws(() => contentOperation(CONTENT, 'cms:delete', {}, store), /full Stacki app/);
+  assert.throws(() => contentOperation(CONTENT, 'cms:delete', {}, store), /full Webstudio app/);
   assert.deepEqual(contentOperation(undefined, 'content:remoteRead', { request: { operation: 'collections' } }, store), {
     ok: false,
     message: 'This site has no content collections the demo could read.',

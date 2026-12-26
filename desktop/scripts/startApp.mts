@@ -2,14 +2,14 @@
 // Starts the desktop app from this checkout: the real window (Neutralino) on the real server (dist/electron/serve.js),
 // started the way a click on the icon starts them, by the launcher.
 //
-//   node desktop/scripts/startApp.mts [folder-or-stacki-link] [--data-folder=<folder>] [--follow]
+//   node desktop/scripts/startApp.mts [folder-or-webstudio-link] [--data-folder=<folder>] [--follow]
 //
 //   bun run app:start     builds first, then this
 //   bun run app:dev       this with `--follow`, on what is already built: the server's log in the terminal until
-//                         Stacki closes, and Ctrl-C closes it
+//                         Webstudio closes, and Ctrl-C closes it
 //
-// Nothing is copied: the app folder it makes (node_modules/.cache/stacki-app) only names the files of this checkout,
-// so a rebuild is what the next start runs. A Stacki that already runs on the same data folder takes the folder or
+// Nothing is copied: the app folder it makes (node_modules/.cache/webstudio-app) only names the files of this checkout,
+// so a rebuild is what the next start runs. A Webstudio that already runs on the same data folder takes the folder or
 // link instead, as it does for a second click. The packaged app is `bun run app:package`.
 
 import { spawnSync } from 'node:child_process';
@@ -24,7 +24,7 @@ import { isRecord } from '../bridge/shellResult.ts';
 import { fetchNeutralino } from './fetchNeutralino.mts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const APP_FOLDER = path.join(ROOT, 'node_modules', '.cache', 'stacki-app');
+const APP_FOLDER = path.join(ROOT, 'node_modules', '.cache', 'webstudio-app');
 const SERVER_ENTRY = path.join(ROOT, 'dist', 'electron', 'serve.js');
 const LAUNCHER_ENTRY = path.join(ROOT, 'desktop', 'launcher', 'launcher.mts');
 /** The same size the packaged app's icon has (packageApp.mts). */
@@ -40,8 +40,8 @@ async function makeAppFolder(): Promise<string> {
   }
   const shellFolder = path.join(APP_FOLDER, 'shell');
   fs.mkdirSync(shellFolder, { recursive: true });
-  // Under the name `stacki`: the program's name is the window's class and the webview's data folder (packageApp.mts).
-  const shell = path.join(shellFolder, OPERATING_SYSTEM === 'windows' ? 'stacki.exe' : 'stacki');
+  // Under the name `webstudio`: the program's name is the window's class and the webview's data folder (packageApp.mts).
+  const shell = path.join(shellFolder, OPERATING_SYSTEM === 'windows' ? 'webstudio.exe' : 'webstudio');
   const neutralino = await fetchNeutralino(`${process.platform}-${process.arch}`);
   if (!fs.existsSync(shell) || fs.statSync(shell).size !== fs.statSync(neutralino).size) {
     fs.copyFileSync(neutralino, shell);
@@ -110,7 +110,7 @@ async function follow(dataFolder: string): Promise<void> {
         chunk
           .toString('utf8')
           .split('\n')
-          .filter((line) => !line.includes('"stacki-ready"'))
+          .filter((line) => !line.includes('"webstudio-ready"'))
           .join('\n'),
       );
     }

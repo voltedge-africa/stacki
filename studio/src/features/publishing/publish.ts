@@ -1,8 +1,8 @@
 import { gitWorkspaceBusy } from '../history/gitWorkspaceLease';
 import { managedHostingFromEnvironment, managedPublishConfig } from './managedHosting';
-import { deploysFromStacki, parsePublishSource, type PublishConfig, type PublishTarget } from '../../../vendor/stacki/shared/properties/publishConfig';
+import { deploysFromWebstudio, parsePublishSource, type PublishConfig, type PublishTarget } from '../../../vendor/webstudio/shared/properties/publishConfig';
 import { Effect } from 'effect';
-import { deployToHosting, publishScripts, runPublishScripts } from '../../../vendor/stacki/electron/project/publishCommands';
+import { deployToHosting, publishScripts, runPublishScripts } from '../../../vendor/webstudio/electron/project/publishCommands';
 import { readMetadataSource } from '../settings/projectMetadata';
 import { deploymentFromEnvironment } from './deployment';
 import { readFile, writeFile, rm } from 'node:fs/promises';
@@ -17,13 +17,13 @@ import { captureSource, type PublishedFile } from './publishSource';
 import { hostingSnapshot } from './publishHostingSnapshot';
 import { attempt, publishFailure, PublishFailure, published, studioRefused, studioResult, toResult, type StudioFailure } from './publishFailure';
 import { record, string } from '../../shared/validation';
-import { ok } from '../../../vendor/stacki/shared/core/result';
+import { ok } from '../../../vendor/webstudio/shared/core/result';
 import { SerialQueue } from '../../shared/serialQueue';
-import type { ReviewReceipt } from '../../../vendor/stacki/shared/properties/publishReview';
-import type { MessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
-import { described, type Described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import type { ReviewReceipt } from '../../../vendor/webstudio/shared/properties/publishReview';
+import type { MessageRef } from '../../../vendor/webstudio/shared/core/i18n/messageReference';
+import { described, type Described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import type { GitHubFollow } from '../history/gitWorkspaceActions';
-import type { PublishAction } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { PublishAction } from '../../../vendor/webstudio/shared/properties/projectRoles';
 
 export type PublishStage = 'preparing' | 'building' | 'committing' | 'cleanup' | 'deploying';
 export type PublishState =
@@ -191,17 +191,17 @@ export class Publisher {
       if (github) {
         yield* attempt(() => github.acceptBase(result.sha));
       }
-      yield* attempt(() => writeFile(path.join(this.root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: result.sha })));
+      yield* attempt(() => writeFile(path.join(this.root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: result.sha })));
       const cleanupWarning = yield* this.cleanPublishedAssets(files, result.sha);
       const deployment =
         target === 'github'
           ? undefined
-          : deploysFromStacki(config)
+          : deploysFromWebstudio(config)
             ? yield* this.deployConfigured(snapshot, progress, config, target)
             : this.deploy
               ? yield* this.confirmDeployment(result.sha, progress)
               : undefined;
-      if (target !== 'github' && deploysFromStacki(config)) {
+      if (target !== 'github' && deploysFromWebstudio(config)) {
         yield* afterPublish(snapshot, config, target, { hostingComplete: deployment === 'live' });
       }
       this.state = {
@@ -220,7 +220,7 @@ export class Publisher {
   // The draft's witnessed baseline on GitHub, read while the coordinator holds edits.
   private async baseline(invalid: string): Promise<string> {
     return published(
-      await readFile(path.join(this.root, '.stacki/studio/state/github-base.json'), 'utf8')
+      await readFile(path.join(this.root, '.webstudio/studio/state/github-base.json'), 'utf8')
         .then((body) => {
           const stored: unknown = JSON.parse(body);
           const sha = string(record(stored)['sha'], 40);
@@ -277,7 +277,7 @@ export class Publisher {
           // GitHub moved again between following it and committing, this time onto the same content.
           return yield* refused(described('publish.studio.error.githubOverlap'));
         }
-        const hosted = target !== 'github' && deploysFromStacki(config);
+        const hosted = target !== 'github' && deploysFromWebstudio(config);
         const { source, expectedHead } = yield* refusing(() =>
           this.coordinator.run(async () => {
             await this.persistDraft?.();
@@ -349,7 +349,7 @@ export class Publisher {
   }
   private publishHosting(snapshot: string, progress: Progress, config: PublishConfig): Effect.Effect<PublishState, StudioFailure> {
     return Effect.gen({ self: this }, function* () {
-      if (!deploysFromStacki(config)) {
+      if (!deploysFromWebstudio(config)) {
         return yield* refused(described(config.customHosting === undefined ? 'error.publish.chooseHosting' : 'publish.custom.autoDeploy'));
       }
       yield* refusing(() =>
@@ -410,7 +410,7 @@ function scripts(root: string, names: readonly string[], environment: Readonly<R
 }
 
 function productionEnvironment(target: PublishTarget): Readonly<Record<string, string>> {
-  return { STACKI_PUBLISH_TARGET: target, STACKI_PUBLISH_ENV: 'production' };
+  return { WEBSTUDIO_PUBLISH_TARGET: target, WEBSTUDIO_PUBLISH_ENV: 'production' };
 }
 
 /** For a custom host: how far Studio saw the publish go, so nothing says the site is live. */
@@ -423,7 +423,7 @@ function customHandoff(config: PublishConfig, target: PublishTarget): { readonly
 
 export async function runBuild(root: string): Promise<void> {
   // A bounded child heap leaves room for the preview and Git on the standard-2 container.
-  await runPublishScripts(root, ['build'], { NODE_OPTIONS: '--max-old-space-size=2048', STACKI_PUBLISH_ENV: 'production' });
+  await runPublishScripts(root, ['build'], { NODE_OPTIONS: '--max-old-space-size=2048', WEBSTUDIO_PUBLISH_ENV: 'production' });
 }
 export function githubFromEnvironment(root?: string) {
   const backend = process.env['STUDIO_BACKEND_URL'];

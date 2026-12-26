@@ -130,8 +130,8 @@ const content = await slotContent(Astro.slots);
 
     /* The builder cannot set the `open` attribute, so its own classes dress
        the control as open alongside it, as `Modal` does. */
-    .dropdown_wrap:is([open], .stacki-opened) .dropdown_icon,
-    .stacki-designer .dropdown_wrap.preview .dropdown_icon {
+    .dropdown_wrap:is([open], .webstudio-opened) .dropdown_icon,
+    .webstudio-designer .dropdown_wrap.preview .dropdown_icon {
       rotate: -90deg;
     }
 
@@ -143,8 +143,8 @@ const content = await slotContent(Astro.slots);
         content-visibility var(--_leaving) var(--open-ease) allow-discrete;
     }
 
-    .dropdown_wrap:is([open], .stacki-opened)::details-content,
-    .stacki-designer .dropdown_wrap.preview::details-content {
+    .dropdown_wrap:is([open], .webstudio-opened)::details-content,
+    .webstudio-designer .dropdown_wrap.preview::details-content {
       opacity: 1;
       content-visibility: visible;
       transition:
@@ -169,8 +169,8 @@ const content = await slotContent(Astro.slots);
         scale var(--_leaving) var(--open-ease);
     }
 
-    .dropdown_wrap:is([open], .stacki-opened) .dropdown_content,
-    .stacki-designer .dropdown_wrap.preview .dropdown_content {
+    .dropdown_wrap:is([open], .webstudio-opened) .dropdown_content,
+    .webstudio-designer .dropdown_wrap.preview .dropdown_content {
       translate: 0 0;
       scale: 1;
       transition:

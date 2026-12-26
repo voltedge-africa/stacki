@@ -62,7 +62,7 @@
     "severity": "formatting",
     "note": [
       "A blank line before the `---` fence. The compiler, and a real `astro build` (checked",
-      "on Astro 5.14), read that block as frontmatter, so Stacki does too (astroFence.ts, the",
+      "on Astro 5.14), read that block as frontmatter, so Webstudio does too (astroFence.ts, the",
       "one fence reader). Before, the block was taken for body text. The serializer still",
       "drops the blank line and re-indents the four-space markup: formatting only, an edit",
       "is a splice and leaves them alone."

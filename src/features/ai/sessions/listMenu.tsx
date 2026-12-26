@@ -1,5 +1,5 @@
 // What the "⋯" menu of the list's header holds: "New section", "Open earlier session…" (a Claude Code session started
-// outside Stacki, earlierSessions/), then the window's own controls the host offers.
+// outside Webstudio, earlierSessions/), then the window's own controls the host offers.
 // Why here too: the list's foot has the same button, but an empty list shows only its one card, so the menu is
 // where a section can still be made before the first chat. The header and the list are separate components, so
 // the new section's id is handed to the list through a one-value store, and the list opens its name for typing.

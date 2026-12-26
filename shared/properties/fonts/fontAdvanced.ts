@@ -2,7 +2,7 @@
 // FontFamilySchema; checked against 7.4.13): fallbacks, optimizedFallbacks, display, subsets, formats,
 // unicodeRange, featureSettings, variationSettings, stretch, and the Google provider's
 // `options.experimental.variableAxis`. Each is read from astro.config as plain data, as code (an expression or a
-// value Stacki cannot read, shown as "Set in code" and never rewritten), or not written (Astro's default
+// value Webstudio cannot read, shown as "Set in code" and never rewritten), or not written (Astro's default
 // applies). A change sets or removes exactly one key of one entry. Every value is checked here, on both sides of
 // the IPC boundary, against the same rules, so what the screen sends is what Astro accepts. How many values a key
 // lists is the person's choice: there is no most (AGENTS.md rule 11).
@@ -54,7 +54,7 @@ export const ADVANCED_LIMITS = {
   codePointMax: 0x10_ffff,
 } as const satisfies Record<string, number>;
 
-/** What astro.config says for one key: plain data, code Stacki will not rewrite, or nothing (Astro's default). */
+/** What astro.config says for one key: plain data, code Webstudio will not rewrite, or nothing (Astro's default). */
 export type AdvancedSetting<T> = { readonly kind: 'unset' } | { readonly kind: 'value'; readonly value: T } | { readonly kind: 'code' };
 
 /** One value or range asked of a variable axis: a single value has `min === max`. */
@@ -116,7 +116,7 @@ export function advancedKeysFor(provider: string): readonly AdvancedKey[] {
   if (provider === 'google') {
     return ADVANCED_KEYS;
   }
-  // A provider Stacki cannot name may read its entries any way it likes: nothing is offered.
+  // A provider Webstudio cannot name may read its entries any way it likes: nothing is offered.
   if (provider === 'other') {
     return [];
   }

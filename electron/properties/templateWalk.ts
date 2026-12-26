@@ -1,5 +1,5 @@
 // The Properties panel's template walks (reads, renames, removals, variant
-// instances) read a page through Stacki's own template reader
+// instances) read a page through Webstudio's own template reader
 // (electron/parse/astroTemplateTree.ts), never the Astro compiler, whose
 // WebAssembly heap ran out on pages of a few hundred kilobytes. Each walk is
 // bounded by the number of nodes the reader built, never by a fixed page size:

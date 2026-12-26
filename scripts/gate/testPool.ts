@@ -69,7 +69,7 @@ export const POOL_LIMITS = {
    * Browser suites running at once by default. Each runs a headless Chromium (a browser process, a GPU
    * process and a renderer per page), the editor's server and often a site's Astro dev server. The
    * server and its dev server held 350 MB PSS on the walking skeleton (browserEditor's
-   * STACKI_SERVE_MEASURES, 2026-12-25); the browser's own share is not measured. Four, as for Electron.
+   * WEBSTUDIO_SERVE_MEASURES, 2026-12-25); the browser's own share is not measured. Four, as for Electron.
    */
   browserJobsDefault: 4,
   /** Output kept per command; a failure's cause is almost always at the end. */

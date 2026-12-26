@@ -1,4 +1,4 @@
-// The one writer of `.stacki/component-canvas.json` for an open canvas. What the canvas shows is the file as last read
+// The one writer of `.webstudio/component-canvas.json` for an open canvas. What the canvas shows is the file as last read
 // or written with every edit not yet on disk applied to it, and a save writes exactly that. So an edit is never a copy
 // of the whole file taken earlier: it is a change, applied to whatever the file holds when it is written. Saves run one
 // at a time; where the file changed meanwhile (a moved asset, a renamed variable, an agent, a git pull), the save
@@ -97,7 +97,7 @@ function parsed(source: string | undefined): ComponentCanvasFile {
   }
   const result = parseComponentCanvasSource(source);
   if (!result.ok) {
-    throw new Error(`.stacki/component-canvas.json: ${result.error.message}`);
+    throw new Error(`.webstudio/component-canvas.json: ${result.error.message}`);
   }
   return result.value;
 }

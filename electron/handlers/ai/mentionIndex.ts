@@ -3,7 +3,7 @@
 //
 // Files come from `git ls-files` (tracked and untracked, ignore rules applied) and,
 // outside a repository, from a bounded walk; both are filtered to text extensions
-// and to folders that are never worth mentioning (dependencies, build output, Stacki's
+// and to folders that are never worth mentioning (dependencies, build output, Webstudio's
 // preview). Skills are `SKILL.md` files in each agent's skill folders, in the project
 // and in the home folder (`SKILL_PLACES`, shared/properties/ai/skillPlaces.ts); a folder
 // that does not exist is skipped. The scan is cached per project for `mentionCacheMs`,
@@ -151,8 +151,8 @@ export function isMentionableFile(relative: string): boolean {
   if (segments.slice(0, -1).some((segment) => IGNORED_FOLDERS.has(segment))) {
     return false;
   }
-  // Stacki's generated preview of the project, never the person's own files.
-  if (relative.startsWith('.stacki/preview/')) {
+  // Webstudio's generated preview of the project, never the person's own files.
+  if (relative.startsWith('.webstudio/preview/')) {
     return false;
   }
   return TEXT_EXTENSIONS.has(path.posix.extname(relative).toLowerCase());
@@ -256,7 +256,7 @@ export function walkProject(root: string): readonly string[] {
     for (const entry of entries) {
       const child = relative === '' ? entry.name : `${relative}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (!IGNORED_FOLDERS.has(entry.name) && child !== '.stacki/preview') {
+        if (!IGNORED_FOLDERS.has(entry.name) && child !== '.webstudio/preview') {
           pending.push(child);
         }
       } else if (entry.isFile() && files.length < AI_LIMITS.mentionScanFilesMax) {
@@ -324,7 +324,7 @@ function oneSkillPerName(skills: readonly SkillRecord[]): readonly SkillRecord[]
 /**
  * Whether `file`, with every symbolic link resolved, is inside `base` (also resolved). Why: a skill folder may
  * be a link (a shared skills repository is often linked in), but a link that leads out of the project, or out
- * of the home folder, would let a checked-out project make Stacki read any file on the computer.
+ * of the home folder, would let a checked-out project make Webstudio read any file on the computer.
  */
 function isInside(file: string, base: string): boolean {
   let resolvedFile: string;

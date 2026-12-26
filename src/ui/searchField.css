@@ -1,6 +1,6 @@
 /* A search field: the glass inside the field, at its start, and no border. The
    Apps panel's searches draw with it (SearchField.tsx), and the app UI kit's
-   `<stacki-search>` is the same component under this same file. */
+   `<webstudio-search>` is the same component under this same file. */
 .ui-search {
   position: relative;
   display: block;

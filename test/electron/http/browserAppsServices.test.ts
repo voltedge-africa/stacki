@@ -1,6 +1,6 @@
-// Goal: the calls of the Apps API that need something outside Stacki are made all the way: a sign-in from start to
-// disconnect, a request to a declared host, a drag that drops into the page, and a pick answered in Stacki's place.
-// Method: launchStacki and test/fixtures/apps/api-tour with a provider and a host of the suite's own. Manifests take
+// Goal: the calls of the Apps API that need something outside Webstudio are made all the way: a sign-in from start to
+// disconnect, a request to a declared host, a drag that drops into the page, and a pick answered in Webstudio's place.
+// Method: launchWebstudio and test/fixtures/apps/api-tour with a provider and a host of the suite's own. Manifests take
 // https host names only, so the server's `fetch` is pointed, for those two names alone, at an HTTP server on this
 // computer that plays the provider (authorisation and token endpoints, PKCE checked) and the service. Nothing leaves
 // the computer. In a tab the sign-in's new tab is recorded by a stand-in for `window.open`; the browser's part (following
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { test, vi, type TestContext } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const APP_FRAME = `document.querySelector('iframe[title="API tour"]')`;
@@ -88,7 +88,7 @@ async function standIn(context: TestContext) {
   });
   return {
     asked,
-    /** What a browser does with the sign-in's address: follows the provider back to Stacki's loopback listener. */
+    /** What a browser does with the sign-in's address: follows the provider back to Webstudio's loopback listener. */
     signIn: async (authorizeURL: string): Promise<void> => {
       const url = new URL(authorizeURL);
       const redirect = await real(new URL(`${url.pathname}${url.search}`, origin), { redirect: 'manual' });
@@ -99,9 +99,9 @@ async function standIn(context: TestContext) {
 }
 
 function installApp(site: string): void {
-  const app = path.join(site, '.stacki', 'apps', 'api-tour');
+  const app = path.join(site, '.webstudio', 'apps', 'api-tour');
   fs.cpSync(path.resolve('test/fixtures/apps/api-tour'), app, { recursive: true });
-  const manifest: unknown = JSON.parse(fs.readFileSync(path.join(app, 'stacki-app.json'), 'utf8'));
+  const manifest: unknown = JSON.parse(fs.readFileSync(path.join(app, 'webstudio-app.json'), 'utf8'));
   assert.ok(typeof manifest === 'object' && manifest !== null);
   const changed = {
     ...manifest,
@@ -119,21 +119,21 @@ function installApp(site: string): void {
       },
     ],
   };
-  fs.writeFileSync(path.join(app, 'stacki-app.json'), JSON.stringify(changed));
+  fs.writeFileSync(path.join(app, 'webstudio-app.json'), JSON.stringify(changed));
 }
 
 /** Opens the app from the Apps panel, and answers how to have it call a method. */
 async function openApp(context: TestContext, client: 'tab' | 'shell') {
-  const root = longTemporaryFolder('stacki-apps-services-');
+  const root = longTemporaryFolder('webstudio-apps-services-');
   const site = makeSite(root, { page: PAGE });
   installApp(site);
-  const stacki = await launchStacki(context, {
+  const webstudio = await launchWebstudio(context, {
     project: site,
     userData: path.join(root, 'data'),
     viewport: EDITOR_VIEWPORT,
     ...(client === 'shell' ? { client } : { questions: 'page', runAtStart: RECORD_NEW_TABS }),
   });
-  const editor = editorPage(stacki.page);
+  const editor = editorPage(webstudio.page);
   const { page, until } = editor;
   await until('the project is open', PROJECT_OPEN);
   await page.evaluate(
@@ -167,7 +167,7 @@ async function openApp(context: TestContext, client: 'tab' | 'shell') {
     assert.equal(field(answer, 'ok'), true, `${method}: ${JSON.stringify(answer)}`);
     return field(answer, 'value');
   };
-  return { stacki, editor, site, start, value };
+  return { webstudio, editor, site, start, value };
 }
 
 /** A new tab, as far as this page can see it: where it was sent. */
@@ -175,14 +175,14 @@ const RECORD_NEW_TABS = `window.suiteTabs = []; window.open = () => ({ opener: w
 
 test.for(['tab', 'shell'] as const)('in a %s an app signs in, asks its host with the token and signs out', async (client, context) => {
   const provider = await standIn(context);
-  const { stacki, editor, site, start, value } = await openApp(context, client);
-  await stacki.invoke('apps:writeSettings', { projectPath: site, id: 'api-tour', values: { 'client-id': 'the-client' } });
+  const { webstudio, editor, site, start, value } = await openApp(context, client);
+  await webstudio.invoke('apps:writeSettings', { projectPath: site, id: 'api-tour', values: { 'client-id': 'the-client' } });
 
   assert.deepEqual(await value('auth.status'), [{ provider: 'local', connected: false }]);
   const connected = await start('auth.connect', { provider: 'local' });
   const address = await waitFor({
     what: client === 'tab' ? 'a new tab is opened on the provider' : 'the address is handed to the system’s browser',
-    read: async () => (client === 'tab' ? String(await editor.page.evaluate(`window.suiteTabs[0] ?? ''`)) : (stacki.calls().opened.at(-1) ?? '')),
+    read: async () => (client === 'tab' ? String(await editor.page.evaluate(`window.suiteTabs[0] ?? ''`)) : (webstudio.calls().opened.at(-1) ?? '')),
     until: (opened) => opened.startsWith('https://auth.fixture.test/authorize?'),
   });
   assert.equal(new URL(address).searchParams.get('client_id'), 'the-client');
@@ -201,16 +201,16 @@ test.for(['tab', 'shell'] as const)('in a %s an app signs in, asks its host with
   assert.deepEqual(await value('auth.status'), [{ provider: 'local', connected: false }]);
   const signedOut = await (await start('auth.token', { provider: 'local' }))();
   assert.equal(field(signedOut, 'ok'), false, JSON.stringify(signedOut));
-  await stacki.close();
+  await webstudio.close();
 });
 
 test.for(['tab', 'shell'] as const)('in a %s an app drops an element into the page and answers an asset pick', async (client, context) => {
-  const { stacki, editor, site, value } = await openApp(context, client);
+  const { webstudio, editor, site, value } = await openApp(context, client);
   const { page, until } = editor;
   const source = (): string => fs.readFileSync(path.join(site, 'src', 'pages', 'index.astro'), 'utf8');
 
   // The pointer is told in the app's own pixels: from the app's frame to the middle of the section on the canvas.
-  const canvas = await stacki.frame();
+  const canvas = await webstudio.frame();
   await canvas.waitUntil('the site is drawn', `document.querySelector('section') !== null`);
   const within: unknown = await canvas.evaluate(
     `(() => { const box = document.querySelector('section').getBoundingClientRect(); return { x: box.left + 20, y: box.top + 20 }; })()`,
@@ -245,5 +245,5 @@ test.for(['tab', 'shell'] as const)('in a %s an app drops an element into the pa
   await until('the image’s source can be chosen', `${choose} !== undefined`);
   await page.evaluate(`(${choose}.click(), true)`);
   await waitFor({ what: 'the pick is in the file', read: async () => source(), until: (text) => text.includes('/picked.png') });
-  await stacki.close();
+  await webstudio.close();
 });

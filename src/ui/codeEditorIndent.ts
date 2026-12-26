@@ -1,4 +1,4 @@
-// The one indentation setting every CodeMirror editor in Stacki and Studio shares.
+// The one indentation setting every CodeMirror editor in Webstudio and Studio shares.
 // A tab per level, shown as wide as the project's formatter says (two columns otherwise), and the Tab key puts a tab at the
 // caret (with a selection it indents the selected lines, and Shift-Tab always
 // outdents). Each setting is stated here rather than left to CodeMirror's or the

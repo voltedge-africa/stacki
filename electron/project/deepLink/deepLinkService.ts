@@ -1,4 +1,4 @@
-// Every `stacki://` link the app receives, from arrival to the project opening. The flow, and the rule each step holds:
+// Every `webstudio://` link the app receives, from arrival to the project opening. The flow, and the rule each step holds:
 //
 //   1. parse (shared/ipc/deepLink.ts): a bad link is a toast, and nothing else happens.
 //   2. gate (deepLinkGate.ts): one link at a time, one waiting, a cooldown after Cancel.
@@ -9,13 +9,13 @@
 //      "Open from folder" gives it; the screen opens it the way it opens any folder.
 //
 // A link never runs, installs or writes anything before the person says Open. What opening a project then does is
-// what it always does in Stacki (docs/deep-links.md, "What Open does").
+// what it always does in Webstudio (docs/deep-links.md, "What Open does").
 //
 // Messages wait while no page listens (a cold start, a reload), as folders do (project/folderOpen.ts): the offer
 // up now and the newest notice, no more. Nothing here logs a link: it may carry anything, so the log says only why.
 import * as path from 'path';
 import { assert } from '../../../shared/core/assert';
-import { parseStackiLink, type StackiLink } from '../../../shared/ipc/deepLink';
+import { parseWebstudioLink, type WebstudioLink } from '../../../shared/ipc/deepLink';
 import type { DeepLinkAnswer, DeepLinkMessage, DeepLinkNotice, DeepLinkOffer, DeepLinkOutcome } from '../../../shared/ipc/deepLinkChannel';
 import type { FolderOpenChoice } from '../../../shared/ipc/folderOpen';
 import { createDeepLinkGate, type GateNext } from './deepLinkGate';
@@ -57,7 +57,7 @@ type Active =
   | { readonly phase: 'opening'; readonly offer: DeepLinkOffer };
 
 export function createDeepLinkService(system: DeepLinkSystem): DeepLinkService {
-  const gate = createDeepLinkGate<StackiLink>();
+  const gate = createDeepLinkGate<WebstudioLink>();
   let listening = false;
   let active: Active | undefined;
   let heldNotice: DeepLinkNotice | undefined;
@@ -79,7 +79,7 @@ export function createDeepLinkService(system: DeepLinkSystem): DeepLinkService {
     deliver({ kind: 'notice', notice });
   };
 
-  const start = (link: StackiLink): void => {
+  const start = (link: WebstudioLink): void => {
     active = { phase: 'planning' };
     work = work.then(async () => {
       const unreadable: DeepLinkPlan = { kind: 'notice', notice: { kind: 'notProject' } };
@@ -101,7 +101,7 @@ export function createDeepLinkService(system: DeepLinkSystem): DeepLinkService {
 
   const finish = (how: 'canceled' | 'done'): void => {
     active = undefined;
-    const next: GateNext<StackiLink> = gate.finish(how, system.now());
+    const next: GateNext<WebstudioLink> = gate.finish(how, system.now());
     switch (next.kind) {
       case 'none':
         return;
@@ -134,7 +134,7 @@ export function createDeepLinkService(system: DeepLinkSystem): DeepLinkService {
 
   return {
     receive: (raw) => {
-      const parsed = parseStackiLink(raw);
+      const parsed = parseWebstudioLink(raw);
       if (!parsed.ok) {
         notify({ kind: 'rejected', reason: parsed.error });
         system.showWindow();
@@ -248,7 +248,7 @@ function opened(choice: FolderOpenChoice, page: OfferTarget['page']): DeepLinkOu
 }
 
 // The same link written two ways (parameters in another order, other escaping) is one link for the cooldown.
-function canonicalKey(link: StackiLink): string {
+function canonicalKey(link: WebstudioLink): string {
   const key = JSON.stringify(link);
   assert(key.length > 2, 'canonicalKey: a key with content');
   return key;

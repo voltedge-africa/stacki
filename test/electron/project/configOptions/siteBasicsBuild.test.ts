@@ -46,7 +46,7 @@ function build(project: string): void {
 }
 
 function site(context: { readonly onTestFinished: (fn: () => void) => void }, extra: Readonly<Record<string, string>> = {}): string {
-  const parent = longTemporaryFolder('stacki-site-build-');
+  const parent = longTemporaryFolder('webstudio-site-build-');
   context.onTestFinished(() => fs.rmSync(parent, { recursive: true, force: true }));
   const project = path.join(parent, 'site');
   for (const [file, text] of Object.entries({ ...SITE, ...extra })) {

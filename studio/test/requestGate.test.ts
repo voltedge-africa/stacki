@@ -3,7 +3,7 @@
 // identity, refuses the write instead of allowing it.
 // Method: call the gate integration.ts runs (requestGate.ts) over temporary
 // projects with STUDIO_CONTAINER_TOKEN set as in a deployed Studio. A directory
-// where `.stacki/roles.json` belongs is a file that exists but cannot be read,
+// where `.webstudio/roles.json` belongs is a file that exists but cannot be read,
 // on every platform and for every user.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -45,9 +45,9 @@ test('the request gate allows only when the role check completes', async (contex
     await rm(readable, { recursive: true, force: true });
     await rm(unreadable, { recursive: true, force: true });
   });
-  await mkdir(path.join(readable, '.stacki'));
-  await writeFile(path.join(readable, '.stacki/roles.json'), JSON.stringify(roles));
-  await mkdir(path.join(unreadable, '.stacki/roles.json'), { recursive: true });
+  await mkdir(path.join(readable, '.webstudio'));
+  await writeFile(path.join(readable, '.webstudio/roles.json'), JSON.stringify(roles));
+  await mkdir(path.join(unreadable, '.webstudio/roles.json'), { recursive: true });
 
   // No identity: an ungated write is left to its route, a gated one is refused, as before.
   await send(readable, {}, UNGATED);

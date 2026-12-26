@@ -17,7 +17,7 @@ export interface DictionaryEntry {
 
 /** Terms said in a coding chat that recognizers split or flatten. Brand names keep their capitals. */
 export const BUILT_IN_TERMS: readonly DictionaryEntry[] = [
-  { spoken: ['stacki'], written: 'Stacki' },
+  { spoken: ['webstudio'], written: 'Webstudio' },
   { spoken: ['astro'], written: 'Astro' },
   { spoken: ['tailwind'], written: 'Tailwind' },
   { spoken: ['type', 'script'], written: 'TypeScript' },

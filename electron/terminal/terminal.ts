@@ -29,7 +29,7 @@ import type { IpcEventSend } from '../../shared/ipc/ipcEvents';
 // Ported from Meno (electron-app/main/terminal.js). Dropped along the way:
 // its preferences module (the auto-launch command now rides in on the start
 // payload, so the renderer owns that setting) and its clipboard-image paste
-// (kept — see below) minus the projects-base path model, which Stacki replaces
+// (kept — see below) minus the projects-base path model, which Webstudio replaces
 // with the open-project check the asset protocol already uses.
 
 const isWin = process.platform === 'win32';
@@ -58,7 +58,7 @@ const records = new Map<string, TerminalRecord>();
 // Forwarding a bare Ctrl+V and hoping the foreground program reads the OS
 // clipboard itself depends on a tool that is often missing (osascript, xclip,
 // wl-paste or PowerShell), so it's only the fallback.
-const CLIPBOARD_DIRECTORY = path.join(os.tmpdir(), 'stacki-clipboard');
+const CLIPBOARD_DIRECTORY = path.join(os.tmpdir(), 'webstudio-clipboard');
 const CLIPBOARD_TTL_MS = 60 * 60 * 1000; // prune pasted images older than an hour
 
 const IMAGE_MIME_EXT: Record<string, string> = {
@@ -188,7 +188,7 @@ const flowState = new Map<string, { unacked: number; paused: boolean }>();
 // sequence (Claude Code, oh-my-zsh and Powerlevel10k all do) — the renderer
 // reads that straight off xterm, so main isn't involved. But a plain login
 // shell sets no title at all: macOS's /etc/zshrc gates its title hook on
-// TERM_PROGRAM=Apple_Terminal and buildShellEnv reports 'stacki'. So main also
+// TERM_PROGRAM=Apple_Terminal and buildShellEnv reports 'webstudio'. So main also
 // reports each pty's foreground process name ("zsh", "node", "claude") as the
 // fallback label.
 //

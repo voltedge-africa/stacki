@@ -6,7 +6,7 @@
 // look-alikes (`srcDir` inside a `vite` block, in a comment, in a URL). So this reads tokens: it
 // finds the exported object, walks only its top-level keys, and reports each as a literal
 // (a plain string, number or boolean) or as computed. A computed value is a fact the caller
-// must surface (Stacki falls back to Astro's default and says so), never guess at.
+// must surface (Webstudio falls back to Astro's default and says so), never guess at.
 //
 // How: `tokenize` turns the text into words, strings, numbers and punctuation, skipping
 // comments and regular-expression literals (which can hold quotes). `readConfigText` then locates

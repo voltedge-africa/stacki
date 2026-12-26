@@ -12,7 +12,7 @@ import type { TypeConfig } from './typeConfig';
 import { FALLBACK_AMBIENT, FALLBACK_AMBIENT_FILE, FOREIGN_COMPONENTS, isStandIn, standInSource, type LibraryFiles } from './typeFiles';
 import { isCssModule } from './styleIndex';
 
-const SCRIPT_MARK = '.__stacki-script-';
+const SCRIPT_MARK = '.__webstudio-script-';
 const SCRIPTS_MAX = 20;
 const TYPE_SOURCES: ReadonlySet<string> = new Set(['.ts', '.tsx', '.mts', '.cts']);
 const OWN_RESOLVED = /\.(astro|vue|svelte|mdx)$|\.module\.(css|scss|sass|less)$/i;

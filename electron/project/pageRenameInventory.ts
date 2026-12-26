@@ -46,7 +46,7 @@ export function* pageRenameInventoryWork(root: string): SlicedWork<PageRenameInv
     const entries = fs.readdirSync(path.join(root, directory), { withFileTypes: true });
     for (const entry of entries) {
       const file = directory ? directory + '/' + entry.name : entry.name;
-      if (ignored.has(entry.name) || /^\.stacki\/(preview|canvas|io|studio)(\/|$)/.test(file)) {
+      if (ignored.has(entry.name) || /^\.webstudio\/(preview|canvas|io|studio)(\/|$)/.test(file)) {
         continue;
       }
       if (entry.isSymbolicLink()) {

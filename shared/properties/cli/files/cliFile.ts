@@ -1,16 +1,16 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/cli.json`: which installed apps may add commands to the Stacki CLI in this project, and the trust that was recorded for each.
+// `.webstudio/cli.json`: which installed apps may add commands to the Webstudio CLI in this project, and the trust that was recorded for each.
 //
 // Why a file of its own: an app's CLI commands are third-party behaviour (declared operations, or a module that runs in a child process), so they
-// are off until an admin enables the app (`stacki apps enable <app>`), and the record names the lock digest the admin trusted. An update changes
+// are off until an admin enables the app (`webstudio apps enable <app>`), and the record names the lock digest the admin trusted. An update changes
 // the lock digest, so the record no longer matches and the app's commands stay off until the admin enables it again. Only admin edits this file
 // (it requires `settings:roles`, and `config` on it needs `cli:roles`), so an agent without that access cannot trust an app.
 import { assert } from '../../../core/assert';
 import { toRecord } from '../../../core/record';
 import { APP_LIMITS } from '../../apps';
-import { bool, field, literal, mapOf, objectOf, text, type FileSchema } from '../stackiSchema';
+import { bool, field, literal, mapOf, objectOf, text, type FileSchema } from '../webstudioSchema';
 
-export const CLI_SETTINGS_FILE = '.stacki/cli.json';
+export const CLI_SETTINGS_FILE = '.webstudio/cli.json';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const SHA256 = '^[0-9a-f]{64}$';
@@ -115,7 +115,7 @@ export const CLI_FILE: FileSchema = {
   id: 'cli',
   file: CLI_SETTINGS_FILE,
   description:
-    'Which installed apps may add commands to the Stacki CLI (and so to its MCP server) in this project, and the trust recorded for each: the lock digest that was trusted. Admin only.',
+    'Which installed apps may add commands to the Webstudio CLI (and so to its MCP server) in this project, and the trust recorded for each: the lock digest that was trusted. Admin only.',
   requires: 'settings:roles',
   fields: {
     version: field(literal(1), 'The file format version.', { required: true }),

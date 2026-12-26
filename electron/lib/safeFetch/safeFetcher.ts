@@ -1,4 +1,4 @@
-// The one guarded fetch for links Stacki itself opens in Node: data sources, the page-template sampler, link
+// The one guarded fetch for links Webstudio itself opens in Node: data sources, the page-template sampler, link
 // previews. A request is parsed first, waits for a slot, then each hop resolves, checks, pins and connects on its own
 // before a GET is sent; redirects are followed by hand and every hop is checked again. Model, limits and what is
 // deliberately unsupported: docs/safe-fetch.md.
@@ -92,7 +92,7 @@ const ERROR_BODY_BYTES_MAX = 64 * 1024;
 const LOCATION_CHARS_MAX = 512;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 /** Set only by safeFetch's own test suites; never by the app (docs/safe-fetch.md, "Test seams"). */
-export const TEST_SEAMS_VARIABLE = 'STACKI_SAFE_FETCH_TEST_SEAMS';
+export const TEST_SEAMS_VARIABLE = 'WEBSTUDIO_SAFE_FETCH_TEST_SEAMS';
 
 export function createSafeFetcher(environment: FetchEnvironment): SafeFetch {
   const seams = environment.kind === 'production' ? productionSeams(environment.loopback) : testSeams(environment.seams);

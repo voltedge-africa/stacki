@@ -1,11 +1,11 @@
-// The app UI kit's `<stacki-popover>`: a button that opens a small panel of the
+// The app UI kit's `<webstudio-popover>`: a button that opens a small panel of the
 // app's own markup beside it (a filter, a date range). It is the editor's Popup
 // (src/ui/Popup.tsx) in popover mode, anchored to the button: Escape and a
 // click outside close it, focus returns to the button, and it is placed as the
 // kit's menu is (KitMenu.tsx anchoredBox), below or above the button and inside
 // the window. The panel draws in the editor's popover look (the dropdown's
 // popup fill, radius and shadow) inside the kit's scope, so plain controls in it
-// take Stacki's style.
+// take Webstudio's style.
 //
 // The panel's content is the element's own: the element keeps it in one body
 // node, and while the popover is open that node moves into the popup and moves
@@ -46,7 +46,7 @@ export function KitPopover(props: {
         ref={buttonRef}
         type="button"
         variant="ghost"
-        className={props.icon === undefined ? undefined : 'stacki-kit-icon-button'}
+        className={props.icon === undefined ? undefined : 'webstudio-kit-icon-button'}
         data-tooltip={props.icon === undefined ? undefined : props.label}
         aria-label={props.icon === undefined ? undefined : props.label}
         aria-haspopup="dialog"
@@ -62,7 +62,7 @@ export function KitPopover(props: {
           open={true}
           anchor={button}
           onClose={() => props.onToggle(false)}
-          className="dd-popup stacki-kit-popover"
+          className="dd-popup webstudio-kit-popover"
           role="dialog"
           label={props.label}
           style={box}
@@ -84,5 +84,5 @@ function PopoverBody({ body, restore }: { readonly body: HTMLElement; readonly r
     assert(body.parentNode === target, 'The body shows in the popup');
     return () => restore(body);
   }, [body, restore]);
-  return <div ref={slot} className="stacki-kit-popover-slot" />;
+  return <div ref={slot} className="webstudio-kit-popover-slot" />;
 }

@@ -1,12 +1,12 @@
-# Stacki — Codebase Architecture
+# Webstudio — Codebase Architecture
 
 **Status: living document.** Migration status updated after the Astro parser
 conversion on `main`, following PR #26 and `v0.1.26`. Sections marked
 "migration" describe in-flight work; see `docs/archive/migration-tracker.md` for verification.
 
-## What Stacki is
+## What Webstudio is
 
-Stacki is a **visual builder for Astro projects** — a desktop app (Electron,
+Webstudio is a **visual builder for Astro projects** — a desktop app (Electron,
 macOS and Windows, MIT licensed) that opens a real Astro project from disk and
 lets you edit its pages visually:
 
@@ -29,7 +29,7 @@ lets you edit its pages visually:
 - Pages too complex for the visual model fall back to a code editor with live
   preview; "Start from Lumos" and "Start from Astro" create a new site.
 
-The product constraint that shapes everything below: Stacki edits files that
+The product constraint that shapes everything below: Webstudio edits files that
 are _also_ edited by hand and by AI assistants in real editors. The source of
 truth is always the `.astro` file on disk — never the app's internal model.
 
@@ -41,7 +41,7 @@ structured model → user edits → text, _preserving everything the user did no
 touch_ — comments, formatting, attribute order, hand-written expressions,
 frontmatter code, and markup constructs the visual model does not understand.
 
-Stacki solves this the way editors with faithful round trips always do: a
+Webstudio solves this the way editors with faithful round trips always do: a
 structured tree for the parts the UI edits, plus **raw-text anchors for
 everything else**. Concretely:
 
@@ -106,7 +106,7 @@ Four cooperating processes, each with one job:
   CMS, history, git, terminal…) is a folder in `src/features/`; the editing
   core every feature builds on is `src/editor/`; `src/ui/` holds the widgets
   more than one feature draws. See the directory map below.
-- **Astro dev server**: the _user's project's own_ dev server. Stacki renders
+- **Astro dev server**: the _user's project's own_ dev server. Webstudio renders
   the canvas by embedding it, so the preview is always exactly what Astro
   produces — no re-implementation of Astro semantics. A small injected client
   script maps DOM ↔ source nodes for hover/selection (the preload's frame
@@ -296,7 +296,7 @@ pain, in priority order:
    place (`loopBindings` even rewrites node `kind`s), while the boundary
    contract is `readonly`; saves ack by `WeakMap` identity as a workaround
    for "which version of the file is this?". **Resolved by the editor core**
-   (`docs/stacki-editor-core-plan.md`, step 9 in
+   (`docs/webstudio-editor-core-plan.md`, step 9 in
    `docs/editor-core-tracker.md`): edit intents over expected-bytes witnesses,
    the file the only state, identity a span mapped through a diff. The tree is
    readonly and the ack machinery is deleted.
@@ -393,7 +393,7 @@ and a feature imports another feature only along the edges listed in
 `scripts/policy/lintConfig.mts` (`SOURCE_LAYERS`): the variables panel edits values with
 the style panel's editors, component properties use the props panel's
 fields, and history draws with git's widgets. The lint rule
-`stacki/source-layers` holds the order; the policy scan holds the names —
+`webstudio/source-layers` holds the order; the policy scan holds the names —
 camelCase folders and modules, PascalCase components, every name unique
 under each of `src/`, `electron/`, `shared/` and `scripts/`.
 

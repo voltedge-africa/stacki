@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection}은(는) 피드 소스가 아닙니다.',
   'cmsFeed.pageWithoutFeed': '이 페이지에는 피드가 지정되어 있지 않습니다. 대신 피드 자체의 주소를 붙여넣으세요.',
   'cmsFeed.problem.badCharacter': '이 피드에는 피드에서 허용되지 않는 문자가 있습니다({line}번째 줄, {column}번째 열).',
-  'cmsFeed.problem.declarations': '이 피드는 자체 엔티티를 선언합니다. 안전을 위해 Stacki는 이를 읽지 않습니다.',
+  'cmsFeed.problem.declarations': '이 피드는 자체 엔티티를 선언합니다. 안전을 위해 Webstudio는 이를 읽지 않습니다.',
   'cmsFeed.problem.malformed': '이 피드의 마크업에 오류가 있습니다({line}번째 줄, {column}번째 열).',
   'cmsFeed.problem.notFeed': '이 링크는 파일을 열지만 RSS나 Atom 피드가 아닙니다.',
   'cmsFeed.problem.notUtf8': '이 피드는 올바른 UTF-8 텍스트가 아닙니다.',

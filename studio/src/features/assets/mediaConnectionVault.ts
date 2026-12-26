@@ -6,7 +6,7 @@
 
 import { MEDIA_CONNECTION_HEADER, MEDIA_TARGET_HEADER, mediaTarget, parseStoredMediaConnections, type StoredMediaConnection } from './mediaConnectionBook';
 import { CmsUnavailable, unsealCmsSecret, type Vault } from '../cms/cmsConnectionVault';
-import { parseMediaConnectionId } from '../../../vendor/stacki/shared/properties/mediaHosting';
+import { parseMediaConnectionId } from '../../../vendor/webstudio/shared/properties/mediaHosting';
 
 export const MEDIA_STORE_KEY = 'media/connections.json';
 

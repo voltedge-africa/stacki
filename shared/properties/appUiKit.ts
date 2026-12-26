@@ -1,19 +1,19 @@
-// The Stacki UI kit for apps, as both hosts serve it (docs/apps.md, "Look and
-// feel"). Every app's origin has a reserved folder, `__stacki/`, that the host
+// The Webstudio UI kit for apps, as both hosts serve it (docs/apps.md, "Look and
+// feel"). Every app's origin has a reserved folder, `__webstudio/`, that the host
 // answers itself and a bundle may not ship (appBundle.ts refuses it):
 //
-// - `__stacki/tokens.css`: the design tokens alone, `--stacki-*` custom properties.
-// - `__stacki/ui.css`: the tokens, and the CSS of Stacki's own components, scoped
-//   to the kit (`@scope (.stacki-ui)`) so it styles nothing else of the app's.
-// - `__stacki/ui.js`: Stacki's own components, compiled as custom elements.
+// - `__webstudio/tokens.css`: the design tokens alone, `--webstudio-*` custom properties.
+// - `__webstudio/ui.css`: the tokens, and the CSS of Webstudio's own components, scoped
+//   to the kit (`@scope (.webstudio-ui)`) so it styles nothing else of the app's.
+// - `__webstudio/ui.js`: Webstudio's own components, compiled as custom elements.
 //
 // The tokens are also injected into every HTML document an app serves, as one
 // inline style of variables only, so even an app that never links the kit can
-// write `var(--stacki-accent)`. Everything comes from the editor's own
+// write `var(--webstudio-accent)`. Everything comes from the editor's own
 // components and CSS, built by scripts/build/appUiKit.mts into
 // generated/appUiKitBundle.ts on every build, so the kit cannot drift from them.
 //
-// Desktop's `stacki-app:` protocol (electron/handlers/appsHandlers.ts) and the
+// Desktop's `webstudio-app:` protocol (electron/handlers/appsHandlers.ts) and the
 // Studio file route (studio/src/features/apps/appsServer.ts) both answer through
 // appHostAsset and withAppTokens, so an app sees the same kit in either editor.
 import { assert } from '../core/assert';
@@ -59,7 +59,7 @@ export const APP_FRAME_SURFACE = { background: 'transparent', colorScheme: APP_F
 // The document side of APP_FRAME_COLOR_SCHEME, at zero specificity so an app's own `:root` rule wins.
 const APP_FRAME_ROOT_CSS = `:where(:root) {\n  color-scheme: ${APP_FRAME_COLOR_SCHEME};\n}`;
 
-/** The files under `__stacki/`, with the type each is served as. */
+/** The files under `__webstudio/`, with the type each is served as. */
 export const APP_UI_KIT_FILES = {
   'tokens.css': 'text/css; charset=utf-8',
   'ui.css': 'text/css; charset=utf-8',
@@ -78,13 +78,13 @@ export type AppHostAsset =
   | { readonly kind: 'reserved' }
   | { readonly kind: 'bundle' };
 
-/** `stacki.ui.theme()`: the editor's theme and every token's value in it. */
+/** `webstudio.ui.theme()`: the editor's theme and every token's value in it. */
 export interface AppThemeView {
   readonly theme: AppUiTheme;
   readonly tokens: { readonly [N in AppUiTokenName]: string };
 }
 
-/** Whether a bundle path is inside the reserved folder (`__stacki/…`). */
+/** Whether a bundle path is inside the reserved folder (`__webstudio/…`). */
 export function isAppHostPath(bundlePath: string): boolean {
   const first = bundlePath.replace(/^\/+/, '').split('/')[0] ?? '';
   assert(!first.includes('/'), 'A first path segment has no slash');
@@ -121,7 +121,7 @@ export function withAppTokens(file: { readonly bytes: Uint8Array; readonly type:
     return file.bytes;
   }
   const html = new TextDecoder().decode(file.bytes);
-  const style = `<style data-stacki-tokens>\n${APP_FRAME_ROOT_CSS}\n${APP_UI_TOKENS_CSS}\n</style>\n`;
+  const style = `<style data-webstudio-tokens>\n${APP_FRAME_ROOT_CSS}\n${APP_UI_TOKENS_CSS}\n</style>\n`;
   const at = tokenInsertionIndex(html);
   assert(at >= 0, 'The tokens go inside the document');
   assert(at <= html.length, 'The tokens go inside the document');
@@ -149,7 +149,7 @@ function appUiKitBody(file: AppUiKitFile): string {
       return `${APP_UI_TOKENS_CSS}\n`;
     case 'ui.css':
       // i18n-ignore: a CSS comment in the stylesheet served to apps.
-      return `/* Stacki app UI kit, built from the editor's CSS. See docs/apps.md, "Look and feel". */\n${APP_UI_TOKENS_CSS}\n${APP_UI_COMPONENTS_CSS}\n`;
+      return `/* Webstudio app UI kit, built from the editor's CSS. See docs/apps.md, "Look and feel". */\n${APP_UI_TOKENS_CSS}\n${APP_UI_COMPONENTS_CSS}\n`;
     case 'ui.js':
       return APP_UI_SCRIPT;
     default: {

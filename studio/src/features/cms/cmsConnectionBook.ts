@@ -14,7 +14,7 @@ import {
   type CmsConnection,
   type CmsConnectionDraft,
   type CmsConnectionList,
-} from '../../../vendor/stacki/shared/properties/cmsConnections';
+} from '../../../vendor/webstudio/shared/properties/cmsConnections';
 
 export interface StoredConnection {
   readonly connection: CmsConnection;
@@ -23,9 +23,9 @@ export interface StoredConnection {
 }
 
 /** The request header the Worker adds to a connected-CMS call: where, and with which key. */
-export const CMS_TARGET_HEADER = 'x-stacki-cms-target';
+export const CMS_TARGET_HEADER = 'x-webstudio-cms-target';
 /** The request header the editor names its connection in. */
-export const CMS_CONNECTION_HEADER = 'x-stacki-cms-connection';
+export const CMS_CONNECTION_HEADER = 'x-webstudio-cms-connection';
 
 export interface SanityTarget {
   readonly projectId: string;
@@ -74,7 +74,7 @@ export function publicList(stored: readonly StoredConnection[]): CmsConnectionLi
 /** A Sanity connection's target with its key, for one request; other kinds are not browsable yet. */
 export function sanityTarget(connection: CmsConnection, token: string): SanityTarget {
   if (connection.kind !== 'sanity') {
-    throw new Error('Browsing this CMS in Stacki is not available yet.');
+    throw new Error('Browsing this CMS in Webstudio is not available yet.');
   }
   return { projectId: connection.projectId, dataset: connection.dataset, token };
 }

@@ -4,15 +4,15 @@ export function studioSetupPrompt(version: string, options: { readonly installed
   const releaseBase = `https://github.com/flowtricks/stacki-releases/releases/download/v${version}`;
   const installation = options.installed
     ? 'Studio is already installed in ./studio. Preserve its current version and configuration.'
-    : `Install Stacki Studio ${version} in ./studio from the official release bundle at
-${releaseBase}/stacki-studio-${version}.json.
+    : `Install Webstudio Studio ${version} in ./studio from the official release bundle at
+${releaseBase}/webstudio-studio-${version}.json.
 If the bundle is not published, explain that and ask for a trusted release bundle. Do not invent
 an npm package or copy a developer's working Studio folder. Never overwrite an existing
 studio folder.
 Validate the release paths and version before extracting. Copy templates/cloudflare to cloudflare
 for a new installation. Use the package's lockfile and scripts.`;
   // i18n-ignore: the prompt is read by the person's coding agent, not shown as interface text.
-  return `Set up Stacki Studio for this Astro project, including local preview and hosted editing.
+  return `Set up Webstudio Studio for this Astro project, including local preview and hosted editing.
 
 ${installation}
 Read studio/AGENTS.md, studio/README.md, studio/docs/cloudflare.md and
@@ -20,7 +20,7 @@ studio/docs/releases.md first.
 Preserve website source, content, assets and the current public site's behavior.
 
 1. Check Node.js >=22.19 and npm. In studio run npm ci --ignore-scripts, npm run check and npm run
-build. Stacki's website preview opens Studio on the main localhost port at /studio and saves
+build. Webstudio's website preview opens Studio on the main localhost port at /studio and saves
 directly to website source; it needs no Cloudflare setup. Verify a temporary edit and restore it.
 For isolated hosting tests, npm --prefix studio run dev uses a separate draft workspace.
 Keep hosted drafts separate from the published site.
@@ -44,7 +44,7 @@ AUTH_BOOTSTRAP_ADMIN such as google:me@example.com) into studio/cloudflare/wrang
 AUTH_PROVIDER that is already there without asking. Tell me to run each secret command myself
 (npx wrangler secret put GOOGLE_CLIENT_SECRET --config cloudflare/wrangler.jsonc); never ask me to
 paste a client secret to you. For access, remind me people must be allowed in the Access policy and
-listed in .stacki/roles.json. The GitHub App credentials stay required in every mode for publishing.
+listed in .webstudio/roles.json. The GitHub App credentials stay required in every mode for publishing.
 4. Configure studio/cloudflare from the included templates. Create distinct resource names,
 a private R2 bucket, the container/Worker bindings, Studio routing and the isolated authenticated
 preview origin. Integrate the public site gateway and deployment revision endpoint according to
@@ -52,7 +52,7 @@ the guide. Preserve existing routes and hosting; present the proposed routing ch
 5. Guide me through entering GITHUB_PRIVATE_KEY, GITHUB_CLIENT_SECRET, SESSION_SECRET and
 CONTAINER_TOKEN using Wrangler secret prompts. Generate independent random values of at least
 32 bytes for the last two. Never put secrets in source, prompts, logs or public environment vars.
-Ignore .studio/, .stacki/studio/, .wrangler/, .env*, .dev.vars* and node_modules/ in Git and Docker.
+Ignore .studio/, .webstudio/studio/, .wrangler/, .env*, .dev.vars* and node_modules/ in Git and Docker.
 Do not reuse another project's credentials, account IDs, drafts or saved browser sessions.
 6. Validate the Worker bundle and real container image build. Ask before provisioning billable
 resources or deploying. Deploy only after configuration and access controls are reviewed.

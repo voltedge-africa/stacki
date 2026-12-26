@@ -1,13 +1,13 @@
 # The desktop shell
 
-Stacki on the desktop is a native window on the local server, and nothing else. The window is
+Webstudio on the desktop is a native window on the local server, and nothing else. The window is
 [Neutralinojs](https://neutralino.js.org) on the system's own webview. Everything the editor does is in the server
 (`docs/plans/thin-client.md`), and the page in the window is the page a browser tab shows.
 
 ```text
 desktop/
   bridge/       what the server uses: the native services as typed calls, the window's lifetime, the lock file
-  launcher/     what a click starts: finds the running Stacki, or starts the server and the window, and ends
+  launcher/     what a click starts: finds the running Webstudio, or starts the server and the window, and ends
   update/       what the server uses to find and download a new version
   scripts/      fetching Neutralino, packaging, the smoke test, a stub server
   neutralino.config.json   the fixed part of the window's configuration
@@ -59,7 +59,7 @@ loaded.
 The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
 Linux arm64, which all ship the released program.
 
-The Linux x64 package holds both: the released program at `shell/stacki` and ours at `shell/own/stacki`, with
+The Linux x64 package holds both: the released program at `shell/webstudio` and ours at `shell/own/webstudio`, with
 `shell/own-shell.json` saying what ours needs. At each start the launcher takes ours where this system's glibc is new
 enough and `libwebkit2gtk-4.1.so.0` is there, and the released one otherwise (Ubuntu 20.04 and Debian 11 have only
 WebKitGTK 4.0), so nobody loses the app to our changes. `logs/shell.log` begins with which, and why
@@ -72,7 +72,7 @@ loaded.
 The released program has no such method, so the bridge answers `unsupported` with it, as it does on macOS, Windows and
 Linux arm64, which all ship the released program.
 
-`packageApp.mts` builds the program when it is not in `~/.cache/stacki-shell-build/` yet (the first time a few
+`packageApp.mts` builds the program when it is not in `~/.cache/webstudio-shell-build/` yet (the first time a few
 minutes, and it needs the network).
 
 With podman or docker the build runs inside the image pinned in `neutralino.lock.json`, Ubuntu 22.04: the oldest
@@ -95,13 +95,13 @@ together.
 
 ## A launch
 
-1. The launcher takes the lock file, `instance.json` in the user data folder (the one Stacki always had:
-   `~/.config/Stacki`, `~/Library/Application Support/Stacki`, `%APPDATA%\Stacki`). If a running Stacki holds it, the
+1. The launcher takes the lock file, `instance.json` in the user data folder (the one Webstudio always had:
+   `~/.config/Webstudio`, `~/Library/Application Support/Webstudio`, `%APPDATA%\Webstudio`). If a running Webstudio holds it, the
    folder or link of this launch is posted to its server, and the launcher ends. A lock whose process has ended, or whose
    server does not answer, is replaced.
 2. It puts a downloaded update in place, if there is one.
 3. It starts the guard and the server, and waits for the server's ready line. The server is given the data folder
-   (`--user-data=<folder>`, after the manifest's own arguments) and a mark in its environment (`STACKI_SERVER_MARK`,
+   (`--user-data=<folder>`, after the manifest's own arguments) and a mark in its environment (`WEBSTUDIO_SERVER_MARK`,
    a random word), which the lock file keeps.
 4. It starts the window on the server's address, writes both processes into the lock file, tells the server how to reach
    the window, and ends.
@@ -184,7 +184,7 @@ Each run is two launches, in folders of their own, never the person's:
    first frame), then 60 seconds untouched on the start screen, then the reference site opened as a second launch
    opens it and 60 seconds untouched again. The inspector costs the page's process about 25 MB, so the idle figures
    come from a launch without it.
-2. **A driven launch**, through WebKit's own inspector (`STACKI_INSPECT_PORT=<port>` turns it on for that launch;
+2. **A driven launch**, through WebKit's own inspector (`WEBSTUDIO_INSPECT_PORT=<port>` turns it on for that launch;
    nothing sets it otherwise): the first input answered, a project opened until the canvas answers a selection, and
    the full-load session (a large site, every panel, a question to code intelligence when the Code panel opens, a
    page of 600 sections, 120 palette previews, ten thousand terminal lines, an installed app, the AI panel). Memory
@@ -192,7 +192,7 @@ Each run is two launches, in folders of their own, never the person's:
 
 Memory is proportional memory (`Pss` of `/proc/<pid>/smaps_rollup`) summed over every process the app started: the
 shell, WebKit's processes, the guard, the server and everything the server started. Three kinds are named and left out:
-the site's own dev server and tools (the server starts them with `STACKI_SITE_PROGRAM` in their environment), the
+the site's own dev server and tools (the server starts them with `WEBSTUDIO_SITE_PROGRAM` in their environment), the
 programs a person runs in a terminal (the terminal's own shell is counted), and agent programs (told by the line the
 server logs when it starts one). Agent programs are left out on a condition the report holds: the app starts none
 before the person's first message, and the session sends none, so **a run in which an agent's program is alive while
@@ -241,24 +241,24 @@ Without a press the page's process stayed where it was over the same time (235 M
 is dictation's and run 2's 11 MB is too; what holds it in a run like the first was not found. Not run: a person at a
 real microphone, the Balanced and Best models, macOS and Windows.
 
-## The `stacki` command
+## The `webstudio` command
 
-The launcher is also the command a person types; `make install` puts it on the path as `stacki`.
+The launcher is also the command a person types; `make install` puts it on the path as `webstudio`.
 
 ```text
-stacki [folder|stacki://link]        open Stacki with that project or link; a running Stacki comes to the front
-stacki open [folder|stacki://link]   the same
-stacki connect                       print a link that signs one more browser on this computer in
-stacki help                          the usage
+webstudio [folder|webstudio://link]        open Webstudio with that project or link; a running Webstudio comes to the front
+webstudio open [folder|webstudio://link]   the same
+webstudio connect                       print a link that signs one more browser on this computer in
+webstudio help                          the usage
 ```
 
 ```text
-stacki settings                      say where the settings file is and what is in use; makes the file when there is none
+webstudio settings                      say where the settings file is and what is in use; makes the file when there is none
 ```
 
 ## The settings file
 
-`stacki.toml` in the user data folder (`~/.config/Stacki` on Linux), read by the server when it starts and by the
+`webstudio.toml` in the user data folder (`~/.config/Webstudio` on Linux), read by the server when it starts and by the
 launcher at each launch (`bridge/settingsFile.ts`). Every setting has a default and the file lists them all.
 
 | Setting | Default | What it says |
@@ -268,7 +268,7 @@ launcher at each launch (`bridge/settingsFile.ts`). Every setting has a default 
 | `name` | none | the name other computers open it by |
 | `https` | `false` | whether something in front of it (`tailscale serve`) serves it over HTTPS under the same ports |
 | `project` | none | the project a server opens when started with none |
-| `server`, `key` | none | the server the desktop app shows when it is not its own; `stacki connect` there prints both |
+| `server`, `key` | none | the server the desktop app shows when it is not its own; `webstudio connect` there prints both |
 
 A server other computers open answers to its loopback names and to `name`, and to no other (`electron/http/localAccess.ts`):
 its links, its origin and its sites' previews all carry `name`. A browser gives a page all the editor needs only on
@@ -282,9 +282,9 @@ and opens the window on it (`openRemoteWindow` in `launcher/launch.mts`). To tha
 tab: it is given no native service of this computer, and it ends when it is closed. The key is kept in `client.key`
 in the server's data folder, made when a server that other computers may open first starts.
 
-`stacki connect` asks every server that runs on the data folder for a sign-in link, each of which works once
+`webstudio connect` asks every server that runs on the data folder for a sign-in link, each of which works once
 (`launcher/connect.mts`). The window's server is found by the lock file. A server with no window (`electron/serve.ts`
-without `--shell`, which is what the systemd service of `deploy/stacki.service` runs) has no launcher and no lock file,
+without `--shell`, which is what the systemd service of `deploy/webstudio.service` runs) has no launcher and no lock file,
 so it writes `server-<port>.json` beside it while it runs: its process, its address and its hand-off token, readable by
 its owner only (`bridge/instanceRecord.ts`). The real server answers `POST /shell/link` with
 `Authorization: Bearer <handOffToken>`, or the client key, by `{"url":"<its origin>/?token=…"}`; the stub server does
@@ -300,7 +300,7 @@ not. For a server other computers may open, `connect` also prints the `server` a
    Other output may come before it.
 
    ```json
-   {"type":"stacki-ready","url":"http://127.0.0.1:4321/?token=<one-time token>","handOffToken":"<another token>"}
+   {"type":"webstudio-ready","url":"http://127.0.0.1:4321/?token=<one-time token>","handOffToken":"<another token>"}
    ```
 
    The address must be `http://127.0.0.1:<port>`. The hand-off token is used by every later launch, so it is not the
@@ -319,7 +319,7 @@ not. For a server other computers may open, `connect` also prints the `server` a
    - `openRequested` events are links that wanted a new window. The shell opens nothing by itself; `bridge.openExternal`
      does.
 3. **Answer `POST /shell/open`** with `Authorization: Bearer <handOffToken>` and a body `parseLaunchRequest` reads:
-   `{"kind":"folder","folder":"/…"}`, `{"kind":"link","link":"stacki://…"}` or `{"kind":"focus"}`. Send `102
+   `{"kind":"folder","folder":"/…"}`, `{"kind":"link","link":"webstudio://…"}` or `{"kind":"focus"}`. Send `102
    Processing` as soon as the token is right, then answer 2xx before opening anything, and bring the window to the
    front (`bridge.window.focus()`). A server that says nothing at all for 5 seconds is taken to hang; one that has
    sent the 102 is never replaced for being slow. Any other final answer means "not our server", and the launch
@@ -328,21 +328,21 @@ not. For a server other computers may open, `connect` also prints the `server` a
 4. **Stop in order on SIGTERM and SIGINT**, with everything it started. After a crash the guard ends what is left: the
    server's own process group, and every process that still carries the server's mark, which is how a program the
    server started in a group of its own is found. So a server must not start a program with an environment that
-   drops `STACKI_SERVER_MARK`, unless that program is meant to outlive it.
+   drops `WEBSTUDIO_SERVER_MARK`, unless that program is meant to outlive it.
 5. **Keep its data in the folder `--user-data=<folder>` names.** The launcher holds the lock there; a server that
    kept its settings elsewhere would share them with a second copy that has its own lock.
 6. **Use the same port at every launch** where it can, or keep nothing in `localStorage`. WebKit keeps website data on
    disk (checked), but for one address including the port: with a new port every setting in `localStorage` is gone.
 7. **Paint the page's background dark at once**, in the first bytes of the HTML. On Linux the window is transparent until
    then.
-8. **Say when the page has drawn**: one line on standard output, `{"type":"stacki-first-frame"}`
+8. **Say when the page has drawn**: one line on standard output, `{"type":"webstudio-first-frame"}`
    (`bridge/launchProtocol.ts`), when the page reports its first frame. The launcher has exited by then; the line is
    for the server's log, where the resource report reads the end of a launch.
-9. **Mark the site's own programs**: the project's dev server is started with `STACKI_SITE_PROGRAM` in its
+9. **Mark the site's own programs**: the project's dev server is started with `WEBSTUDIO_SITE_PROGRAM` in its
    environment (`electron/lib/nodeTools.ts`), so a measurement can tell it, and what it starts, from the server's
    own helpers.
 10. **Say when it starts an agent's program**: one line in its log, `[ai] agent program started: agent=<name> pid=<n>`
-    (`shared/properties/ai/agentProgramLine.ts`). An agent's environment holds no variable of Stacki's, so this line is
+    (`shared/properties/ai/agentProgramLine.ts`). An agent's environment holds no variable of Webstudio's, so this line is
     how a measurement tells an agent's program, and what it starts, from the server's own helpers.
 
 The bridge's files import each other with their `.ts` names, so that Node can run them as they are. A bundler takes
@@ -354,7 +354,7 @@ that as it is; `tsc` needs `"rewriteRelativeImportExtensions": true` (checked wi
 one place that says how the server is started.
 
 ```text
-stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Resources/app/
+webstudio-<version>-<platform>-<architecture>/     on macOS: Webstudio.app/Contents/Resources/app/
   app.json                    the manifest
   shell/                      Neutralino, its configuration, the icon
   launcher/launcher.mjs       the launcher, one file
@@ -362,8 +362,8 @@ stacki-<version>-<platform>-<architecture>/     on macOS: Stacki.app/Contents/Re
   server/main.js              the server's entry; a placeholder unless `--server` is given
   server/dist/                with `--server=built`: the build output, which holds the services and the interface they serve
   server/node_modules/        with `--server=built`: the packages the services load, for this system only
-  AppRun, stacki.desktop, stacki.png      Linux only: what `appimagetool` needs
-  install.sh, uninstall.sh, stacki.service   Linux only: `./install.sh` installs the app, the `stacki` command, the menu
+  AppRun, webstudio.desktop, webstudio.png      Linux only: what `appimagetool` needs
+  install.sh, uninstall.sh, webstudio.service   Linux only: `./install.sh` installs the app, the `webstudio` command, the menu
                               entry and the systemd user service for the person who runs it; `./uninstall.sh` takes them away
 ```
 
@@ -380,7 +380,7 @@ order modules load is found by running the packaged app, which is what the resou
   "platform": "linux-x64",
   "server": ["./runtime/node", "./server/main.js", "--shell"],
   "launcher": ["./runtime/node", "./launcher/launcher.mjs"],
-  "shell": "./shell/stacki",
+  "shell": "./shell/webstudio",
   "shellConfig": "./shell/neutralino.config.json",
   "icon": "./shell/icon.png",
   "parts": [{ "path": "server", "what": "…", "state": "placeholder" }]
@@ -394,7 +394,7 @@ build (`stageServer.mts`): files, not one bundled file, because a runtime keeps 
 loaded and the services load by need. The folder then runs from anywhere: `bun run app:package`, unpack, and start
 `runtime/node launcher/launcher.mjs`.
 
-`bun run app:start` does not copy anything: its app folder (`node_modules/.cache/stacki-app`) names this checkout's
+`bun run app:start` does not copy anything: its app folder (`node_modules/.cache/webstudio-app`) names this checkout's
 `dist/electron/serve.js`, the launcher's source and the fetched Neutralino, so a rebuild is what the next start runs.
 
 ## Links and folders
@@ -404,19 +404,19 @@ The launcher registers its own app folder: `<app>/runtime/node <app>/launcher/la
 
 | System | How | State |
 |---|---|---|
-| Linux | `~/.local/share/applications/stacki.desktop` with `x-scheme-handler/stacki`, and `xdg-mime default` | works: the smoke test opens a link with `xdg-open` |
-| Windows | keys under `HKCU\Software\Classes\stacki`; the installer calls `--integrate` | not run |
+| Linux | `~/.local/share/applications/webstudio.desktop` with `x-scheme-handler/webstudio`, and `xdg-mime default` | works: the smoke test opens a link with `xdg-open` |
+| Windows | keys under `HKCU\Software\Classes\webstudio`; the installer calls `--integrate` | not run |
 | macOS | `CFBundleURLTypes` in the bundle. The link comes as an event, which Neutralino does not hear, so the outer bundle is an AppleScript applet that starts the launcher with it | not run |
 
 ## Updates
 
 The launcher names the app folder to the server (`--app-folder=`). `app.json` there says where the feed is
 (`updateFeed`) and which key its entries are signed with (`updateKey`); `packageApp.mts` writes both from
-`STACKI_UPDATE_FEED_URL` and `STACKI_UPDATE_SIGNING_KEY`. A build without both takes no update and says so once in the
+`WEBSTUDIO_UPDATE_FEED_URL` and `WEBSTUDIO_UPDATE_SIGNING_KEY`. A build without both takes no update and says so once in the
 server's log. The feed is one static file:
 
 ```json
-{ "version": "1.5.0", "files": { "linux-x64": { "url": "stacki-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>",
+{ "version": "1.5.0", "files": { "linux-x64": { "url": "webstudio-1.5.0-linux-x64.tar.gz", "sha512": "<128 hex digits>",
                                              "signature": "<base64 Ed25519>" } } }
 ```
 
@@ -431,7 +431,7 @@ Each entry is signed with Ed25519 over its version, system and SHA-512, and anyt
 The private key is never committed. A release makes the feed with:
 
 ```bash
-STACKI_UPDATE_SIGNING_KEY="$(cat update-key.pem)" node desktop/scripts/signFeed.mts 1.5.0 latest.json linux-x64=stacki-1.5.0-linux-x64.tar.gz
+WEBSTUDIO_UPDATE_SIGNING_KEY="$(cat update-key.pem)" node desktop/scripts/signFeed.mts 1.5.0 latest.json linux-x64=webstudio-1.5.0-linux-x64.tar.gz
 ```
 
 A version that is put in place and does not start is rolled back: the launcher that put it there waits for the new
@@ -443,7 +443,7 @@ back. Not done yet:
 
 - **macOS**: the whole signed bundle has to be replaced, not the folder in it.
 - **Windows**: a folder cannot be renamed while its `node.exe` runs, so the update is dropped with a line in the log. An
-  installer that runs after Stacki has ended is the way.
+  installer that runs after Webstudio has ended is the way.
 - **AppImage**: the image is read-only.
 
 ## Signing
@@ -451,10 +451,10 @@ back. Not done yet:
 | System | What it needs |
 |---|---|
 | Linux | nothing to run. A detached GPG signature beside the archive is customary |
-| macOS | a Developer ID Application certificate. Sign from the inside out with the hardened runtime: native modules, `runtime/node` (with the JIT entitlements in `resources/entitlements.mac.plist`), the inner `Stacki.app`, then the outer one. Notarize with `notarytool` and staple. Changing the applet's `Info.plist` breaks the signature `osacompile` gave it, so an unsigned build does not open by a double click |
-| Windows | an Authenticode certificate for `shell/stacki.exe`, `runtime/node.exe` and the installer. `packageApp.mts` marks `node.exe` as a program with a window (or every launch flashes a console), which breaks Node's own signature |
+| macOS | a Developer ID Application certificate. Sign from the inside out with the hardened runtime: native modules, `runtime/node` (with the JIT entitlements in `resources/entitlements.mac.plist`), the inner `Webstudio.app`, then the outer one. Notarize with `notarytool` and staple. Changing the applet's `Info.plist` breaks the signature `osacompile` gave it, so an unsigned build does not open by a double click |
+| Windows | an Authenticode certificate for `shell/webstudio.exe`, `runtime/node.exe` and the installer. `packageApp.mts` marks `node.exe` as a program with a window (or every launch flashes a console), which breaks Node's own signature |
 
-A Windows installer (NSIS, say) copies the folder to `%LOCALAPPDATA%\Programs\Stacki`, makes a shortcut to
+A Windows installer (NSIS, say) copies the folder to `%LOCALAPPDATA%\Programs\Webstudio`, makes a shortcut to
 `runtime\node.exe launcher\launcher.mjs`, runs `--integrate`, and undoes both. WebView2 is part of Windows 11; for
 Windows 10 the installer has to bring Microsoft's bootstrapper.
 

@@ -5,9 +5,9 @@
 // when the command declares a `permission`, `appPermissionsFor(...)` must resolve that manifest permission to true for the role. The same check
 // hides the command from `visibleCommands` and refuses it in `runCommand`, so the tool list and the call can never disagree.
 import { can, appPermissionsFor } from '../../../shared/properties/projectRoles';
-import type { CommandSpec } from '../../../shared/properties/cli/stackiCommands';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { clearAppFiles, registerAppFiles } from '../../../shared/properties/cli/stackiFiles';
+import type { CommandSpec } from '../../../shared/properties/cli/webstudioCommands';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import { clearAppFiles, registerAppFiles } from '../../../shared/properties/cli/webstudioFiles';
 import { appHandler } from './cliAppHandlers';
 import { commandNamed, loadProjectApps, type LoadedApp } from './cliAppLoad';
 import { findProject } from './cliFiles';
@@ -17,7 +17,7 @@ import { roleDenial, type RoleContext } from './cliRole';
 /**
  * The provider for the project at or above `project`, or undefined when no installed app declares a CLI section (or there is no project). It also
  * replaces the registry's app files for this run with those of the active apps, so `schema`, `config`, `doctor` and the MCP schema resources see
- * an install, an update or `apps disable` made since the last call (stackiFiles.ts says why the registry is module state).
+ * an install, an update or `apps disable` made since the last call (webstudioFiles.ts says why the registry is module state).
  */
 export async function loadExtensions(project: string): Promise<ExtensionProvider | undefined> {
   const root = findProject(project);

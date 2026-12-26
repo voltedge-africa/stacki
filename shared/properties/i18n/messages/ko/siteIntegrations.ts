@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': '{option}에 추가',
   'siteIntegrations.addItemPlaceholder': '추가…',
-  'siteIntegrations.codeHelp': '코드로 계산되므로 Stacki는 보여 주기만 하고 바꾸지 않습니다. 편집하려면 코드로 여세요.',
+  'siteIntegrations.codeHelp': '코드로 계산되므로 Webstudio는 보여 주기만 하고 바꾸지 않습니다. 편집하려면 코드로 여세요.',
   'siteIntegrations.done.option': '추가 기능 옵션을 저장했습니다.',
   'siteIntegrations.done.remove': '추가 기능을 astro.config에서 뺐습니다.',
-  'siteIntegrations.error.code': '이 추가 기능은 Stacki가 안전하게 바꿀 수 없는 방식으로 작성되어 있습니다. 코드로 바꾸세요.',
+  'siteIntegrations.error.code': '이 추가 기능은 Webstudio가 안전하게 바꿀 수 없는 방식으로 작성되어 있습니다. 코드로 바꾸세요.',
   'siteIntegrations.error.undo': '추가 기능 변경을 되돌리지 못했습니다. 그사이 astro.config가 바뀌었을 수 있습니다.',
   'siteIntegrations.invalidNumber': '{option}에는 숫자를 입력해야 합니다.',
   'siteIntegrations.notDirect': '이 추가 기능은 코드로 추가되어(조건 안쪽이나 코드로 만든 목록 안) 여기서는 표시만 되고 바꿀 수 없습니다.',

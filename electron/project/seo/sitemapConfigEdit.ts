@@ -132,7 +132,7 @@ function declares(tree: ConfigTree, name: string): boolean {
 }
 
 /**
- * Lets Stacki manage the pages and extra addresses of a sitemap: adds the filter and `customPages` only where
+ * Lets Webstudio manage the pages and extra addresses of a sitemap: adds the filter and `customPages` only where
  * the config writes neither, so the site's own logic is never replaced. `specifier` is the path the config
  * imports the settings file by.
  */

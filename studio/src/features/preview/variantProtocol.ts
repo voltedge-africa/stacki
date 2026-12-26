@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 import { record, string, sourcePath, MAX_SOURCE } from '../../shared/validation';
 
 export interface VariantRequest {

@@ -9,14 +9,14 @@ export function messagePrograms(text: string, system: OperatingSystem): readonly
   switch (system) {
     case 'macos':
       // The text is an argument of the script and never part of it, so nothing in it can be read as a command.
-      return [{ program: 'osascript', args: ['-e', 'on run argv', '-e', 'display alert "Stacki" message (item 1 of argv)', '-e', 'end run', text] }];
+      return [{ program: 'osascript', args: ['-e', 'on run argv', '-e', 'display alert "Webstudio" message (item 1 of argv)', '-e', 'end run', text] }];
     case 'windows':
       return [{ program: 'msg.exe', args: ['*', text] }];
     case 'linux':
       return [
-        { program: 'zenity', args: ['--error', '--no-markup', '--title=Stacki', `--text=${text}`] },
-        { program: 'kdialog', args: ['--title', 'Stacki', '--error', text] },
-        { program: 'notify-send', args: ['--app-name=Stacki', 'Stacki', text] },
+        { program: 'zenity', args: ['--error', '--no-markup', '--title=Webstudio', `--text=${text}`] },
+        { program: 'kdialog', args: ['--title', 'Webstudio', '--error', text] },
+        { program: 'notify-send', args: ['--app-name=Webstudio', 'Webstudio', text] },
         { program: 'xmessage', args: ['-center', text] },
       ];
   }

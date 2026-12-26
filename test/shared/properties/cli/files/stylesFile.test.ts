@@ -1,12 +1,12 @@
-// Goal: the registry of `.stacki/styles.json` accepts the keep list the Selectors panel writes and refuses what the parser rejects
+// Goal: the registry of `.webstudio/styles.json` accepts the keep list the Selectors panel writes and refuses what the parser rejects
 // or the app would drop (the legacy trustedScripts key).
 // Method: a realistic file passes the registry and the app parser, and survives the file's own serializer unchanged in key order;
 // known-bad documents (unknown key, legacy key, wrong type, whitespace pattern, absolute path, missing required) are refused.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { STYLES_FILE } from '#dist/shared/properties/cli/files/stylesFile.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const registryRefusal = (document: unknown): string | undefined => checkValue({ kind: 'object', fields: STYLES_FILE.fields }, document, 'styles');
 
@@ -47,7 +47,7 @@ test('the newStyleTag section is reachable, round-trips as version 2, and bad sh
   assert.equal(registryRefusal(withSection), undefined);
   assert.equal(refusalOfSource(STYLES_FILE, serializeDocument(STYLES_FILE, withSection)), undefined);
   assert.equal(serializeDocument(STYLES_FILE, withSection), `${JSON.stringify(withSection, undefined, 2)}\n`);
-  // A version 1 section an older Stacki wrote is still accepted, and written back as version 2.
+  // A version 1 section an older Webstudio wrote is still accepted, and written back as version 2.
   const older = { version: 1, keep: [], newStyleTag: { version: 1, isGlobal: false, content: '@layer components {}' } };
   assert.equal(registryRefusal(older), undefined);
   assert.ok(

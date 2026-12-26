@@ -11,7 +11,7 @@ import { discoverPublishing } from '#dist/electron/project/publishDiscovery.js';
 import { standInProviderCommand } from '../../helpers/providerStandIn.ts';
 setToolPathHome(homedir());
 async function fixture(context: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-repository-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-repository-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await git(root, ['init', '--initial-branch=main']);
   await git(root, ['remote', 'add', 'origin', 'git@github.com:work/existing.git']);

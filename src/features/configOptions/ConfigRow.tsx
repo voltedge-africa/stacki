@@ -314,7 +314,7 @@ function setLabel(translate: Translator, props: ConfigRowProps, writer: LiteralW
 function OptionRow(props: ConfigRowProps) {
   const translate = useTranslate();
   const [codeOn, setCodeOn] = useState(false);
-  // How to write this row's constant, while it has one Stacki can write (SettingCodeValue reports it).
+  // How to write this row's constant, while it has one Webstudio can write (SettingCodeValue reports it).
   const [writer, setWriter] = useState<LiteralWriter | undefined>();
   const onWriter = useCallback((write: LiteralWriter | undefined) => setWriter(() => write), []);
   const { option, view, supported } = props.row;

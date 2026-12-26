@@ -19,7 +19,7 @@ import { applyEdits, flatten, nodesOf } from '../src/features/source/source';
 import { pasteEdits } from '../src/features/source/paste';
 import { frontmatterRange } from '../src/features/source/frontmatter';
 import { record } from '../src/shared/validation';
-import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const CLIENT = roleViewOf(DEFAULT_PROJECT_ROLES, 'client');
 const FIRST = 'src/pages/index.astro';

@@ -56,7 +56,7 @@ export function defaultsSnapshot(source: string | undefined, catalog: readonly D
   }
   const parsed = parseDefaultsSource(source);
   if (!parsed.ok) {
-    throw new Error(`.stacki/components.json: ${parsed.error.message}`);
+    throw new Error(`.webstudio/components.json: ${parsed.error.message}`);
   }
   return { catalog, config: parsed.value, source };
 }

@@ -1,5 +1,5 @@
 // The override dispatcher (docs/apps.md, "Overrides"): which running app answers
-// an override point, and the requests Stacki has sent it. Every override point
+// an override point, and the requests Webstudio has sent it. Every override point
 // (src/ui/appOverrideSlot.ts) asks through `dispatch`, so a new point is one
 // entry in APP_OVERRIDE_POINTS and its feature below.
 //
@@ -8,7 +8,7 @@
 //   use. Earlier registrations queue behind it and own the point again when it
 //   unregisters, closes or reloads.
 // - A role that lacks the point's feature (the Assets panel, the CMS) gets
-//   Stacki's own picker: an app cannot reach past the role.
+//   Webstudio's own picker: an app cannot reach past the role.
 // - A request is answered within APP_RPC_LIMITS.overrideTimeoutMs, or it is
 //   `default`; so is a request whose app closes, crashes or reloads first.
 // - At most APP_RPC_LIMITS.overrideCallsMax requests wait on one app.
@@ -93,7 +93,7 @@ export function createAppOverrides(dependencies: AppOverrideDependencies): AppOv
       return undefined;
     }
     if (!canPanel(role, POINT_PANELS[point])) {
-      return undefined; // The role lacks the feature: Stacki's own UI decides what it may do.
+      return undefined; // The role lacks the feature: Webstudio's own UI decides what it may do.
     }
     for (let index = queue.length - 1; index >= 0; index -= 1) {
       const entry = queue[index];
@@ -163,14 +163,14 @@ export function createAppOverrides(dependencies: AppOverrideDependencies): AppOv
     resolve: (session, call, answer): AppEditOutcome => {
       const entry = waiting.get(call);
       if (entry === undefined) {
-        return { applied: false, reason: 'Stacki is no longer waiting for that answer' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'Webstudio is no longer waiting for that answer' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       // Any frame of the app may answer: the picker can be a custom frame of its own.
       if (entry.session.app.manifest.id !== session.app.manifest.id) {
-        return { applied: false, reason: 'That request was sent to another app' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: 'That request was sent to another app' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       if (entry.point !== answer.point) {
-        return { applied: false, reason: `That request is for ${entry.point}` }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+        return { applied: false, reason: `That request is for ${entry.point}` }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       }
       finish(call, answer, 'answered');
       return { applied: true };

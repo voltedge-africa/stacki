@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds Stacki's own Linux x64 shell: Neutralino at the pinned source tag with the patches in `desktop/shell/patches`
+// Builds Webstudio's own Linux x64 shell: Neutralino at the pinned source tag with the patches in `desktop/shell/patches`
 // (desktop/README.md, "Our own Linux shell"). No root.
 //
 // With podman or docker it builds inside a pinned image of the oldest distribution the program should run on, because a
@@ -10,7 +10,7 @@
 //   node desktop/scripts/buildShell.mts [--unpatched]
 //
 // `desktop/neutralino.lock.json` (`shellBuild`) pins the source commit, each patch's checksum, the image and the
-// packages. The built program is cached under `~/.cache/stacki-shell-build`, named by a checksum of those. A machine that cannot
+// packages. The built program is cached under `~/.cache/webstudio-shell-build`, named by a checksum of those. A machine that cannot
 // build gets the reason as a value; a source or a patch that is not the pinned one throws.
 
 import { execFileSync } from 'node:child_process';
@@ -23,7 +23,7 @@ import { isRecord } from '../bridge/shellResult.ts';
 
 const DESKTOP_FOLDER = path.resolve(import.meta.dirname, '..');
 const REPOSITORY_FOLDER = path.resolve(DESKTOP_FOLDER, '..');
-const CACHE_FOLDER = path.join(os.homedir(), '.cache', 'stacki-shell-build');
+const CACHE_FOLDER = path.join(os.homedir(), '.cache', 'webstudio-shell-build');
 /** Changes when this script would build something else from the same pins. */
 const RECIPE = 3;
 const PROGRAM = 'neutralino-linux_x64';
@@ -158,7 +158,7 @@ function cachedOrBuilt(key: string, tools: readonly string[], compile: (work: st
   if (missing.length > 0) {
     return { ok: false, reason: `this machine has no ${missing.join(', ')}` };
   }
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-shell-'));
   try {
     const compiled = compile(work);
     fs.mkdirSync(path.dirname(program), { recursive: true });
@@ -205,7 +205,7 @@ function compileInContainer(engine: ContainerEngine, source: Source, work: strin
     "RUN git config --system --add safe.directory '*'",
     '',
   ].join('\n');
-  const tag = `localhost/stacki-shell-build:${createHash('sha256').update(recipe).digest('hex').slice(0, 16)}`;
+  const tag = `localhost/webstudio-shell-build:${createHash('sha256').update(recipe).digest('hex').slice(0, 16)}`;
   if (!succeeds(engine, ['image', 'inspect', tag])) {
     const context = path.join(work, 'image');
     fs.mkdirSync(context);
@@ -311,7 +311,7 @@ function prepareSysroot(packages: readonly string[]): string {
   fs.rmSync(sysroot, { recursive: true, force: true });
   fs.mkdirSync(sysroot, { recursive: true });
   if (needed.length > 0) {
-    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shell-packages-'));
+    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-shell-packages-'));
     try {
       run('apt-get', ['download', ...needed], { cwd: downloads });
       for (const archive of fs.readdirSync(downloads)) {

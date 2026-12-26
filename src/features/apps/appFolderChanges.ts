@@ -1,4 +1,4 @@
-// What the editor does when `.stacki/apps/` changes (shared/properties/appFolders.ts):
+// What the editor does when `.webstudio/apps/` changes (shared/properties/appFolders.ts):
 // the Installed list and the app commands read the apps again at once, and each
 // running app whose folder moved acts on what its folder reads as once it settled.
 // AppsHost mounts this once, so it works whichever panel is open, in Desktop and
@@ -50,7 +50,7 @@ export function useAppFolderChanges(projectPath: string): void {
   }, [projectPath]);
 }
 
-/** What `.stacki/apps/` reads as: the apps, and the folders that do not read as one. */
+/** What `.webstudio/apps/` reads as: the apps, and the folders that do not read as one. */
 export interface AppFolderReading {
   readonly apps: readonly AppSummary[];
   readonly broken: readonly AppFolderBroken[];

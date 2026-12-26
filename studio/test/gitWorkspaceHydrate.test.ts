@@ -110,8 +110,8 @@ test('counting changed lines takes one request for missing contents, none after,
     await writeFile(path.join(root, 'src/pages/about.astro'), '<h1>Edited</h1>\n<p>New</p>\n');
     await mkdir(path.join(root, 'public'), { recursive: true });
     await writeFile(path.join(root, 'public/logo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0]));
-    await mkdir(path.join(root, '.stacki/preview'), { recursive: true });
-    await writeFile(path.join(root, '.stacki/preview/page.html'), 'line\n'.repeat(400));
+    await mkdir(path.join(root, '.webstudio/preview'), { recursive: true });
+    await writeFile(path.join(root, '.webstudio/preview/page.html'), 'line\n'.repeat(400));
     await mkdir(path.join(root, 'dist'), { recursive: true });
     await writeFile(path.join(root, 'dist/index.html'), 'line\n'.repeat(400));
     const info = await workspace.info(await workspace.load());
@@ -341,8 +341,8 @@ test('a sync check that failed before Git took over does not keep publishing blo
   try {
     const manifest = await readGitWorkspace(setup.root);
     assert.ok(manifest);
-    await rm(path.join(setup.root, '.stacki/studio/state/git-workspace.json'));
-    await writeFile(path.join(setup.root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: setup.head }));
+    await rm(path.join(setup.root, '.webstudio/studio/state/git-workspace.json'));
+    await writeFile(path.join(setup.root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: setup.head }));
     const synchronization = new RepositorySync(
       setup.root,
       {

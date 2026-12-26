@@ -1,5 +1,5 @@
-import PalettePanel from '../../../vendor/stacki/src/features/palette/PalettePanel';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import PalettePanel from '../../../vendor/webstudio/src/features/palette/PalettePanel';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { request, type Project } from '../project/projectClient';
 import { parsePreviewTarget } from '../preview/usePreview';
 import { useComponentCounts } from './useComponentCounts';

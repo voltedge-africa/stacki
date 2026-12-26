@@ -1,5 +1,5 @@
 // The recommended audits: the one catalog the lint-audits feature keeps (owner's decision, docs/lint-audits.md). A
-// short, opinionated set per tool that covers the ground of Stacki's built-in checks where the tools can. Each entry is
+// short, opinionated set per tool that covers the ground of Webstudio's built-in checks where the tools can. Each entry is
 // a rule the pinned tool or plugin really has (verified against the versions in LINT_TOOL_PACKAGES, see the doc), a
 // plain title, one sentence on why it matters, the entry it writes, and the packages it needs. Each is addable alone:
 // no two entries share a rule id. Nothing here describes a rule the project already has; those come from the tools.

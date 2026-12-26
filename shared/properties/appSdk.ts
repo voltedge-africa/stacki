@@ -1,5 +1,5 @@
-// What the host serves into every app frame: the SDK at `stacki-sdk.js`, and the
-// content security policy each app document runs under. Desktop's `stacki-app:`
+// What the host serves into every app frame: the SDK at `webstudio-sdk.js`, and the
+// content security policy each app document runs under. Desktop's `webstudio-app:`
 // protocol (electron/handlers/appsHandlers.ts) and the Studio server
 // (studio/src/features/apps/appsServer.ts) serve both from here, so an app sees
 // the same SDK and the same sandbox in either editor.
@@ -12,7 +12,7 @@ import { APP_NET_LIMITS } from './appNet';
 import { APP_FORWARDED_KEYS, APP_RESERVED_SHORTCUTS } from './appShortcuts';
 import { shortcutOfPress } from './keyPress';
 
-/** `stacki.selection.get()` and friends, from `selection.get` and the rest of the method table. */
+/** `webstudio.selection.get()` and friends, from `selection.get` and the rest of the method table. */
 function namespaces(): Readonly<Record<string, readonly string[]>> {
   const grouped: Record<string, string[]> = {};
   for (const method of APP_METHOD_NAMES) {
@@ -38,7 +38,7 @@ const HAND_WRITTEN_HELPERS = {
   net: ['fetch', 'stream'],
 } as const;
 
-/** The SDK's JavaScript: plain ES2019, no imports, defines `window.stacki`. */
+/** The SDK's JavaScript: plain ES2019, no imports, defines `window.webstudio`. */
 export function appSdkSource(): string {
   const grouped = namespaces();
   for (const [group, names] of Object.entries(HAND_WRITTEN_HELPERS)) {
@@ -52,10 +52,10 @@ export function appSdkSource(): string {
   // so an app frame and the canvas cannot read one key two ways (keyPress.ts).
   const pressShortcut = shortcutOfPress.toString();
   assert(pressShortcut.startsWith('function'), 'shortcutOfPress is a plain function the SDK can embed');
-  const source = `/* Stacki app SDK, API version ${APP_API_VERSION}. Served by Stacki; see docs/apps.md. */
+  const source = `/* Webstudio app SDK, API version ${APP_API_VERSION}. Served by Webstudio; see docs/apps.md. */
 (function () {
   'use strict';
-  if (window.stacki) { return; }
+  if (window.webstudio) { return; }
   var VERSION = ${APP_API_VERSION};
   var IN_FLIGHT_MAX = ${APP_RPC_LIMITS.requestsInFlightMax};
   var FORWARDED = ${forwarded};
@@ -63,7 +63,7 @@ export function appSdkSource(): string {
   var nextId = 1;
   var pending = new Map();
   var listeners = new Map();
-  function warn(error) { console.warn('[stacki] ' + (error && error.message)); }
+  function warn(error) { console.warn('[webstudio] ' + (error && error.message)); }
   function emit(event, data) {
     var set = listeners.get(event);
     if (set) { set.forEach(function (listener) { try { listener(data); } catch (error) { console.error(error); } }); }
@@ -71,7 +71,7 @@ export function appSdkSource(): string {
   window.addEventListener('message', function (event) {
     if (event.source !== window.parent) { return; }
     var data = event.data;
-    if (!data || data.stacki !== 'host' || data.v !== VERSION) { return; }
+    if (!data || data.webstudio !== 'host' || data.v !== VERSION) { return; }
     if (typeof data.event === 'string') {
       emit(data.event, data.data);
       return;
@@ -80,21 +80,21 @@ export function appSdkSource(): string {
     if (!entry) { return; }
     pending.delete(data.id);
     if (data.ok) { entry.resolve(data.value); return; }
-    var error = new Error((data.error && data.error.message) || 'Stacki refused the request');
+    var error = new Error((data.error && data.error.message) || 'Webstudio refused the request');
     error.code = data.error && data.error.code;
     entry.reject(error);
   });
   function request(method, params) {
     return new Promise(function (resolve, reject) {
       if (pending.size >= IN_FLIGHT_MAX) {
-        var busy = new Error('Too many requests are waiting for Stacki');
+        var busy = new Error('Too many requests are waiting for Webstudio');
         busy.code = 'busy';
         reject(busy);
         return;
       }
       var id = nextId++;
       pending.set(id, { resolve: resolve, reject: reject });
-      window.parent.postMessage({ stacki: 'app', v: VERSION, id: id, method: method, params: params }, '*');
+      window.parent.postMessage({ webstudio: 'app', v: VERSION, id: id, method: method, params: params }, '*');
     });
   }
   function on(event, listener) {
@@ -102,7 +102,7 @@ export function appSdkSource(): string {
     if (!set) {
       set = new Set();
       listeners.set(event, set);
-      request('events.subscribe', { events: [event] }).catch(function (error) { console.warn('[stacki] ' + event + ': ' + error.message); });
+      request('events.subscribe', { events: [event] }).catch(function (error) { console.warn('[webstudio] ' + event + ': ' + error.message); });
     }
     set.add(listener);
     return function off() {
@@ -118,7 +118,7 @@ export function appSdkSource(): string {
   // listener on an element or the document runs before this one on the window,
   // so its preventDefault() keeps any key in the app; a claimed shortcut is the
   // app's (heard as shortcut.press too); a key in the reserved range runs an app
-  // command; an editor shortcut goes to Stacki unless a text field has focus,
+  // command; an editor shortcut goes to Webstudio unless a text field has focus,
   // whose own undo is the typing's. Shortcuts are canonical text, as
   // shared/properties/appShortcuts.ts writes them.
   var claims = new Set();
@@ -149,7 +149,7 @@ export function appSdkSource(): string {
     event.preventDefault();
     request('shortcuts.run', { shortcut: forwarded }).catch(warn);
   });
-  // Where focus is, for Stacki's menu: its Undo goes to a focused text field here.
+  // Where focus is, for Webstudio's menu: its Undo goes to a focused text field here.
   var focusEditable = false;
   function noteFocus(editable) {
     if (editable === focusEditable) { return; }
@@ -165,8 +165,8 @@ export function appSdkSource(): string {
     });
   }
 
-  // Overrides: Stacki asks the app that owns a point, and the handler answers.
-  // A handler that throws or answers nothing gets Stacki's own picker.
+  // Overrides: Webstudio asks the app that owns a point, and the handler answers.
+  // A handler that throws or answers nothing gets Webstudio's own picker.
   var handlers = new Map();
   var calls = new Map();
   var hearingOverrides = false;
@@ -231,7 +231,7 @@ export function appSdkSource(): string {
   }
 
   // Drag to insert (docs/apps.md): this frame keeps the pressed pointer wherever it goes, so it
-  // reports each move to Stacki, one at a time, and the drop or Escape ends it. Resolves with
+  // reports each move to Webstudio, one at a time, and the drop or Escape ends it. Resolves with
   // the drop's answer, node.insert's: { applied, nodeId } or { applied: false, reason }.
   var dragging = false;
   function startInsertDrag(params) {
@@ -310,7 +310,7 @@ export function appSdkSource(): string {
     });
   }
 
-  // A request's body and its answer pass in chunks (shared/properties/appNet.ts), so neither Stacki nor this frame's
+  // A request's body and its answer pass in chunks (shared/properties/appNet.ts), so neither Webstudio nor this frame's
   // way to it ever holds a large one whole. Each chunk is asked for, or sent, only when the one before is done.
   var CHUNK = ${APP_NET_LIMITS.chunkBytes};
   function toBase64(bytes) {
@@ -356,7 +356,7 @@ export function appSdkSource(): string {
     held = ArrayBuffer.isView(body) ? new Uint8Array(body.buffer, body.byteOffset, body.byteLength) : new Uint8Array(body);
     return function () { return Promise.resolve(at < held.length ? cut() : undefined); };
   }
-  // The request as Stacki takes it: a short body goes along, any other is uploaded first.
+  // The request as Webstudio takes it: a short body goes along, any other is uploaded first.
   function prepare(params, reply) {
     var sent = Object.assign({}, params, { reply: reply });
     var body = sent.body;
@@ -455,14 +455,14 @@ export function appSdkSource(): string {
     Object.keys(extra).forEach(function (name) { helpers[name] = extra[name]; });
     api[group] = Object.freeze(helpers);
   });
-  window.stacki = Object.freeze(api);
+  window.webstudio = Object.freeze(api);
   // The manifest's claims, so they hold before the app calls shortcuts.claim.
   request('app.info').then(function (info) {
     if (info && Array.isArray(info.shortcutClaims)) { info.shortcutClaims.forEach(function (shortcut) { claims.add(shortcut); }); }
   }).catch(function () {});
 })();
 `;
-  assert(source.includes('window.stacki'), 'The SDK defines window.stacki');
+  assert(source.includes('window.webstudio'), 'The SDK defines window.webstudio');
   for (const names of Object.values(HAND_WRITTEN_HELPERS)) {
     for (const name of names) {
       assert(source.includes(`${name}: `), 'Every hand-written helper is installed');
@@ -474,8 +474,8 @@ export function appSdkSource(): string {
 /**
  * The policy an app document is served with. `sandbox` makes the document an
  * opaque origin even when opened outside its frame, so it can never act as
- * Stacki's own origin, read its storage or reach its API with its sign-in.
- * `origin` is where its files are served from (`stacki-app://id` on Desktop, the
+ * Webstudio's own origin, read its storage or reach its API with its sign-in.
+ * `origin` is where its files are served from (`webstudio-app://id` on Desktop, the
  * Studio file route elsewhere).
  *
  * Local first (docs/apps.md, "External services"): code, styles and fonts load

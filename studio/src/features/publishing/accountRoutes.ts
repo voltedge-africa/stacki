@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { homedir } from 'node:os';
-import { setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
-import { PublishingAccount } from '../../../vendor/stacki/electron/project/publishAccount';
-import { parseAccountRequest } from '../../../vendor/stacki/shared/ipc/publishAccount';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { setToolPathHome } from '../../../vendor/webstudio/electron/lib/nodeTools';
+import { PublishingAccount } from '../../../vendor/webstudio/electron/project/publishAccount';
+import { parseAccountRequest } from '../../../vendor/webstudio/shared/ipc/publishAccount';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

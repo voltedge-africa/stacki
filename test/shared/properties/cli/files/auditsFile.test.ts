@@ -1,12 +1,12 @@
-// Goal: the audits registry accepts a document written the way the app writes `.stacki/audits.json`, and refuses what the app would ignore or reject.
+// Goal: the audits registry accepts a document written the way the app writes `.webstudio/audits.json`, and refuses what the app would ignore or reject.
 // Method: build a realistic document (finding and page ignores, check overrides), run it through the registry check and the app parser
 // (refusalOfSource), then check known-bad shapes: unknown key, wrong type, out-of-bounds, missing required, legacy-free closed world. The retired
 // fields (`tokens`, `placeholders`, `customAudits`) are not settings the CLI knows: a file holding them still reads, and the canonical writer drops them.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { AUDITS_FILE } from '#dist/shared/properties/cli/files/auditsFile.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const schema = { kind: 'object', fields: AUDITS_FILE.fields } as const;
 const good = {

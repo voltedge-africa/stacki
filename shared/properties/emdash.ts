@@ -1,10 +1,10 @@
-// EmDash support, the contract: what Stacki knows about an Astro project that uses the EmDash CMS (the
+// EmDash support, the contract: what Webstudio knows about an Astro project that uses the EmDash CMS (the
 // `emdash` package, whose content Astro reads at request time through the `_emdash` live collection).
 //
 // EmDash keeps its content types and fields in its own database (`_emdash_collections`, `_emdash_fields`),
-// never in project code, so Stacki reads them from EmDash and nowhere else: from the schema file the
+// never in project code, so Webstudio reads them from EmDash and nowhere else: from the schema file the
 // `emdash types` command writes, from a seed file, or from the project's local database opened read-only.
-// Nothing here describes a type Stacki made up, and nothing in this module writes to EmDash.
+// Nothing here describes a type Webstudio made up, and nothing in this module writes to EmDash.
 //
 // Everything that arrives from disk or from the database passes the parsers below before it is used
 // (AGENTS.md rule 5); everything that crosses to the renderer passes `parseEmDashProject`.
@@ -39,7 +39,7 @@ export const EMDASH_FIELD_TYPES = [
 export type EmDashFieldType = (typeof EMDASH_FIELD_TYPES)[number];
 
 /**
- * How Stacki binds a field to an element: text goes in a heading or paragraph, rich text in EmDash's
+ * How Webstudio binds a field to an element: text goes in a heading or paragraph, rich text in EmDash's
  * `PortableText` component, an image in its `Image` component, a link in `href`. `data` is a value with no
  * single element for it (JSON, repeaters, blocks), shown in the data picker and written by hand.
  */
@@ -48,7 +48,7 @@ export type EmDashBinding = 'text' | 'richText' | 'image' | 'file' | 'link' | 'n
 export interface EmDashField {
   readonly slug: string;
   readonly label: string;
-  /** `unsupported` is a type this version of Stacki does not know: it is listed and never bound blindly. */
+  /** `unsupported` is a type this version of Webstudio does not know: it is listed and never bound blindly. */
   readonly type: EmDashFieldType | 'unsupported';
   readonly required: boolean;
   /** A select field's choices. */

@@ -1,4 +1,4 @@
-// The dev server processes Stacki started, and the only way it stops one: asked first, then ended.
+// The dev server processes Webstudio started, and the only way it stops one: asked first, then ended.
 //
 // Stopping is by process group (the server is spawned detached, so its group is its own: Astro, Vite and anything
 // they start). A group is signalled only when its leader is in this registry, the exact ChildProcess the app
@@ -65,7 +65,7 @@ export function ownsProcess(child: Pick<ChildProcess, 'pid'>): boolean {
 function assertOwned(child: OwnedProcess): number {
   const processId = child.pid;
   assert(processId !== undefined, 'An owned process has an id');
-  assert(owned.get(processId) === child, `Only a process Stacki started is stopped (pid ${processId})`);
+  assert(owned.get(processId) === child, `Only a process Webstudio started is stopped (pid ${processId})`);
   return processId;
 }
 

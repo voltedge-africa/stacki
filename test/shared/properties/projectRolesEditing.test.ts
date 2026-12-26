@@ -1,4 +1,4 @@
-// Goal: a role's editing options (`editorOff` in .stacki/roles.json) only ever take
+// Goal: a role's editing options (`editorOff` in .webstudio/roles.json) only ever take
 // away. A file without them reads and writes exactly as before and grants what it
 // granted; each option withholds every permission that reaches the same thing
 // another way; dragging, text and images all off is read only; and a list this

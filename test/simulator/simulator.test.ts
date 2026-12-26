@@ -10,7 +10,7 @@
 // runSimulation, which is pure. Each gate seed runs twice and the trace digests
 // must match; the seeds together must reach every outcome class the simulator
 // can produce, remap judgements included, so a thin run fails instead of
-// passing quietly. Nightly: STACKI_SIMULATOR_SEEDS raises the seed count (up to
+// passing quietly. Nightly: WEBSTUDIO_SIMULATOR_SEEDS raises the seed count (up to
 // SEEDS_MAX) without changing the gate; spike.bench.ts reports the judgements.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -23,14 +23,14 @@ const SEEDS_MAX = 100_000;
 const STEPS = 400;
 
 function seedCount(): number {
-  const raw = process.env['STACKI_SIMULATOR_SEEDS'];
+  const raw = process.env['WEBSTUDIO_SIMULATOR_SEEDS'];
   if (raw === undefined) {
     return GATE_SEEDS;
   }
   const seeds = Number(raw);
-  assert.ok(Number.isSafeInteger(seeds), 'STACKI_SIMULATOR_SEEDS is an integer');
-  assert.ok(seeds > 0, 'STACKI_SIMULATOR_SEEDS is positive');
-  assert.ok(seeds <= SEEDS_MAX, `STACKI_SIMULATOR_SEEDS is at most ${SEEDS_MAX}`);
+  assert.ok(Number.isSafeInteger(seeds), 'WEBSTUDIO_SIMULATOR_SEEDS is an integer');
+  assert.ok(seeds > 0, 'WEBSTUDIO_SIMULATOR_SEEDS is positive');
+  assert.ok(seeds <= SEEDS_MAX, `WEBSTUDIO_SIMULATOR_SEEDS is at most ${SEEDS_MAX}`);
   return seeds;
 }
 

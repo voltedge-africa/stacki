@@ -7,22 +7,22 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { Publisher } from '../src/features/publishing/publish';
-import { DEFAULT_PUBLISH_CONFIG } from '../vendor/stacki/shared/properties/publishConfig';
-import { reviewBranch } from '../vendor/stacki/shared/properties/publishReview';
-import { ok } from '../vendor/stacki/shared/core/result';
+import { DEFAULT_PUBLISH_CONFIG } from '../vendor/webstudio/shared/properties/publishConfig';
+import { reviewBranch } from '../vendor/webstudio/shared/properties/publishReview';
+import { ok } from '../vendor/webstudio/shared/core/result';
 import { parsePublishState } from '../src/features/publishing/publishClient';
 
 test('review outcome preserves draft baseline and excludes deployment side effects', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'studio-review-'));
   try {
-    for (const directory of ['src/pages', '.stacki', '.stacki/studio/state']) {
+    for (const directory of ['src/pages', '.webstudio', '.webstudio/studio/state']) {
       await mkdir(path.join(root, directory), { recursive: true });
     }
     await writeFile(path.join(root, 'src/pages/index.astro'), '<h1>Draft</h1>');
     const baseline = JSON.stringify({ sha: 'a'.repeat(40) });
-    await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), baseline);
+    await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), baseline);
     await writeFile(
-      path.join(root, '.stacki/publish.json'),
+      path.join(root, '.webstudio/publish.json'),
       JSON.stringify({
         ...DEFAULT_PUBLISH_CONFIG,
         githubWorkflow: { kind: 'pull-request' },
@@ -58,10 +58,10 @@ test('review outcome preserves draft baseline and excludes deployment side effec
     assert.equal(result.kind, 'review-open');
     assert.deepEqual(parsePublishState(result), result);
     assert.equal(submitted, 1);
-    assert.equal(await readFile(path.join(root, '.stacki/studio/state/github-base.json'), 'utf8'), baseline);
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/state/github-base.json'), 'utf8'), baseline);
     assert.equal((await publisher.publish('hosting')).kind, 'failed');
     assert.equal(submitted, 1);
-    await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), '{"sha":"invalid"}');
+    await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), '{"sha":"invalid"}');
     const failed = await publisher.publish('github');
     assert.equal(failed.kind, 'failed');
     assert.equal(submitted, 1);
@@ -75,13 +75,13 @@ test('review outcome preserves draft baseline and excludes deployment side effec
 test('a publish asked for by a reviewer opens a review even where the project publishes directly', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'studio-review-role-'));
   try {
-    for (const directory of ['src/pages', '.stacki', '.stacki/studio/state']) {
+    for (const directory of ['src/pages', '.webstudio', '.webstudio/studio/state']) {
       await mkdir(path.join(root, directory), { recursive: true });
     }
     await writeFile(path.join(root, 'src/pages/index.astro'), '<h1>Draft</h1>');
     const baseline = JSON.stringify({ sha: 'a'.repeat(40) });
-    await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), baseline);
-    await writeFile(path.join(root, '.stacki/publish.json'), JSON.stringify(DEFAULT_PUBLISH_CONFIG));
+    await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), baseline);
+    await writeFile(path.join(root, '.webstudio/publish.json'), JSON.stringify(DEFAULT_PUBLISH_CONFIG));
     const forbidden = async (): Promise<never> => {
       throw new Error('A review performed a publish side effect');
     };
@@ -123,7 +123,7 @@ test('a publish asked for by a reviewer opens a review even where the project pu
       assert.equal(state.kind, 'review-open', target);
     }
     assert.equal(submitted, 2);
-    assert.equal(await readFile(path.join(root, '.stacki/studio/state/github-base.json'), 'utf8'), baseline);
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/state/github-base.json'), 'utf8'), baseline);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -20,7 +20,7 @@ export interface ComponentPropertiesPanelProps {
   readonly onSaved: () => Promise<void>;
   /** An applied batch can be undone with this token (step 6). */
   readonly onRecordUndo?: (token: string) => void;
-  /** A prop renamed (`to`) or deleted (`to` undefined) by a save: its editing settings follow it (.stacki/components.json). */
+  /** A prop renamed (`to`) or deleted (`to` undefined) by a save: its editing settings follow it (.webstudio/components.json). */
   readonly onFieldMoved?: ((from: string, to: string | undefined) => void) | undefined;
 }
 type PanelState =

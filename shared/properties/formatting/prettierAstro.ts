@@ -1,4 +1,4 @@
-// Astro support for Prettier (docs/formatting.md, "Astro files"): `.astro` is the main file type of every Stacki project,
+// Astro support for Prettier (docs/formatting.md, "Astro files"): `.astro` is the main file type of every Webstudio project,
 // and Prettier formats it only through `prettier-plugin-astro`, registered in the project's own Prettier config (the
 // plugin's README: `plugins: ['prettier-plugin-astro']` and an `overrides` entry giving `*.astro` the `astro` parser).
 // Pure: whether a project has that, and how to add it to the config it keeps, preserving the config's own form.

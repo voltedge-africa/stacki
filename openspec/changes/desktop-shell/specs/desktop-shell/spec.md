@@ -43,8 +43,8 @@ Every native service SHALL answer through the server, and its absence SHALL be a
 - **THEN** the bridge reports no shell and the in-app browser is used
 
 ### Requirement: Links open the app
-A `stacki://` link SHALL reach the running app, or start it, on each platform.
+A `webstudio://` link SHALL reach the running app, or start it, on each platform.
 
 #### Scenario: Link while running
-- **WHEN** a `stacki://` link is opened while the app runs
+- **WHEN** a `webstudio://` link is opened while the app runs
 - **THEN** the app shows its confirmation for that link

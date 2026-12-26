@@ -1,4 +1,4 @@
-// Goal: `.stacki/breakpoint-sync.json` holds only bounded, canonical lists of places per breakpoint; every other shape is an error
+// Goal: `.webstudio/breakpoint-sync.json` holds only bounded, canonical lists of places per breakpoint; every other shape is an error
 // value (never a throw), equal records are equal bytes, and the file is never invented for an empty record.
 // Method: parse the known-good file and each bad shape (not JSON, wrong version, extra keys at every level, bad paths including
 // `..`, absolute and backslash, bad locators, bad timestamps, wrong types, lists past the bound); round-trip through the

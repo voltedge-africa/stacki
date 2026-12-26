@@ -34,7 +34,7 @@ const jsonNull: unknown = JSON.parse('null');
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-main-contract-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-main-contract-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/data'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
@@ -266,7 +266,7 @@ test('CMS discovers data modules outside a content glob', async (context) => {
   fs.mkdirSync(path.join(harness.root, 'src/lib'), { recursive: true });
   fs.writeFileSync(
     path.join(harness.root, 'src/data/site.ts'),
-    ['export const site = { title: "Stacki", launched: 2026 };', 'export const tagline = "Design in the browser";', ''].join('\n'),
+    ['export const site = { title: "Webstudio", launched: 2026 };', 'export const tagline = "Design in the browser";', ''].join('\n'),
   );
   fs.writeFileSync(path.join(harness.root, 'src/data/team.ts'), 'export const team = [{ name: "Ada", role: "Engineer" }];\n');
   fs.writeFileSync(path.join(harness.root, 'src/lib/constants.ts'), 'export const internalLabel = "Not CMS content";\n');
@@ -285,7 +285,7 @@ test('CMS discovers data modules outside a content glob', async (context) => {
       rel: 'data/site.ts#*general',
     }),
   );
-  assert.deepEqual(toRecord(read?.['data'])?.['site'], { title: 'Stacki', launched: 2026 });
+  assert.deepEqual(toRecord(read?.['data'])?.['site'], { title: 'Webstudio', launched: 2026 });
 
   const covered = coveredPaths(harness.root, [
     {
@@ -471,7 +471,7 @@ test('changing the sign-in type edits only the sign-in variables and reports the
   });
   fs.mkdirSync(path.join(studio, 'cloudflare'), { recursive: true });
   fs.mkdirSync(path.join(studio, 'src/shared'), { recursive: true });
-  fs.writeFileSync(path.join(studio, 'package.json'), '{"name":"@stacki/studio"}');
+  fs.writeFileSync(path.join(studio, 'package.json'), '{"name":"@webstudio/studio"}');
   fs.writeFileSync(path.join(studio, 'src/shared/release.json'), '{"version":"1.4.8"}');
   fs.writeFileSync(config, original);
   assert.equal(toRecord(await harness.invoke('studio:status', harness.root))?.['signIn'], 'github');

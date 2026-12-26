@@ -1,6 +1,6 @@
 // Key edits of a JSON, YAML or package.json config for the lint audits (docs/lint-audits.md, "Changing audits"),
 // through the app's in-place editors (electron/content/formats): only the span of each changed value is rewritten, so
-// key order, indentation, comments (YAML) and every key Stacki did not touch stay byte for byte. It lives in this
+// key order, indentation, comments (YAML) and every key Webstudio did not touch stay byte for byte. It lives in this
 // layer because the editors are in `content`, which `project` may not import; the handler hands it to the service.
 import { assert } from '../../../shared/core/assert';
 import type { LintDataFormat } from '../../../shared/properties/lintAudits/lintAuditsTypes';

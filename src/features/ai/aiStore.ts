@@ -493,7 +493,7 @@ export async function openChat(chat: ChatId | undefined): Promise<void> {
 const SYNCING_SHOW_MS = 600;
 
 /**
- * Asks main to bring `chat` up to date with its session as it was continued outside Stacki (the Claude app, a
+ * Asks main to bring `chat` up to date with its session as it was continued outside Webstudio (the Claude app, a
  * terminal). What it adds arrives as `ai:events`; past `SYNCING_SHOW_MS` the chat shows a syncing line until the
  * answer. A chat that cannot catch up (no session, Design mode, an agent that cannot replay) stays as it is, without
  * a word, since the person asked for nothing.
@@ -584,7 +584,7 @@ export async function listExternalSessions(agent: AgentId, cursor: string | unde
 }
 
 /**
- * Opens `session`, one the agent keeps that started outside Stacki, as a new chat, and shows it. Main answers once the
+ * Opens `session`, one the agent keeps that started outside Webstudio, as a new chat, and shows it. Main answers once the
  * session's history is the chat's transcript, so the chat opens whole. Undefined when it could not: the reason is the
  * panel's error toast, and main left no chat behind.
  */
@@ -1375,7 +1375,7 @@ function requireProject(): string {
   return projectPath;
 }
 
-const PREFERRED_AGENT_KEY = 'stacki.ai.agent';
+const PREFERRED_AGENT_KEY = 'webstudio.ai.agent';
 
 /** The agent a new chat uses: the last one chosen, else Claude. */
 export function preferredAgent(): AgentId {
@@ -1477,7 +1477,7 @@ function setSetup(next: SetupState): void {
   update((current) => ({ ...current, setups: new Map([...current.setups, [next.agent, next]]) }));
 }
 
-const OPEN_CHAT_KEY_PREFIX = 'stacki.ai.open.';
+const OPEN_CHAT_KEY_PREFIX = 'webstudio.ai.open.';
 
 /**
  * Opening the panel goes straight to a chat, never the list: the one open last

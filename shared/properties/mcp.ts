@@ -2,7 +2,7 @@
 // `.mcp.json` is listed as summaries (a card's words), never as values: a literal environment or header
 // value crosses once, in an `mcp:reveal` reply, when a person edits that server, and never in a listing, an
 // error or a log line. The raw file text crosses only for the JSON view, in `mcp:readText`. Every change names
-// the revision (a digest of the file's exact bytes) it was authored against, so a file edited outside Stacki
+// the revision (a digest of the file's exact bytes) it was authored against, so a file edited outside Webstudio
 // is refused with `changed` rather than overwritten.
 //
 // Codex keeps its servers in the person's own `~/.codex/config.toml`, outside the project. The renderer

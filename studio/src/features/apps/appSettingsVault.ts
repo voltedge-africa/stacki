@@ -2,9 +2,9 @@
 // holds the format and the rule that a secret never goes under the project).
 //
 // Why here: a local Studio already keeps its other secrets, media connections'
-// keys, in the user's home folder under `~/.stacki/`, one file per project named
+// keys, in the user's home folder under `~/.webstudio/`, one file per project named
 // by a digest of its path (mediaHostingServer.ts LocalMediaConnections). App
-// secrets follow that store's place and naming, in `~/.stacki/studio-app-secrets/`,
+// secrets follow that store's place and naming, in `~/.webstudio/studio-app-secrets/`,
 // and are sealed with AES-256-GCM under a random key kept beside them (mode
 // 0600), so the vault file alone opens nothing.
 //
@@ -17,15 +17,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import type { SecretVault } from '../../../vendor/stacki/electron/project/appSettingsStore';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import type { SecretVault } from '../../../vendor/webstudio/electron/project/appSettingsStore';
 
 const KEY_BYTES = 32;
 const NONCE_BYTES = 12;
 const TAG_BYTES = 16;
 
 export function studioSecretVault(home: string = os.homedir()): SecretVault {
-  const directory = path.join(home, '.stacki', 'studio-app-secrets');
+  const directory = path.join(home, '.webstudio', 'studio-app-secrets');
   const deployed = Boolean(process.env['STUDIO_CONTAINER_TOKEN']);
   const key = (): Buffer => {
     const file = path.join(directory, 'key');
@@ -46,7 +46,7 @@ export function studioSecretVault(home: string = os.homedir()): SecretVault {
   return {
     directory: () => directory,
     seal: {
-      refusal: () => (deployed ? 'A hosted Studio does not keep secret settings yet; fill them in with Stacki Desktop or a local Studio.' : undefined),
+      refusal: () => (deployed ? 'A hosted Studio does not keep secret settings yet; fill them in with Webstudio Desktop or a local Studio.' : undefined),
       seal: (value) => {
         const nonce = randomBytes(NONCE_BYTES);
         const cipher = createCipheriv('aes-256-gcm', key(), nonce);

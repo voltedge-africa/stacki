@@ -1,4 +1,4 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
 import { useLayoutEffect, useRef } from 'react';
 import { flatten, type ParserNode } from '../source/source';
 import { pathFor } from '../project/previewSelection';

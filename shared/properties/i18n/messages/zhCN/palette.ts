@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': '构建应用',
   'palette.apps.action.connect': '从 GitHub 加载应用',
   'palette.apps.by': '作者：{login}',
-  'palette.apps.empty.note': '应用为 Stacki 添加工具：审查、热力图、内容助手等。',
+  'palette.apps.empty.note': '应用为 Webstudio 添加工具：审查、热力图、内容助手等。',
   'palette.apps.empty.title': '暂无应用',
   'palette.apps.loading': '正在加载应用…',
   'palette.apps.marketplace': '应用市场',
@@ -64,7 +64,7 @@ export const messages = {
   'palette.manage.labelDelete': '删除 {name}',
   'palette.manage.labelDuplicate': '为 {name} 创建副本',
   'palette.manage.undoMetadataKept': '文件已恢复。项目设置此后已更改，因此其中的条目保持原样。',
-  'palette.remove.blocked': '这些位置的用法 Stacki 无法改写。请先修改它们；未删除任何内容。',
+  'palette.remove.blocked': '这些位置的用法 Webstudio 无法改写。请先修改它们；未删除任何内容。',
   'palette.remove.blockedTitle': '暂时无法删除 {name}',
   'palette.remove.files': { other: '{name} 及其 {count} 个组件将移到废纸篓。' }, // review
   'palette.remove.imports': { other: '将移除对它的 {count} 处导入：' },

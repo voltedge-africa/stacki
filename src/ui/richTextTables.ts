@@ -183,7 +183,7 @@ function deleteRow(table: HTMLTableElement, index: number): void {
     // A merged cell that began here moves down with the rows it still covers.
     if (cell.parentElement === row && next !== undefined) {
       const following = (grid[index + 1] ?? []).slice(column + 1).find((candidate) => candidate?.parentElement === next);
-      next.insertBefore(cell, following ?? null); // eslint-disable-line stacki/no-null -- insertBefore appends with null
+      next.insertBefore(cell, following ?? null); // eslint-disable-line webstudio/no-null -- insertBefore appends with null
     }
   });
   const headed = row.parentElement?.tagName === 'THEAD' && table.tHead?.rows.length === 1;

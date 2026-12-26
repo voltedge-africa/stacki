@@ -10,9 +10,9 @@
 // Window places are kept too: each is fitted to the screen it is read on (src/ui/windowGeometry.ts).
 import { object, optional, text, type Parsed } from '../core/boundary';
 
-const KEPT_PREFIXES = ['stacki.', 'stacki-'] as const;
+const KEPT_PREFIXES = ['webstudio.', 'webstudio-'] as const;
 /** Switches a developer sets by hand in one page's console, and the page's own note of having met this server. */
-const LOCAL_PREFIXES = ['stacki.trace', 'stacki.debug.', 'stacki-server-'] as const;
+const LOCAL_PREFIXES = ['webstudio.trace', 'webstudio.debug.', 'webstudio-server-'] as const;
 
 /** Whether the entry `key` of a page's `localStorage` is a preference the server keeps. */
 export function isKeptPreference(key: string): boolean {

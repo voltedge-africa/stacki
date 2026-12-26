@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': 'מה שמשנים עכשיו לא נשמר. העבודה תימשך מעצמה כש־Stacki יענה.',
-  'recovery.connection.title': 'Stacki לא עונה',
+  'recovery.connection.body': 'מה שמשנים עכשיו לא נשמר. העבודה תימשך מעצמה כש־Webstudio יענה.',
+  'recovery.connection.title': 'Webstudio לא עונה',
   'recovery.pane.canvas': 'הקנבס',
   'recovery.pane.codeView': 'תצוגת הקוד',
   'recovery.pane.leftPanel': 'הלוח הזה',
   'recovery.pane.rightPanel': 'הלוח הזה',
   'recovery.reason.loadFailed': 'חלון האפליקציה לא הצליח להיטען ({description}, קוד {code}).',
-  'recovery.reason.loopGuard': 'החלון נטען מחדש {count} פעמים והמשיך להיכשל, ולכן Stacki הפסיק לנסות.',
+  'recovery.reason.loopGuard': 'החלון נטען מחדש {count} פעמים והמשיך להיכשל, ולכן Webstudio הפסיק לנסות.',
   'recovery.reason.renderError': 'הממשק קרס בזמן הציור: {message}',
   'recovery.reason.rendererGone': 'חלון האפליקציה נעצר באופן בלתי צפוי ({reason}).',
   'recovery.screen.copied': 'הועתק',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'קובצי הפרויקט שלך בדיסק לא השתנו.',
   'recovery.screen.openProject': 'פתיחת פרויקט אחר',
   'recovery.screen.reload': 'טעינה מחדש',
-  'recovery.screen.title': 'Stacki צריך להתאושש',
+  'recovery.screen.title': 'Webstudio צריך להתאושש',
 } as const satisfies CatalogOf<MessageKey>;

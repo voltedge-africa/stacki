@@ -10,7 +10,7 @@ import type { GeneratedSourceKind } from './sourceKinds';
 /** One file change a recipe asks for, applied by the existing project write path with its witness checks. */
 export type RecipeChange =
   | { readonly action: 'create'; readonly path: string; readonly text: string }
-  /** A loader file Stacki owns: written only when absent or still identical to what Stacki last wrote. */
+  /** A loader file Webstudio owns: written only when absent or still identical to what Webstudio last wrote. */
   | { readonly action: 'create-once'; readonly path: string; readonly text: string }
   | { readonly action: 'patch-config'; readonly collection: string; readonly declaration: string; readonly imports: readonly string[] };
 

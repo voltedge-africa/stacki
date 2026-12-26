@@ -7,13 +7,13 @@
 // built from a name, a value, file text or a thrown message: every failure is the fixed text of its code.
 //
 // The project file is written through the document actors (documentWrites.ts): a temporary file in the
-// project's `.stacki/io`, renamed over the target, the mode kept, a write whose base bytes are not the ones
+// project's `.webstudio/io`, renamed over the target, the mode kept, a write whose base bytes are not the ones
 // on disk refused. Every change names the revision it was authored against; a file that changed since is
 // refused with `changed`, never overwritten.
 //
 // The Codex file is outside the project. Its path is one fixed place under the home folder, built here and
 // nowhere else: the renderer never supplies a path. It is written by `replaceUserFile`, which stages a
-// private temporary file beside it (so nothing is created in a `.stacki` folder of the person's Codex home),
+// private temporary file beside it (so nothing is created in a `.webstudio` folder of the person's Codex home),
 // checks the file's digest again just before the rename, keeps the mode, and refuses a link whose target is
 // missing, a file with other hard links, and anything that is not a regular file. Between that last check
 // and the rename another program could still write; the window is the rename's own and cannot be closed
@@ -53,11 +53,11 @@ const MESSAGES: Readonly<Record<McpErrorCode, string>> = {
   unreadable: 'The file could not be read.',
   'too-large': 'The file is too large to edit here.',
   'not-text': 'The file is not valid UTF-8 text.',
-  denied: 'Stacki is not allowed to read the file.',
+  denied: 'Webstudio is not allowed to read the file.',
   filesystem: 'The file could not be saved.',
   unmappable: 'That server cannot be written to Codex.',
   'codex-unavailable': 'The Codex configuration file is not available.',
-  'codex-unsupported': 'The Codex configuration file is written in a way Stacki will not edit.',
+  'codex-unsupported': 'The Codex configuration file is written in a way Webstudio will not edit.',
 };
 
 const CODEX_DIRECTORY = '.codex';
@@ -411,7 +411,7 @@ function replaceUserFile(file: string, text: string, revision: Digest): McpResul
   if (!target.ok) {
     return failure('filesystem');
   }
-  const temporary = path.join(path.dirname(target.value), `.${path.basename(target.value)}.stacki-${randomUUID()}.tmp`);
+  const temporary = path.join(path.dirname(target.value), `.${path.basename(target.value)}.webstudio-${randomUUID()}.tmp`);
   let descriptor: number | undefined;
   try {
     const stats = fs.statSync(target.value);

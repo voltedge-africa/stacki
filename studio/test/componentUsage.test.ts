@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { scanComponentUsage } from '../src/features/components/componentUsageServer';
 
-test('Stacki counts and usage agree across aliases, duplicates, layouts and markdown pages', async () => {
+test('Webstudio counts and usage agree across aliases, duplicates, layouts and markdown pages', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-usage-'));
   try {
     const files: Readonly<Record<string, string>> = {

@@ -1,4 +1,4 @@
-// CMS connections from the renderer. Desktop asks the main process; Stacki
+// CMS connections from the renderer. Desktop asks the main process; Webstudio
 // Studio replaces this module with its HTTP client (studio/scripts/shared-source.json).
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';
 import { parseOkResult } from '../../shared/ipc/ipcContract';

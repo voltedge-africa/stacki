@@ -61,9 +61,9 @@ test('a minted link stays in its app folder and verifies for its host until it e
 
 test('relative loads under one link reach other files of the same app folder only', async () => {
   const minted = await link('notes', 'index.html');
-  const sibling = minted.replace(/index\.html$/, '__stacki/ui.js');
+  const sibling = minted.replace(/index\.html$/, '__webstudio/ui.js');
   assert.equal(await verifies(sibling), true, 'The frame loads its siblings with the same link');
-  assert.equal(linked(sibling).file, '__stacki/ui.js');
+  assert.equal(linked(sibling).file, '__webstudio/ui.js');
   assert.equal(await verifies(minted.replace('/files/notes/', '/files/other-app/')), false, 'Another app');
 });
 
@@ -100,7 +100,7 @@ test('the MAC is domain-separated from the raw session secret', async () => {
   // The same message signed with the raw secret, as session.ts signs sessions, must not verify.
   const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const field = (value: string) => `${value.length}:${value}`;
-  const message = ['stacki-app-file-link-v1', field(HOST), field('notes'), field(String(parsed.expiresSeconds))].join('\n');
+  const message = ['webstudio-app-file-link-v1', field(HOST), field('notes'), field(String(parsed.expiresSeconds))].join('\n');
   const forged = Buffer.from(await crypto.subtle.sign('HMAC', raw, new TextEncoder().encode(message))).toString('base64url');
   assert.equal(await verifies(minted.replace(parsed.signature, forged)), false);
 });

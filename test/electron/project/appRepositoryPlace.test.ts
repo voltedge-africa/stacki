@@ -22,8 +22,8 @@ import { parseMarketplaceIndex } from '#dist/shared/properties/appMarketplace.js
 import { createAppRepositoryPlaces } from '#dist/electron/project/appRepositoryPlace.js';
 import { createAppService } from '#dist/electron/project/appService.js';
 import { updateLockEntry } from '#dist/electron/project/appStore.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 interface Call {
   readonly url: string;
@@ -146,15 +146,15 @@ test('the cache holds at most its bound, forgetting the oldest first', async () 
 });
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-place-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-place-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   const encoder = new TextEncoder();
   const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version: '1.0.0', entry: 'index.html' };
   const zip = writeStoredZip([
-    { path: 'stacki-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
+    { path: 'webstudio-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
     { path: 'index.html', bytes: encoder.encode('<p>hi</p>') },
   ]);
-  const service = createAppService({ stackiVersion: STACKI_VERSION, fetch: async () => new Response('', { status: 500 }), now: () => 0 });
+  const service = createAppService({ webstudioVersion: WEBSTUDIO_VERSION, fetch: async () => new Response('', { status: 500 }), now: () => 0 });
   const staged = service.stageFile(root, zip, 'heat-map.zip');
   assert.ok(staged.ok);
   assert.ok(service.commit(root, staged.value.token).ok);

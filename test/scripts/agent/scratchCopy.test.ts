@@ -25,7 +25,7 @@ function write(root: string, file: string, text: string): void {
 }
 
 function fixture(): { readonly base: string; readonly root: string } {
-  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scratch-')));
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-scratch-')));
   const root = path.join(base, 'repo');
   write(root, '.gitignore', 'node_modules/\ndist/\n');
   write(root, 'src/kept.ts', 'committed\n');

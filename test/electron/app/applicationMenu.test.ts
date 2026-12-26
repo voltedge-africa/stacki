@@ -27,7 +27,7 @@ test('the application menu is built from translate and keeps its shape in every 
     });
     const labels = template.map((item) => item.label).filter((label) => label !== undefined);
     assert.deepEqual(labels, [
-      'Stacki',
+      'Webstudio',
       loaded.translate('menu.file.title'),
       loaded.translate('menu.edit.title'),
       loaded.translate('menu.view.title'),
@@ -90,7 +90,7 @@ test('rebuilding the menu after a language change relabels every item and keeps 
     return labels;
   };
   const english = await labelsOf('en');
-  assert.ok(english.includes('Zoom In') && english.includes('Window') && english.includes('Quit Stacki'));
+  assert.ok(english.includes('Zoom In') && english.includes('Window') && english.includes('Quit Webstudio'));
   for (const locale of NON_ENGLISH) {
     const translated = await labelsOf(locale);
     assert.equal(translated.length, english.length, `${locale} has every item`);

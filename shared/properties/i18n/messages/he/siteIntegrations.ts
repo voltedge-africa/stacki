@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': 'הוסיפו אל {option}',
   'siteIntegrations.addItemPlaceholder': 'הוסיפו…',
-  'siteIntegrations.codeHelp': 'מחושב בקוד, ולכן Stacki מציג אותו ולא משנה אותו. פתחו אותו כקוד כדי לערוך.',
+  'siteIntegrations.codeHelp': 'מחושב בקוד, ולכן Webstudio מציג אותו ולא משנה אותו. פתחו אותו כקוד כדי לערוך.',
   'siteIntegrations.done.option': 'אפשרות התוסף נשמרה.',
   'siteIntegrations.done.remove': 'התוסף הוסר מ-astro.config.',
-  'siteIntegrations.error.code': 'התוסף הזה כתוב בדרך ש-Stacki לא יכול לשנות בבטחה. שנו אותו כקוד.',
+  'siteIntegrations.error.code': 'התוסף הזה כתוב בדרך ש-Webstudio לא יכול לשנות בבטחה. שנו אותו כקוד.',
   'siteIntegrations.error.undo': 'לא ניתן היה לבטל את השינוי בתוסף. ייתכן ש-astro.config השתנה מאז.',
   'siteIntegrations.invalidNumber': '{option} מקבל מספר.',
   'siteIntegrations.notDirect': 'התוסף הזה מתווסף בקוד (מאחורי תנאי, או ברשימה שנבנית בקוד), ולכן הוא מוצג כאן ולא משתנה.',

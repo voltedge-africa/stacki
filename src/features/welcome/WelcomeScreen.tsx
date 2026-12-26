@@ -4,7 +4,7 @@ import WelcomeSplitButton from './WelcomeSplitButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { chooseSiteFolder, chooseStarterParent, listRecentProjects, refreshRecentThumbnail, removeRecentProject, type RecentProject } from './welcomeBridge';
 import { AstroIcon, CloseIcon, FolderIcon, GitHubIcon, LayersIcon, LumosIcon } from '../../ui/Icons';
-import StackiLogo from './StackiLogo';
+import WebstudioLogo from './WebstudioLogo';
 import WelcomeBackground from './WelcomeBackground';
 import { railScrollbarFor, watchRailEdges } from './recentRail';
 import { currentDesktopPlatform } from '../../lib/shortcutLabel';
@@ -291,7 +291,7 @@ function WelcomeHero({
   const translate = useTranslate();
   return (
     <div className="welcome-hero">
-      <StackiLogo width={320} className="welcome-logo" />
+      <WebstudioLogo width={320} className="welcome-logo" />
       <div className="actions">
         <div className="actions-row">
           <WelcomeSplitButton

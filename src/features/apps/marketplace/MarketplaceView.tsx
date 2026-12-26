@@ -1,5 +1,5 @@
 // The Apps panel's Marketplace tab: community apps, MIT licensed and not vetted
-// by Stacki, as a short muted line at the top says (shared/properties/appMarketplace.ts),
+// by Webstudio, as a short muted line at the top says (shared/properties/appMarketplace.ts),
 // searchable across the whole index, each with its icon, name,
 // author picture and description. The list renders a page of rows at a time and
 // loads the next as its end scrolls into view. An app already in the project is marked
@@ -15,7 +15,7 @@ import type { MessageRef } from '../../../../shared/core/i18n/messageReference';
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import { can, type RoleView } from '../../../../shared/properties/projectRoles';
-import { appsFailureMessage, stackiVersionProblemDescribed, type AppSummary } from '../../../../shared/properties/apps';
+import { appsFailureMessage, webstudioVersionProblemDescribed, type AppSummary } from '../../../../shared/properties/apps';
 import {
   latestApprovedVersion,
   MARKETPLACE_DISCLAIMER_REF,
@@ -24,7 +24,7 @@ import {
   type MarketplaceApp,
   type MarketplaceIndex,
 } from '../../../../shared/properties/appMarketplace';
-import { installMarketplaceApp, loadMarketplace, readStackiVersion } from '../../../ipc/appMarketplaceBridge';
+import { installMarketplaceApp, loadMarketplace, readWebstudioVersion } from '../../../ipc/appMarketplaceBridge';
 import { rankInsertItems } from '../../../lib/insertRank';
 import { useTranslate, useTranslateDescribed, useTranslateRef } from '../../../lib/i18n/useTranslate';
 import { Button } from '../../../ui/Button';
@@ -119,13 +119,13 @@ export function MarketplaceView({
   // How many pages of the results are rendered; a new search or a new read starts again at one.
   const [pageCount, setPageCount] = useState(1);
   const [installing, setInstalling] = useState<string | undefined>(undefined);
-  // This Stacki's version, so a row can say an app needs a newer one; `unknown` until read, which judges nothing.
-  const [stackiVersion, setStackiVersion] = useState('unknown');
+  // This Webstudio's version, so a row can say an app needs a newer one; `unknown` until read, which judges nothing.
+  const [webstudioVersion, setWebstudioVersion] = useState('unknown');
   useEffect(() => {
     let live = true;
-    void readStackiVersion().then((version: string) => {
+    void readWebstudioVersion().then((version: string) => {
       if (live) {
-        setStackiVersion(version);
+        setWebstudioVersion(version);
       }
     });
     return () => {
@@ -227,7 +227,7 @@ export function MarketplaceView({
           query={query}
           installedIds={installedIds}
           mayInstall={mayInstall}
-          stackiVersion={stackiVersion}
+          webstudioVersion={webstudioVersion}
           installing={installing}
           focusId={focus.appId}
           onFocusShown={focus.shown}
@@ -249,7 +249,7 @@ function MarketplaceBody(props: {
   readonly query: string;
   readonly installedIds: ReadonlySet<string>;
   readonly mayInstall: boolean;
-  readonly stackiVersion: string;
+  readonly webstudioVersion: string;
   readonly installing: string | undefined;
   readonly focusId: string | undefined;
   readonly onFocusShown: () => void;
@@ -288,7 +288,7 @@ function MarketplaceBody(props: {
               app={app}
               installed={props.installedIds.has(app.id)}
               mayInstall={props.mayInstall}
-              stackiVersion={props.stackiVersion}
+              webstudioVersion={props.webstudioVersion}
               installing={props.installing}
               focused={props.focusId === app.id}
               onFocusShown={props.onFocusShown}
@@ -443,7 +443,7 @@ function MarketplaceRow(props: {
   readonly app: MarketplaceApp;
   readonly installed: boolean;
   readonly mayInstall: boolean;
-  readonly stackiVersion: string;
+  readonly webstudioVersion: string;
   readonly installing: string | undefined;
   readonly focused: boolean;
   readonly onFocusShown: () => void;
@@ -470,7 +470,7 @@ function MarketplaceRow(props: {
         <span className="apps-row-name">
           <span className="apps-row-title">{app.name}</span>
         </span>
-        {/* One quiet line under the name: who, and which version. The licence and the Stacki minimum are in the details. */}
+        {/* One quiet line under the name: who, and which version. The licence and the Webstudio minimum are in the details. */}
         <span className="apps-market-byline">
           <span className="apps-row-avatar">{props.avatar}</span>
           <span className="apps-market-author">{translate('apps.market.byAuthor', { author: app.author })}</span>
@@ -517,7 +517,7 @@ function MarketplaceAction(props: {
   readonly app: MarketplaceApp;
   readonly installed: boolean;
   readonly mayInstall: boolean;
-  readonly stackiVersion: string;
+  readonly webstudioVersion: string;
   readonly installing: string | undefined;
   readonly onInstall: (app: MarketplaceApp) => void;
 }) {
@@ -531,7 +531,7 @@ function MarketplaceAction(props: {
   }
   const latest = latestApprovedVersion(props.app);
   // The host refuses it too (appService.ts); the row says so first, so Install is never a dead end.
-  const tooOld = stackiVersionProblemDescribed(latest.stackiVersionMin, props.stackiVersion);
+  const tooOld = webstudioVersionProblemDescribed(latest.webstudioVersionMin, props.webstudioVersion);
   return (
     <Button
       type="button"

@@ -12,7 +12,7 @@ import { locatePublishExecutable } from './publishExecutable';
 
 /**
  * Why a run failed: a connection problem, or Netlify answering no. `refused` is HTTP 422 (a site name that is taken
- * or not allowed), `not-found` HTTP 404, and `timeout` a run Stacki stopped, whose request may still have landed.
+ * or not allowed), `not-found` HTTP 404, and `timeout` a run Webstudio stopped, whose request may still have landed.
  */
 export type NetlifyFailure = ConnectionFailure | 'refused' | 'not-found' | 'timeout';
 

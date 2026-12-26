@@ -100,8 +100,8 @@ function source(input: unknown): LintSettingSource {
   switch (value['kind']) {
     case 'data':
       return { kind: 'data', file, format: dataFormat(value['format']) };
-    case 'stacki':
-      return { kind: 'stacki', file };
+    case 'webstudio':
+      return { kind: 'webstudio', file };
     case 'code':
       return { kind: 'code', file };
     default:

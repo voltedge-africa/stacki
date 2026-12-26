@@ -49,7 +49,7 @@ export function runHook(argumentsList: readonly string[]): number {
   const raw = fs.readFileSync(0, 'utf8');
   const parsed = parseHookPayload(raw, event);
   if (!parsed.ok) {
-    process.stderr.write(`stacki hook: ${parsed.error}\n`);
+    process.stderr.write(`webstudio hook: ${parsed.error}\n`);
     return EXIT_FEEDBACK;
   }
   // Every event judges the session's own checkout: the edits it makes, the
@@ -57,7 +57,7 @@ export function runHook(argumentsList: readonly string[]): number {
   // checkout's HEAD (sessionRoot.mts says why the script's own place is wrong).
   const resolved = sessionRoot(parsed.value.cwd, repositoryRoot());
   if (resolved.kind === 'fallback') {
-    process.stderr.write(`stacki hook: checking ${resolved.root}, the hook's own checkout, because ${resolved.reason}.\n`);
+    process.stderr.write(`webstudio hook: checking ${resolved.root}, the hook's own checkout, because ${resolved.reason}.\n`);
   }
   const root = resolved.root;
   switch (event) {
@@ -126,7 +126,7 @@ function stop(root: string, payload: HookPayload): number {
       // Told once already: let the session end, forget the mark so a later turn is told
       // again, and leave the human a line saying the checks still find something.
       clearStopState(root, payload.sessionId);
-      const message = 'stacki: finished with findings the agent was shown; `bun run check:changed` lists them. CI fails until they are fixed.';
+      const message = 'webstudio: finished with findings the agent was shown; `bun run check:changed` lists them. CI fails until they are fixed.';
       process.stdout.write(`${JSON.stringify({ systemMessage: message })}\n`);
       return 0;
     }

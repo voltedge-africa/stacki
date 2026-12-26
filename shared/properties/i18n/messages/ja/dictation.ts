@@ -9,15 +9,15 @@ export const messages = {
   'dictation.download.busy': '音声モデルの別のダウンロードがまだ実行中です。完了を待ってから、もう一度お試しください。',
   'dictation.download.diskFull': '音声モデルに必要な空きディスク容量が足りません。容量を空けてから、もう一度お試しください。',
   'dictation.download.hashMismatch':
-    'ダウンロードしたファイルが固定バージョンと一致しなかったため、Stacki は破棄しました。しばらくしてからもう一度お試しください。',
-  'dictation.download.hostRefused': 'ダウンロードが Hugging Face 以外の場所に送られたため、Stacki は停止しました。',
+    'ダウンロードしたファイルが固定バージョンと一致しなかったため、Webstudio は破棄しました。しばらくしてからもう一度お試しください。',
+  'dictation.download.hostRefused': 'ダウンロードが Hugging Face 以外の場所に送られたため、Webstudio は停止しました。',
   'dictation.download.httpStatus':
     'Hugging Face がファイルを送信しませんでした。しばらくしてからもう一度お試しください。ダウンロード済みの部分は保持されます。',
   'dictation.download.offline':
     'Hugging Face に接続できません。このコンピュータがオンラインであることを確認してください。ダウンロードは中断した位置から再開されます。',
   'dictation.download.timeout': 'ダウンロードが停止しました。もう一度お試しください。中断した位置から再開されます。',
-  'dictation.download.tooLarge': 'ファイルが固定バージョンより大きかったため、Stacki はダウンロードを停止しました。',
-  'dictation.download.writeFailed': 'Stacki が音声モデルをフォルダに書き込めませんでした。フォルダの権限を確認してから、もう一度お試しください。',
+  'dictation.download.tooLarge': 'ファイルが固定バージョンより大きかったため、Webstudio はダウンロードを停止しました。',
+  'dictation.download.writeFailed': 'Webstudio が音声モデルをフォルダに書き込めませんでした。フォルダの権限を確認してから、もう一度お試しください。',
   'dictation.mic.downloading': '音声入力モデルをダウンロード中、{percent}%。クリックでキャンセル。',
   'dictation.model.base': '高速',
   'dictation.model.baseHint': '最速ですが、誤認識が増えます。どのコンピュータでも動作します。',
@@ -46,7 +46,7 @@ export const messages = {
   'dictation.settings.auto': '自動検出',
   'dictation.settings.cancel': 'ダウンロードをキャンセル',
   'dictation.settings.download': '{size} をダウンロード',
-  'dictation.settings.info': 'Whisper はこのコンピュータ上で音声をテキストに変換します。音声が外部に送信されることはなく、Stacki も保存しません。',
+  'dictation.settings.info': 'Whisper はこのコンピュータ上で音声をテキストに変換します。音声が外部に送信されることはなく、Webstudio も保存しません。',
   'dictation.settings.language': '音声入力の言語',
   'dictation.settings.languageInfo': '自動検出では、最初の言葉を聞き取り、その言語で書き起こします。',
   'dictation.settings.license': 'ライセンス',
@@ -81,7 +81,7 @@ export const messages = {
   'dictation.words.dialog.triggerPlaceholder': 'my linkedin', // same
   'dictation.words.dialog.word': '単語',
   'dictation.words.dialog.wordEditTitle': '単語を編集',
-  'dictation.words.dialog.wordPlaceholder': 'Stacki', // same
+  'dictation.words.dialog.wordPlaceholder': 'Webstudio', // same
   'dictation.words.dialog.wordTitle': '語彙に追加',
   'dictation.words.learn': '「{word}」を語彙に追加しますか？',
   'dictation.words.learnAction': '語彙に追加',

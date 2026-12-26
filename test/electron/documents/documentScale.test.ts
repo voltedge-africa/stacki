@@ -62,7 +62,7 @@ function stylesheet(megabytes: number, label: string): string {
 
 test('a file of tens of megabytes is read, rewritten as a small splice and written, and nothing is refused', async () => {
   const megabytes = scaleMegabytes();
-  await withDirectory('stacki-doc-scale-', async (root) => {
+  await withDirectory('webstudio-doc-scale-', async (root) => {
     const file = path.join(root, 'big.css');
     const text = stylesheet(megabytes, 'row');
     fs.writeFileSync(file, text);
@@ -75,7 +75,7 @@ test('a file of tens of megabytes is read, rewritten as a small splice and writt
     );
     assert.equal(measured.value.tag, 'applied', JSON.stringify(measured.value));
     assert.equal(fs.readFileSync(file, 'utf8'), edited, 'every byte of the big file was written');
-    assert.deepEqual(fs.readdirSync(root).sort(), ['.stacki', 'big.css'], 'no save file remains');
+    assert.deepEqual(fs.readdirSync(root).sort(), ['.webstudio', 'big.css'], 'no save file remains');
     // A second edit through the same actor, from the checksum the first returned.
     const again = edited.replace(`.row-2000 { margin: ${2000 % 97}px; }`, '.row-2000 { margin: 9px; }');
     assert.notEqual(again, edited, 'the second edit changes a line');
@@ -87,7 +87,7 @@ test('a file of tens of megabytes is read, rewritten as a small splice and writt
 
 test('a rewrite of the whole file, changed throughout, is applied whole and not degraded to a refusal', async () => {
   const megabytes = Math.max(1, Math.floor(scaleMegabytes() / 2));
-  await withDirectory('stacki-doc-scale-', async (root) => {
+  await withDirectory('webstudio-doc-scale-', async (root) => {
     const file = path.join(root, 'all.css');
     const text = stylesheet(megabytes, 'old');
     fs.writeFileSync(file, text);
@@ -103,7 +103,7 @@ test('a rewrite of the whole file, changed throughout, is applied whole and not 
 
 test('atomic writes take any size: replace and exclusive create of a very large file', async () => {
   const megabytes = scaleMegabytes();
-  await withDirectory('stacki-atomic-scale-', async (root) => {
+  await withDirectory('webstudio-atomic-scale-', async (root) => {
     const bytes = toByteString(Buffer.from(stylesheet(megabytes, 'atomic'), 'utf8'));
     const created = await measureOperation('atomic create', `${megabytes} MB`, async () => createFileExclusive(path.join(root, 'created.css'), bytes));
     assert.equal(created.value.ok, true);
@@ -119,7 +119,7 @@ test('atomic writes take any size: replace and exclusive create of a very large 
 test('a batch of more files than the actor cache holds writes every file, and the cache only evicts', async () => {
   // Past the cache is what is held; each write is an fsync, so the batch is only as long as that needs.
   const filesCount = LIMITS.documentActorsMax + 32;
-  await withDirectory('stacki-doc-batch-', async (root) => {
+  await withDirectory('webstudio-doc-batch-', async (root) => {
     const items: Array<{ readonly file: string; readonly before: string; readonly after: string }> = [];
     for (let index = 0; index < filesCount; index++) {
       const file = path.join(root, `f${index}.css`);
@@ -150,7 +150,7 @@ test('a batch of more files than the actor cache holds writes every file, and th
 
 test('a document bigger than the whole cache is still edited, and its edit survives an outside write', async () => {
   const megabytes = Math.ceil(LIMITS.documentBytesRetainedMax / MEGABYTE) + 8;
-  await withDirectory('stacki-doc-cache-', async (root) => {
+  await withDirectory('webstudio-doc-cache-', async (root) => {
     const file = path.join(root, 'huge.css');
     const text = stylesheet(megabytes, 'big');
     fs.writeFileSync(file, text);
@@ -171,7 +171,7 @@ test('a document bigger than the whole cache is still edited, and its edit survi
 test('outside changes to many big files are re-read a slice at a time, never in one block', async () => {
   const filesCount = 12;
   const fileMegabytes = 3;
-  await withDirectory('stacki-doc-refresh-', async (root) => {
+  await withDirectory('webstudio-doc-refresh-', async (root) => {
     const files: string[] = [];
     const { documents, scheduled } = host();
     for (let index = 0; index < filesCount; index++) {

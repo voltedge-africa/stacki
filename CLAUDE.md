@@ -2,7 +2,7 @@
 
 ## Non-negotiable
 
-Stacki works with any size page or project: never cap user content (AGENTS.md rule 11).
+Webstudio works with any size page or project: never cap user content (AGENTS.md rule 11).
 
 ## Gates
 

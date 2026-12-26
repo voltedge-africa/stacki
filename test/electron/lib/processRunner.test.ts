@@ -42,7 +42,7 @@ setInterval(() => {}, 1000);
 `;
 
 function folderFor(context: TestContext): string {
-  const folder = longTemporaryFolder('stacki-process-runner-');
+  const folder = longTemporaryFolder('webstudio-process-runner-');
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   return folder;
 }

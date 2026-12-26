@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { parsePublishAvailability } from '../../../vendor/stacki/shared/properties/publishState';
-import { useConfirmedAvailability } from '../../../vendor/stacki/src/features/publishing/useConfirmedAvailability';
+import { parsePublishAvailability } from '../../../vendor/webstudio/shared/properties/publishState';
+import { useConfirmedAvailability } from '../../../vendor/webstudio/src/features/publishing/useConfirmedAvailability';
 import { request } from '../project/projectClient';
 import type { PublishState } from './publish';
 

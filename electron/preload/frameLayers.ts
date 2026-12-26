@@ -1,5 +1,5 @@
 // The layers under a point of the canvas, through component instances, for a
-// Stacki app (docs/apps.md, "Layers" and "Node refs"). The canvas's own hit
+// Webstudio app (docs/apps.md, "Layers" and "Node refs"). The canvas's own hit
 // test answers in one file's namespace: the open page's, so a click on a nav
 // link that BaseLayout renders through Nav and NavLink names only the page's
 // <Layout>. An app pinning a comment to that link needs every file's element

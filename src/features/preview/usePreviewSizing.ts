@@ -1,4 +1,4 @@
-// Extracted without behavioral changes from Stacki PreviewPane.tsx.
+// Extracted without behavioral changes from Webstudio PreviewPane.tsx.
 import { assert } from '../../../shared/core/assert';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePointerDrag } from '../../ui/usePointerDrag';

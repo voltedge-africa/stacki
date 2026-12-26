@@ -1,4 +1,4 @@
-// The code Stacki writes into astro.config when it manages a generated sitemap, and how it recognises that
+// The code Webstudio writes into astro.config when it manages a generated sitemap, and how it recognises that
 // code again. The matching here must be the same as shared/properties/seo/sitemap/sitemapRules.ts, which the
 // editor previews with (held by test). Code that has been changed in any way is the site's own from then on:
 // it is shown read-only and never rewritten.

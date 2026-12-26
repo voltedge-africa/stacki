@@ -1,12 +1,12 @@
-// `stacki components rename|move|duplicate|delete`: the Components panel's own planner, driven from the command line.
+// `webstudio components rename|move|duplicate|delete`: the Components panel's own planner, driven from the command line.
 //
 // Nothing is re-implemented. A rename or move is planned by `planComponentRenameWork` and written by `applyComponentRename` (witnessed leased writes
 // through the document actors, the file moved last, every text put back on a failure); a duplicate is planned by `planDuplicateTarget` and written by
-// `writeCopy`; a delete is planned by `planRemoveTarget` (which refuses a component still used: "Used in N places") and its `.stacki` cleanup is the
+// `writeCopy`; a delete is planned by `planRemoveTarget` (which refuses a component still used: "Used in N places") and its `.webstudio` cleanup is the
 // app's own `MetadataChange`s. This file only turns those plans into CLI effects (data the undo journal can hold, cliEffects.ts) and registers them.
 //
 // Deleting from the command line cannot reach the operating system's Trash (that is Electron's `shell.trashItem`), so a deletion is kept in the CLI
-// undo journal, text for text; `stacki undo <id>` writes every file back through the actors, and the cleaned `.stacki` settings are put back only
+// undo journal, text for text; `webstudio undo <id>` writes every file back through the actors, and the cleaned `.webstudio` settings are put back only
 // while they still read as the deletion left them (the file-change check of every journalled text).
 import { PLATFORM_LIMITS } from '../../shared/core/limits';
 import fs from 'node:fs';
@@ -14,8 +14,8 @@ import path from 'node:path';
 import { err, ok, type Result } from '../../shared/core/result';
 import { toArray, toRecord } from '../../shared/core/record';
 import type { ComponentOpTarget } from '../../shared/properties/componentOps';
-import { fileSchemaById } from '../../shared/properties/cli/stackiFiles';
-import type { CliError, PlannedFile } from '../../shared/properties/cli/stackiOutput';
+import { fileSchemaById } from '../../shared/properties/cli/webstudioFiles';
+import type { CliError, PlannedFile } from '../../shared/properties/cli/webstudioOutput';
 import { createProjectText } from '../documents/documentWrites';
 import { runSync } from '../lib/slicedWork';
 import { desktopRenameWriter } from '../project/pageRenameDesktop';
@@ -421,7 +421,7 @@ function remove(context: CommandContext): Result<Outcome, CliError> {
     effects: [{ kind: 'component-remove', data: record }],
     summary: `Delete ${resolved.target.path} (${record.files.length} files) and the settings that name it.`,
     notes: [
-      'Deleted files are kept in the CLI undo journal, not the operating system Trash (which only the app can reach): "stacki undo <id>" writes them back.',
+      'Deleted files are kept in the CLI undo journal, not the operating system Trash (which only the app can reach): "webstudio undo <id>" writes them back.',
     ],
   });
 }

@@ -14,7 +14,7 @@ import { dropTarget } from '../src/features/navigator/dropTarget';
 import { pathFor } from '../src/features/project/previewSelection';
 import { structuralEdits } from '../src/features/source/sourceOperations';
 import { applyEdits, flatten, parsePage, type ParserNode } from '../src/features/source/source';
-import { movedTree, planCanvasMove, renumberedCanvasPath } from '../vendor/stacki/shared/page/canvasMove';
+import { movedTree, planCanvasMove, renumberedCanvasPath } from '../vendor/webstudio/shared/page/canvasMove';
 import { TOUCH_TREE, autoScrollStep, pressOutcome } from '../src/features/navigator/useTouchTree';
 
 const FILE = 'src/pages/index.astro';

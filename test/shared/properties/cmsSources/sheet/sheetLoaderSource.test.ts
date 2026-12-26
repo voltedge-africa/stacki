@@ -1,10 +1,10 @@
-// Goal: the loader Stacki writes for a sheet source (SHEET_LOADER_SOURCE) keeps its own guard and the "keep last good"
-// rule without Stacki: https only, no credentials, redirects only to the hosts the link allows (Google's download
+// Goal: the loader Webstudio writes for a sheet source (SHEET_LOADER_SOURCE) keeps its own guard and the "keep last good"
+// rule without Webstudio: https only, no credentials, redirects only to the hosts the link allows (Google's download
 // hosts for a Google link, the same host otherwise), at most 3, an 8 MB body cap counted while streaming, a 15 s
 // deadline, a Google sign-in page read as "not shared"; on a failed fetch it keeps the rows Astro kept, else reads the
 // saved copy, else fails naming only the host; a schema mismatch is never hidden. It is strict TypeScript against the
-// real Astro types, opens with its marker, carries the descriptor Stacki recognises, and states the same limits as
-// Stacki's own fetch.
+// real Astro types, opens with its marker, carries the descriptor Webstudio recognises, and states the same limits as
+// Webstudio's own fetch.
 // Method: the template and the CSV loader it imports are transpiled with the TypeScript compiler and run as CommonJS
 // with a scripted `fetch` (replies built per test, every request recorded) and an in-memory Astro loader context
 // (store, meta, logger, parseData, config.root). No network. The type check compiles both files against the Astro
@@ -159,7 +159,7 @@ function fakeContext(root: string, options: { readonly schemaFields?: readonly s
 
 function withRoot(run: (root: string) => Promise<void>): () => Promise<void> {
   return async () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sheet-loader-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-sheet-loader-')));
     replies = [];
     requests.length = 0;
     try {
@@ -370,7 +370,7 @@ test(
   }),
 );
 
-test('header, delimiter and the descriptor Stacki recognises', async () => {
+test('header, delimiter and the descriptor Webstudio recognises', async () => {
   const source = loader.sheetLoader({ url: CSV_URL, idColumn: 'Column 1', delimiter: 'semicolon', header: 'none', snapshot: 'src/data/a.snapshot.csv' });
   assert.equal(source.name, SOURCE_LOADER_NAMES['sheet-link']);
   const parsed = parseSourceConfig(plain(source.source));
@@ -378,7 +378,7 @@ test('header, delimiter and the descriptor Stacki recognises', async () => {
     ok: true,
     value: { kind: 'sheet-link', url: CSV_URL, idColumn: 'Column 1', delimiter: 'semicolon', header: 'none', snapshot: 'src/data/a.snapshot.csv' },
   });
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sheet-loader-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-sheet-loader-')));
   try {
     replies = [csv('a;b\nc;d\n')];
     const context = fakeContext(root);
@@ -392,7 +392,7 @@ test('header, delimiter and the descriptor Stacki recognises', async () => {
   assert.equal(hasSourceMarker(SHEET_LOADER_SOURCE, 'csv-file'), false);
 });
 
-test('the template states Stacki’s own fetch limits', () => {
+test('the template states Webstudio’s own fetch limits', () => {
   const limits = /const LIMITS = \{([^}]*)\}/.exec(SHEET_LOADER_SOURCE)?.[1] ?? '';
   const stated: Record<string, string> = {};
   for (const pair of limits.split(',')) {
@@ -412,7 +412,7 @@ test('the template is strict TypeScript against the real Astro types', () => {
   if (!fs.existsSync(path.join(astro, 'package.json'))) {
     assert.fail('studio/node_modules has no astro (run npm --prefix studio ci)');
   }
-  const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-sheet-types-')));
+  const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-sheet-types-')));
   try {
     fs.mkdirSync(path.join(folder, 'src/loaders'), { recursive: true });
     fs.mkdirSync(path.join(folder, 'node_modules/@types'), { recursive: true });

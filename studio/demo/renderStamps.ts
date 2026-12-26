@@ -6,8 +6,8 @@
 // rendering is the baked page with the edits applied in place, so its stamps would
 // keep naming the baked bytes forever and text editing would wait for a render that
 // never comes. Each rendering therefore restamps every edited file it was made from.
-import { assert } from '../vendor/stacki/shared/core/assert';
-import { PREVIEW_STAMP_PREFIX } from '../vendor/stacki/shared/page/previewToken';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import { PREVIEW_STAMP_PREFIX } from '../vendor/webstudio/shared/page/previewToken';
 import { sha256Hex } from './nodeCrypto';
 
 /** Distinct source texts whose digest is kept; past this the oldest is recomputed. */

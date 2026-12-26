@@ -1,5 +1,5 @@
-// Keeps the active role in step with the open project: reads `.stacki/roles.json`
-// and reloads when project files change (the watcher reports `.stacki` edits as fs:changed).
+// Keeps the active role in step with the open project: reads `.webstudio/roles.json`
+// and reloads when project files change (the watcher reports `.webstudio` edits as fs:changed).
 // The Roles tab saves through rolesBridge.ts and calls `reloadProjectRoles`. Every read also lands in
 // rolesCache.ts, so Settings → Roles opens on the file as last read instead of reading it first.
 import { useEffect } from 'react';

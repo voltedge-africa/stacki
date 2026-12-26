@@ -32,7 +32,7 @@ const LUMOS_FILES = {
 const UNRELATED = { '@astrojs/check': '^0.9.10', astro: '^6.0.0', typescript: '^6.0.3' };
 
 function site(manifest: string, files: Readonly<Record<string, string>> = {}): string {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-formatter-scaffold-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-formatter-scaffold-'));
   fs.writeFileSync(path.join(directory, 'package.json'), manifest);
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(directory, name)), { recursive: true });
@@ -176,7 +176,7 @@ test('a manifest that is not an object, or none at all, is reported and left as 
   const broken = site('[1, 2]\n');
   assert.ok('skipped' in writeFormatterScaffold(broken, 'prettier'));
   assert.equal(read(broken, 'package.json'), '[1, 2]\n');
-  const missing = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-formatter-scaffold-'));
+  const missing = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-formatter-scaffold-'));
   assert.ok('skipped' in writeFormatterScaffold(missing, 'biome'));
   const files = { rootNames: [], vscodeSettings: undefined, vscodeExtensions: undefined };
   assert.deepEqual(planFormatterScaffold('prettier', { ...files, manifestSource: '{ not json' }), { ok: false, error: 'manifest-unreadable' });

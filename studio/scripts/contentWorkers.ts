@@ -5,7 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const WORKERS = fileURLToPath(new URL('../vendor/stacki/electron/content/workers/', import.meta.url));
+const WORKERS = fileURLToPath(new URL('../vendor/webstudio/electron/content/workers/', import.meta.url));
 
 export async function contentWorkersDefine(): Promise<string> {
   const workers: Record<string, string> = {};

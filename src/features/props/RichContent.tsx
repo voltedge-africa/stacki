@@ -99,7 +99,7 @@ export default function RichContent({ nodes, onChange, bindContext, insertRef }:
           }
           emit();
         }}
-        // A copy or cut writes each chip as its {expression}, and Stacki's own payload beside it, so the chips come along.
+        // A copy or cut writes each chip as its {expression}, and Webstudio's own payload beside it, so the chips come along.
         onCopy={(event) => {
           if (hostRef.current !== null && richCopySelection(hostRef.current, event.clipboardData)) {
             event.preventDefault();

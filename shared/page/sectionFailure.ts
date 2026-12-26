@@ -14,7 +14,7 @@
 import { assert } from '../core/assert';
 
 /** The placeholder's element: a custom tag, so no rule the site writes for `div` or `section` restyles it. */
-export const SECTION_FAILURE_TAG = 'stacki-render-failure';
+export const SECTION_FAILURE_TAG = 'webstudio-render-failure';
 
 export const SECTION_FAILURE_ATTRIBUTES = {
   file: 'data-avb-failed-file',

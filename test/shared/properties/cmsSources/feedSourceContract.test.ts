@@ -87,16 +87,16 @@ test('answers: previews, choices and refreshes are bounded and their links check
 });
 
 test('the loader descriptor: defaults for older loaders, bounds and snapshot paths checked', () => {
-  assert.deepEqual(parseSourceConfig({ stacki: 1, kind: 'rss-feed', url: 'https://n.example/f' }), {
+  assert.deepEqual(parseSourceConfig({ webstudio: 1, kind: 'rss-feed', url: 'https://n.example/f' }), {
     ok: true,
     value: { kind: 'rss-feed', url: 'https://n.example/f', itemsMax: 50, idFrom: 'link', snapshot: undefined },
   });
   for (const bad of [
-    { stacki: 1, kind: 'rss-feed', url: 'https://n.example/f', itemsMax: SOURCE_CONFIG_LIMITS.feedItemsMax + 1 },
-    { stacki: 1, kind: 'rss-feed', url: 'https://n.example/f', idFrom: 'x' },
-    { stacki: 1, kind: 'rss-feed', url: 'https://n.example/f', snapshot: '../escape.json' },
-    { stacki: 1, kind: 'rss-feed', url: 'https://n.example/f', snapshot: '/etc/passwd' },
-    { stacki: 1, kind: 'rss-feed', url: 'http://n.example/f' },
+    { webstudio: 1, kind: 'rss-feed', url: 'https://n.example/f', itemsMax: SOURCE_CONFIG_LIMITS.feedItemsMax + 1 },
+    { webstudio: 1, kind: 'rss-feed', url: 'https://n.example/f', idFrom: 'x' },
+    { webstudio: 1, kind: 'rss-feed', url: 'https://n.example/f', snapshot: '../escape.json' },
+    { webstudio: 1, kind: 'rss-feed', url: 'https://n.example/f', snapshot: '/etc/passwd' },
+    { webstudio: 1, kind: 'rss-feed', url: 'http://n.example/f' },
   ]) {
     assert.deepEqual(parseSourceConfig(bad), { ok: false, error: 'bad-field' }, JSON.stringify(bad));
   }

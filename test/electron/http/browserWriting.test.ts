@@ -1,7 +1,7 @@
 // Goal: words are written on the canvas in a browser's tab as in the desktop app: a double click opens them, typing and
 // ⌘/Ctrl+B change them once, the file holds clean markup, and undo gives back what was there. The bold key is answered
 // by the frame script (shared/page/markKeys.ts), since not every browser answers it, and must not be answered twice.
-// Method: launchStacki, which is the server in this process and this computer's Chromium, with real mouse and key events (DevTools' Input). The file on
+// Method: launchWebstudio, which is the server in this process and this computer's Chromium, with real mouse and key events (DevTools' Input). The file on
 // disk is what is asserted.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { CANVAS, editorPage, EDITOR_VIEWPORT, makeSite, selectOnCanvas, SELECTED_ROWS, type EditorPage } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor } from '../../helpers/waitFor.mts';
 
 const PAGE = `<html lang="en">
@@ -41,14 +41,14 @@ async function click({ send }: EditorPage, at: { readonly x: number; readonly y:
 }
 
 test('words are typed and made bold on the canvas, saved clean, and undone', async (context) => {
-  const root = longTemporaryFolder('stacki-writing-');
+  const root = longTemporaryFolder('webstudio-writing-');
   const site = makeSite(root, { page: PAGE });
   const file = path.join(site, 'src', 'pages', 'index.astro');
   const lede = (): string => /<p class="lede"[^>]*>([\s\S]*?)<\/p>/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '';
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const editor = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const editor = editorPage(webstudio.page);
   const { page, send } = editor;
-  const canvas = await selectOnCanvas(stacki, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
+  const canvas = await selectOnCanvas(webstudio, '.lede', `${SELECTED_ROWS}.includes('.lede')`);
   const frame: unknown = await page.evaluate(`(() => { const box = ${CANVAS}.getBoundingClientRect(); return { x: box.left, y: box.top }; })()`);
   assert.ok(typeof frame === 'object' && frame !== null && 'x' in frame && 'y' in frame);
   const words = { x: Number(frame.x) + 40, y: Number(frame.y) + 35 };
@@ -72,5 +72,5 @@ test('words are typed and made bold on the canvas, saved clean, and undone', asy
   await pressPrimary(editor, 'z');
   await pressPrimary(editor, 'z');
   await waitFor({ what: 'the first words are back', read: lede, until: (text) => text === 'The first <strong>bold</strong> words.' });
-  await stacki.close();
+  await webstudio.close();
 });

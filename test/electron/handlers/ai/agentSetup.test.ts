@@ -45,7 +45,7 @@ interface FakeProcess {
 const SUBSCRIPTION = { authMethod: 'claude.ai', apiProvider: 'firstParty', subscriptionType: 'max' } as const;
 
 function fakeCli(script: (process: FakeProcess) => void) {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-setup-'));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-setup-'));
   const started: FakeProcess[] = [];
   const make = (command: { command: string; args: readonly string[] }) => {
     let data: (text: string) => void = () => undefined;
@@ -412,7 +412,7 @@ function windowsSetup(files: ReadonlySet<string>) {
     },
     home: 'C:\\Users\\Ada',
     platform: 'win32',
-    execPath: 'C:\\Program Files\\Stacki\\Stacki.exe',
+    execPath: 'C:\\Program Files\\Webstudio\\Webstudio.exe',
     fileSystem: { fileExists: (file) => lower.has(file.toLowerCase()), readText: () => undefined, listDirectory: () => [] },
   });
   return { setup, started, states };

@@ -178,7 +178,7 @@ export interface AppServices {
   readonly noteWindowFocus: () => void;
   /** A folder from outside the app: the icon, the command line, a second launch. */
   readonly receiveFolder: (folder: string) => void;
-  /** A `stacki://` link from outside the app. */
+  /** A `webstudio://` link from outside the app. */
   readonly receiveDeepLink: (raw: string) => void;
   /** No page is listening now (it is loading, or gone): folders and links wait for the next one to take them. */
   readonly holdArrivals: () => void;
@@ -242,7 +242,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   const userData = (): string => platform.paths.userData();
   const packaged = platform.build.kind === 'packaged';
   // The facade keeps registration behind a parsed payload boundary.
-  // Desktop does not enforce project roles (.stacki/roles.json): it previews them, and only Studio enforces
+  // Desktop does not enforce project roles (.webstudio/roles.json): it previews them, and only Studio enforces
   // them (docs/contracts.md, "Project roles"). So no IPC gate refuses a write here.
   const githubIdentity = createGitHubIdentity();
   const ipcMain = { handle: createIpcRegistrar(channels) };
@@ -813,7 +813,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   let instructionsWatcher: ReturnType<typeof watchInstructions> | undefined;
   // The configs, lockfiles and install markers a running dev server never loads (preview/restartWatcher.ts).
   let restartWatcher: ReturnType<typeof watchRestartTriggers> | undefined;
-  // Stacki's own installs hold the preview's restart back until they end (preview/installActivity.ts).
+  // Webstudio's own installs hold the preview's restart back until they end (preview/installActivity.ts).
   setInstallActivityListener((change) => send('dev:projectChange', change));
 
   // A compile error replaces the site with the dev server's own error screen, and
@@ -902,7 +902,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
       console.warn(`Instructions watcher unavailable: ${String(error)}`);
     }
     // Without it the preview is not restarted after a config or package change; Restart preview still is. A package
-    // change also re-reads the content config (an install run in Stacki's terminal is picked up with no reload).
+    // change also re-reads the content config (an install run in Webstudio's terminal is picked up with no reload).
     restartWatcher = watchRestartTriggers({ projectPath: fs.realpathSync(projectPath), send: dependencyAwareSend(send, projectPath) });
     // An open (a reload of the whole app included) reads the packages as they are now, never what a reader held before.
     stopService(projectPath);
@@ -1083,7 +1083,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
   registerDictationHandlers(host, { root: () => whisperRoot(userData()), fetch: (url, init) => fetch(url, init) });
 
   // ---------------------------------------------------------------------------
-  // `stacki://` links (docs/deep-links.md, electron/project/deepLink/). A link only ever shows the
+  // `webstudio://` links (docs/deep-links.md, electron/project/deepLink/). A link only ever shows the
   // app's confirmation dialog; nothing is downloaded or opened before the person says Open.
   // ---------------------------------------------------------------------------
 
@@ -1099,7 +1099,7 @@ export function createAppServices(platform: PlatformHost, channels: ChannelRegis
         return undefined;
       }
     },
-    projectsRoot: () => path.join(platform.paths.documents(), 'Stacki'), // i18n-ignore: the product's folder name.
+    projectsRoot: () => path.join(platform.paths.documents(), 'Webstudio'), // i18n-ignore: the product's folder name.
     exists: (target) => fs.existsSync(target),
     folderChoice: (folder) => folderOpenChoice(folder),
     newId: () => randomBytes(16).toString('hex'),

@@ -6,9 +6,9 @@ import test from 'node:test';
 import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { componentPreviewInputs, componentPreviewPath, componentPreviewPlugin } from '../vendor/stacki/electron/previewServer/componentPreview';
+import { componentPreviewInputs, componentPreviewPath, componentPreviewPlugin } from '../vendor/webstudio/electron/previewServer/componentPreview';
 
-test('Stacki preview samples guarded labels while preserving authored defaults', async () => {
+test('Webstudio preview samples guarded labels while preserving authored defaults', async () => {
   const choice = await readFile('test/fixtures/site/src/components/form/Choice.astro', 'utf8');
   assert.deepEqual(componentPreviewInputs(choice, 'Choice').props, { label: 'Choice' });
   const source = `---
@@ -19,7 +19,7 @@ const { title = authoredTitle(), label = '', render = false, count = 0 } = Astro
   assert.deepEqual(componentPreviewInputs(source, 'Card').props, {});
 });
 
-test('Stacki preview selects exact component paths and never falls back from invalid paths', () => {
+test('Webstudio preview selects exact component paths and never falls back from invalid paths', () => {
   const paths = ['/src/components/one/Card.astro', '/src/components/two/Card.astro'];
   assert.equal(componentPreviewPath(paths, 'src/components/two/Card.astro', 'Card'), paths[1]);
   for (const file of ['../../Card.astro', 'src/components/missing/Card.astro', 'src/pages/Card.astro']) {
@@ -39,7 +39,7 @@ test('preview metadata reads current component source and rejects files outside 
     const plugin = componentPreviewPlugin([root]);
     // The module is `export default <JSON>;`: its attempts are drawn best first, and its key changes with the source.
     const metadata = () => {
-      const code = plugin.load(file + '?raw&stacki-preview-props');
+      const code = plugin.load(file + '?raw&webstudio-preview-props');
       assert.ok(typeof code === 'string' && code.startsWith('export default ') && code.endsWith(';'));
       const parsed: unknown = JSON.parse(code.slice('export default '.length, -1));
       assert.ok(typeof parsed === 'object' && parsed !== null);
@@ -73,7 +73,7 @@ test('preview metadata reads current component source and rejects files outside 
     assert.deepEqual(needy.missing, []);
     const data: unknown = typeof needy.props === 'object' && needy.props !== null ? Reflect.get(needy.props, 'data') : undefined;
     assert.ok(typeof data === 'object' && data !== null, 'required data gets a sample value');
-    assert.throws(() => plugin.load(path.join(root, 'src/pages/index.astro?raw&stacki-preview-props')));
+    assert.throws(() => plugin.load(path.join(root, 'src/pages/index.astro?raw&webstudio-preview-props')));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

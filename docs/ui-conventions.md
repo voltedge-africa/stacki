@@ -1,6 +1,6 @@
 # UI conventions
 
-Rules for how Stacki's interface looks and behaves that hold in Desktop, Studio and the demo alike. AGENTS.md holds
+Rules for how Webstudio's interface looks and behaves that hold in Desktop, Studio and the demo alike. AGENTS.md holds
 the code standards; this file holds the interface rules that a machine check backs.
 
 ## Reorder by drag

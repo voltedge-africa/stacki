@@ -146,7 +146,7 @@ export function parseFontsState(input: unknown): FontsState {
     italicUses: count(value['italicUses']),
     unfinished: optional(list(projectFile))(value['unfinished']),
   };
-  assert(state.support.kind === 'supported' || state.block !== undefined, 'An Astro Stacki has not tested is look-only');
+  assert(state.support.kind === 'supported' || state.block !== undefined, 'An Astro Webstudio has not tested is look-only');
   return state;
 }
 

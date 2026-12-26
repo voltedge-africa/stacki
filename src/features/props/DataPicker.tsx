@@ -765,7 +765,7 @@ function itemLabelOf(rows: readonly PickerNode[], chosen: string): string | unde
 }
 
 // Whether the picker shows only the rows its field can take, for this session: on unless the person turned it off.
-const ONLY_MATCHING_KEY = 'stacki.dataPicker.onlyMatching';
+const ONLY_MATCHING_KEY = 'webstudio.dataPicker.onlyMatching';
 
 function readOnlyMatching(): boolean {
   try {

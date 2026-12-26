@@ -5,7 +5,7 @@
 // from here instead of carrying its own (see sharedYjsPlugin.ts).
 import * as Y from 'yjs';
 
-export const SHARED_YJS_GLOBAL = '__stackiDemoYjs';
+export const SHARED_YJS_GLOBAL = '__webstudioDemoYjs';
 
 /** Publishes this bundle's Yjs before the client loads. Called once, by the demo's entry. */
 export function shareYjs(): void {

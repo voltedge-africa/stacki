@@ -158,7 +158,7 @@ export type WirePageDiskRead = WirePageRead & { readonly checksum: string };
 
 /** A page write that did not happen, or may have. Every variant left the page
  * file untouched, except `write-race`, where another writer replaced it after
- * Stacki's write, and `uncertain`, where the write may have landed and a
+ * Webstudio's write, and `uncertain`, where the write may have landed and a
  * comparison could not tell (plan §3.5). `backpressured` means the page's
  * actor queue was full: the edit was never accepted and stays unsaved (plan
  * §7). A refusal of the edit itself is `rejected` (WirePageEditError). */

@@ -20,7 +20,7 @@ import { listSiteFiles } from './plainSiteScan';
 import { MAIN_LIMITS } from '../lib/mainLimits';
 
 /** The prefix of the temporary sibling folder, so cleanup can check it removes only its own. */
-export const ASTRO_COPY_TEMPORARY_PREFIX = '.stacki-astro-copy-';
+export const ASTRO_COPY_TEMPORARY_PREFIX = '.webstudio-astro-copy-';
 
 export interface AstroCopyMade {
   readonly projectPath: string;

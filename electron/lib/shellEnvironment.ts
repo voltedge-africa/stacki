@@ -43,7 +43,7 @@ export function buildShellEnv(): Record<string, string | undefined> {
       delete env[key];
     }
   }
-  env['TERM_PROGRAM'] = 'stacki';
+  env['TERM_PROGRAM'] = 'webstudio';
   env['COLORTERM'] = 'truecolor';
 
   if (isWin) {

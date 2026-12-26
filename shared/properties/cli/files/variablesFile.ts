@@ -1,8 +1,8 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/variables.json`: which custom properties the variable suggestion dropdowns leave out.
+// `.webstudio/variables.json`: which custom properties the variable suggestion dropdowns leave out.
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { EMPTY_VARIABLE_VISIBILITY, parseVariableVisibility, serializeVariableVisibility } from '../../variableVisibility';
-import { arrayOf, field, literal, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, text, type FileSchema } from '../webstudioSchema';
 
 // The app's custom property rule (`isVariableName`): `--` and at least one more character that is not whitespace, a quote or a CSS delimiter.
 const VARIABLE_NAME = '^--[^\\s"\'`;:{}()<>\\\\/,]+$';
@@ -18,7 +18,7 @@ function serializeVariablesDocument(document: Record<string, unknown>): string {
 
 export const VARIABLES_FILE: FileSchema = {
   id: 'variables',
-  file: '.stacki/variables.json',
+  file: '.webstudio/variables.json',
   description:
     "The custom properties the style panel's variable picker leaves out of its suggestions. Hiding never touches the Variables panel, how a variable resolves, the canvas or the exported CSS; the variable already applied to the property being edited stays listed.",
   requires: 'panel:style',

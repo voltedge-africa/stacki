@@ -9,7 +9,7 @@
 //
 //   release  the GitHub release is published (not a draft), every installer and update file is
 //            there, and each latest*.yml names this version and matches its assets' sizes
-//   npm      create-stacki's latest tag and tarball are this version, and the tarball has dist/demo
+//   npm      create-webstudio's latest tag and tarball are this version, and the tarball has dist/demo
 //   site     stacki.build serves, built from this version, and /marketplace/admin still redirects
 //            to Cloudflare Access
 //
@@ -43,7 +43,7 @@ export const VERIFY_LIMITS = {
 export const RELEASES_REPOSITORY = 'flowtricks/stacki-releases';
 export const SITE_ORIGIN = 'https://stacki.build';
 const UPDATE_FILES = ['latest.yml', 'latest-mac.yml', 'latest-linux.yml'] as const;
-const DEMO_ASSET_PREFIX = 'stacki-demo-';
+const DEMO_ASSET_PREFIX = 'webstudio-demo-';
 
 export type CheckGroup = 'release' | 'npm' | 'site';
 export const CHECK_GROUPS: readonly CheckGroup[] = ['release', 'npm', 'site'];
@@ -87,19 +87,19 @@ export interface NpmFacts {
 /** The assets every release must carry; the demo files are optional and only warn. */
 export function requiredAssetNames(version: string): readonly string[] {
   const installers = [
-    `Stacki-${version}-arm64.dmg`,
-    `Stacki-${version}-x64.dmg`,
-    `Stacki-${version}-arm64.zip`,
-    `Stacki-${version}-x64.zip`,
-    `Stacki-Setup-${version}.exe`,
+    `Webstudio-${version}-arm64.dmg`,
+    `Webstudio-${version}-x64.dmg`,
+    `Webstudio-${version}-arm64.zip`,
+    `Webstudio-${version}-x64.zip`,
+    `Webstudio-Setup-${version}.exe`,
   ];
   return [
     ...UPDATE_FILES,
     ...installers,
     ...installers.map((name) => `${name}.blockmap`),
-    `Stacki-${version}.AppImage`,
-    `stacki_${version}_amd64.deb`,
-    `stacki-studio-${version}.json`,
+    `Webstudio-${version}.AppImage`,
+    `webstudio_${version}_amd64.deb`,
+    `webstudio-studio-${version}.json`,
   ];
 }
 
@@ -264,7 +264,7 @@ export function evaluateNpm(version: string, facts: NpmFacts): readonly CheckRow
   const demoCount = facts.tarballPaths.filter((path) => path.startsWith('dist/demo/')).length;
   const hasCli = facts.tarballPaths.includes('dist/cli.mjs');
   return [
-    { group: 'npm', name: 'latest tag', verdict: facts.latestTag === version ? 'pass' : 'fail', detail: `create-stacki@latest is ${facts.latestTag}` },
+    { group: 'npm', name: 'latest tag', verdict: facts.latestTag === version ? 'pass' : 'fail', detail: `create-webstudio@latest is ${facts.latestTag}` },
     { group: 'npm', name: 'tarball version', verdict: facts.tarballVersion === version ? 'pass' : 'fail', detail: `${facts.tarballVersion}, shasum ${facts.shasum}` },
     { group: 'npm', name: 'tarball dist/demo', verdict: demoCount > 0 ? 'pass' : 'fail', detail: `${demoCount} file(s) under dist/demo/` },
     { group: 'npm', name: 'tarball dist/cli.mjs', verdict: hasCli ? 'pass' : 'fail', detail: hasCli ? 'present' : 'missing' },
@@ -286,9 +286,9 @@ export function evaluateSite(version: string, facts: SiteFacts): readonly CheckR
   const rows: CheckRow[] = [statusRow('/', facts.home), statusRow('/demo/app/studio.js', facts.studio)];
   if (facts.builtFrom.ok) {
     const builtFrom = facts.builtFrom.value.trim();
-    rows.push({ group: 'site', name: '/stacki-release.txt', verdict: builtFrom === version ? 'pass' : 'fail', detail: `built from ${builtFrom}` });
+    rows.push({ group: 'site', name: '/webstudio-release.txt', verdict: builtFrom === version ? 'pass' : 'fail', detail: `built from ${builtFrom}` });
   } else {
-    rows.push({ group: 'site', name: '/stacki-release.txt', verdict: 'fail', detail: facts.builtFrom.error.message });
+    rows.push({ group: 'site', name: '/webstudio-release.txt', verdict: 'fail', detail: facts.builtFrom.error.message });
   }
   if (facts.admin.ok) {
     const toAccess = facts.admin.value.status === 302 && isCloudflareAccessURL(facts.admin.value.location);
@@ -376,13 +376,13 @@ async function releaseRows(version: string, runner: CommandRunner, fetcher: Http
 }
 
 async function npmRows(version: string, runner: CommandRunner): Promise<readonly CheckRow[]> {
-  const latest = runner({ command: 'npm', argumentsList: ['view', 'create-stacki', 'dist-tags.latest'], timeoutMs: 60_000 });
+  const latest = runner({ command: 'npm', argumentsList: ['view', 'create-webstudio', 'dist-tags.latest'], timeoutMs: 60_000 });
   if (!latest.ok) {
     return [{ group: 'npm', name: 'npm view', verdict: 'fail', detail: latest.error.message }];
   }
-  const pack = runner({ command: 'npm', argumentsList: ['pack', `create-stacki@${version}`, '--dry-run', '--json'], timeoutMs: 120_000 });
+  const pack = runner({ command: 'npm', argumentsList: ['pack', `create-webstudio@${version}`, '--dry-run', '--json'], timeoutMs: 120_000 });
   if (!pack.ok) {
-    return [{ group: 'npm', name: 'latest tag', verdict: latest.value.trim() === version ? 'pass' : 'fail', detail: `create-stacki@latest is ${latest.value.trim()}` }, { group: 'npm', name: 'tarball', verdict: 'fail', detail: pack.error.message }];
+    return [{ group: 'npm', name: 'latest tag', verdict: latest.value.trim() === version ? 'pass' : 'fail', detail: `create-webstudio@latest is ${latest.value.trim()}` }, { group: 'npm', name: 'tarball', verdict: 'fail', detail: pack.error.message }];
   }
   const facts = parseNpmPack(pack.value);
   if (!facts.ok) {
@@ -396,7 +396,7 @@ async function siteRows(version: string, fetcher: HttpFetcher): Promise<readonly
     const response = await fetcher({ url: `${SITE_ORIGIN}${path}`, method, redirect: 'follow' });
     return response.ok ? ok(response.value.status) : response;
   };
-  const release = await fetcher({ url: `${SITE_ORIGIN}/stacki-release.txt`, method: 'GET', redirect: 'follow' });
+  const release = await fetcher({ url: `${SITE_ORIGIN}/webstudio-release.txt`, method: 'GET', redirect: 'follow' });
   const admin = await fetcher({ url: `${SITE_ORIGIN}/marketplace/admin`, method: 'HEAD', redirect: 'manual' });
   return evaluateSite(version, {
     home: await status('/', 'GET'),

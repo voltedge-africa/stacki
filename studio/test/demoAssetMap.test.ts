@@ -74,7 +74,7 @@ test('the demo resolves uploads first, then built src assets, then public files'
 
 test('a real bake maps an imported src/assets SVG to the file the build emitted', async () => {
   const project = await makeProject();
-  const out = await mkdtemp(path.join(os.tmpdir(), 'stacki-demo-assets-'));
+  const out = await mkdtemp(path.join(os.tmpdir(), 'webstudio-demo-assets-'));
   try {
     await mkdir(path.join(project.root, 'src/assets/icons'), { recursive: true });
     await writeFile(path.join(project.root, 'src/assets/icons/check.svg'), CHECK);

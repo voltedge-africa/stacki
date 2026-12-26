@@ -4,7 +4,7 @@
 // server and the renderer.
 //
 // The number, true/false and image types are the loader file's own helpers (csvLoaderSource.ts: csvNumber,
-// csvBoolean, csvImage). Stacki tells them apart in the JSON Schema its config reader makes by their regular
+// csvBoolean, csvImage). Webstudio tells them apart in the JSON Schema its config reader makes by their regular
 // expressions, which this file states once and the parity test pins against the loader text.
 import { assert } from '../../core/assert';
 import { csvBooleanValue, csvNumberValue, type CsvColumnType } from '../dataSources/csv/csvColumnTypes';

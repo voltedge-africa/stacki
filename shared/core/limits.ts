@@ -2,7 +2,7 @@
 // enforce them at the boundary; hitting one is a parse failure, never silent
 // truncation.
 //
-// Stacki has NO product size limit: a page, a file or a project of any size
+// Webstudio has NO product size limit: a page, a file or a project of any size
 // opens and edits (owner requirement). A bound below is therefore one of two
 // things. Either it is the platform's real ceiling (PLATFORM_LIMITS, stated
 // once, with its reason; a page's nesting depth is the browser's), or it is
@@ -61,7 +61,7 @@ export const LIMITS = {
   /**
    * Nesting depth of one page tree: the browser's own ceiling. A page nested
    * deeper cannot render as written (PLATFORM_LIMITS.htmlTreeDepthMax), so it is
-   * the one depth Stacki refuses; every walk below it works without a stack
+   * the one depth Webstudio refuses; every walk below it works without a stack
    * limit of its own.
    */
   treeDepthMax: PLATFORM_LIMITS.htmlTreeDepthMax,

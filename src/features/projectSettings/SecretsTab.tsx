@@ -401,7 +401,7 @@ function SecretsHeading({ file, onFileChange }: { readonly file: SecretsFileName
   );
 }
 
-// "Add to .gitignore", whose reason is only its tip: Stacki's own tip (the app's dark one, after the shared
+// "Add to .gitignore", whose reason is only its tip: Webstudio's own tip (the app's dark one, after the shared
 // wait, on every hover), not the system's, which waits longer and may not show again on a second hover.
 function GitignoreButton({ why, onClick }: { readonly why: string; readonly onClick: () => void }) {
   const translate = useTranslate();
@@ -632,7 +632,7 @@ function describe(translate: Translator, problem: DraftProblem, file: SecretsFil
 }
 
 // The listing: the cached one at once when this file has been read before, otherwise loading; then a
-// read on mount and whenever the window regains focus (an edit outside Stacki shows then). A reply for a
+// read on mount and whenever the window regains focus (an edit outside Webstudio shows then). A reply for a
 // project the panel has since left is dropped. A failed read keeps a listing already shown. The view is
 // remounted for another file (SecretsTab's key), so `file` is fixed for the life of this hook.
 function useListing(

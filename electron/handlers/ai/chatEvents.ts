@@ -1,4 +1,4 @@
-// ACP session updates turned into Stacki's own transcript events
+// ACP session updates turned into Webstudio's own transcript events
 // (shared/properties/ai/chatModel.ts). Pure: the host decides which turn an
 // update belongs to and what else it does (the ledger hears every path a tool
 // names before the event is queued). An update that belongs to a turn is

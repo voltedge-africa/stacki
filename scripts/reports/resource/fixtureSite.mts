@@ -2,7 +2,7 @@
 //
 //   reference   a small real site, the size of a starter a person has begun to fill in: what "open a project" and
 //               "idle with a project open" are measured on;
-//   large       a site with many pages and components and one very long page, with a Stacki app installed: what
+//   large       a site with many pages and components and one very long page, with a Webstudio app installed: what
 //               the full-load session runs on.
 //
 // No randomness: names and text follow from an index, so two runs measure the same site. The sites depend on Astro
@@ -82,7 +82,7 @@ export function writeSite(folder: string, shape: SiteShape, sources: SiteSources
     write('src/pages/long.astro', pageSource(shape.pageCount, shape, shape.longPageSections));
   }
   if (shape.app === 'installed') {
-    const target = path.join(folder, '.stacki', 'apps', FIXTURE_APP_ID);
+    const target = path.join(folder, '.webstudio', 'apps', FIXTURE_APP_ID);
     fs.cpSync(sources.appFolder, target, { recursive: true });
   }
   linkModules(sources.modulesFolder, path.join(folder, 'node_modules'));

@@ -9,7 +9,7 @@
 
 import type { CmsSourceKind } from '../../../shared/properties/cmsSources/sourceKinds';
 
-/** The connected-CMS systems Stacki can open a document type in (shared/properties/cmsConnections.ts). */
+/** The connected-CMS systems Webstudio can open a document type in (shared/properties/cmsConnections.ts). */
 export type DataHomeCms = 'sanity' | 'payload';
 
 /** The web sources a content collection can be fed by: read-only tables with a Refresh. */

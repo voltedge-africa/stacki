@@ -62,7 +62,7 @@ function* projectScanSliced(projectPath: string, run: ScanRun) {
   // Pages come from `<srcDir>/pages` (a literal srcDir in the config); a computed one reads as src.
   const pagesDirectory = path.join(projectPath, ...config.pagesFolder.split('/'));
   // Which folders hold components and layouts is the project's choice
-  // (.stacki/folders.json); without one, src/components and src/layouts.
+  // (.webstudio/folders.json); without one, src/components and src/layouts.
   const folders = run.step<ProjectFolders | undefined>('folder settings', undefined, () => configOf(readProjectFolders(projectPath)));
   const layoutFolders = foldersFor('layouts', folders);
   const componentFolders = foldersFor('components', folders);

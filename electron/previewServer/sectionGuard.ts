@@ -21,7 +21,7 @@ import { assert } from '../../shared/core/assert';
 import { sectionFailureHtml, sectionFailureMessage, type SectionFailure } from '../../shared/page/sectionFailure';
 
 /** The global the compiled modules find the guard on: the dev server's process, where both the plugin and they run. */
-export const SECTION_GUARD_GLOBAL = '__stackiSectionGuard';
+export const SECTION_GUARD_GLOBAL = '__webstudioSectionGuard';
 
 // The compiled module's import of the render call, and the name it is moved to: as long as the original, so that
 // every column after it on the line stays where it was.
@@ -152,7 +152,7 @@ function sectionFailureRecord(name: string, file: string): FailureRecord {
       recorded = { name, file, message: sectionFailureMessage(thrown) };
       // The dev log keeps the whole error, stack and all, for whoever opens it.
       const detail = thrown instanceof Error && thrown.stack !== undefined ? thrown.stack : String(thrown);
-      console.error(`[stacki] ${name} (${file}) could not render; the canvas shows a placeholder in its place.\n${detail}`);
+      console.error(`[webstudio] ${name} (${file}) could not render; the canvas shows a placeholder in its place.\n${detail}`);
     },
     failure: () => recorded,
   };

@@ -6,9 +6,9 @@
 // "non-colliding name" mean, and a copy of either rule in each process would drift.
 //
 // The metadata a component leaves behind is cleaned here too, as pure functions over the parsed
-// files: `.stacki/components.json` keeps one recipe per component file, and recipes nest other
+// files: `.webstudio/components.json` keeps one recipe per component file, and recipes nest other
 // components by file (AGENTS.md "Project editor metadata"), so deleting a component removes its key
-// and every nested `component` reference to it together; `.stacki/roles.json` keeps per-role rules
+// and every nested `component` reference to it together; `.webstudio/roles.json` keeps per-role rules
 // naming component files and folders, and a rule for a path that is gone is dropped.
 import { assert } from '../core/assert';
 import { record } from '../core/boundary';

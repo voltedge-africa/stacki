@@ -148,7 +148,7 @@ function deps(origin: string, progress: number[] = []): DownloadDeps {
 }
 
 async function setup(context: { readonly onTestFinished: (fn: () => Promise<void>) => void }, weights: Behaviour['weights']) {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-dictation-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-dictation-'));
   const behaviour: Behaviour = { weights, ranges: [] };
   const server = await serve(behaviour);
   context.onTestFinished(async () => {
@@ -276,19 +276,19 @@ test('removing the model removes its folder', async (context) => {
 });
 
 test('the model scheme serves nothing that is not an installed manifest file', async (context) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-dictation-scheme-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-dictation-scheme-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   const { WHISPER_MODELS } = await import('#dist/shared/properties/voice/whisperModels.js');
   const real = WHISPER_MODELS.small;
   const base = modelBaseURL(real);
-  assert.equal(base, `stacki-model://whisper/small/${real.revision}/`);
+  assert.equal(base, `webstudio-model://whisper/small/${real.revision}/`);
   for (const address of [
     `${base}config.json`, // Not installed yet.
     `${base}../../../etc/passwd`,
     `${base}secret.txt`,
-    `stacki-model://whisper/small/${'b'.repeat(40)}/config.json`,
-    'stacki-model://whisper/large/x/config.json',
-    'stacki-model://other/tiny/config.json',
+    `webstudio-model://whisper/small/${'b'.repeat(40)}/config.json`,
+    'webstudio-model://whisper/large/x/config.json',
+    'webstudio-model://other/tiny/config.json',
   ]) {
     assert.equal((await serveModelRequest(address, 'GET', root)).status, 404, address);
   }

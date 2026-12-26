@@ -314,7 +314,7 @@ export function registerAiHandlers(host: Pick<MainHost, 'ipcMain' | 'openProject
     return forked.ok ? ok(summaryOf(forked.value)) : forked;
   });
   host.ipcMain.handle('ai:externalSessions', (_event, input) => agentHost().externalSessions(open(input.projectPath), input.agent, input.cursor));
-  // A session started outside Stacki becomes a chat. The chat is made first, so the replayed history has a transcript to
+  // A session started outside Webstudio becomes a chat. The chat is made first, so the replayed history has a transcript to
   // land in, and removed again when the agent could not open the session, so a failure leaves no empty chat behind.
   host.ipcMain.handle('ai:chatImport', async (_event, input) => {
     const root = open(input.projectPath);

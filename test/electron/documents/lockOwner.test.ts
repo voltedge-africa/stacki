@@ -13,7 +13,7 @@ import { test } from 'vite-plus/test';
 import { LOCK_OWNER_CHARS_MAX, readLockOwner } from '#dist/electron/documents/documentDisk.js';
 
 function lockFile(context: { onTestFinished: (fn: () => void) => void }, contents: string): string {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lock-owner-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-lock-owner-'));
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const file = path.join(directory, 'page.lock');
   fs.writeFileSync(file, contents);
@@ -42,5 +42,5 @@ test('a missing, malformed or oversized lock file has no owner', (context) => {
   for (const contents of bad) {
     assert.equal(readLockOwner(lockFile(context, contents)), undefined, contents.slice(0, 40));
   }
-  assert.equal(readLockOwner(path.join(os.tmpdir(), 'stacki-no-such-lock.lock')), undefined);
+  assert.equal(readLockOwner(path.join(os.tmpdir(), 'webstudio-no-such-lock.lock')), undefined);
 });

@@ -2,7 +2,7 @@ import { ChevronDownIcon } from '../../ui/Icons';
 import { assert } from '../../../shared/core/assert';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import type { PublishConfig } from '../../../shared/properties/publishConfig';
-import { deploysFromStacki, parsePublishConfig, parsePublishSource, publishDefaultTarget } from '../../../shared/properties/publishConfig';
+import { deploysFromWebstudio, parsePublishConfig, parsePublishSource, publishDefaultTarget } from '../../../shared/properties/publishConfig';
 import { requestedDestination, type PublishRequestTarget } from '../../../shared/properties/publishDestinations';
 import { useDestinationConfiguration } from './useDestinationConfiguration';
 import { readMetadata, writeMetadata } from '../../ipc/projectMetadataBridge';
@@ -59,7 +59,7 @@ export function PublishControl({
   const state = publishButtonState(availability, defaultTarget);
   return (
     <div
-      className="stacki-publish-control"
+      className="webstudio-publish-control"
       ref={container}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
@@ -84,7 +84,7 @@ export function PublishControl({
         anchor={container.current ?? undefined}
         onClose={() => setOpen(false)}
         // Only a menu with added destinations can grow past the window; without them it is drawn as it always was.
-        className={destinations.length === 0 ? 'stacki-publish-menu' : 'stacki-publish-menu stacki-publish-menu-long'}
+        className={destinations.length === 0 ? 'webstudio-publish-menu' : 'webstudio-publish-menu webstudio-publish-menu-long'}
         label={translate('publish.menu.options')}
       >
         <PublishMenuOptions
@@ -160,7 +160,7 @@ function PublishButtons(props: {
   readonly busy: boolean;
   readonly checking: boolean;
   readonly state: PublishButtonState;
-  /** A custom host's progress past GitHub is not Stacki's to see, so "up to date" is not claimed for it. */
+  /** A custom host's progress past GitHub is not Webstudio's to see, so "up to date" is not claimed for it. */
   readonly custom: boolean;
   readonly open: boolean;
   readonly action: PublishAction;
@@ -175,8 +175,8 @@ function PublishButtons(props: {
   // An unconfirmed state rests as the same neutral control but stays clickable: no check has said there is anything to publish.
   const resting = props.state !== 'ready' && !props.busy;
   return (
-    <div className="stacki-publish-split" data-state={resting ? props.state : 'ready'}>
-      <span className="stacki-publish-main" data-tooltip={current ? rest : undefined}>
+    <div className="webstudio-publish-split" data-state={resting ? props.state : 'ready'}>
+      <span className="webstudio-publish-main" data-tooltip={current ? rest : undefined}>
         <Button
           variant={resting ? 'plain' : 'primary'}
           disabled={props.busy || props.checking || current}
@@ -189,7 +189,7 @@ function PublishButtons(props: {
       {props.action === 'publish' && (
         <Button
           variant={resting ? 'plain' : 'primary'}
-          className="stacki-publish-arrow"
+          className="webstudio-publish-arrow"
           aria-label={translate('publish.moreOptions')}
           aria-expanded={props.open}
           disabled={props.busy || props.checking}
@@ -259,7 +259,7 @@ async function preparePublishTarget(projectPath: string, choice: PublishChoice):
   if (file.source === undefined) {
     return (await saveLinkedHosting(projectPath, config)) ? target : undefined;
   }
-  if (target === 'hosting' && !deploysFromStacki(config)) {
+  if (target === 'hosting' && !deploysFromWebstudio(config)) {
     return undefined;
   }
   return target;

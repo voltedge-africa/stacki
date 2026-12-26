@@ -135,14 +135,14 @@ function* brokenLinks(
   const probes = pages.map((page) => {
     const extension = /\.(astro|mdx?)$/i.exec(page)?.[0] ?? '.astro';
     const folder = page.includes('/') ? page.slice(0, page.lastIndexOf('/') + 1) : '';
-    const sentinel = folder + 'stacki-removed-page' + extension;
+    const sentinel = folder + 'webstudio-removed-page' + extension;
     return { page, sentinel, route: pageURLPath(sentinel) };
   });
   const reviews: PageSettingsReview[] = [];
   const listed = new Set<string>();
   let links = 0;
   for (const file of files.filter(isRenameTextCandidate)) {
-    if (leaving.has(file) || isConfigFile(file) || file.startsWith('.stacki/')) {
+    if (leaving.has(file) || isConfigFile(file) || file.startsWith('.webstudio/')) {
       yield;
       continue;
     }

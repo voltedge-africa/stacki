@@ -29,7 +29,7 @@ import {
   type AppShareVisibility,
   type AppVisibilityOutcome,
 } from '../../shared/properties/appPublish';
-import { APP_GITHUB_LIMITS, STACKI_APP_TOPIC, readBounded, type GitHubFetch } from './appGitHub';
+import { APP_GITHUB_LIMITS, WEBSTUDIO_APP_TOPIC, readBounded, type GitHubFetch } from './appGitHub';
 
 const API_ORIGIN = 'https://api.github.com';
 const UPLOADS_ORIGIN = 'https://uploads.github.com';
@@ -62,7 +62,7 @@ export interface SharePlan {
 }
 
 /**
- * Creates the repository, adds the `stacki-app` topic, commits the files (and
+ * Creates the repository, adds the `webstudio-app` topic, commits the files (and
  * the MIT license when public) and releases the zip. `onStep` hears each step
  * as it starts. A failure stops at its step and names what exists.
  */
@@ -84,8 +84,8 @@ export async function shareToGitHub(fetcher: GitHubFetch, token: string, plan: S
     );
     step = 'add-topic';
     onStep(step);
-    await addStackiAppTopic(fetcher, token, plan.owner, plan.name);
-    created.push(messageRef('apps.share.created.topic', { topic: STACKI_APP_TOPIC, repository: full }));
+    await addWebstudioAppTopic(fetcher, token, plan.owner, plan.name);
+    created.push(messageRef('apps.share.created.topic', { topic: WEBSTUDIO_APP_TOPIC, repository: full }));
     step = 'commit-files';
     onStep(step);
     const license =
@@ -152,18 +152,22 @@ export async function createRepository(
   return { branch };
 }
 
-/** Adds the `stacki-app` topic, keeping any the repository has. Two requests. */
-export async function addStackiAppTopic(fetcher: GitHubFetch, token: string, owner: string, repository: string): Promise<void> {
+/** Adds the `webstudio-app` topic, keeping any the repository has. Two requests. */
+export async function addWebstudioAppTopic(fetcher: GitHubFetch, token: string, owner: string, repository: string): Promise<void> {
   const base = repositoryAPI(owner, repository);
   const current = record(await expectJSON(await send(fetcher, token, 'GET', `${base}/topics`, undefined), 'readTopics'));
   const names = (toArray(current['names']) ?? []).slice(0, APP_GITHUB_LIMITS.topicsMax).filter((name): name is string => typeof name === 'string');
-  if (names.includes(STACKI_APP_TOPIC)) {
+  if (names.includes(WEBSTUDIO_APP_TOPIC)) {
     return;
   }
   if (names.length >= APP_GITHUB_LIMITS.topicsMax) {
-    throw new ReferencedError('apps.error.topicsFull', { repository: `${owner}/${repository}`, count: APP_GITHUB_LIMITS.topicsMax, topic: STACKI_APP_TOPIC });
+    throw new ReferencedError('apps.error.topicsFull', {
+      repository: `${owner}/${repository}`,
+      count: APP_GITHUB_LIMITS.topicsMax,
+      topic: WEBSTUDIO_APP_TOPIC,
+    });
   }
-  await expectJSON(await send(fetcher, token, 'PUT', `${base}/topics`, { names: [...names, STACKI_APP_TOPIC] }), 'addTopic');
+  await expectJSON(await send(fetcher, token, 'PUT', `${base}/topics`, { names: [...names, WEBSTUDIO_APP_TOPIC] }), 'addTopic');
 }
 
 /** One commit of `files` on `branch`, over what is there: a blob per file, a tree, the commit, the ref. */
@@ -211,7 +215,7 @@ export async function createRelease(
     tag_name: release.tag,
     target_commitish: release.branch,
     name: release.name,
-    body: 'A Stacki app. Install it with Load App From GitHub in the Apps panel.',
+    body: 'A Webstudio app. Install it with Load App From GitHub in the Apps panel.',
     draft: false,
     prerelease: false,
   });
@@ -297,7 +301,7 @@ export async function repositoryStatus(
     owner,
     repository,
     private: repo['private'] === true,
-    topic: topics.includes(STACKI_APP_TOPIC),
+    topic: topics.includes(WEBSTUDIO_APP_TOPIC),
     license: typeof spdx === 'string' && spdx !== 'NOASSERTION' ? spdx : undefined,
     release,
     holder,
@@ -349,7 +353,7 @@ function send(fetcher: GitHubFetch, token: string | undefined, method: string, u
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
     // i18n-ignore: HTTP header value or request path, protocol text.
-    'User-Agent': 'Stacki',
+    'User-Agent': 'Webstudio',
     // i18n-ignore: HTTP header value or request path, protocol text.
     ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
     ...(body === undefined ? {} : { 'Content-Type': bytes === undefined ? 'application/json' : 'application/zip' }),

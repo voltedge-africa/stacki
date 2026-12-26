@@ -219,7 +219,7 @@ export const messages = {
   'props.dataHome.opened': '{name} aberto em {place}',
   'props.dataHome.showCode': 'Mostrar o código de {name}',
   'props.dataHome.tip.cms': 'Abre o tipo {collection} no {system}, no painel CMS. A consulta está em {file}.',
-  'props.dataHome.tip.code': 'O Stacki não consegue saber pelo código onde {name} é mantido, então isto abre o código em {file}.',
+  'props.dataHome.tip.code': 'O Webstudio não consegue saber pelo código onde {name} é mantido, então isto abre o código em {file}.',
   'props.dataHome.tip.collection':
     'Abre a coleção {collection} no painel CMS, onde você pode adicionar, remover e editar as entradas dela. Ela é lida em {file}.',
   'props.dataHome.tip.dataFile': 'Abre {file} no painel CMS.',
@@ -282,7 +282,7 @@ export const messages = {
   'props.dynamic.addTitle': 'Adicionar {name} a este item?',
   'props.dynamic.notData': '{name} é código aqui. Um arquivo de dados guarda texto, números e listas, então não pode ser salvo lá.',
   'props.dynamic.readOnly':
-    'Os valores desta seção não estão em um arquivo de dados em que o Stacki possa salvar, como uma entrada de Markdown ou uma lista escrita na página. Altere-os onde estão escritos.',
+    'Os valores desta seção não estão em um arquivo de dados em que o Webstudio possa salvar, como uma entrada de Markdown ou uma lista escrita na página. Altere-os onde estão escritos.',
   'props.dynamic.undoAdd': 'adição de {name}',
   'props.dynamic.writeFailed': 'Não foi possível salvar {name} em {file}: {reason}',
   'props.edit.badPath': 'Escolha um componente do Astro dentro da pasta src deste projeto.',
@@ -441,7 +441,7 @@ export const messages = {
   'props.loop.lineage.savedIt': 'Os filtros, a ordenação e o limite abaixo são salvos em {file} e valem em todo lugar onde é usado.',
   'props.loop.lineage.sortedBy': 'Ordenado por {sort}',
   'props.loop.lineage.thisPage': 'Esta página',
-  'props.loop.lineage.unrecognised': 'O código não lê nenhuma coleção que o Stacki reconheça.',
+  'props.loop.lineage.unrecognised': 'O código não lê nenhuma coleção que o Webstudio reconheça.',
   'props.loop.literal.areCode': 'Estes itens são código',
   'props.loop.literal.empty': 'Ainda não há itens.',
   'props.loop.literal.item': 'Item', // same
@@ -540,7 +540,7 @@ export const messages = {
   'props.loop.source.via': 'via {name}', // same
   'props.loop.note.kept': 'Esta lista já tem código que os controles não conseguem mostrar. Ele fica como está; o que você definir aqui vale depois dele.',
   'props.loop.note.unknownShape':
-    'O Stacki não consegue ver o que esta lista contém. Digite os nomes dos campos para filtrar e ordenar; a lista fica como foi escrita.',
+    'O Webstudio não consegue ver o que esta lista contém. Digite os nomes dos campos para filtrar e ordenar; a lista fica como foi escrita.',
   'props.loop.typed.boolean': 'Ligado ou desligado',
   'props.loop.typed.date': 'Data',
   'props.loop.typed.invalid': 'Use um nome de campo como title ou author.name.',
@@ -558,7 +558,7 @@ export const messages = {
   'props.map.tail.filter': 'Itens vazios omitidos',
   'props.map.tail.join': 'Unidos com {separator}',
   'props.map.tail.joinSpace': 'Unidos com um espaço',
-  'props.map.tail.tip': 'Código após o loop que atua nos itens renderizados. O Stacki o mantém exatamente como está; altere-o no código.',
+  'props.map.tail.tip': 'Código após o loop que atua nos itens renderizados. O Webstudio o mantém exatamente como está; altere-o no código.',
   'props.map.then': 'Depois',
   'props.map.tooLong': 'Este código é muito longo.',
   'props.map.why.nestedPattern':
@@ -612,11 +612,11 @@ export const messages = {
   'props.number.increase': 'Aumentar',
   'props.number.increaseTitle': 'Aumentar: ⇧ de 10 em 10, ⌥ de 0,1 em 0,1',
   'props.override.choosing': 'Escolhendo em {owner}…',
-  'props.override.useStacki': 'Usar o seletor do Stacki',
+  'props.override.useWebstudio': 'Usar o seletor do Webstudio',
   'props.panel.noAttributes': 'Este elemento HTML não tem atributos definidos.',
   'props.panel.noProps': 'Este componente não declara propriedades (adicione uma interface Props ou uma desestruturação de Astro.props para expor algumas).',
   'props.remove.blockedTitle': '{name} ainda não pode ser excluída',
-  'props.remove.checkFailed': 'O Stacki não conseguiu verificar onde {name} é usada:',
+  'props.remove.checkFailed': 'O Webstudio não conseguiu verificar onde {name} é usada:',
   'props.remove.component': 'Remove {name} de {component}, em todas as variantes.',
   'props.remove.confirm': 'Excluir propriedade',
   'props.remove.kept': {

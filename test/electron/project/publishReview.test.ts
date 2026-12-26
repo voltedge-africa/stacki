@@ -19,8 +19,8 @@ setToolPathHome(os.homedir());
 const git = async (root: string, args: readonly string[]) => (await execute('git', args, { cwd: root, timeout: 10000, maxBuffer: 1024 * 1024 })).stdout.trim();
 
 test('review push leaves HEAD, index and base unchanged and retries the same PR', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-review-'));
-  const remote = await mkdtemp(path.join(os.tmpdir(), 'stacki-review-remote-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-review-'));
+  const remote = await mkdtemp(path.join(os.tmpdir(), 'webstudio-review-remote-'));
   try {
     await git(remote, ['init', '--bare']);
     await git(root, ['init', '--initial-branch=main']);

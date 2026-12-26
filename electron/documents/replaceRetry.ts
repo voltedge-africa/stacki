@@ -13,7 +13,7 @@
 // Why safe: before every retry the target is checked against what it was when the save
 // began (same file, size and modification time). If anything changed, someone else
 // wrote it, and the save stops instead of overwriting their bytes. The advisory lock
-// keeps every other Stacki writer out for the whole wait, and the actor reads the file
+// keeps every other Webstudio writer out for the whole wait, and the actor reads the file
 // back afterwards to verify the bytes it wrote.
 import fs from 'node:fs';
 import { assert } from '../../shared/core/assert';

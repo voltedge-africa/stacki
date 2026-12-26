@@ -6,20 +6,20 @@
 // and each batch of edits adds a commit and something to deploy again. Runs advance one
 // stage per poll, so the real popup plays its steps in a few seconds. No git, build,
 // deploy or network call ever happens, and the demo says so on the popup.
-import { assert } from '../vendor/stacki/shared/core/assert';
-import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig, parsePublishTarget, type PublishTarget } from '../vendor/stacki/shared/properties/publishConfig';
+import { assert } from '../vendor/webstudio/shared/core/assert';
+import { DEFAULT_PUBLISH_CONFIG, parsePublishConfig, parsePublishTarget, type PublishTarget } from '../vendor/webstudio/shared/properties/publishConfig';
 
 export const PUBLISH_NOTE = 'This is a demo, so nothing is really published. Your edits stay in this browser.';
 
-/** The project Stacki's own site is built from: the one this demo is a copy of. */
+/** The project Webstudio's own site is built from: the one this demo is a copy of. */
 export const DEMO_REPOSITORY = 'flowtricks/stacki';
-export const DEMO_GITHUB_ACCOUNT = 'stacki-demo';
+export const DEMO_GITHUB_ACCOUNT = 'webstudio-demo';
 /** Plainly not an account ID, so it can never be mistaken for a credential. */
 export const DEMO_CLOUDFLARE_ACCOUNT = 'demo-account';
-export const DEMO_CLOUDFLARE_PROJECT = 'stacki-build';
+export const DEMO_CLOUDFLARE_PROJECT = 'webstudio-build';
 export const DEMO_COMMITS_START = 3;
 /** Where the model is kept with the visitor's other edits; never served to the client. */
-export const DEMO_PUBLISH_STATE_FILE = '.stacki/demo-publish-state.json';
+export const DEMO_PUBLISH_STATE_FILE = '.webstudio/demo-publish-state.json';
 
 const HOSTING = { provider: 'cloudflare-workers', accountId: DEMO_CLOUDFLARE_ACCOUNT, project: DEMO_CLOUDFLARE_PROJECT } as const;
 

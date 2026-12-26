@@ -39,11 +39,11 @@ function subagentsText(pins: readonly PinBriefEntry[], pictures: PinPictureFiles
       ? "- Start the pin's subagent now."
       : `- Start every pin's subagent at the same time: all ${pins.length} Agent calls together in one single message. Never hold one back for another to finish, even when they change the same file: the edit rules below keep their changes apart. There is no limit on how many run at once, and the person asked for all of them to run together. Before that message, say in one short sentence that all the pins are running at the same time.`;
   const lines = [
-    `The person pinned ${pins.length === 1 ? 'a comment' : `${pins.length} comments`} to their Astro site in Stacki, a visual editor. Each pin is one change they want, attached to one element of a page.`,
+    `The person pinned ${pins.length === 1 ? 'a comment' : `${pins.length} comments`} to their Astro site in Webstudio, a visual editor. Each pin is one change they want, attached to one element of a page.`,
     '',
     'How to do this:',
     '- Start one subagent per pin with your Agent tool, and do not make the changes yourself.',
-    '- Set each subagent\'s description to "Pin <number>: <three to six words>", for example "Pin 2: Bigger hero heading". Stacki matches that "Pin <number>" prefix to show the person how each pin is doing, so keep it exact. If you start a pin again later, use the same prefix.',
+    '- Set each subagent\'s description to "Pin <number>: <three to six words>", for example "Pin 2: Bigger hero heading". Webstudio matches that "Pin <number>" prefix to show the person how each pin is doing, so keep it exact. If you start a pin again later, use the same prefix.',
     together,
     ...(pins.some((pin) => pin.model !== undefined)
       ? [
@@ -75,7 +75,7 @@ function singleText(pins: readonly PinBriefEntry[]): string {
   assert(pin !== undefined, 'singleText: a single send holds its pin');
   assert(pins.length === 1, 'singleText: a single send holds one pin');
   const lines = [
-    'The person pinned a comment to an element of their Astro site in Stacki, a visual editor. Make the change it asks for.',
+    'The person pinned a comment to an element of their Astro site in Webstudio, a visual editor. Make the change it asks for.',
     `- Keep these edit rules: ${EDIT_RULES.join('; ')}.`,
     '- Change only what this pin asks for.',
     ...mentionRules(pins, 'Use them for this pin.'),
@@ -96,11 +96,11 @@ function mentionRules(pins: readonly PinBriefEntry[], use: string): readonly str
     : [];
 }
 
-// How a question reaches the person: Stacki reads this exact form and shows the choices as buttons beside the pin.
+// How a question reaches the person: Webstudio reads this exact form and shows the choices as buttons beside the pin.
 function questionRules(when: string): readonly string[] {
   return [
     `- ${when}`,
-    '  The form, on lines of their own, with the first words kept exactly as written here (in English) so Stacki can show the question and its choices as buttons on the pin:',
+    '  The form, on lines of their own, with the first words kept exactly as written here (in English) so Webstudio can show the question and its choices as buttons on the pin:',
     `  ${PIN_QUESTION_LEAD} <number>: <the question in one sentence, in the person's language>`,
     '  - <a short possible answer>',
     '  - <another short possible answer>',

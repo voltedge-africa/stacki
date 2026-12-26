@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslate, useTranslateDescribed } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
-import { parseOptionalMessageRef, type MessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';
+import { useTranslate, useTranslateDescribed } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
+import { parseOptionalMessageRef, type MessageRef } from '../../../vendor/webstudio/shared/core/i18n/messageReference';
 import { request } from '../project/projectClient';
 import { record, string } from '../../shared/validation';
 import { RepeatFailure } from './repeatFailure';

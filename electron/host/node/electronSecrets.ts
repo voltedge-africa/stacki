@@ -14,7 +14,7 @@ import type { RunCommand } from './command';
 import { windowsProtection } from './secretKeeper';
 
 /** The names Electron may have kept its key under: the product's, the package's, and Chromium's own. */
-const APPLICATIONS = ['Stacki', 'stacki', 'chromium'] as const;
+const APPLICATIONS = ['Webstudio', 'webstudio', 'chromium'] as const;
 /** A locked keyring asks for its password; a person who does not answer is not kept from the program for long. */
 const PROMPT_MS = 30_000;
 const ITERATIONS = { linux: 1, darwin: 1003 } as const;

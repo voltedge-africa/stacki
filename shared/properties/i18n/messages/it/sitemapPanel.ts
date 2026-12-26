@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Le tue pagine appaiono qui quando la build è finita.',
   'sitemapPanel.empty.buildingTitle': 'Build della sitemap in corso',
   'sitemapPanel.empty.desktop': 'La sitemap viene creata quando si esegue la build del sito.',
-  'sitemapPanel.empty.desktopNote': 'Esegui la build in Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Esegui la build in Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'La sitemap appare dopo la build del sito o quando la sua anteprima è in esecuzione.',
   'sitemapPanel.empty.preview': 'Il tuo codice crea questa sitemap. Avvia l’anteprima per vederla.',
   'sitemapPanel.empty.title': 'Ancora nessuna sitemap',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': 'Visualizza {name}',
   'sitemapPanel.help.current': 'Aggiornato: questa build corrisponde alle tue pagine e impostazioni attuali.',
   'sitemapPanel.help.desktop':
-    'La build viene eseguita sul tuo computer, quindi è disponibile in Stacki Desktop. Apri lì questo progetto per eseguirla e vedere la sua sitemap.',
+    'La build viene eseguita sul tuo computer, quindi è disponibile in Webstudio Desktop. Apri lì questo progetto per eseguirla e vedere la sua sitemap.',
   'sitemapPanel.help.earlier':
     'Build precedente: la sitemap lasciata dall’ultima build. Potrebbe non corrispondere più alle tue pagine; ripeti la build per esserne sicuro.',
   'sitemapPanel.help.extra': 'Indirizzi aggiunti a mano: elencati nella sitemap anche se nessuna pagina di questo progetto li crea.',

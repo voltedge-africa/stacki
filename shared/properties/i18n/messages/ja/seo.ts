@@ -37,7 +37,7 @@ export const messages = {
     'このファイルで設定されたインテグレーションがオプションから robots.txt を作成しているため、読み取り専用で表示されています。変更するにはコードを開いてください。',
   'seo.file.readOnly.other': 'コードがこの robots.txt を作成しているため、読み取り専用で表示されています。変更するにはコードを開いてください。',
   'seo.file.readOnly.route':
-    'このコードは Stacki が安全に変更できない方法で robots.txt を作成しているため、読み取り専用で表示されています。変更するにはコードを開いてください。',
+    'このコードは Webstudio が安全に変更できない方法で robots.txt を作成しているため、読み取り専用で表示されています。変更するにはコードを開いてください。',
   'seo.file.writes': '変更はこのファイルに書き込まれます。',
   'seo.generated.approximate': '概算',
   'seo.generated.approximateHelp': 'プレビューと異なる場合があります。カスタムコードが結果を変えるためです。',
@@ -242,7 +242,8 @@ export const messages = {
   'seo.sitemap.address.tooLong': 'アドレスが長すぎます。',
   'seo.sitemap.advanced': '詳細設定',
   'seo.sitemap.block.code': 'どのページを載せるかはサイト自身のコードが決めているため、ここでは変更できません。変更するにはコードとして開いてください。',
-  'seo.sitemap.block.entryUnwritable': '{file} の {name} は、Stacki が手を加えない書き方でこのページを記述しています。削除するには {file} を開いてください。',
+  'seo.sitemap.block.entryUnwritable':
+    '{file} の {name} は、Webstudio が手を加えない書き方でこのページを記述しています。削除するには {file} を開いてください。',
   'seo.sitemap.block.groupRoot':
     'これらのページはサイトの最上位にあるため、まとめて非表示にするとすべてのページが非表示になります。1つずつ非表示にしてください。',
   'seo.sitemap.block.groupShared':

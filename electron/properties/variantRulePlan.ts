@@ -26,8 +26,8 @@ interface VariantFileChange {
 }
 
 // An option no instance can pass: what a removed option is renamed to, to see who passes it.
-const REMOVED_OPTION = JSON.stringify('\u0000stacki-removed-option');
-const REMOVED_PROPERTY = '_stackiDeletedProperty';
+const REMOVED_OPTION = JSON.stringify('\u0000webstudio-removed-option');
+const REMOVED_PROPERTY = '_webstudioDeletedProperty';
 
 /** The batch `edit` writes: the component's own change first, then the instances it renames. */
 export function planVariantRuleChanges(request: VariantPlanRequest, component: VariantFileChange, edit: VariantRuleEdit): Result<readonly VariantFileChange[]> {

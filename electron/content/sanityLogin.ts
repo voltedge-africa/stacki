@@ -183,7 +183,7 @@ export class SanityLogin {
     // Sanity refuses two keys with one label, and a key outlives a sign-in that
     // was abandoned after creating it; the time keeps every label new.
     const created = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    const label = `Stacki (${os.hostname().slice(0, 40)}) ${created} UTC`;
+    const label = `Webstudio (${os.hostname().slice(0, 40)}) ${created} UTC`;
     void createSanityEditorKey(token, projectId, label)
       .then((key) => {
         const connection = this.store.save(session.projectRoot, {
@@ -214,7 +214,7 @@ export class SanityLogin {
 
 // Reads `#sid=` (or `_context`'s sid) and returns once with it in the query; a
 // page with no session id says so rather than looping.
-const FRAGMENT_PAGE = `<!doctype html><meta charset="utf-8"><title>Stacki</title>
+const FRAGMENT_PAGE = `<!doctype html><meta charset="utf-8"><title>Webstudio</title>
 <p id="m">Finishing Sanity sign-in…</p>
 <script>
 const h = new URLSearchParams(location.hash.slice(1));
@@ -223,7 +223,7 @@ try { sid = sid || JSON.parse(new URLSearchParams(location.search).get('_context
 catch (e) {}
 if (sid && /^[\\w-]{1,512}$/.test(sid)) location.replace('/callback?sid=' + sid);
 else document.getElementById('m').textContent =
-  'Sanity did not return a sign-in. Close this tab and try again in Stacki.';
+  'Sanity did not return a sign-in. Close this tab and try again in Webstudio.';
 </script>`;
 
 type Callback = { readonly kind: 'sid'; readonly sid: string } | { readonly kind: 'without-sid' } | { readonly kind: 'other' };

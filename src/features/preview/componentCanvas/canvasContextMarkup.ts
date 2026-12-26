@@ -7,21 +7,21 @@ import { canvasVariableName, canvasVariableValue } from '../../../../shared/prop
 import { CHROME_LAYER } from './canvasChrome';
 
 /** The attribute a stylesheet copied from the page carries: the dev server's id of its module, when it is one. */
-export const CONTEXT_SHEET_ATTRIBUTE = 'data-stacki-context-sheet';
+export const CONTEXT_SHEET_ATTRIBUTE = 'data-webstudio-context-sheet';
 
 /**
  * In the <head>, after the chrome and before the dev server's own stylesheets, as on the page: its inline styles, then
  * each stylesheet it loads, in its order, then what the wrappers around its first instance give the component.
  */
-export const CONTEXT_HEAD = `{pageContext.inlineStyles.map((css) => <style is:inline data-stacki-context set:html={css}></style>)}
+export const CONTEXT_HEAD = `{pageContext.inlineStyles.map((css) => <style is:inline data-webstudio-context set:html={css}></style>)}
 {pageContext.sheets.map((sheet) => <link rel="stylesheet" href={sheet.href} ${CONTEXT_SHEET_ATTRIBUTE}={sheet.source ?? ''} />)}
-{contextVariables !== '' && <style is:inline data-stacki-context set:html={contextVariables}></style>}`;
+{contextVariables !== '' && <style is:inline data-webstudio-context set:html={contextVariables}></style>}`;
 
 /**
  * First in the <body>: the page's SVG definitions, where a `url(#id)` finds them, drawn nowhere; then the script that
  * leaves the canvas page's own live copy of a stylesheet the page also loads as the one that applies.
  */
-export const CONTEXT_BODY_START = `{pageContext.definitions.length > 0 && <svg aria-hidden="true" width="0" height="0" style="position: absolute; overflow: hidden" data-stacki-context set:html={pageContext.definitions.join('')}></svg>}
+export const CONTEXT_BODY_START = `{pageContext.definitions.length > 0 && <svg aria-hidden="true" width="0" height="0" style="position: absolute; overflow: hidden" data-webstudio-context set:html={pageContext.definitions.join('')}></svg>}
 <script is:inline set:html={${JSON.stringify(duplicateSheetScript())}}></script>`;
 
 /** Last in the <body>, after the canvas's own script: the project's module scripts its page runs. */
@@ -54,9 +54,9 @@ export function contextVariablesCss(variables: Readonly<Record<string, string>>,
       .filter(([name]) => kind === 'all' || name.startsWith('--') === (kind === 'custom'))
       .map(([name, value]) => `${name}: ${value};`)
       .join(' ');
-  const css = rootClasses.length === 0 ? `stacki-frame[data-frame] { ${declared('all')} }` : rootDefaults(declared);
+  const css = rootClasses.length === 0 ? `webstudio-frame[data-frame] { ${declared('all')} }` : rootDefaults(declared);
   assert(!css.includes('</'), 'The carried properties never close their element');
-  assert(css.includes('stacki-frame') === (rootClasses.length === 0), 'The values sit on the frames only while the root has no classes');
+  assert(css.includes('webstudio-frame') === (rootClasses.length === 0), 'The values sit on the frames only while the root has no classes');
   return css;
 }
 

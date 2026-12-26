@@ -1,7 +1,7 @@
 // Placing a loop's new source in the file. One plan says everything the change
 // touches, so it lands as one edit and one undo step:
 //
-//   - the query, as a `const` in the frontmatter (marked as Stacki's, so the
+//   - the query, as a `const` in the frontmatter (marked as Webstudio's, so the
 //     timed clean-up in appShortcuts.ts can take it back once nothing uses it),
 //     in the slot of the declaration it replaces when this loop was that
 //     declaration's only reader, or at the end otherwise;
@@ -208,7 +208,7 @@ function listEdit(input: LoopPlanInput, query: LoopQuery, head: LoopHead): LoopP
   return { ...inPlacePlan(input, input.model.extraFrontmatter, sourceKeyOf(query.source)), loop };
 }
 
-// A filter Stacki writes names each item as the loop does (`promises.filter((promise)
+// A filter Webstudio writes names each item as the loop does (`promises.filter((promise)
 // => …)`), so the head reads as one sentence. Only the default name is replaced:
 // a name the code chose stays, and custom code is written against its own name.
 function itemNamedQuery(query: LoopQuery, item: string): LoopQuery {

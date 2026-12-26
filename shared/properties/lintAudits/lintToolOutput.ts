@@ -238,7 +238,7 @@ export function parseEslintPrintConfig(input: unknown): ToolOutputResult<ToolEff
   });
 }
 
-/** What Stacki's describe step prints from ESLint's API: `{ id: { description?, url?, fixable? } }` (rule meta). */
+/** What Webstudio's describe step prints from ESLint's API: `{ id: { description?, url?, fixable? } }` (rule meta). */
 export function parseEslintRuleDescriptions(input: unknown): ToolOutputResult<ReadonlyMap<string, ToolRuleMeta>> {
   return attempt('ESLint rule descriptions', () => {
     const described = new Map<string, ToolRuleMeta>();

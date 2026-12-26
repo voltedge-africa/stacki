@@ -7,7 +7,7 @@
 //
 // The editor's page is not the site, so an address cannot be loaded as written.
 // While shown, an image carries a loadable URL in `src` and the written address
-// in `data-stacki-src`; both are taken off again before anything is read from
+// in `data-webstudio-src`; both are taken off again before anything is read from
 // the editor (`restoredImagesHTML`). All rewriting happens in inert templates,
 // where a half-rewritten address is never fetched.
 import { assert } from '../../shared/core/assert';
@@ -18,8 +18,8 @@ import { assetRelCandidates, assetValueFor, isExternalAsset } from './assetPath'
 /** What Astro's image pipeline and a browser both read. */
 const IMAGE_FILE = /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?)$/i;
 
-const SHOWN_SOURCE = 'data-stacki-src';
-const SHOWN_STATE = 'data-stacki-image';
+const SHOWN_SOURCE = 'data-webstudio-src';
+const SHOWN_STATE = 'data-webstudio-image';
 
 /** Why a chosen file or URL cannot be written as an image. */
 export type ImageRefusal = 'outside' | 'type' | 'address';
@@ -198,7 +198,7 @@ export function shownImagesHTML(html: string, resolve: ResolveImage, document: D
 
 /** What the editor holds, with every image back at its written address. */
 export function restoredImagesHTML(html: string, document: Document): string {
-  if (!html.includes('data-stacki-')) {
+  if (!html.includes('data-webstudio-')) {
     return html;
   }
   const template = document.createElement('template');

@@ -36,7 +36,7 @@ import { AiPanel, MergeConflictModal } from '../appPanels';
 import type { PanelExpansion } from '../../features/ai/sessions/ChatHeader';
 import type { ShellView } from '../App';
 
-const WINDOW_MODE_KEY = 'stacki.window.ai.mode';
+const WINDOW_MODE_KEY = 'webstudio.window.ai.mode';
 
 interface AiWindowState {
   readonly mode: WindowMode;
@@ -265,7 +265,7 @@ function AiWindow({
           header={header}
           minimumSize={{ width: 340, height: 360 }}
           initialSize={{ width: 420, height: 620 }}
-          storageKey="stacki.window.ai"
+          storageKey="webstudio.window.ai"
         >
           {body}
         </DockableWindow>

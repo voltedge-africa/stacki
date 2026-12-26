@@ -17,7 +17,7 @@ import { desktopRenameWriter } from '#dist/electron/project/pageRenameDesktop.js
 type Files = Readonly<Record<string, string>>;
 
 function project(files: Files, folders: readonly string[] = []) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-bulk-remove-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-bulk-remove-'));
   for (const [file, text] of Object.entries(files)) {
     const full = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -34,7 +34,7 @@ function project(files: Files, folders: readonly string[] = []) {
       const folder = pending[index] ?? '';
       for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
         const file = folder ? folder + '/' + entry.name : entry.name;
-        if (file === '.stacki' || file.startsWith('.stacki/')) {
+        if (file === '.webstudio' || file.startsWith('.webstudio/')) {
           continue;
         }
         if (entry.isDirectory()) {

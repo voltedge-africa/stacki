@@ -31,8 +31,8 @@ interface ScaleProject {
 
 // A project holding PAGES_COUNT pages that each use two components and a layout.
 function createScaleProject(): ScaleProject {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scale-project-')));
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-scale-user-'));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-scale-project-')));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-scale-user-'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
   fs.mkdirSync(path.join(root, 'src/layouts'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });

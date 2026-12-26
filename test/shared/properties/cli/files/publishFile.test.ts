@@ -1,12 +1,12 @@
-// Goal: the publish registry accepts `.stacki/publish.json` as the app writes it, for every hosting provider, and refuses what the parser rejects.
+// Goal: the publish registry accepts `.webstudio/publish.json` as the app writes it, for every hosting provider, and refuses what the parser rejects.
 // Method: round trip realistic documents through the canonical writer, the registry check and the app parser (refusalOfSource); then known-bad
 // shapes: unknown key, wrong type, bad identifier, token-looking account, URL that is not an origin, out-of-bounds hooks, missing required.
 // Also pins that no key of the file is credential-shaped.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { PUBLISH_FILE } from '#dist/shared/properties/cli/files/publishFile.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const schema = { kind: 'object', fields: PUBLISH_FILE.fields } as const;
 const base = { version: 1, defaultTarget: 'all', githubAccount: 'flowtricks', buildScript: 'build', beforePublish: ['lint'], afterPublish: [] };

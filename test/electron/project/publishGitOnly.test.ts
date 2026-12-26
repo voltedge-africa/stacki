@@ -22,15 +22,15 @@ setToolPathHome(homedir());
 const repositoryURL = 'https://github.com/example/fixture.git';
 
 async function fixture(context: TestContext) {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-git-only-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-git-only-'));
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const root = path.join(directory, 'site');
   const remote = path.join(directory, 'remote.git');
   await mkdir(root);
   await mkdir(remote);
-  await mkdir(path.join(root, '.stacki'));
+  await mkdir(path.join(root, '.webstudio'));
   await writeFile(
-    path.join(root, '.stacki/publish.json'),
+    path.join(root, '.webstudio/publish.json'),
     JSON.stringify({
       ...DEFAULT_PUBLISH_CONFIG,
       beforePublish: ['before'],

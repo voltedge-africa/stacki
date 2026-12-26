@@ -27,8 +27,8 @@ function field(block: unknown, name: string): unknown {
 }
 
 function setup(overrides: SetupOverrides = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-prompt-project-')));
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-prompt-home-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-prompt-project-')));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-prompt-home-')));
   fs.mkdirSync(path.join(root, 'src'));
   fs.writeFileSync(path.join(root, 'src', 'index.astro'), '<h1>Hello</h1>\n');
   fs.mkdirSync(path.join(root, '.claude', 'skills', 'seo'), { recursive: true });
@@ -127,7 +127,7 @@ test('a file that does not exist is only named', () => {
 
 test('a path outside the project is refused, including a link that leaves it', () => {
   const { root, source } = setup();
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-prompt-outside-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-prompt-outside-'));
   fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
   fs.symlinkSync(outside, path.join(root, 'link'));
   for (const bad of ['../secret.txt', '/etc/hosts', 'src/../../x', 'link/secret.txt', 'C:/Windows/win.ini', 'a\\b']) {

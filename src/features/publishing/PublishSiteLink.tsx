@@ -6,7 +6,7 @@ export function OpenSiteLink({ url, label }: { readonly url: string; readonly la
   const translate = useTranslate();
   return (
     <a
-      className="stacki-publish-repository"
+      className="webstudio-publish-repository"
       href={url}
       target="_blank"
       rel="noopener noreferrer"

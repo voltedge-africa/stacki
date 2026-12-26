@@ -7,6 +7,12 @@ import { readLevelDb } from './levelDb';
 
 /** A `localStorage` entry's name in the database: an underscore, the page's origin, a zero byte, the entry's key. */
 const PAGE_PREFIX = '_file://\0';
+/**
+ * The Electron app was called Stacki, and wrote its entries under that name. They are read under the name the app has
+ * now, so a preference set then is the same preference today.
+ */
+const EARLIER_NAME = /^stacki(?=[.-])/;
+const NAME = 'webstudio';
 
 export function readElectronPreferences(userData: string): Map<string, string> {
   const { values, problems } = readLevelDb(path.join(userData, 'Local Storage', 'leveldb'));
@@ -18,7 +24,7 @@ export function readElectronPreferences(userData: string): Map<string, string> {
     if (!name.startsWith(PAGE_PREFIX)) {
       continue;
     }
-    const key = decode(Buffer.from(name.slice(PAGE_PREFIX.length), 'latin1'));
+    const key = decode(Buffer.from(name.slice(PAGE_PREFIX.length), 'latin1'))?.replace(EARLIER_NAME, NAME);
     const value = decode(stored);
     if (key !== undefined && value !== undefined && isKeptPreference(key)) {
       preferences.set(key, value);

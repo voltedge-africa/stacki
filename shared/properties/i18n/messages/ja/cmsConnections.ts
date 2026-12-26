@@ -17,7 +17,7 @@ export const messages = {
   'cmsConnections.form.dataset': 'データセット',
   'cmsConnections.form.draftEndpoint': '下書きエンドポイント',
   'cmsConnections.form.hint.custom':
-    'Stackiはキャンバスでの各編集をJSON {{document, field, value, draft: true}}として、上記のヘッダーを付けてこのアドレスに送信します。',
+    'Webstudioはキャンバスでの各編集をJSON {{document, field, value, draft: true}}として、上記のヘッダーを付けてこのアドレスに送信します。',
   'cmsConnections.form.hint.sanity':
     'sanity.io/manage → プロジェクト → API → Tokensで、Editorロールのトークンを作成してください。下書きの読み取りと書き込みに使用します。',
   'cmsConnections.form.keyHeader': 'キーのヘッダー',
@@ -45,10 +45,10 @@ export const messages = {
   'cmsConnections.input.secret.paste': 'APIキーを貼り付けてください。',
   'cmsConnections.input.secret.printable': 'APIキーは1行の印字可能な文字で入力してください。',
   'cmsConnections.kind.custom': 'カスタムCMS',
-  'cmsConnections.list.noEncryption': 'このコンピューターではキーを暗号化できないため、Stackiはキーを保存しません。',
-  'cmsConnections.sanityDetected': 'このサイトはSanityを使用しています。接続すると、Stackiでコンテンツを編集できます。',
+  'cmsConnections.list.noEncryption': 'このコンピューターではキーを暗号化できないため、Webstudioはキーを保存しません。',
+  'cmsConnections.sanityDetected': 'このサイトはSanityを使用しています。接続すると、Webstudioでコンテンツを編集できます。',
   'cmsConnections.signIn.browser':
-    'ブラウザで開いたSanityのページでサインインしてから、ここに戻ってください。Stackiはこのサイトのプロジェクト用にEditorキーを作成し、そのキーだけを保持します。',
+    'ブラウザで開いたSanityのページでサインインしてから、ここに戻ってください。Webstudioはこのサイトのプロジェクト用にEditorキーを作成し、そのキーだけを保持します。',
   'cmsConnections.signIn.cancelled': 'サインインがキャンセルされました。',
   'cmsConnections.signIn.complete': '接続しました。',
   'cmsConnections.signIn.connect': '接続',
@@ -66,7 +66,8 @@ export const messages = {
     other: '{count} 個のフィールド',
   },
   'cmsConnections.site.fieldsInCodeAll': 'コードで作られたフィールド',
-  'cmsConnections.site.fieldsInCodeHint': 'スキーマはこれらのフィールドをコードで作成しますが、Stackiはコードを実行しません。Sanityを接続すると表示されます。',
+  'cmsConnections.site.fieldsInCodeHint':
+    'スキーマはこれらのフィールドをコードで作成しますが、Webstudioはコードを実行しません。Sanityを接続すると表示されます。',
   'cmsConnections.site.fieldsInCodeSome': {
     other: 'ほか {count} 個のフィールドはコードで作られています',
   },
@@ -77,12 +78,13 @@ export const messages = {
   'cmsConnections.site.projectDataset': 'プロジェクト {projectId}、データセット {dataset}',
   'cmsConnections.site.rowHint': 'このサイトのSanityスキーマから、ログインなしで読み取りました。開くとコレクションが表示されます。',
   'cmsConnections.site.unread': '未読み取り',
-  'cmsConnections.site.unreadNoDefineType': 'このファイルはdefineTypeなしでドキュメントタイプを宣言しています（Sanity v2形式）。Stackiはまだ対応していません。',
+  'cmsConnections.site.unreadNoDefineType':
+    'このファイルはdefineTypeなしでドキュメントタイプを宣言しています（Sanity v2形式）。Webstudioはまだ対応していません。',
   'cmsConnections.site.unreadTypeWithoutName': {
-    other: 'このファイルの {count} 個のタイプはコードで名前が付けられているため、Stackiはコードを実行せずに読み取れません。',
+    other: 'このファイルの {count} 個のタイプはコードで名前が付けられているため、Webstudioはコードを実行せずに読み取れません。',
   },
   'cmsConnections.studio.pasteKey': 'Studioから接続するには、Sanityキーを貼り付けてください。',
-  'cmsConnections.studio.payloadUnavailable': 'Stacki StudioではまだPayload接続のテストを利用できません。Stacki Desktopを使用してください。',
+  'cmsConnections.studio.payloadUnavailable': 'Webstudio StudioではまだPayload接続のテストを利用できません。Webstudio Desktopを使用してください。',
   'cmsConnections.studio.requestFailed': 'CMSへのリクエストに失敗しました。',
   'cmsConnections.studio.saveFailed': '接続を保存できませんでした。',
   'cmsConnections.title': 'CMS接続',

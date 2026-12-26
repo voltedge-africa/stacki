@@ -6,7 +6,7 @@
 // frame at once. Escape and the breadcrumb step back out one level, as anywhere.
 //
 // Leaving goes back to the file and selection the canvas was opened from, in one step from any depth; navigating
-// anywhere else leaves too. Frame settings are written to `.stacki/component-canvas.json` a moment after the last
+// anywhere else leaves too. Frame settings are written to `.webstudio/component-canvas.json` a moment after the last
 // change, only when the text changes; the canvas page is rewritten whole when its frames change.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { defaultsCanvasRoute } from '../../../shared/properties/defaultsCanvas';
@@ -645,7 +645,7 @@ function pageFileOf(id: string): string {
 
 // Whether the frame settings popover is open is remembered across canvases and launches: closed once, it stays closed
 // until it is opened again. Browser storage may be unavailable (a private window); the popover then opens.
-const FRAME_PANEL_KEY = 'stacki.componentCanvas.framePanel';
+const FRAME_PANEL_KEY = 'webstudio.componentCanvas.framePanel';
 function rememberedFramePanel(): CanvasOpen['framePanel'] {
   try {
     return window.localStorage.getItem(FRAME_PANEL_KEY) === 'hidden' ? 'hidden' : 'shown';
@@ -683,7 +683,7 @@ async function openCanvas(
   const context = answered ?? EMPTY_CANVAS_CONTEXT;
   const parsed = stored.source === undefined ? { ok: true as const, value: EMPTY_CANVAS_FILE } : parseComponentCanvasSource(stored.source);
   if (!parsed.ok) {
-    throw new Error(`.stacki/component-canvas.json: ${parsed.error.message}`);
+    throw new Error(`.webstudio/component-canvas.json: ${parsed.error.message}`);
   }
   const snapshot = defaultsSnapshot(components.source, catalogOf(project, app.scan));
   const component: CanvasComponent = { file, name: scanComponent.name, schema: scanComponent.schema ?? [], rest: scanComponent.hasRest === true };

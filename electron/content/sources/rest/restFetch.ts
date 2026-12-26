@@ -1,4 +1,4 @@
-// Stacki's own fetch of a REST source: through safeFetch (public https hosts only, every address checked and pinned,
+// Webstudio's own fetch of a REST source: through safeFetch (public https hosts only, every address checked and pinned,
 // bounded time and size, docs/safe-fetch.md), with the key added per request and never logged, redirects followed
 // by hand to the same host only (the generated loader's rule), and the reply's JSON parsed with a depth bound before
 // anything reads it. The fetcher is a parameter so tests reach a local HTTPS server through safeFetch's test seams.

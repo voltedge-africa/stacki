@@ -1,4 +1,4 @@
-// The confirmation a `stacki://` link always gets: what will happen, in plain words, with the real host and the real
+// The confirmation a `webstudio://` link always gets: what will happen, in plain words, with the real host and the real
 // folder main found. Cancel has the focus, so a stray Return never says yes; Open is the blue primary button. While
 // the project downloads the dialog stays, says so, and cannot be dismissed (the download is already under way).
 import { useEffect, useRef } from 'react';

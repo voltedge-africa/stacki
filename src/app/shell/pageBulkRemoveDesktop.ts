@@ -68,7 +68,7 @@ function recordUndo(app: ShellView, applied: PageBulkRemoveApplied, what: string
 
 // The canvas shows the page it was on; when that page is gone it shows the homepage, and after Undo the page comes back to it.
 async function afterStep(app: ShellView, openName: string | undefined, direction: 'forward' | 'back'): Promise<void> {
-  window.dispatchEvent(new Event('stacki:pages-renamed'));
+  window.dispatchEvent(new Event('webstudio:pages-renamed'));
   const result = await app.rescan(app.project.path);
   const current = app.currentScanPage?.name;
   const gone = current !== undefined && !result.pages.some((candidate) => candidate.name === current);

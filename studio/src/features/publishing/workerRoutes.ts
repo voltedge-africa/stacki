@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { homedir } from 'node:os';
-import { ensureToolPath, setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
-import { setUpWorkerHosting } from '../../../vendor/stacki/electron/project/publishWorkerSetup';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { parseWorkerSetupRequest } from '../../../vendor/stacki/shared/properties/publishWorkerSetup';
+import { ensureToolPath, setToolPathHome } from '../../../vendor/webstudio/electron/lib/nodeTools';
+import { setUpWorkerHosting } from '../../../vendor/webstudio/electron/project/publishWorkerSetup';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { parseWorkerSetupRequest } from '../../../vendor/webstudio/shared/properties/publishWorkerSetup';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

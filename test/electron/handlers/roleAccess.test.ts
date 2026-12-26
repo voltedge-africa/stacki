@@ -17,9 +17,9 @@ import { identityFromStatus } from '#dist/electron/handlers/roleAccess.js';
 type Listener = Parameters<Pick<Electron.IpcMain, 'handle'>['handle']>[1];
 
 test('a person named in a non-admin role still reaches a write handler on Desktop', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-roles-desktop-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-roles-desktop-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, '.stacki'));
+  fs.mkdirSync(path.join(root, '.webstudio'));
   const roles = {
     version: 1,
     roles: [
@@ -27,7 +27,7 @@ test('a person named in a non-admin role still reaches a write handler on Deskto
       { id: 'client', name: 'Client', members: ['owner'], access: ['panel:pages'] },
     ],
   };
-  fs.writeFileSync(path.join(root, '.stacki/roles.json'), JSON.stringify(roles));
+  fs.writeFileSync(path.join(root, '.webstudio/roles.json'), JSON.stringify(roles));
   const handlers = new Map<string, Listener>();
   const handle = createIpcRegistrar({
     handle: (channel: string, listener: Listener) => {

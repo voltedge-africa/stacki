@@ -28,7 +28,7 @@ import { listProjectAgents, onProjectAgentsChanged } from '../../ipc/agentsBridg
 import { failureText } from '../../lib/failureText';
 import { createStore, useStoreValue } from '../../ui/createStore';
 
-const STORAGE_KEY = 'stacki.ai.agentChoices';
+const STORAGE_KEY = 'webstudio.ai.agentChoices';
 
 /** The project's definitions as last read: unknown until the first read answers, so nothing reads as missing too early. */
 export type AgentDefinitions =

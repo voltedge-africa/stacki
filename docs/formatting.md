@@ -1,9 +1,9 @@
 # Code formatting
 
-Code formatting is a built-in Stacki feature, not an app or an extension: an app adds files to `.stacki/apps`, and a
+Code formatting is a built-in Webstudio feature, not an app or an extension: an app adds files to `.webstudio/apps`, and a
 formatter must add nothing there. (Owner decision on the community thread proposing a marketplace formatter app with
-an SDK hook: rejected.) Stacki never bundles a formatter. It runs the one the project already installed, with the
-project's own configuration, plugins and version, so a file formatted in Stacki is what the project's own
+an SDK hook: rejected.) Webstudio never bundles a formatter. It runs the one the project already installed, with the
+project's own configuration, plugins and version, so a file formatted in Webstudio is what the project's own
 `prettier --write`, `biome format` or `vp fmt` would write.
 
 The base is Sylvain Druaux's Format (PR #128, `feat(code): format code with the project's own Prettier`): the Files
@@ -26,21 +26,21 @@ formatter a project uses, the other formatters, new projects, Astro files, and t
   Formatter: From this project (naming what it found) / Prettier / Biome / Vite+ / No formatter, each with its logo,
   "Not installed in this project" under one the project lacks. The Formatter choice's only home.
 - **Indentation.** Every editor's tab width comes from the project's formatter config where it says so (`tabWidth`,
-  Biome's `indentWidth`, `.editorconfig`), else Stacki's two columns (`src/ui/codeFormat/codeTabWidth.ts`).
+  Biome's `indentWidth`, `.editorconfig`), else Webstudio's two columns (`src/ui/codeFormat/codeTabWidth.ts`).
 
 A failure is a toast, never a paragraph. A save is never blocked or failed by formatting (Sylvain's save path).
 
 ## Formatting is never a side effect
 
 Canvas and visual edits never reformat code the person did not touch. Formatting runs only on an explicit Format, the
-shortcut, or Format on save of the file being saved. Code Stacki writes itself keeps following the indentation of the
+shortcut, or Format on save of the file being saved. Code Webstudio writes itself keeps following the indentation of the
 file it writes into (`shared/core/indent.ts`, `indentUnitBelow`), which is the project's style wherever the file
-already has one; Stacki never runs the formatter over a whole file it edits.
+already has one; Webstudio never runs the formatter over a whole file it edits.
 
 ## The registry (`shared/properties/formatting/formatterRegistry.ts`)
 
 One table, `FORMATTERS`, keyed by `FormatterId`, is the only place a formatter is described. Adding one (dprint,
-deno fmt, a future Oxfmt release) is a new entry, a logo slug and its strings; nothing else in Stacki changes. An
+deno fmt, a future Oxfmt release) is a new entry, a logo slug and its strings; nothing else in Webstudio changes. An
 entry says:
 
 | Field | Meaning |
@@ -76,7 +76,7 @@ function, so every form is unit-tested without a disk:
 1. A supported formatter's own configuration, in registry order: Prettier (any `.prettierrc*`, `prettier.config.*`, or
    the `prettier` key of `package.json`), Biome (`biome.json`, `biome.jsonc`, `.biome.json`, `.biome.jsonc`), Vite+
    (`vite.config.*` that imports `vite-plus`, `.oxfmtrc.json`, `.oxfmtrc.jsonc`, `oxfmt.config.ts`, `oxfmt.config.mts`).
-2. A formatter Stacki does not run: `dprint.json`, `.dprint.json`, `dprint.jsonc`, `.dprint.jsonc`, a `deno.json(c)`
+2. A formatter Webstudio does not run: `dprint.json`, `.dprint.json`, `dprint.jsonc`, `.dprint.jsonc`, a `deno.json(c)`
    with an `fmt` block. Format then says the project uses it, rather than reformatting a dprint project with Prettier.
 3. A supported formatter in `devDependencies` or `dependencies` (`prettier`, `@biomejs/biome`, `vite-plus`, `oxfmt`).
 4. Nothing: From this project then means Prettier when the project has it installed, else Sylvain's hint to add it.
@@ -85,7 +85,7 @@ function, so every form is unit-tested without a disk:
 config says. JavaScript configs are never run to read them: their indentation falls back to `.editorconfig`, then the
 formatter's defaults.
 
-The per-project choice lives in `.stacki/formatting.json` (`shared/properties/formatting/formattingSetting.ts`,
+The per-project choice lives in `.webstudio/formatting.json` (`shared/properties/formatting/formattingSetting.ts`,
 metadata kind `formatting`): `{ "version": 1, "formatter"?: "project" | "prettier" | "biome" | "vite-plus" | "none" }`.
 Absent means From this project. Reading never writes; the first change creates it. Format on save is not in it: it is
 the person's app preference (Sylvain's `formatOnSave`).
@@ -123,7 +123,7 @@ Studio cannot run the project's `node_modules`: it edits through a Worker with n
 an in-browser formatter loaded on demand, does not fit the release budget. Measured from `prettier@3.9.9` in this
 repository: `standalone.mjs` 82,490 bytes + the parsers a site needs (`babel` 318,232, `estree` 212,021, `html`
 168,771, `markdown` 293,209, `postcss` 159,749, `typescript` 901,158) = **2,135,630 bytes**, before
-`prettier-plugin-astro` and its compiler, against 74,242 bytes of room. It would also format with Stacki's copy instead
+`prettier-plugin-astro` and its compiler, against 74,242 bytes of room. It would also format with Webstudio's copy instead
 of the project's version and plugins.
 
 So Studio shows no Format (its Code panel passes none, as in Sylvain's change) and its code fields bind no key: Studio
@@ -135,10 +135,10 @@ maps `fieldFormat.ts`, `astroSupport.tsx` and `formatterNotices.ts` to small mod
 
 ## Astro files
 
-`.astro` is the main file type of every Stacki project. Prettier formats it only through `prettier-plugin-astro`,
+`.astro` is the main file type of every Webstudio project. Prettier formats it only through `prettier-plugin-astro`,
 registered in the project's own config as the plugin's README recommends: `plugins: ['prettier-plugin-astro']` and an
 `overrides` entry `{ files: '*.astro', options: { parser: 'astro' } }`. Prettier resolves the plugin from the project's
-node_modules through that config; Stacki passes no `--plugin` flag (`shared/properties/formatting/prettierAstro.ts`).
+node_modules through that config; Webstudio passes no `--plugin` flag (`shared/properties/formatting/prettierAstro.ts`).
 
 - `format:info` says `prettierAstro`: `ready`, `not-installed` or `not-configured`. `code:format` sends an `.astro` file
   to Prettier only when ready, and answers `needs-astro-plugin` otherwise.
@@ -179,7 +179,7 @@ written when the project has no configuration for it:
   (no `vite.config.ts` is written, since an Astro site configures Vite in `astro.config`).
 - No formatter: nothing.
 
-`create-stacki` installs Studio into an existing project and creates no site, so it has no formatter choice.
+`create-webstudio` installs Studio into an existing project and creates no site, so it has no formatter choice.
 
 ## Logos
 

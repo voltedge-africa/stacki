@@ -14,7 +14,7 @@ export type Target = { readonly id: string; readonly title: string };
 export const targetCache = new Map<string, readonly Target[]>();
 // A nullable field can hold the data value null: the key stays in the entry's
 // file, with no value. It is the entry's data, not the app's absence.
-// eslint-disable-next-line stacki/no-null -- YAML and JSON null is entry data written to the file.
+// eslint-disable-next-line webstudio/no-null -- YAML and JSON null is entry data written to the file.
 export const NULL_DATA: Data = null;
 
 export function isPlainObject(value: unknown): value is DataRecord {

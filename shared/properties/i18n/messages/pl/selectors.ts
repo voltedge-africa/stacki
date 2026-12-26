@@ -55,7 +55,7 @@ export const messages = {
   'selectors.filter.unknown': 'Nie wiadomo',
   'selectors.filter.unused': 'Nieużywane',
   'selectors.folder.root': 'Katalog główny projektu',
-  'selectors.keepList.readError': 'Nie można odczytać .stacki/styles.json: {error}',
+  'selectors.keepList.readError': 'Nie można odczytać .webstudio/styles.json: {error}',
   'selectors.lock.changeSheet': 'Zmień blokadę arkusza stylów',
   'selectors.lock.unlockStyle': 'Odblokuj styl',
   'selectors.more': 'Pokaż więcej',

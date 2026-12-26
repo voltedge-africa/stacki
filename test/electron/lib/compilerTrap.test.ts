@@ -1,7 +1,7 @@
-// Goal: no failure of the Astro compiler can crash or wedge Stacki. @astrojs/compiler 4 runs a Go program in
+// Goal: no failure of the Astro compiler can crash or wedge Webstudio. @astrojs/compiler 4 runs a Go program in
 // WebAssembly with a 2 GiB heap that a large .astro file exhausts; the failed call then leaves the runtime's timers to
 // throw "Go program has already exited" after it returns. The property walks used to run it in Electron's main
-// process; they now read pages through Stacki's own reader, and the one remaining use, the code intelligence process's
+// process; they now read pages through Webstudio's own reader, and the one remaining use, the code intelligence process's
 // TSX print, contains a trap.
 // Method: two checks. (1) The uncaught-error hook the code intelligence process installs is driven with a dead
 // compiler's error, which it logs and survives, and with any other error, which still ends the process. (2) A real trap: a child Node process installs that hook, prints the TSX of a page of several megabytes

@@ -144,7 +144,7 @@ export const messages = {
   'componentProps.variants.badValue': 'Usa un nome breve senza virgolette né barre rovesciate.',
   'componentProps.variants.booleanOptions': '{name} è vero o falso: le sue due opzioni non possono essere aggiunte, rinominate o rimosse.',
   'componentProps.variants.cannotAttach': '{name} non è dichiarato nelle prop condivise da ogni opzione, quindi qui non può avere regole di variante.',
-  'componentProps.variants.cannotGroup': 'Props non è scritto come un tipo a cui Stacki può aggiungere regole di variante.',
+  'componentProps.variants.cannotGroup': 'Props non è scritto come un tipo a cui Webstudio può aggiungere regole di variante.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Condizionale',
   'componentProps.variants.duplicateOption': 'Esiste già un’opzione {value}.',
@@ -158,7 +158,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Il tipo runtime del componente non può accettare una nuova proprietà qui.',
   'componentProps.variants.noType': '{name} non ha un tipo da consentire. Assegnagli prima un tipo.',
   'componentProps.variants.notAllowedThere': '{name} non è consentito per {value}.',
-  'componentProps.variants.optionInCode': 'Il codice del componente usa {value} in un modo che Stacki non può aggiornare. Modificalo nel sorgente.',
+  'componentProps.variants.optionInCode': 'Il codice del componente usa {value} in un modo che Webstudio non può aggiornare. Modificalo nel sorgente.',
   'componentProps.variants.optionPassed': '{file} passa {value} come {name}. Modifica prima quell’istanza.',
   'componentProps.variants.optionsLimit': 'Una proprietà può avere al massimo {max} opzioni.',
   'componentProps.variants.readOnly': 'Le regole di variante controllate da {name} si possono modificare solo nel sorgente.',

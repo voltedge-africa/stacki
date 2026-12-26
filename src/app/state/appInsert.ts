@@ -1,4 +1,4 @@
-// Inserting for Stacki Apps (`node.insert`, src/app/shell/desktopAppHost.ts): the
+// Inserting for Webstudio Apps (`node.insert`, src/app/shell/desktopAppHost.ts): the
 // insert palette's node and placement rule, plus what an app may ask beyond a
 // palette pick — attributes or props on the new node, a place of its own, and a
 // node to replace. Each insert is one gesture (appInsertGesture.ts), so it is one

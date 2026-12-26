@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': '이 제목은 CSS 주석이 아니라 이름 접두사입니다.',
   'variables.error.rename': '이름을 변경할 수 없습니다.',
   'variables.error.renamedTwice': '{name}의 이름이 한 번에 두 번 변경됩니다.',
-  'variables.error.restart': '이 기능을 사용하려면 Stacki를 다시 시작해야 합니다.',
+  'variables.error.restart': '이 기능을 사용하려면 Webstudio를 다시 시작해야 합니다.',
   'variables.error.restoreRename': '이름 변경을 복원할 수 없습니다.',
   'variables.error.restoreStylesheet': '해당 스타일시트를 복원할 수 없습니다.',
   'variables.error.ruleGone': '{selector}이(가) 더 이상 {file}에 없습니다.',

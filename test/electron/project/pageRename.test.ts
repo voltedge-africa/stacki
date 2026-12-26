@@ -15,7 +15,7 @@ import { desktopRenameWriter } from '#dist/electron/project/pageRenameDesktop.js
 import { renamePageLink, renamePageLinks } from '#dist/electron/project/pageRenameLinks.js';
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-rename-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-rename-'));
   const write = (file: string, source: string) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), source);
@@ -28,7 +28,7 @@ function fixture() {
   write('src/data/menu.json', '{"url":"/about/team"}');
   write('public/sitemap.xml', '<loc>https://example.com/about/</loc>');
   write('astro.config.mjs', `export default { site: 'https://example.com' };`);
-  write('.stacki/pages.json', '{"version":1,"entries":["about/","about/team.astro","about/index.astro","index.astro"]}');
+  write('.webstudio/pages.json', '{"version":1,"entries":["about/","about/team.astro","about/index.astro","index.astro"]}');
   return { root, read, write, close: () => fs.rmSync(root, { recursive: true, force: true }) };
 }
 
@@ -101,8 +101,8 @@ test('folder rename updates links throughout source, public files and saved orde
     assert.match(site.read('src/components/Card.astro'), /\/company\/team\?q=1#bio/);
     assert.match(site.read('public/sitemap.xml'), /https:\/\/example.com\/company\//);
     assert.match(site.read('src/pages/index.astro'), /href="\/about-us"/);
-    assert.match(site.read('.stacki/pages.json'), /company\/team.astro/);
-    assert.doesNotMatch(site.read('.stacki/pages.json'), /about/);
+    assert.match(site.read('.webstudio/pages.json'), /company\/team.astro/);
+    assert.doesNotMatch(site.read('.webstudio/pages.json'), /about/);
   } finally {
     site.close();
   }
@@ -207,13 +207,13 @@ test('symbolic links refuse the whole rename and generated outputs remain untouc
   const site = fixture();
   try {
     site.write('dist/index.html', '<a href="/about">Generated</a>');
-    site.write('.stacki/preview/index.html', '<a href="/about">Generated</a>');
+    site.write('.webstudio/preview/index.html', '<a href="/about">Generated</a>');
     const change = parsePageRename({ kind: 'folder', from: 'about', to: 'company' });
     const planned = planPageRename(site.root, change);
     assert.ok(planned.ok);
     assert.ok(applyPageRename(planned.value, desktopRenameWriter()).ok);
     assert.match(site.read('dist/index.html'), /\/about/);
-    assert.match(site.read('.stacki/preview/index.html'), /\/about/);
+    assert.match(site.read('.webstudio/preview/index.html'), /\/about/);
     fs.symlinkSync(path.join(site.root, 'src/pages/company'), path.join(site.root, 'linked'), 'junction');
     assert.throws(() => planPageRename(site.root, { ...change, from: 'company', to: 'about' }), /symbolic link/);
   } finally {

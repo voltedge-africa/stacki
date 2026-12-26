@@ -1,6 +1,6 @@
 import type { NumericStyleBinding } from './numericStyleProtocol';
 import ts from 'typescript';
-import { withoutRawTextElements } from '../../../vendor/stacki/shared/core/markupStrip';
+import { withoutRawTextElements } from '../../../vendor/webstudio/shared/core/markupStrip';
 import { frontmatterRange } from '../source/frontmatter';
 import { flatten, parsePage } from '../source/source';
 import { pathFor } from '../project/previewSelection';

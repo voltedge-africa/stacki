@@ -6,9 +6,9 @@
 // when Access is not in front of the route, so they are never read.
 // Identity `access:<lowercased email>`. A service token (no email) becomes `access:service-<client id>`; it can edit only
 // when roles.json lists it and never manages unless roles.json makes it an admin.
-import { err, ok } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok } from '../../../../vendor/webstudio/shared/core/result';
 import { IDENTITY_LIMITS, type AuthProvider } from '../authProvider';
-import { stackiFavicon } from '../../../shared/stackiBrand';
+import { webstudioFavicon } from '../../../shared/webstudioBrand';
 import { translatorForLanguages } from '../../../shared/requestTranslate';
 import { normalizeEmail, parseAccessConfig } from './authConfig';
 import type { BuiltInContext } from './builtIn';
@@ -120,7 +120,7 @@ function failureName(reason: JwtFailure | 'missing' | 'unavailable' | 'key-unkno
 function notAuthenticatedPage(request: Request, reason: string): Response {
   const { locale, translate } = translatorForLanguages(request.headers.get('Accept-Language'));
   const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(translate('studio.login.title'))}</title><link rel="icon" type="image/svg+xml" href="${stackiFavicon}"><style>body{background:#111;color:#eee;font:14px system-ui;display:grid;place-items:center;min-height:100dvh;margin:0}main{max-width:32rem;padding:24px;text-align:center}p{color:#999;line-height:1.6}</style></head><body><main><h1>${escape(translate('studio.login.failedHeading'))}</h1><p>${escape(translate('studio.access.notInFront'))}</p><p>${escape(translate('studio.login.reference', { reference: reason.replace(/[^a-z0-9-]/g, '') }))}</p></main></body></html>`;
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(translate('studio.login.title'))}</title><link rel="icon" type="image/svg+xml" href="${webstudioFavicon}"><style>body{background:#111;color:#eee;font:14px system-ui;display:grid;place-items:center;min-height:100dvh;margin:0}main{max-width:32rem;padding:24px;text-align:center}p{color:#999;line-height:1.6}</style></head><body><main><h1>${escape(translate('studio.login.failedHeading'))}</h1><p>${escape(translate('studio.access.notInFront'))}</p><p>${escape(translate('studio.login.reference', { reference: reason.replace(/[^a-z0-9-]/g, '') }))}</p></main></body></html>`;
   return new Response(html, {
     status: 503,
     headers: {

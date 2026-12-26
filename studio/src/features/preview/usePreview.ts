@@ -7,19 +7,19 @@ import {
   noteCanvasOpen,
   observeCanvasClick,
   type CanvasClickReport,
-} from '../../../vendor/stacki/src/ui/canvasClickSlot';
-import { receiveCanvasPoint } from '../../../vendor/stacki/src/ui/canvasPointQuery';
-import { resendCanvasOutlineMode } from '../../../vendor/stacki/src/ui/canvasOutlineMode';
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
-import { usePreviewSource } from '../../../vendor/stacki/src/features/preview/usePreviewSource';
-import { reportSectionFailures } from '../../../vendor/stacki/src/features/preview/sectionFailureBus';
+} from '../../../vendor/webstudio/src/ui/canvasClickSlot';
+import { receiveCanvasPoint } from '../../../vendor/webstudio/src/ui/canvasPointQuery';
+import { resendCanvasOutlineMode } from '../../../vendor/webstudio/src/ui/canvasOutlineMode';
+import { isCanvasPage } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';
+import { usePreviewSource } from '../../../vendor/webstudio/src/features/preview/usePreviewSource';
+import { reportSectionFailures } from '../../../vendor/webstudio/src/features/preview/sectionFailureBus';
 import { emptyOutlines, parseOutlines, type OutlineState } from './outlineState';
 import { receivePreviewKey } from './previewKeys';
 import { receiveStyleModifiers } from './styleModifiers';
-import { receiveCanvasReply, setCanvasFrame, noteCanvasReady } from '../../../vendor/stacki/src/editor/canvasQuery';
-import { NO_TEXT_MARKS, parsePreviewMessage, parseShortcutMessage, type TextMarks } from '../../../vendor/stacki/src/features/preview/previewMessages';
-import { runShortcutCommand } from '../../../vendor/stacki/src/features/apps/appCommands';
-import type { GuideMetrics } from '../../../vendor/stacki/src/features/preview/guideModel';
+import { receiveCanvasReply, setCanvasFrame, noteCanvasReady } from '../../../vendor/webstudio/src/editor/canvasQuery';
+import { NO_TEXT_MARKS, parsePreviewMessage, parseShortcutMessage, type TextMarks } from '../../../vendor/webstudio/src/features/preview/previewMessages';
+import { runShortcutCommand } from '../../../vendor/webstudio/src/features/apps/appCommands';
+import type { GuideMetrics } from '../../../vendor/webstudio/src/features/preview/guideModel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { request } from '../project/projectClient';
 import { useCanvasRoute } from '../pages/templateEntryStore';
@@ -169,7 +169,7 @@ function usePreviewMessages(
       if (isMessage(event.data, 'studio:outside-focus')) {
         callbacks.current.onOutside();
       }
-      // While a Stacki app captures canvas clicks, a click is the app's, not a selection (canvasClickSlot.ts).
+      // While a Webstudio app captures canvas clicks, a click is the app's, not a selection (canvasClickSlot.ts).
       if (!takeCapturedClick(event.data)) {
         // An observing app hears the click too, after the double-click window; Studio selects as always.
         observeSelectionClick(event.data);

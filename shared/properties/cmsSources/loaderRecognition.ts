@@ -1,7 +1,7 @@
 // Which source kind a content collection is, from what the config reader saw of its loader (introspect.mts) and the
-// marker line at the top of Stacki's loader files. A Stacki kind needs both halves:
+// marker line at the top of Webstudio's loader files. A Webstudio kind needs both halves:
 //   - shape: a valid `source` descriptor (sourceConfig.ts), and for a custom loader the name that kind's loader has;
-//   - marker: the loader file Stacki writes for that kind starts with `// stacki:source <kind>`.
+//   - marker: the loader file Webstudio writes for that kind starts with `// webstudio:source <kind>`.
 // A comment can be pasted anywhere and a descriptor can be copied into any loader, so neither alone is trusted: a
 // loader that has one without the other is somebody's own code and stays read-only.
 import { assert } from '../../core/assert';
@@ -17,11 +17,11 @@ export const LOADER_RECOGNITION_LIMITS = {
 } as const satisfies Record<string, number>;
 
 /** The marker word every generated loader file's opening comment carries. */
-export const SOURCE_MARKER = 'stacki:source';
+export const SOURCE_MARKER = 'webstudio:source';
 
-/** The opening line Stacki writes into a generated loader file for `kind`. */
+/** The opening line Webstudio writes into a generated loader file for `kind`. */
 export function sourceMarkerLine(kind: GeneratedSourceKind): string {
-  return `// ${SOURCE_MARKER} ${kind} v1. Written by Stacki; safe to edit.`;
+  return `// ${SOURCE_MARKER} ${kind} v1. Written by Webstudio; safe to edit.`;
 }
 
 /** Whether a loader file's text opens with the marker for `kind`. Only the first lines count, never a later comment. */
@@ -110,14 +110,14 @@ function recognizeFile(info: LoaderInfo, markerIn: (path: string, kind: Generate
     return { kind: 'data-file', parser: 'foreign' };
   }
   if (!markerIn(SOURCE_LOADER_FILES['csv-file'], 'csv-file')) {
-    // A descriptor without the marked loader file: a copy of Stacki's parser that Stacki no longer owns.
+    // A descriptor without the marked loader file: a copy of Webstudio's parser that Webstudio no longer owns.
     return { kind: 'data-file', parser: 'foreign' };
   }
   return { kind: 'csv-file', config: config.value };
 }
 
 function recognizeCustom(info: LoaderInfo, markerIn: (path: string, kind: GeneratedSourceKind) => boolean): RecognizedSource {
-  const named = STACKI_LOADERS.find((candidate) => candidate.name === info.name);
+  const named = WEBSTUDIO_LOADERS.find((candidate) => candidate.name === info.name);
   if (named === undefined) {
     return { kind: 'code-loader', name: info.name, note: 'foreign' };
   }
@@ -145,8 +145,8 @@ function recognizeCustom(info: LoaderInfo, markerIn: (path: string, kind: Genera
 }
 
 // Each custom-loader kind and the name its loader carries, from the registry's rules.
-const STACKI_LOADERS = (['sheet-link', 'rest-api', 'rss-feed'] as const).map((kind) => {
+const WEBSTUDIO_LOADERS = (['sheet-link', 'rest-api', 'rss-feed'] as const).map((kind) => {
   const rule = SOURCE_DESCRIPTORS[kind].loader;
-  assert(rule.kind === 'stacki-loader', 'A web source is recognised by its loader name');
+  assert(rule.kind === 'webstudio-loader', 'A web source is recognised by its loader name');
   return { kind, name: rule.loaderName };
 });

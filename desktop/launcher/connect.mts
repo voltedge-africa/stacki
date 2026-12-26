@@ -1,4 +1,4 @@
-// `stacki connect`: a sign-in link for one more browser, from every Stacki server that runs on this computer.
+// `webstudio connect`: a sign-in link for one more browser, from every Webstudio server that runs on this computer.
 //
 // A server's first link is printed where it starts and works once. A second browser needs another, and a server that
 // runs as a service printed its first where nobody was looking. The servers are found the way a later launch finds
@@ -73,7 +73,7 @@ export async function askForLink(server: LinkSource): Promise<string | undefined
 export async function connect(dataFolder: string, print: (line: string) => void): Promise<number> {
   const servers = runningServers(dataFolder);
   if (servers.length === 0) {
-    print('Stacki is not running. Start it with `stacki`, or its service with `systemctl --user start stacki`.');
+    print('Webstudio is not running. Start it with `webstudio`, or its service with `systemctl --user start webstudio`.');
     return 1;
   }
   let given = 0;
@@ -88,7 +88,7 @@ export async function connect(dataFolder: string, print: (line: string) => void)
       const key = reachable ? readClientKey(dataFolder) : undefined;
       if (key !== undefined) {
         print(
-          `For the desktop app on another computer, put these two lines in its settings file (stacki settings):\n\n  server = "${new URL(link).origin}"\n  key = "${key}"\n`,
+          `For the desktop app on another computer, put these two lines in its settings file (webstudio settings):\n\n  server = "${new URL(link).origin}"\n  key = "${key}"\n`,
         );
       }
     }

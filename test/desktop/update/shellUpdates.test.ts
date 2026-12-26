@@ -43,10 +43,10 @@ const feedUrlOf = new Map<string, string>();
 
 /** An installed 1.0.0, and a feed that offers `offered` with an archive that holds `archived`. */
 async function world(offered: string, options: { readonly archived?: string; readonly sha512?: string; readonly key?: string } = {}): Promise<World> {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-update-'));
-  const app = path.join(folder, 'stacki');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-update-'));
+  const app = path.join(folder, 'webstudio');
   writeApp(app, '1.0.0');
-  const next = path.join(folder, 'feed', 'stacki-next');
+  const next = path.join(folder, 'feed', 'webstudio-next');
   writeApp(next, options.archived ?? offered);
   execFileSync('tar', ['-czf', path.join(folder, 'next.tar.gz'), '-C', path.dirname(next), path.basename(next)]);
   const archive = fs.readFileSync(path.join(folder, 'next.tar.gz'));
@@ -95,7 +95,7 @@ test('a newer version is downloaded, waits for the restart, and replaces the who
   assert.equal(versionIn(`${app}.previous`), '1.0.0', 'kept until the new one has started');
   discardPreviousVersion(app);
   assert.equal(applyStagedUpdate(app), 'none', 'it is applied once');
-  assert.deepEqual(fs.readdirSync(folder).sort(), ['feed', 'next.tar.gz', 'stacki']);
+  assert.deepEqual(fs.readdirSync(folder).sort(), ['feed', 'next.tar.gz', 'webstudio']);
 });
 
 test('the menu’s check always answers', async () => {

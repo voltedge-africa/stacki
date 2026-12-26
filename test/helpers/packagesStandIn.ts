@@ -163,7 +163,7 @@ export function standInSite(
 ): StandInSite {
   // The native real path: the long name on Windows, where the plain one keeps an 8.3 short temp path that Vite names
   // differently in a real Astro build.
-  const parent = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-packages-')));
+  const parent = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-packages-')));
   const root = path.join(parent, 'site');
   const bin = path.join(parent, 'bin');
   const log = path.join(parent, 'npm.log');

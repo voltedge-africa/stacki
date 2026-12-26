@@ -1,15 +1,15 @@
-// Where `stacki://` links come in from the operating system, and how Stacki is registered to receive them.
+// Where `webstudio://` links come in from the operating system, and how Webstudio is registered to receive them.
 //
 //   macOS    Info.plist's CFBundleURLTypes (package.json build.protocols), delivered as `open-url`, before the app is
 //            ready on a cold start and at any time after.
 //   Windows  the registry, written by `setAsDefaultProtocolClient` on a packaged launch (the NSIS installer does not
 //            write protocols); the link is an argument of a new launch, which the single-instance lock turns into
 //            `second-instance` on the running one.
-//   Linux    the desktop file's `MimeType=x-scheme-handler/stacki` (package.json build.protocols), plus
+//   Linux    the desktop file's `MimeType=x-scheme-handler/webstudio` (package.json build.protocols), plus
 //            `setAsDefaultProtocolClient` for an AppImage; the link is an argument, as on Windows.
 //
-// A development run never registers itself unless asked (`STACKI_DEV_PROTOCOL=1`): it would take the scheme from the
-// installed Stacki on that computer. Everything here takes the Electron app as a facade, so a test drives it without
+// A development run never registers itself unless asked (`WEBSTUDIO_DEV_PROTOCOL=1`): it would take the scheme from the
+// installed Webstudio on that computer. Everything here takes the Electron app as a facade, so a test drives it without
 // touching the real system.
 import * as path from 'path';
 import { assert } from '../../../shared/core/assert';
@@ -23,7 +23,7 @@ const DEEP_LINK_INSTALL_LIMITS = {
 } as const satisfies Record<string, number>;
 
 /** The environment variable that lets a development run register itself as the scheme's handler. */
-const DEV_PROTOCOL_VARIABLE = 'STACKI_DEV_PROTOCOL';
+const DEV_PROTOCOL_VARIABLE = 'WEBSTUDIO_DEV_PROTOCOL';
 
 /** The part of Electron's `app` this file uses. */
 export interface DeepLinkApp {
@@ -112,7 +112,7 @@ export function installDeepLinks(
         ? app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME)
         : app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME, registration.executable, [...registration.args]);
     if (!registered) {
-      log('[deep-link] the system did not register Stacki for stacki:// links');
+      log('[deep-link] the system did not register Webstudio for webstudio:// links');
     }
   }
   return registration;

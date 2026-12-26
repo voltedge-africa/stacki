@@ -2,7 +2,7 @@
 // planned in full before anything is written and undone byte for byte, and refuses (writing nothing) every use it cannot
 // rewrite. Also: the confirmation's preview parser accepts what main sends and refuses each malformed shape.
 //
-// Method: build a small project in a temp directory (pages, a layout, components, a barrel, `.stacki` settings), call
+// Method: build a small project in a temp directory (pages, a layout, components, a barrel, `.webstudio` settings), call
 // the planner and the deletion directly with a disk writer and a recording trash, and compare whole files. Import shapes
 // are a table: each row is a page's text before and the text it must hold after. Files are written with CRLF in one row,
 // and every path is joined with `path.join`, so the test means the same thing on Windows.
@@ -21,7 +21,7 @@ const DIV = '---\n---\n<div class="my-class"><slot /></div>\n\n<style>\n  .my-cl
 const TSCONFIG = JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['src/*'] } } });
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-component-removal-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-component-removal-'));
   const all: Record<string, string> = { 'tsconfig.json': TSCONFIG, 'src/components/Div.astro': DIV, ...files };
   for (const [relative, text] of Object.entries(all)) {
     const file = path.join(root, ...relative.split('/'));
@@ -147,7 +147,7 @@ test('the preview counts instances and imports per file, and the settings it cle
     components: { 'src/components/Div.astro': { props: {} }, 'src/components/Card.astro': { children: [{ component: 'src/components/Div.astro' }] } },
   };
   const root = project({
-    '.stacki/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
+    '.webstudio/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
     'src/components/Card.astro': '---\n---\n<article><slot /></article>\n',
     'src/pages/index.astro': '---\nimport Div from "../components/Div.astro";\n---\n<Div /><Div><Div /></Div>\n',
     'src/pages/unused.astro': '---\nimport Div from "../components/Div.astro";\n---\n<p />\n',
@@ -161,7 +161,7 @@ test('the preview counts instances and imports per file, and the settings it cle
     { path: 'src/pages/index.astro', count: 1 },
     { path: 'src/pages/unused.astro', count: 1 },
   ]);
-  assert.deepEqual(preview.value.settings, ['.stacki/components.json']);
+  assert.deepEqual(preview.value.settings, ['.webstudio/components.json']);
   assert.deepEqual(preview.value.reviews, []);
   assert.deepEqual(parseComponentRemovalPreview(JSON.parse(JSON.stringify(preview.value))), preview.value, 'the preview survives the wire');
 });
@@ -169,7 +169,7 @@ test('the preview counts instances and imports per file, and the settings it cle
 test('Undo restores every page, the component and the settings byte for byte, component first', async () => {
   const defaults = { version: 1, components: { 'src/components/Div.astro': { props: {} } } };
   const root = project({
-    '.stacki/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
+    '.webstudio/components.json': `${JSON.stringify(defaults, undefined, 2)}\n`,
     'src/pages/index.astro': '---\r\nimport Div from "../components/Div.astro";\r\n---\r\n<main>\r\n  <Div tone="a" />\r\n</main>\r\n',
     'src/layouts/Base.astro': '---\nimport Div from "@/components/Div.astro";\n---\n<slot />\n',
   });
@@ -261,7 +261,7 @@ const REFUSALS: readonly { readonly name: string; readonly files: Readonly<Recor
   },
 ];
 
-test('each use Stacki cannot rewrite refuses the deletion with its place, and nothing is written', async () => {
+test('each use Webstudio cannot rewrite refuses the deletion with its place, and nothing is written', async () => {
   for (const refusal of REFUSALS) {
     const root = project(refusal.files);
     const before = snapshot(root);
@@ -322,10 +322,10 @@ test('a failed page write puts back every page already written, and the componen
 
 test('settings recipes nesting the component are cleaned with it', async () => {
   const defaults = { version: 1, components: { 'src/components/Card.astro': { children: [{ component: 'src/components/Div.astro' }, { literal: 'x' }] } } };
-  const root = project({ '.stacki/components.json': `${JSON.stringify(defaults)}\n`, 'src/components/Card.astro': '<article />\n' });
+  const root = project({ '.webstudio/components.json': `${JSON.stringify(defaults)}\n`, 'src/components/Card.astro': '<article />\n' });
   const removed = await removeComponentTarget(root, div, new ComponentRemovalStore(), host(root), 'remove');
   assert.ok(removed.ok);
-  const cleaned = parseDefaultsSource(read(root, '.stacki/components.json'));
+  const cleaned = parseDefaultsSource(read(root, '.webstudio/components.json'));
   assert.ok(cleaned.ok);
   assert.deepEqual(cleaned.value.components['src/components/Card.astro']?.children, [{ literal: 'x' }]);
 });
@@ -376,7 +376,7 @@ test('the preview parser accepts a known-good preview and refuses each bad shape
     files: 1,
     instances: [{ path: 'src/pages/index.astro', count: 2 }],
     imports: [{ path: 'src/pages/index.astro', count: 1 }],
-    settings: ['.stacki/components.json'],
+    settings: ['.webstudio/components.json'],
     reviews: [{ kind: 'glob', path: 'src/pages/all.astro', line: 3 }],
   };
   assert.deepEqual(parseComponentRemovalPreview(good), good);

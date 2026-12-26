@@ -182,7 +182,7 @@ export async function replaceKeepList(projectPath: string, expected: string, sou
   const current = await readKeepList(projectPath);
   const onDisk = current.source ?? serializeStyleKeepList(EMPTY_KEEP_LIST);
   if (onDisk !== expected) {
-    throw new Error('.stacki/styles.json changed since; the lock change was not undone.');
+    throw new Error('.webstudio/styles.json changed since; the lock change was not undone.');
   }
   const parsed: unknown = JSON.parse(source);
   const keepList = parseStyleKeepList(parsed);

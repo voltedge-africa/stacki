@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'הגדרות עורך',
   'roles.feature.settingsFolders': 'תיקיות',
   'roles.feature.settingsCms': 'חיבורי CMS ומדיה',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'הנחיות מוסתרות',
   'roles.feature.settingsAudits': 'בדיקות ביקורת',
   'roles.delete.noMembers': 'אין לו חברים.',
@@ -94,9 +94,9 @@ export const messages = {
   'roles.studio.role': 'תפקיד',
   'roles.studio.submit': 'הזמנה',
   'roles.studio.cancel': 'ביטול',
-  'roles.studio.noEmail': 'Stacki לא שולח אימייל. יש להעתיק את הקישור ולשלוח אותו בעצמכם.',
+  'roles.studio.noEmail': 'Webstudio לא שולח אימייל. יש להעתיק את הקישור ולשלוח אותו בעצמכם.',
   'roles.studio.signIn': 'הם נכנסים ב-{link} עם חשבון {provider} הזה.',
-  'roles.studio.accessReminder': 'יש לאשר את האדם הזה גם במדיניות Cloudflare Zero Trust Access שלכם. Stacki לא יכול לערוך אותה.',
+  'roles.studio.accessReminder': 'יש לאשר את האדם הזה גם במדיניות Cloudflare Zero Trust Access שלכם. Webstudio לא יכול לערוך אותה.',
   'roles.studio.passkeyLink': 'קישור הזמנה חד-פעמי, בתוקף עד {date}. מוצג רק עכשיו.',
   'roles.studio.copy': 'העתקת קישור',
   'roles.studio.copied': 'הועתק',

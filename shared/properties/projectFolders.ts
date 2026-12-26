@@ -1,4 +1,4 @@
-// The project's `.stacki/folders.json`: which folders each panel reads its
+// The project's `.webstudio/folders.json`: which folders each panel reads its
 // files from. It is a tracked project setting, shared by Desktop and Studio,
 // so both editors show the same components, layouts, assets, stylesheets and
 // variables.
@@ -10,7 +10,7 @@
 // chosen in exactly one place.
 //
 // Pages are not configurable: `src/pages` is Astro's routing root, and every
-// route, page rename and `.stacki/pages.json` key is relative to it. Content
+// route, page rename and `.webstudio/pages.json` key is relative to it. Content
 // collections follow the loaders in the project's content config, which is
 // where Astro itself looks; a second setting could only disagree with it.
 import { assert } from '../core/assert';
@@ -20,7 +20,7 @@ import { described, type Described, type MessageKey } from './i18n/messageRef';
 import { record } from '../core/boundary';
 import { LIMITS, PLATFORM_LIMITS } from '../core/limits';
 
-export const PROJECT_FOLDERS_FILE = '.stacki/folders.json';
+export const PROJECT_FOLDERS_FILE = '.webstudio/folders.json';
 
 /** Astro's routing root: fixed, because every route is relative to it. */
 export const PAGES_FOLDER = 'src/pages';
@@ -87,7 +87,7 @@ export interface ProjectFolders {
   /** Only the kinds someone changed; a kind that is absent reads its default. */
   readonly folders: ProjectFolderChoices;
   /**
-   * What a newer Stacki wrote that this one does not know: top-level keys, and
+   * What a newer Webstudio wrote that this one does not know: top-level keys, and
    * panels inside `folders`. Kept as written and written back, so editing the
    * file here never drops a setting a newer editor relies on. Entries, not an
    * object, so a key such as `__proto__` stays plain data.
@@ -115,7 +115,7 @@ export interface ProjectCmsChoices {
    * Absent means the picker shows everything. The CMS panel ignores it.
    */
   readonly pickerExcluded?: readonly string[];
-  /** Keys a newer Stacki wrote under `cms`, kept for the next write. */
+  /** Keys a newer Webstudio wrote under `cms`, kept for the next write. */
   readonly unknownKeys?: ReadonlyArray<readonly [string, unknown]>;
 }
 
@@ -222,7 +222,7 @@ export function parseProjectFolders(input: unknown): ProjectFolders {
   if (value['version'] !== 1) {
     throw new Error('Unsupported folder settings version');
   }
-  // A newer Stacki may add keys and panels: this one reads the ones it knows
+  // A newer Webstudio may add keys and panels: this one reads the ones it knows
   // and keeps the rest for the next write (unknownKeys, unknownFolders).
   const unknownKeys = Object.entries(value).filter(([key]) => key !== 'version' && key !== 'folders' && key !== 'cms');
   const cms = value['cms'] === undefined ? undefined : parseCmsChoices(value['cms']);
@@ -788,7 +788,7 @@ export function serializeProjectFolders(config: ProjectFolders): string {
       folders[kind] = chosen;
     }
   }
-  // Unknown panels and keys follow the known ones, as a newer Stacki wrote them.
+  // Unknown panels and keys follow the known ones, as a newer Webstudio wrote them.
   const shape = {
     version: 1,
     ...Object.fromEntries(config.unknownKeys ?? []),

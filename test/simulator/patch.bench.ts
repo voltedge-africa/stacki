@@ -40,8 +40,8 @@ import { applySplices, witnessesHold } from '#dist/shared/engine/splice.js';
 // A fixture with no unique element in this many draws fails the bench loudly.
 const UNIQUE_DRAWS_MAX = 500;
 const ALL = ['nodes-25', 'nodes-50', 'nodes-100', 'bytes-25', 'bytes-50', 'bytes-100'] as const;
-// STACKI_PATCH_FIXTURES=bytes-100,nodes-25 narrows the run to named fixtures.
-const NAMES = ALL.filter((name) => (process.env['STACKI_PATCH_FIXTURES'] ?? ALL.join(',')).split(',').includes(name));
+// WEBSTUDIO_PATCH_FIXTURES=bytes-100,nodes-25 narrows the run to named fixtures.
+const NAMES = ALL.filter((name) => (process.env['WEBSTUDIO_PATCH_FIXTURES'] ?? ALL.join(',')).split(',').includes(name));
 const SAMPLES = 30;
 const KEYSTROKE_SAMPLES = 20;
 const TYPING_BATCH_MS = 300;
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
   assert.ok(load !== undefined, 'The platform reports a load average');
   const verdict = load > LOAD_VOID_ABOVE ? 'VOID (protocol: above 1.5)' : 'counts';
   console.log(`Load average (1 min) at start: ${load.toFixed(2)} — this run ${verdict}.`);
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-patch-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-patch-'));
   const rows: string[] = [];
   const equalRows: string[] = [];
   const measured = new Map<string, Measured>();

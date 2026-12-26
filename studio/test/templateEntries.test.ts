@@ -188,10 +188,10 @@ test("an entry's props are sampled by Desktop's rules, and the sampler runs from
         title: 'Introduction',
         order: 1,
         draft: false,
-        keywords: ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', { __stacki: 'more', count: 2 }],
-        when: { __stacki: 'date', value: '2026-01-02T00:00:00.000Z' },
+        keywords: ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', { __webstudio: 'more', count: 2 }],
+        when: { __webstudio: 'date', value: '2026-01-02T00:00:00.000Z' },
       },
-      deep: { a: { b: { c: { d: { __stacki: 'deep' } } } } },
+      deep: { a: { b: { c: { d: { __webstudio: 'deep' } } } } },
     },
   });
   // The bake inlines the function's source into the site's build; it must need nothing else.
@@ -204,7 +204,7 @@ test("an entry's props are sampled by Desktop's rules, and the sampler runs from
 test("a rendered entry's props are read and cut out of its document, and bad ones are refused", () => {
   const markup = entryPropsMarkup(sampleEntryProps);
   assert.match(markup, /set:html=\{JSON\.stringify\(/);
-  const html = `<body><main>Page</main>\n<script type="application/json" id="stacki-bake-entry-props">{"doc":{"data":{"title":"A \\u003c B"}}}</script></body>`;
+  const html = `<body><main>Page</main>\n<script type="application/json" id="webstudio-bake-entry-props">{"doc":{"data":{"title":"A \\u003c B"}}}</script></body>`;
   const extracted = extractEntryProps(html);
   assert.equal(extracted.html, '<body><main>Page</main></body>');
   assert.deepEqual(extracted.props, { doc: { data: { title: 'A < B' } } });

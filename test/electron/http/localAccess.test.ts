@@ -110,16 +110,16 @@ test('a launch link works once, and gives a session only its own cookie proves',
   assert.notEqual(access.linkToken(), first, 'the next link is a new one');
 
   const [cookie = ''] = access.sessionCookies('tab');
-  assert.match(cookie, /^stacki-session-47610=[0-9a-f]{64}; HttpOnly; SameSite=Strict; Path=\/$/);
+  assert.match(cookie, /^webstudio-session-47610=[0-9a-f]{64}; HttpOnly; SameSite=Strict; Path=\/$/);
   const pair = cookie.split(';')[0] ?? '';
   assert.equal(access.hasSession({ cookie: pair }), true);
   assert.equal(access.hasSession({ cookie: `theme=dark; ${pair}; other=1` }), true);
   assert.equal(access.hasSession({}), false);
-  assert.equal(access.hasSession({ cookie: 'stacki-session-47610=' }), false);
-  assert.equal(access.hasSession({ cookie: `stacki-session-47610=${'0'.repeat(64)}` }), false);
+  assert.equal(access.hasSession({ cookie: 'webstudio-session-47610=' }), false);
+  assert.equal(access.hasSession({ cookie: `webstudio-session-47610=${'0'.repeat(64)}` }), false);
   // Another server on this computer has another port, so another cookie: neither overwrites the other.
   assert.equal(access.hasSession({ cookie: pair.replace('47610', '47999') }), false);
-  assert.equal(createLaunchAccess(47_999, { random: counted() }).cookieName, 'stacki-session-47999');
+  assert.equal(createLaunchAccess(47_999, { random: counted() }).cookieName, 'webstudio-session-47999');
 });
 
 test('a later launch proves itself with the hand-off token, which is not the link', () => {
@@ -161,7 +161,7 @@ const noSeal: SessionSeal = {
 };
 
 function dataFolder(context: TestContext): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-session-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-session-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
@@ -197,8 +197,8 @@ test('signing out ends every session and signed address, now and after a restart
 
   const taken = access.endSessions();
   assert.deepEqual(taken, [
-    'stacki-session-47610=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
-    'stacki-client-47610=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
+    'webstudio-session-47610=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
+    'webstudio-client-47610=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
   ]);
   assert.equal(access.hasSession({ cookie }), false);
   assert.equal(access.isAppSignature('heat-map', signature), false);

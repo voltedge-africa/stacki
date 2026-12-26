@@ -1,4 +1,4 @@
-import { deploysFromStacki, type Hosting, type PublishConfig } from '../../../shared/properties/publishConfig';
+import { deploysFromWebstudio, type Hosting, type PublishConfig } from '../../../shared/properties/publishConfig';
 import { destinationRequest, type Destination, type PublishRequestTarget } from '../../../shared/properties/publishDestinations';
 import { ExternalIcon, GearIcon, UploadCloudIcon } from '../../ui/Icons';
 import { PublishProviderIcon } from './PublishProviderIcon';
@@ -27,7 +27,7 @@ export function PublishMenuOptions(props: Props) {
   const { destinations, config } = props;
   const added = destinations.length > 0;
   // With destinations, a production that is GitHub alone is the push row: there is no host to offer a deploy to.
-  const gitHubOnly = config !== undefined && config.customHosting === undefined && !deploysFromStacki(config);
+  const gitHubOnly = config !== undefined && config.customHosting === undefined && !deploysFromWebstudio(config);
   return (
     <>
       <GitHubPushOption availability={props.availability} repositoryURL={props.repositoryURL} busy={props.busy} publish={props.publish} />
@@ -79,7 +79,7 @@ function HostingDeployOption({ projectPath, availability, busy, publish, provide
   const publishedAtMs = added ? availability.hostingPublishedAtMs : undefined;
   const title = current ? translate('publish.upToDate') : added ? translate('publish.destination.menu.productionTip') : undefined;
   return (
-    <span className="stacki-publish-option stacki-publish-hosting" data-tooltip={title}>
+    <span className="webstudio-publish-option webstudio-publish-hosting" data-tooltip={title}>
       <button disabled={busy || current} onClick={() => publish('hosting')}>
         {provider === 'none' ? <UploadCloudIcon /> : <PublishProviderIcon provider={provider} />}
         <span>
@@ -106,7 +106,7 @@ function GitHubPushOption({ availability, repositoryURL, busy, publish }: Pick<P
       ? translate('publish.menu.commitsUnavailable')
       : translate('publish.menu.commitsToPush', { count: details.commits });
   return (
-    <span className="stacki-publish-option stacki-publish-github" data-tooltip={current ? translate('publish.upToDate') : undefined}>
+    <span className="webstudio-publish-option webstudio-publish-github" data-tooltip={current ? translate('publish.upToDate') : undefined}>
       <button disabled={busy || current} onClick={() => publish('github')}>
         <PublishProviderIcon provider="github" />
         <span>
@@ -116,7 +116,7 @@ function GitHubPushOption({ availability, repositoryURL, busy, publish }: Pick<P
       </button>
       {repositoryURL !== undefined && (
         <a
-          className="stacki-publish-repository"
+          className="webstudio-publish-repository"
           href={repositoryURL}
           target="_blank"
           rel="noopener noreferrer"

@@ -27,7 +27,7 @@ interface Running {
 }
 
 async function runningSession(answer: (call: NativeCall) => unknown): Promise<Running> {
-  const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-session-'));
+  const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-session-'));
   const fake = await startFakeNeutralino({ answer });
   const shell = spawn(process.execPath, ['-e', 'setInterval(() => undefined, 1000)'], { detached: true, stdio: 'ignore' });
   const { pid } = shell;

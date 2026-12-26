@@ -199,7 +199,7 @@ function useDroppedToast(key: string, count: number, file: { readonly ready: boo
 }
 
 function chosenKey(projectPath: string, viewKey: string): string {
-  return `stacki:cms-table-view:${projectPath}:${viewKey}`;
+  return `webstudio:cms-table-view:${projectPath}:${viewKey}`;
 }
 
 function readChosen(projectPath: string, viewKey: string): string {

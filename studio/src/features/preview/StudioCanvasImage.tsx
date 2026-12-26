@@ -4,13 +4,13 @@
 // Properties panel's own fields for the picture and its alt text. A choose button
 // opens the Assets picker over the page.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { CanvasImagePopup, imageFieldNames, type CanvasImageShown } from '../../../vendor/stacki/src/app/shell/CanvasImagePopup';
-import { imageDecision, traceImage } from '../../../vendor/stacki/src/app/model/canvasImageTrace';
-import { parsePreviewMessage } from '../../../vendor/stacki/src/features/preview/previewMessages';
-import { frameContextPoint, type ContextPoint } from '../../../vendor/stacki/src/features/preview/contextPosition';
-import { AssetPickOverlay } from '../../../vendor/stacki/src/ui/AssetPickOverlay';
-import { clearAssetRequest, getPendingAsset } from '../../../vendor/stacki/src/ui/assetPick';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { CanvasImagePopup, imageFieldNames, type CanvasImageShown } from '../../../vendor/webstudio/src/app/shell/CanvasImagePopup';
+import { imageDecision, traceImage } from '../../../vendor/webstudio/src/app/model/canvasImageTrace';
+import { parsePreviewMessage } from '../../../vendor/webstudio/src/features/preview/previewMessages';
+import { frameContextPoint, type ContextPoint } from '../../../vendor/webstudio/src/features/preview/contextPosition';
+import { AssetPickOverlay } from '../../../vendor/webstudio/src/ui/AssetPickOverlay';
+import { clearAssetRequest, getPendingAsset } from '../../../vendor/webstudio/src/ui/assetPick';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { canvasGestures } from '../roles/canvasGestures';
 import { AssetsPanel } from '../assets/AssetsPanel';
 import { Settings } from '../settings/Settings';

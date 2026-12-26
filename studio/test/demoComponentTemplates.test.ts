@@ -10,8 +10,8 @@
 // the string re-render then runs on a page fragment shaped like a baked page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Attr } from '../vendor/stacki/shared/page/pageNodeTypes';
-import { removeUntilStable } from '../vendor/stacki/shared/core/markupStrip';
+import type { Attr } from '../vendor/webstudio/shared/page/pageNodeTypes';
+import { removeUntilStable } from '../vendor/webstudio/shared/core/markupStrip';
 import {
   buildTemplate,
   dependsOnPage,
@@ -222,7 +222,7 @@ test('a template survives the snapshot, and a forged one is refused', () => {
 
 test('probes are cut out of a built page and nothing else is', () => {
   const html =
-    '<html><body><p>Page</p></body></html>\n<!--stacki-probe:0--><b>a</b><!--/stacki-probe:0-->\n<!--stacki-probe:1--><i>b</i><!--/stacki-probe:1-->\n<script src="m.js"></script>';
+    '<html><body><p>Page</p></body></html>\n<!--webstudio-probe:0--><b>a</b><!--/webstudio-probe:0-->\n<!--webstudio-probe:1--><i>b</i><!--/webstudio-probe:1-->\n<script src="m.js"></script>';
   const extracted = extractProbes(html);
   assert.equal(extracted.html, '<html><body><p>Page</p></body></html>\n<script src="m.js"></script>');
   assert.deepEqual(
@@ -233,7 +233,7 @@ test('probes are cut out of a built page and nothing else is', () => {
     ],
   );
   assert.throws(
-    () => extractProbes('<!--stacki-probe:0-->x<!--/stacki-probe:0--><p>stray</p><!--stacki-probe:1-->y<!--/stacki-probe:1-->'),
+    () => extractProbes('<!--webstudio-probe:0-->x<!--/webstudio-probe:0--><p>stray</p><!--webstudio-probe:1-->y<!--/webstudio-probe:1-->'),
     /more than probes/,
   );
 });
@@ -617,7 +617,7 @@ test('an instance that reads the page’s code is probed and kept per template e
     ]),
   );
   const markup = plan.pages.get(page)?.markup ?? '';
-  assert.equal((markup.match(/__stackiProbedTemplates/g) ?? []).length, 1, 'Only the literal instance renders once');
+  assert.equal((markup.match(/__webstudioProbedTemplates/g) ?? []).length, 1, 'Only the literal instance renders once');
   assert.equal(entryInstancesKey(page, 'docs/install/index.html'), `${page}#docs/install/index.html`);
 });
 

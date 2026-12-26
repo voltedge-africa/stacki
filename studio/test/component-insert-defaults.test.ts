@@ -7,7 +7,7 @@ import { scanProject } from '../src/features/project/projectServer';
 import { structuralEdits } from '../src/features/source/sourceOperations';
 import { applyEdits } from '../src/features/source/source';
 import { pastePlacement } from '../src/features/navigator/pastePlacement';
-import { defaultSlotInline, rootTag } from '../vendor/stacki/electron/parse/astroComponentApi';
+import { defaultSlotInline, rootTag } from '../vendor/webstudio/electron/parse/astroComponentApi';
 
 test('real Lumos aliased tag defaults are recognized as text slots', async () => {
   for (const [component, tag] of [
@@ -21,7 +21,7 @@ test('real Lumos aliased tag defaults are recognized as text slots', async () =>
   assert.equal(defaultSlotInline(await readFile('test/fixtures/site/src/components/wrapper/Section.astro', 'utf8')), false);
 });
 
-test('Stacki slot detection seeds text components and leaves structural wrappers empty', async () => {
+test('Webstudio slot detection seeds text components and leaves structural wrappers empty', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-insert-defaults-'));
   const components = {
     Heading: '<h2><slot /></h2>',

@@ -76,7 +76,7 @@ try {
   await page.locator('.structure-node').first().waitFor();
   assert.equal(await page.getByRole('button', { name: 'Navigator', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.deepEqual(errors, []);
-  console.log('Component entry exposes Stacki Properties; K, add/default/tooltip, reorder, delete, collaboration, undo/redo and return-to-page passed.');
+  console.log('Component entry exposes Webstudio Properties; K, add/default/tooltip, reorder, delete, collaboration, undo/redo and return-to-page passed.');
 } catch (error) {
   await mkdir('test-results', { recursive: true });
   await page.screenshot({ path: 'test-results/component-properties-failure.png' });

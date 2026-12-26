@@ -16,7 +16,7 @@ import { err, ok, type Result } from '../../core/result';
 import { toArray, toRecord } from '../../core/record';
 import { AI_LIMITS } from './aiLimits';
 
-/** Instructions Stacki bundles itself; the renderer supplies their text, main never reads them from the project. */
+/** Instructions Webstudio bundles itself; the renderer supplies their text, main never reads them from the project. */
 export const BUILTIN_CHIP_IDS = ['app-builder'] as const;
 export type BuiltinChipId = (typeof BUILTIN_CHIP_IDS)[number];
 

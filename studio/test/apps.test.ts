@@ -1,4 +1,4 @@
-// Goal: Studio hosts Stacki Apps from the same `.stacki/apps/` and with the same
+// Goal: Studio hosts Webstudio Apps from the same `.webstudio/apps/` and with the same
 // flow as Desktop: an uploaded zip is staged, installed only with its
 // confirmation, listed, served to its frame under the sandboxing
 // policy (and nothing outside its folder), and removed; installing needs the
@@ -17,9 +17,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { appsRoutes } from '../src/features/apps/appsServer';
 import { appFrameURL } from '../src/features/apps/appsClient';
-import { writeStoredZip } from '../vendor/stacki/shared/properties/appBundle';
-import { joinBrokenRows, parseAppFoldersBroken, parseInstalledAppList } from '../vendor/stacki/shared/properties/appFolders';
-import { parseAppsResult } from '../vendor/stacki/shared/properties/apps';
+import { writeStoredZip } from '../vendor/webstudio/shared/properties/appBundle';
+import { joinBrokenRows, parseAppFoldersBroken, parseInstalledAppList } from '../vendor/webstudio/shared/properties/appFolders';
+import { parseAppsResult } from '../vendor/webstudio/shared/properties/apps';
 
 const FIXTURE = path.resolve(import.meta.dirname, '../../test/fixtures/apps/selection-outline');
 
@@ -66,7 +66,7 @@ test('an app installs from an upload, serves sandboxed, and is removed', async (
     const token = (staged.value as { token: string }).token;
     const installed = await json(await fetch(`${base}/studio/api/apps/commit`, { method: 'POST', body: JSON.stringify({ token }) }));
     assert.equal(installed.ok, true, installed.message);
-    assert.ok(existsSync(path.join(root, '.stacki/apps/selection-outline/app.js')));
+    assert.ok(existsSync(path.join(root, '.webstudio/apps/selection-outline/app.js')));
 
     const page = await fetch(`${base}${appFrameURL('selection-outline', 'index.html')}`);
     assert.equal(page.status, 200);
@@ -76,7 +76,7 @@ test('an app installs from an upload, serves sandboxed, and is removed', async (
     // The fixture declares no network hosts: it connects only to its own files, and loads no remote code.
     assert.match(policy, /connect-src http:\/\/127\.0\.0\.1:\d+\/studio\/api\/apps\/files\/selection-outline\/;/);
     assert.doesNotMatch(policy, /script-src[^;]*https:/);
-    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', 'stacki-sdk.js')}`)).status, 200);
+    assert.equal((await fetch(`${base}${appFrameURL('selection-outline', 'webstudio-sdk.js')}`)).status, 200);
     assert.equal((await fetch(`${base}/studio/api/apps/files/selection-outline/..%2Fapps.json`)).status, 404);
     await mkdir(path.join(root, 'private'), { recursive: true });
     await writeFile(path.join(root, 'private/key.txt'), 'secret');
@@ -100,29 +100,29 @@ test('a bad upload installs nothing and says why', async () => {
     };
     assert.equal(answer.ok, false);
     assert.match(answer.message, /not a zip/);
-    assert.equal(existsSync(path.join(root, '.stacki/apps')), false);
+    assert.equal(existsSync(path.join(root, '.webstudio/apps')), false);
   } finally {
     server.close();
   }
 });
 
 // Apps added as a folder, as Desktop lists them (docs/apps.md, "Apps added as a folder"): a folder
-// copied into .stacki/apps is installed at once as source `local` and served, the stamps the editor
+// copied into .webstudio/apps is installed at once as source `local` and served, the stamps the editor
 // polls move when it changes, and a folder whose id does not match is a broken row, never served.
-test('a folder dropped into .stacki/apps is installed at once; a mismatched one is a broken row', async () => {
+test('a folder dropped into .webstudio/apps is installed at once; a mismatched one is a broken row', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-apps-folder-'));
   delete process.env['STUDIO_CONTAINER_TOKEN']; // A local Studio: the person is admin.
-  const target = path.join(root, '.stacki/apps/selection-outline');
+  const target = path.join(root, '.webstudio/apps/selection-outline');
   await mkdir(target, { recursive: true });
   for (const name of await readdir(FIXTURE)) {
     await writeFile(path.join(target, name), await readFile(path.join(FIXTURE, name)));
   }
-  await mkdir(path.join(root, '.stacki/apps/wrong-name'), { recursive: true });
+  await mkdir(path.join(root, '.webstudio/apps/wrong-name'), { recursive: true });
   await writeFile(
-    path.join(root, '.stacki/apps/wrong-name/stacki-app.json'),
+    path.join(root, '.webstudio/apps/wrong-name/webstudio-app.json'),
     JSON.stringify({ manifestVersion: 1, id: 'other', name: 'Other', version: '1.0.0', entry: 'index.html' }),
   );
-  await writeFile(path.join(root, '.stacki/apps/wrong-name/index.html'), '<p>x</p>');
+  await writeFile(path.join(root, '.webstudio/apps/wrong-name/index.html'), '<p>x</p>');
   const { server, base } = await serve(root);
   try {
     const json = async (response: Response): Promise<{ ok: boolean; value?: unknown; message?: string }> => (await response.json()) as never;
@@ -132,7 +132,7 @@ test('a folder dropped into .stacki/apps is installed at once; a mismatched one 
       [['selection-outline', 'local']],
     );
     assert.equal((await fetch(`${base}${appFrameURL('selection-outline', 'index.html')}`)).status, 200);
-    assert.equal(existsSync(path.join(root, '.stacki/apps/apps.json')), false, 'Listing writes no lockfile');
+    assert.equal(existsSync(path.join(root, '.webstudio/apps/apps.json')), false, 'Listing writes no lockfile');
 
     const folders = await json(await fetch(`${base}/studio/api/apps/folders`));
     assert.equal(folders.ok, true);
@@ -155,10 +155,10 @@ test('three apps, one with an invalid auth/settings link: two good rows and one 
   const root = await mkdtemp(path.join(tmpdir(), 'studio-apps-three-'));
   delete process.env['STUDIO_CONTAINER_TOKEN']; // A local Studio: the person is admin.
   const write = async (fields: Record<string, unknown>): Promise<void> => {
-    const directory = path.join(root, '.stacki/apps', String(fields['id']));
+    const directory = path.join(root, '.webstudio/apps', String(fields['id']));
     await mkdir(directory, { recursive: true });
     await writeFile(
-      path.join(directory, 'stacki-app.json'),
+      path.join(directory, 'webstudio-app.json'),
       JSON.stringify({ manifestVersion: 1, name: `App ${String(fields['id'])}`, version: '1.0.0', entry: 'index.html', ...fields }),
     );
     await writeFile(path.join(directory, 'index.html'), '<p>app</p>');
@@ -171,7 +171,7 @@ test('three apps, one with an invalid auth/settings link: two good rows and one 
       { id: 'crm', label: 'CRM', authorizeURL: 'https://crm.example/auth', tokenURL: 'https://crm.example/token', pkce: true, clientIdSetting: 'client-id' },
     ],
   });
-  // A Stacki connection: its parsed form must read back in the editor.
+  // A Webstudio connection: its parsed form must read back in the editor.
   await write({ id: 'hubspot', auth: [{ provider: 'hubspot', scopes: ['oauth', 'forms'] }] });
   const { server, base } = await serve(root);
   try {

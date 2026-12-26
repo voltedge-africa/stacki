@@ -117,9 +117,9 @@ function typeOf(name: string, input: SchemaNode, context: MapContext): RemoteTyp
   if (typeof reference === 'string') {
     return { kind: 'string', options: context.targets.get(reference) ?? [] };
   }
-  // A video field, marked in the site's own schema: `z.string().meta({ stackiVideo: true })`, or the file its link
-  // names, `stackiVideo: 'play_1080p.mp4'`. A mark that names no plain file falls back to the default.
-  const video = node['stackiVideo'];
+  // A video field, marked in the site's own schema: `z.string().meta({ webstudioVideo: true })`, or the file its link
+  // names, `webstudioVideo: 'play_1080p.mp4'`. A mark that names no plain file falls back to the default.
+  const video = node['webstudioVideo'];
   if (node['type'] === 'string' && (video === true || typeof video === 'string')) {
     return { kind: 'string', options: [], video: { file: videoFileOf(video) } };
   }

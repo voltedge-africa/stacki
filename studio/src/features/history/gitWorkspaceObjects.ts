@@ -1,5 +1,5 @@
 import { gitWorkspaceTree } from './gitWorkspaceTree';
-import { METADATA_FILES } from '../../../vendor/stacki/shared/properties/projectMetadata';
+import { METADATA_FILES } from '../../../vendor/webstudio/shared/properties/projectMetadata';
 import assert from 'node:assert/strict';
 import { mkdir, open, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -18,7 +18,7 @@ export function gitWorkspaceRun(git: PublishGit): GitWorkspaceRun {
 export function gitWorkspaceContext(root: string, connection: PublishConnection): PublishGit {
   return {
     root,
-    directory: path.join(root, '.stacki/studio/state/workspace.git'),
+    directory: path.join(root, '.webstudio/studio/state/workspace.git'),
     authorization: connection.token,
   };
 }
@@ -44,7 +44,7 @@ export async function initializeGitWorkspace(
     if (process.env['STUDIO_BACKEND_URL']) {
       await downloadGitBundle(manifest.bundle, bundle);
     } else {
-      await copyVerifiedGitBundle(path.join(git.root, '.stacki/studio/state/' + manifest.bundle + '.bundle'), bundle, manifest.bundle);
+      await copyVerifiedGitBundle(path.join(git.root, '.webstudio/studio/state/' + manifest.bundle + '.bundle'), bundle, manifest.bundle);
     }
     await run(['bundle', 'verify', bundle]);
     await run(['fetch', '--quiet', bundle, '+refs/*:refs/*']);
@@ -165,7 +165,7 @@ export async function gitWorkspaceCommit(run: GitWorkspaceRun, tree: string, par
   return gitRevision(await run(['commit-tree', tree, ...parents.flatMap((parent) => ['-p', gitRevision(parent)]), '-F', '-'], message + '\n'));
 }
 export async function readGitWorkspaceBaseline(root: string): Promise<string> {
-  const handle = await open(path.join(root, '.stacki/studio/state/github-base.json'), 'r');
+  const handle = await open(path.join(root, '.webstudio/studio/state/github-base.json'), 'r');
   try {
     if ((await handle.stat()).size > 1024) {
       throw new Error('Git workspace baseline exceeds its limit.');

@@ -144,7 +144,7 @@ export const messages = {
   'componentProps.variants.badValue': 'Tırnak veya ters eğik çizgi içermeyen kısa bir ad kullanın.',
   'componentProps.variants.booleanOptions': '{name} doğru ya da yanlış değeri alır: iki seçeneği eklenemez, yeniden adlandırılamaz veya kaldırılamaz.',
   'componentProps.variants.cannotAttach': '{name}, her seçeneğin paylaştığı prop’larda bildirilmediği için burada varyant kuralı alamaz.',
-  'componentProps.variants.cannotGroup': 'Props, Stacki’nin varyant kuralı ekleyebileceği bir tür olarak yazılmamış.',
+  'componentProps.variants.cannotGroup': 'Props, Webstudio’nin varyant kuralı ekleyebileceği bir tür olarak yazılmamış.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'Koşullu',
   'componentProps.variants.duplicateOption': '{value} seçeneği zaten var.',
@@ -157,7 +157,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'Bileşenin çalışma zamanı türü burada yeni bir özellik alamaz.',
   'componentProps.variants.noType': '{name} için izin verilecek bir tür yok. Önce ona bir tür verin.',
   'componentProps.variants.notAllowedThere': '{name}, {value} için izinli değil.',
-  'componentProps.variants.optionInCode': 'Bileşenin kodu {value} değerini Stacki’nin güncelleyemeyeceği şekilde kullanıyor. Kaynakta değiştirin.',
+  'componentProps.variants.optionInCode': 'Bileşenin kodu {value} değerini Webstudio’nin güncelleyemeyeceği şekilde kullanıyor. Kaynakta değiştirin.',
   'componentProps.variants.optionPassed': '{file}, {value} değerini {name} olarak geçiriyor. Önce o örneği değiştirin.',
   'componentProps.variants.optionsLimit': 'Bir özelliğin en fazla {max} seçeneği olabilir.',
   'componentProps.variants.readOnly': '{name} tarafından denetlenen varyant kuralları yalnızca kaynakta değiştirilebilir.',

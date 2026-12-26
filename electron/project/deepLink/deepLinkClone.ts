@@ -1,4 +1,4 @@
-// Downloading a project a `stacki://` link named, once the person said Open. The one place a link leads to a process.
+// Downloading a project a `webstudio://` link named, once the person said Open. The one place a link leads to a process.
 //
 // The command is git with an argument array (no shell), and every value in it was rebuilt from parsed parts: the
 // remote is `remoteUrl(remote)`, never the link's text, and it follows `--`, so nothing in it can be read as an option.

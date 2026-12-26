@@ -1,6 +1,6 @@
 // Media hosting from the renderer: connections and the Assets panel's hosted
 // folders. Desktop asks the main process, which holds the keys and makes every
-// network call; Stacki Studio replaces this module (studio/scripts/shared-source.json).
+// network call; Webstudio Studio replaces this module (studio/scripts/shared-source.json).
 // Every reply is parsed before a component sees it.
 import { droppedFilePaths, releaseCopies } from './droppedFiles';
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';

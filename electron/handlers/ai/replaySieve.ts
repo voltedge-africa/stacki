@@ -1,4 +1,4 @@
-// Which turns of a replayed session a chat does not hold yet. A chat's session can be continued outside Stacki (the
+// Which turns of a replayed session a chat does not hold yet. A chat's session can be continued outside Webstudio (the
 // Claude app, the Codex app, a terminal) and then replayed into the chat again (`session/load`, agentHost.ts
 // `catchUp`): the replay is the whole conversation, and only what was said elsewhere may be added.
 //
@@ -6,8 +6,8 @@
 //   - by the ids of the agent's messages (ACP `messageId`), which the transcript keeps on each text event
 //     (chatEvents.ts). The Claude adapter gives a message the same id live and replayed;
 //   - by the agent's whole answer in that turn, whitespace aside. Codex numbers replayed messages anew (`item-1`,
-//     `item-2`, …) instead of reusing the ids it sent live, so a turn said in Stacki comes back under another id. The
-//     person's words are not compared: Stacki sends the agent more than they typed (pins, instructions, code), and
+//     `item-2`, …) instead of reusing the ids it sent live, so a turn said in Webstudio comes back under another id. The
+//     person's words are not compared: Webstudio sends the agent more than they typed (pins, instructions, code), and
 //     the replay carries all of it.
 // A turn the chat does not hold is added only after a replayed turn it does hold, the one place where order says it
 // was said later. Before any such turn nothing tells a new turn from a held one the agent renamed, so nothing is
@@ -16,10 +16,10 @@
 //
 // A compaction is the other place order can be read from. A compacted session replays from its last compaction on
 // (the Claude adapter sends the compaction first, as a completed `compaction` event), so a session compacted outside
-// Stacki after the chat's last turn replays nothing the chat holds. A turn with a compaction the chat does not hold
+// Webstudio after the chat's last turn replays nothing the chat holds. A turn with a compaction the chat does not hold
 // therefore opens a wait: the turns from it on are kept aside until the replay ends. If a later turn is one the chat
 // holds, the compaction is older than that turn and what waited is dropped (the chat holds it, or it predates the
-// chat); if none is, the compaction and every turn after it happened outside Stacki, and they are added.
+// chat); if none is, the compaction and every turn after it happened outside Webstudio, and they are added.
 //
 // The sieve holds one turn's events at a time, since a turn's verdict comes with its end, plus the turns waiting
 // behind a compaction, which are the replay's own tail and so bounded by it.

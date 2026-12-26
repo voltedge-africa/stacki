@@ -27,7 +27,7 @@ import { forgetEdits, openEditStore } from './store';
 const SNAPSHOT_TIMEOUT_MS = 20_000;
 
 function siteBase(): string {
-  const base = document.querySelector<HTMLMetaElement>('meta[name=stacki-demo-base]')?.content;
+  const base = document.querySelector<HTMLMetaElement>('meta[name=webstudio-demo-base]')?.content;
   if (base === undefined || !base.startsWith('/') || !base.endsWith('/')) {
     throw new Error('The demo page does not say where its site is');
   }
@@ -130,7 +130,7 @@ async function start(): Promise<void> {
     await pages.warm();
   }
   window.fetch = fetchStandIn(
-    demoRoutes({ snapshot, rooms, files, publish, workspace, unknownRoute: (route) => console.debug('[stacki demo] answered without data:', route) }),
+    demoRoutes({ snapshot, rooms, files, publish, workspace, unknownRoute: (route) => console.debug('[webstudio demo] answered without data:', route) }),
     nativeFetch,
   );
   window.WebSocket = socketStandIn(rooms, window.WebSocket);

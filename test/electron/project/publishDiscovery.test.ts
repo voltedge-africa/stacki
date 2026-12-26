@@ -14,7 +14,7 @@ import { Effect } from 'effect';
 import { standInProviderCommand } from '../../helpers/providerStandIn.ts';
 
 async function fixture(context: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-discovery-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-discovery-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   return root;
 }

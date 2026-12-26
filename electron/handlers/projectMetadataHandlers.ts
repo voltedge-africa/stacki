@@ -64,10 +64,10 @@ export function registerProjectMetadataHandlers(host: Pick<MainHost, 'ipcMain' |
 // A closed canvas page is emptied, not deleted, and deleted when the next canvas opens. Why: the dev server keeps the
 // page in its module graph after the editor moves on, and a frame that still showed it (the preview keeps the last page
 // while the next one loads) or a reload the dev server sends for it then asked for a file that was gone: Vite's
-// "Failed to load url /.stacki/canvas/….astro" error page, over the page the person had just returned to. An empty page
+// "Failed to load url /.webstudio/canvas/….astro" error page, over the page the person had just returned to. An empty page
 // in its place renders nothing; by the time the next canvas opens, nothing shows the old one any more.
 export const RETIRED_CANVAS_SOURCE =
-  '---\n// Retired by Stacki: this canvas closed. Removed when the next canvas opens.\n---\n<html><head><meta charset="utf-8" /></head><body></body></html>\n';
+  '---\n// Retired by Webstudio: this canvas closed. Removed when the next canvas opens.\n---\n<html><head><meta charset="utf-8" /></head><body></body></html>\n';
 
 function retireCanvas(file: string): void {
   if (!fs.existsSync(file)) {
@@ -91,7 +91,7 @@ function sweepRetiredCanvases(directory: string): void {
 
 function canvasPath(root: string, relative: string): string {
   const file = path.join(root, relative);
-  for (const candidate of [path.join(root, '.stacki'), path.dirname(file), file]) {
+  for (const candidate of [path.join(root, '.webstudio'), path.dirname(file), file]) {
     if (fs.existsSync(candidate) && fs.lstatSync(candidate).isSymbolicLink()) {
       throw new Error('Defaults previews cannot be symbolic links.');
     }

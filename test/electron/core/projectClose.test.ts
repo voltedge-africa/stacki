@@ -20,7 +20,7 @@ function makeProject(root: string, name: string): string {
 }
 
 test('a closed project leaves no watcher and nothing kept, and the next one starts with nothing of it', async () => {
-  const root = longTemporaryFolder('stacki-project-close-');
+  const root = longTemporaryFolder('webstudio-project-close-');
   const first = makeProject(root, 'first');
   const second = makeProject(root, 'second');
   const harness = serverHarness(path.join(root, 'data'));

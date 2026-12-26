@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Cursorchat (/)',
   'studio.account.cursorChatUnavailable': 'Beschikbaar in het voorbeeld voor paginabewerking',
   'studio.account.github': 'GitHub-account',
-  'studio.account.label': 'Stacki-account',
+  'studio.account.label': 'Webstudio-account',
   'studio.account.loading': 'Account laden…',
   'studio.account.local': 'Lokale ontwikkeling · geen login nodig',
-  'studio.account.menu': 'Stacki-accountmenu',
+  'studio.account.menu': 'Webstudio-accountmenu',
   'studio.account.signOut': 'Uitloggen',
   'studio.account.signOutTitle': 'Uitloggen bij deze studio',
   'studio.account.signOutWait': 'Wacht tot je bewerkingen zijn opgeslagen',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Opslaan opnieuw proberen',
   'studio.attention.draftFailed.text': 'De server kon je concept niet opslaan. Je bewerkingen blijven in deze browser bewaard.',
   'studio.attention.draftFailed.title': 'Concept niet opgeslagen',
@@ -97,7 +97,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'Inloggen is tijdelijk niet beschikbaar. Probeer het hieronder opnieuw. Neem contact op met de site-eigenaar als het blijft duren.',
   'studio.login.problem.access': 'Je GitHub-account heeft Write-toegang tot deze repository nodig. Accepteer de uitnodiging en log daarna opnieuw in.',
-  'studio.login.problem.cancelled': 'De GitHub-autorisatie is geannuleerd. Probeer het opnieuw en autoriseer Stacki Studio.',
+  'studio.login.problem.cancelled': 'De GitHub-autorisatie is geannuleerd. Probeer het opnieuw en autoriseer Webstudio Studio.',
   'studio.login.problem.configuration':
     'Inloggen met GitHub vraagt aandacht van de site-eigenaar. Vraag hem de inloggegevens van de GitHub App en de callback-URL te controleren.',
   'studio.login.problem.email':
@@ -109,7 +109,7 @@ export const messages = {
   'studio.login.prompt': 'Log in om je website te bewerken en te publiceren.',
   'studio.login.ready': 'Je kunt hieronder opnieuw proberen in te loggen.',
   'studio.login.reference': 'Referentie: {reference}',
-  'studio.login.title': 'Inloggen · Stacki Studio',
+  'studio.login.title': 'Inloggen · Webstudio Studio',
   'studio.login.tryAgainIn': 'Opnieuw proberen over {time}',
   'studio.login.welcomeHeading': 'Welkom in je studio',
   'studio.panel.close': 'Paneel sluiten',

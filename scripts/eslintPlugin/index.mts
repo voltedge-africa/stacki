@@ -1,4 +1,4 @@
-// The stacki lint plugin: AGENTS.md rules that Oxlint does not ship. Each rule
+// The webstudio lint plugin: AGENTS.md rules that Oxlint does not ship. Each rule
 // cites the section it enforces.
 // The rules are written to ESLint's plugin
 // API, which Oxlint loads (scripts/policy/lintConfig.mts) and which Studio's
@@ -42,6 +42,6 @@ export const rules = {
 } as const;
 
 export default {
-  meta: { name: 'eslint-plugin-stacki', version: '1.0.0' },
+  meta: { name: 'eslint-plugin-webstudio', version: '1.0.0' },
   rules,
 };

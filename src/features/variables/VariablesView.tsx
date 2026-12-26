@@ -33,7 +33,7 @@ export { dropPlan, movesForDrop } from './variableRows';
 export { createScrollSync } from './variableScroll';
 export { friendlyError } from '../../ipc/variableEditBridge';
 
-const WINDOW_MODE_KEY = 'stacki.window.variables.mode';
+const WINDOW_MODE_KEY = 'webstudio.window.variables.mode';
 
 export interface VariablesViewProps {
   readonly project: { readonly path: string };
@@ -102,7 +102,7 @@ function VariablesViewBody({
       className="vars-view"
       hidden={hidden ?? false}
       minimumSize={{ width: 560, height: 280 }}
-      storageKey="stacki.window.variables"
+      storageKey="webstudio.window.variables"
       header={<VariablesWindowHeader state={state} />}
     >
       <ErrorToast
@@ -128,7 +128,7 @@ function VariablesViewBody({
   );
 }
 
-// Which variables the suggestion dropdowns leave out (`.stacki/variables.json`). The panel itself still shows them all.
+// Which variables the suggestion dropdowns leave out (`.webstudio/variables.json`). The panel itself still shows them all.
 // A toggle that cannot be saved (a corrupt file is never written over) reports through the toast the panel already has.
 function useVariableVisibility(model: { readonly project: { readonly path: string }; readonly showToast?: VariablesViewProps['showToast'] }) {
   const translate = useTranslate();

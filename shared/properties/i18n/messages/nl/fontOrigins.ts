@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts heeft geen gepubliceerd webproject met deze ID. Controleer de ID en publiceer het project op fonts.adobe.com.',
   'fontOrigins.adobe.project': 'Webproject-ID',
   'fontOrigins.adobe.projectHelp':
-    'Open op fonts.adobe.com Mijn Adobe Fonts en daarna Webprojecten. De ID is de korte code die bij je project staat. Het is geen wachtwoord: elke pagina die het project gebruikt, toont hem. Stacki vraagt nooit om je Adobe-wachtwoord.',
+    'Open op fonts.adobe.com Mijn Adobe Fonts en daarna Webprojecten. De ID is de korte code die bij je project staat. Het is geen wachtwoord: elke pagina die het project gebruikt, toont hem. Webstudio vraagt nooit om je Adobe-wachtwoord.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki kan deze aanbieder niet lezen en laat hem dus zoals hij is. Wijzig hem in de code.',
+  'fontOrigins.custom': 'Webstudio kan deze aanbieder niet lezen en laat hem dus zoals hij is. Wijzig hem in de code.',
   'fontOrigins.draft.package': 'Kies het pakket waar het lettertype uit komt.',
   'fontOrigins.draft.project': 'Typ de ID van je Adobe Fonts-webproject.',
   'fontOrigins.freeCommercial': 'Gratis voor commercieel gebruik',

@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': '公開する場所',
-  'siteHosting.adapterOther': 'このアダプターは Stacki がインストールするものではないため、書かれたまま保持されます。コードで変更してください。',
+  'siteHosting.adapterOther': 'このアダプターは Webstudio がインストールするものではないため、書かれたまま保持されます。コードで変更してください。',
   'siteHosting.done.adapter': 'ホスティングアダプターを {adapter} に設定しました。',
   'siteHosting.done.adapterServer': '{adapter} を追加しました。ページは、別の指定がない限り訪問のたびに作成されるようになります。',
   'siteHosting.done.mode': 'ホスティングモードを {mode} に設定しました。',
   'siteHosting.done.noAdapter': 'ホスティングアダプターを削除しました。',
-  'siteHosting.error.adapterOther': 'このサイトのアダプターは Stacki がインストールするものではありません。コードで変更してください。',
+  'siteHosting.error.adapterOther': 'このサイトのアダプターは Webstudio がインストールするものではありません。コードで変更してください。',
   'siteHosting.error.changed': 'このレビュー以降に astro.config が変更されました。もう一度選んで最新の状態を確認してください。',
-  'siteHosting.error.configCode': '{file} は Stacki が安全に変更できない書き方になっています。ホスティングはコードで変更してください。',
+  'siteHosting.error.configCode': '{file} は Webstudio が安全に変更できない書き方になっています。ホスティングはコードで変更してください。',
   'siteHosting.error.install': '{package} パッケージをインストールできなかったため、何も変更していません。',
   'siteHosting.error.noConfig': 'このサイトには変更できる astro.config ファイルがありません。',
   'siteHosting.error.remove': '{package} パッケージを削除できなかったため、まだインストールされています。パッケージで削除してください。',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': '元に戻すと astro.config が復元されます。',
   'siteHosting.review.undoInstalled': '元に戻すと astro.config が復元されます。パッケージはインストールされたままです。',
   'siteHosting.review.undoRemoved': '元に戻すと astro.config は復元されますが、削除したパッケージは戻りません。パッケージで追加し直してください。',
-  'siteHosting.unavailable': 'ホスティングの変更は Stacki Desktop で行います。',
+  'siteHosting.unavailable': 'ホスティングの変更は Webstudio Desktop で行います。',
   'siteHosting.undo.adapter': 'ホスティングアダプターを変更',
   'siteHosting.undo.mode': 'ホスティングモードを変更',
 } as const satisfies CatalogOf<MessageKey>;

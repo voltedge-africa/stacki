@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'הכותרת הזו היא קידומת של שם, לא הערת CSS.',
   'variables.error.rename': 'לא ניתן לשנות את השם.',
   'variables.error.renamedTwice': 'שם {name} משתנה פעמיים בבת אחת.',
-  'variables.error.restart': 'יש להפעיל מחדש את Stacki לפני שאפשר להשתמש בזה.',
+  'variables.error.restart': 'יש להפעיל מחדש את Webstudio לפני שאפשר להשתמש בזה.',
   'variables.error.restoreRename': 'לא ניתן לשחזר את שינוי השם.',
   'variables.error.restoreStylesheet': 'לא ניתן לשחזר את גיליון הסגנונות הזה.',
   'variables.error.ruleGone': '{selector} כבר לא נמצא ב־{file}.',

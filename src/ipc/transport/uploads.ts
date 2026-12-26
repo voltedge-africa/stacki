@@ -14,7 +14,7 @@ export function uploadsTo(origin: string, request: typeof fetch): FileSender {
       ...(body === undefined ? {} : { body }),
     });
     if (!answer.ok) {
-      throw new Error(`Stacki could not take the file ${String(fields['name'])} (${String(answer.status)}).`); // i18n-ignore: an error's own text, shown as every channel failure's is.
+      throw new Error(`Webstudio could not take the file ${String(fields['name'])} (${String(answer.status)}).`); // i18n-ignore: an error's own text, shown as every channel failure's is.
     }
     const reply: unknown = await answer.json();
     return parseUploadReply(reply);

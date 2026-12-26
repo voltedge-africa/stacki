@@ -1,11 +1,11 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { useFrameAddress } from './frameAddress';
-import type { CanvasSitePages } from '../../../vendor/stacki/shared/properties/canvasInteraction';
-import { useCanvasText } from '../../../vendor/stacki/src/features/preview/useCanvasText';
+import type { CanvasSitePages } from '../../../vendor/webstudio/shared/properties/canvasInteraction';
+import { useCanvasText } from '../../../vendor/webstudio/src/features/preview/useCanvasText';
 import { studioCanvasText } from './studioCanvasText';
-import { CanvasTextFormatBar } from '../../../vendor/stacki/src/app/shell/CanvasTextFormatBar';
-import { CanvasTextSourceCue } from '../../../vendor/stacki/src/app/shell/CanvasTextSourceCue';
-import { useCanvasInteraction } from '../../../vendor/stacki/src/features/preview/useCanvasInteraction';
+import { CanvasTextFormatBar } from '../../../vendor/webstudio/src/app/shell/CanvasTextFormatBar';
+import { CanvasTextSourceCue } from '../../../vendor/webstudio/src/app/shell/CanvasTextSourceCue';
+import { useCanvasInteraction } from '../../../vendor/webstudio/src/features/preview/useCanvasInteraction';
 import './previewToolbar.css';
 import { PreviewLoading, usePreviewLoading } from './PreviewLoading';
 import { useStartupView } from '../startup/useStartupView';
@@ -13,27 +13,27 @@ import { CollaboratorOutlines } from '../collaboration/CollaboratorOutlines';
 import { useCursorChatShortcut, useCursorScale } from '../collaboration/cursorChat';
 import type { Peer } from '../collaboration/presence';
 import { spacingHover } from './spacingHover';
-import { useLiveValue } from '../../../vendor/stacki/src/ui/liveValue';
-import { PreviewOverlays } from '../../../vendor/stacki/src/features/preview/PreviewOverlays';
+import { useLiveValue } from '../../../vendor/webstudio/src/ui/liveValue';
+import { PreviewOverlays } from '../../../vendor/webstudio/src/features/preview/PreviewOverlays';
 import { StudioAppOverlays } from '../apps/StudioApps';
-import { GuideOverlay } from '../../../vendor/stacki/src/features/preview/GuideOverlay';
-import { studioGuideSubject, useColumnGuide, type ShownGuide } from '../../../vendor/stacki/src/features/preview/guideSettings';
+import { GuideOverlay } from '../../../vendor/webstudio/src/features/preview/GuideOverlay';
+import { studioGuideSubject, useColumnGuide, type ShownGuide } from '../../../vendor/webstudio/src/features/preview/guideSettings';
 import { outlineInfo, outlineNode } from './outlineInfo';
 import { useMemo, useRef, type CSSProperties } from 'react';
-import { InspectorOnlyBar } from '../../../vendor/stacki/src/features/preview/PreviewToolbar';
-import { CanvasDropOverlay } from '../../../vendor/stacki/src/features/preview/CanvasDropOverlay';
-import { can, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { limitsEditing } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { InspectorOnlyBar } from '../../../vendor/webstudio/src/features/preview/PreviewToolbar';
+import { CanvasDropOverlay } from '../../../vendor/webstudio/src/features/preview/CanvasDropOverlay';
+import { can, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { limitsEditing } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { useStudioRole } from '../roles/useEditorRole';
 import { canvasGestures } from '../roles/canvasGestures';
 import { useStudioCanvasGestures, type CanvasGestureHost } from './useStudioCanvasGestures';
-import { PreviewToolbar, type PreviewDevice, type PreviewInspectorActions } from '../../../vendor/stacki/src/features/preview/PreviewToolbar';
-import CanvasView from '../../../vendor/stacki/src/features/preview/CanvasView';
-import { useProjectBreakpoints } from '../../../vendor/stacki/src/ipc/useProjectBreakpoints';
-import { usePreviewSizing } from '../../../vendor/stacki/src/features/preview/usePreviewSizing';
-import type { usePreviewDimensions } from '../../../vendor/stacki/src/features/preview/usePreviewSizing';
-import '../../../vendor/stacki/src/features/preview/previewViewport.css';
-import { SizedFrame } from '../../../vendor/stacki/src/features/preview/SizedFrame';
+import { PreviewToolbar, type PreviewDevice, type PreviewInspectorActions } from '../../../vendor/webstudio/src/features/preview/PreviewToolbar';
+import CanvasView from '../../../vendor/webstudio/src/features/preview/CanvasView';
+import { useProjectBreakpoints } from '../../../vendor/webstudio/src/ipc/useProjectBreakpoints';
+import { usePreviewSizing } from '../../../vendor/webstudio/src/features/preview/usePreviewSizing';
+import type { usePreviewDimensions } from '../../../vendor/webstudio/src/features/preview/usePreviewSizing';
+import '../../../vendor/webstudio/src/features/preview/previewViewport.css';
+import { SizedFrame } from '../../../vendor/webstudio/src/features/preview/SizedFrame';
 import { CollectionEditor } from '../collections/CollectionEditor';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { nodeId, type ParserNode } from '../source/source';
@@ -100,7 +100,7 @@ export function PreviewCanvas(props: Props) {
     preview: props.preview,
     disabled: props.collection || props.device === 'canvas',
   });
-  // This key locates legacy preferences; subsequent reads and saves use .stacki/guide.json.
+  // This key locates legacy preferences; subsequent reads and saves use .webstudio/guide.json.
   const columnGuide = useColumnGuide({
     projectKey: `${location.origin} ${props.projectName}`,
     metrics: props.preview.guide,
@@ -213,7 +213,7 @@ function PreviewSurface({
   // A page that is already ready costs no request: the first read waits long enough for it to arrive.
   const startup = useStartupView(!loading.ready, 1500);
   // `dir="ltr"`: the canvas shows the person's own site and the overlays drawn over it in page coordinates, so it never mirrors
-  // when Stacki's own interface is in Arabic or Hebrew.
+  // when Webstudio's own interface is in Arabic or Hebrew.
   return (
     <div dir="ltr" className="preview-frame-wrap" ref={sizing.wrapRef} data-preview-loading={!loading.ready} aria-busy={!loading.ready}>
       {props.preview.url &&

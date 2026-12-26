@@ -72,7 +72,7 @@ test('every job that runs the Studio verify installs the fixture site first', ()
       assert.ok(install < verify, `${name} ${id} installs the fixture site before the verify`);
     }
   }
-  assert.ok(verifying >= 3, 'the Check studio job, the create-stacki publish and the candidate verify are all seen');
+  assert.ok(verifying >= 3, 'the Check studio job, the create-webstudio publish and the candidate verify are all seen');
 });
 
 test('the verify is recognised in each form, and the Desktop checks and shards are not it', () => {

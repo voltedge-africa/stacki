@@ -2,16 +2,16 @@
 //
 // The order: take the CLI project lock; check every file still holds the text the plan read (a changed file is a `conflict`, nothing written);
 // write each file through the app's actor-backed path; on the first failure put every file already written back (the actor witnesses the bytes it
-// replaces, so a rollback also refuses to overwrite a change someone made in between); then record one journal entry, which `stacki undo <id>`
+// replaces, so a rollback also refuses to overwrite a change someone made in between); then record one journal entry, which `webstudio undo <id>`
 // replays. The journal is the CLI's own: Desktop's in-memory undo stack cannot be fed from outside the process, so git remains the app's durable history.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toArray, toRecord } from '../../../shared/core/record';
-import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { fileSchemaByPath } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { CliError } from '../../../shared/properties/cli/webstudioOutput';
+import { fileSchemaByPath } from '../../../shared/properties/cli/webstudioFiles';
+import type { FileSchema } from '../../../shared/properties/cli/webstudioSchema';
 import { readFileState, removeFile, writeFileText } from './cliFiles';
 import { acquireProjectLock } from './cliLock';
 import type { StagedFile } from './cliPlan';
@@ -125,7 +125,7 @@ function rollback(root: string, written: readonly StagedFile[], writer: FileWrit
 }
 
 function journalDirectory(root: string): string {
-  return path.join(root, '.stacki', 'io', 'cli-journal');
+  return path.join(root, '.webstudio', 'io', 'cli-journal');
 }
 
 function remember(root: string, command: string, files: readonly StagedFile[], effects: readonly EffectRecord[]): string {
@@ -168,7 +168,7 @@ function readJournal(
   id: string,
 ): Result<{ readonly command: string; readonly files: readonly JournalFile[]; readonly effects: readonly EffectRecord[] }, CliError> {
   if (!/^[a-z0-9]{8,40}$/.test(id)) {
-    return err({ code: 'usage', message: 'An undo id is the letters and digits "stacki" printed after an apply.' });
+    return err({ code: 'usage', message: 'An undo id is the letters and digits "webstudio" printed after an apply.' });
   }
   try {
     const parsed: unknown = JSON.parse(fs.readFileSync(path.join(journalDirectory(root), `${id}.json`), 'utf8'));
@@ -213,7 +213,7 @@ function readJournal(
   }
 }
 
-/** The files `stacki undo` would put back, or why it cannot: a file changed since the apply is never overwritten. */
+/** The files `webstudio undo` would put back, or why it cannot: a file changed since the apply is never overwritten. */
 export function planUndo(root: string, id: string): Result<{ readonly files: readonly StagedFile[]; readonly effects: readonly EffectRecord[] }, CliError> {
   const entry = readJournal(root, id);
   if (!entry.ok) {

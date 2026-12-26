@@ -1,4 +1,4 @@
-// Goal: a designer signs an MCP server in from Stacki without a terminal, through the agent's own CLI. The
+// Goal: a designer signs an MCP server in from Webstudio without a terminal, through the agent's own CLI. The
 // browser opens only a secure page the CLI printed; the sign-in ends connected, cancelled, timed out or failed,
 // and can be tried again; it lands where the agent's own sessions look and survives a restart; the page, its
 // code and the CLI's listings never reach the window or a log; local commands, token servers and old CLIs never
@@ -111,7 +111,7 @@ fail('unknown command');
 type Told = { readonly entry: McpAuthEntry; readonly notice: McpAuthNotice | undefined };
 
 function world(context: { onTestFinished: (run: () => void) => void }) {
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mcp-sign-in-')));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-mcp-sign-in-')));
   context.onTestFinished(() => fs.rmSync(home, { recursive: true, force: true }));
   const project = path.join(home, 'project');
   const config = path.join(home, 'config');
@@ -238,7 +238,7 @@ test('Codex: its own login, status from its JSON list, in either way its CLI ope
   );
 });
 
-test('a CLI without --no-browser opens the page itself: Stacki opens nothing', posix, async (context) => {
+test('a CLI without --no-browser opens the page itself: Webstudio opens nothing', posix, async (context) => {
   const it = world(context);
   it.mode('no-flag');
   const service = it.make();
@@ -249,7 +249,7 @@ test('a CLI without --no-browser opens the page itself: Stacki opens nothing', p
   const page = new URL(fs.readFileSync(noted, 'utf8'));
   await fetch(`${page.searchParams.get('redirect_uri')}?state=fake-state&code=fake-code`);
   await it.ended('signed-in');
-  assert.deepEqual(it.opened, [], 'the whole sign-in ran and Stacki opened nothing');
+  assert.deepEqual(it.opened, [], 'the whole sign-in ran and Webstudio opened nothing');
 });
 
 test('cancel, a refusal in the browser, a time limit and a plain-http page each end with a notice and can be retried', posix, async (context) => {
@@ -351,7 +351,7 @@ test('the readers and boundaries: statuses, pages, help, failures and what the w
 });
 
 test('Design mode refuses the sign-in channel', (context) => {
-  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mcp-fence-')));
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-mcp-fence-')));
   context.onTestFinished(() => fs.rmSync(base, { recursive: true, force: true }));
   for (const folder of ['sandbox', 'real', 'appdata']) {
     fs.mkdirSync(path.join(base, folder));

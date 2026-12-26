@@ -4,13 +4,13 @@ import { stat, readdir } from 'node:fs/promises';
 import { safePath, supportedPath, walk } from '../project/projectServer';
 import { MEDIA_EXT } from './assetStateTypes';
 import { readAssetState } from './assetState';
-import type { WireAssetEntry } from '../../../vendor/stacki/shared/ipc/ipcResults';
-import { projectFoldersFor } from '../../../vendor/stacki/electron/lib/projectFolders';
-import { folderHolding, isAboveFolder } from '../../../vendor/stacki/shared/properties/projectFolders';
+import type { WireAssetEntry } from '../../../vendor/webstudio/shared/ipc/ipcResults';
+import { projectFoldersFor } from '../../../vendor/webstudio/electron/lib/projectFolders';
+import { folderHolding, isAboveFolder } from '../../../vendor/webstudio/shared/properties/projectFolders';
 
 export async function assetCatalog(root: string) {
   // Which folders under public/ and src/ hold assets is the project's choice
-  // (.stacki/folders.json); by default, all of both, as Desktop lists them.
+  // (.webstudio/folders.json); by default, all of both, as Desktop lists them.
   const folders = projectFoldersFor(root, 'assets');
   const listed = (rel: string) => folderHolding(folders, rel) !== undefined || isAboveFolder(folders, rel);
   const files = [...(await walk(root, 'public')), ...(await walk(root, 'src'))].filter(

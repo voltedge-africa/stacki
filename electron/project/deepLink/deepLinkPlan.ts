@@ -1,13 +1,13 @@
-// What a parsed `stacki://` link would do, worked out before anyone is asked: which host it reaches and whether the
+// What a parsed `webstudio://` link would do, worked out before anyone is asked: which host it reaches and whether the
 // person already uses it, whether they already have the project (a recent project, or the download folder, with the
 // same remote), and where a download would go. Reads only: nothing here creates, clones or opens anything.
 //
 // The host rule: GitHub, GitLab and Bitbucket, plus any host the person's recent projects come from (their own
 // company's server, say). A link to any other host is refused with a toast that names it, so a page cannot point
-// Stacki at a server the person has never used.
+// Webstudio at a server the person has never used.
 import * as path from 'path';
 import { assert } from '../../../shared/core/assert';
-import { remoteFromGitConfig, remoteKey, remoteName, type DeepLinkPage, type GitRemote, type StackiLink } from '../../../shared/ipc/deepLink';
+import { remoteFromGitConfig, remoteKey, remoteName, type DeepLinkPage, type GitRemote, type WebstudioLink } from '../../../shared/ipc/deepLink';
 import type { DeepLinkNotice, DeepLinkOffer } from '../../../shared/ipc/deepLinkChannel';
 import type { FolderOpenChoice } from '../../../shared/ipc/folderOpen';
 
@@ -50,7 +50,7 @@ export type DeepLinkPlan =
   | { readonly kind: 'offer'; readonly offer: DeepLinkOffer; readonly target: OfferTarget }
   | { readonly kind: 'notice'; readonly notice: DeepLinkNotice };
 
-export async function planDeepLink(link: StackiLink, system: DeepLinkPlanSystem): Promise<DeepLinkPlan> {
+export async function planDeepLink(link: WebstudioLink, system: DeepLinkPlanSystem): Promise<DeepLinkPlan> {
   switch (link.kind) {
     case 'folder':
       return planFolder(link.folder, link.page, system);
@@ -74,7 +74,7 @@ async function planFolder(folder: string, page: DeepLinkPage | undefined, system
   return { kind: 'offer', offer, target: { kind: 'open', projectPath: choice.projectPath, page } };
 }
 
-async function planRepository(link: Extract<StackiLink, { readonly kind: 'repo' }>, system: DeepLinkPlanSystem): Promise<DeepLinkPlan> {
+async function planRepository(link: Extract<WebstudioLink, { readonly kind: 'repo' }>, system: DeepLinkPlanSystem): Promise<DeepLinkPlan> {
   const recents = await recentRemotes(system);
   const key = remoteKey(link.remote);
   const hostsInUse = new Set(recents.map((recent) => recent.remote.host));

@@ -11,7 +11,7 @@ import { ensureExcluded } from '../lib/projectExclusions';
 // Three things about the design were established by trying them, and each one
 // is the opposite of the obvious choice:
 //
-//   1. THE WORKTREE LIVES INSIDE THE PROJECT, at `.stacki/preview`.
+//   1. THE WORKTREE LIVES INSIDE THE PROJECT, at `.webstudio/preview`.
 //      The obvious home is the app's own data directory, out of the way. But a
 //      worktree has no node_modules, and the fix for that — symlinking the
 //      project's — breaks Astro: Node resolves the symlink to its real path
@@ -19,7 +19,7 @@ import { ensureExcluded } from '../lib/projectExclusions';
 //      to the real node_modules while Vite's root is the worktree, and the
 //      server dies with "Cannot find module 'astro/app'". Put the checkout
 //      inside the project instead and there is no symlink at all: resolution
-//      walks up from `.stacki/preview` and finds the project's real
+//      walks up from `.webstudio/preview` and finds the project's real
 //      node_modules the ordinary way.
 //
 //   2. IT IS HIDDEN FROM GIT THROUGH .git/info/exclude, NOT .gitignore.
@@ -43,7 +43,7 @@ import { projectPrefix } from '../git/gitState';
 import { ReferencedError } from '../../shared/properties/i18n/referencedError';
 
 /** Where the preview checkout lives, and the directory git must not see. */
-const PREVIEW_DIRECTORY = path.join('.stacki', 'preview');
+const PREVIEW_DIRECTORY = path.join('.webstudio', 'preview');
 
 const previewPath = (projectPath: string): string => path.join(projectPath, PREVIEW_DIRECTORY);
 
@@ -138,8 +138,8 @@ async function removeWorktree(git: Git, { projectPath }: { readonly projectPath:
   }
   try {
     fs.rmSync(directory, { recursive: true, force: true });
-    // Leave `.stacki` itself only if something else put something in it.
-    const parent = path.join(projectPath, '.stacki');
+    // Leave `.webstudio` itself only if something else put something in it.
+    const parent = path.join(projectPath, '.webstudio');
     if (fs.existsSync(parent) && fs.readdirSync(parent).length === 0) {
       fs.rmdirSync(parent);
     }

@@ -7,7 +7,7 @@ import test from 'node:test';
 import * as Y from 'yjs';
 import { EditorHistory } from '../src/features/collaboration/editorHistory';
 import { setEditorRole, setStudioRoles } from '../src/features/roles/roleStore';
-import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES } from '../vendor/stacki/shared/properties/projectRoles';
+import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES } from '../vendor/webstudio/shared/properties/projectRoles';
 
 function fixture() {
   setStudioRoles(DEFAULT_PROJECT_ROLES, ADMIN_VIEW);

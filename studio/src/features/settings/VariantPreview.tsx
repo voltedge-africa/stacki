@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, type ReactNode } from 'react';
-import { PropPreviewContext } from '../../../vendor/stacki/src/features/props/propPreviewContext';
+import { PropPreviewContext } from '../../../vendor/webstudio/src/features/props/propPreviewContext';
 
 interface Props {
   readonly file: string;

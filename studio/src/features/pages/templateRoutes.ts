@@ -8,7 +8,7 @@
 // Desktop answers the same question through its dev server's /__avb/paths route
 // (electron/preview/markerConfig.ts, electron/handlers/pageHandlers.ts); the label and
 // the filled route are the ones Desktop's picker shows (src/app/DynamicPicker.tsx).
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { parseEntryProps } from './entryPropsSample';
 
 export interface TemplateEntry {

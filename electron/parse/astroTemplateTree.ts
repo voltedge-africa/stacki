@@ -1,4 +1,4 @@
-// An .astro template read as a tree, by Stacki itself: elements, components,
+// An .astro template read as a tree, by Webstudio itself: elements, components,
 // expressions, the text inside them and every attribute as written, each with
 // its UTF-16 offset into the file. The Properties panel's walks (finding a
 // prop's reads, renaming a prop or an option on every instance, removing a

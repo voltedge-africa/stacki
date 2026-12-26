@@ -1,5 +1,5 @@
 // Where a disable comment goes when the panel silences one finding (docs/lint-audits.md, "Silencing"), and its text.
-// Each tool's own comment, so the tool on the command line agrees with Stacki; never anything of Stacki's.
+// Each tool's own comment, so the tool on the command line agrees with Webstudio; never anything of Webstudio's.
 //
 // Just this spot: a `-disable-next-line` comment on a new line above the finding's line, in the form that place takes:
 //   - code (a .js/.ts file, an .astro frontmatter or `<script>`): `// eslint-disable-next-line rule -- why`;

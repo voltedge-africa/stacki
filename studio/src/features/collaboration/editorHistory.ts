@@ -1,6 +1,6 @@
 import type * as Y from 'yjs';
 import { getEditorRole, type EditorRole } from '../roles/roleStore';
-import { noteToastEvent } from '../../../vendor/stacki/src/ui/toastRelevance';
+import { noteToastEvent } from '../../../vendor/webstudio/src/ui/toastRelevance';
 interface Command {
   readonly role?: EditorRole;
   readonly undo: () => unknown;

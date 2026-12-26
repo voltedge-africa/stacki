@@ -1,6 +1,6 @@
-// Stacki Apps from the renderer: install, update and remove apps, and the
+// Webstudio Apps from the renderer: install, update and remove apps, and the
 // address an app's frame loads from. Desktop asks the main process, which holds
-// the GitHub calls and the files (electron/handlers/appsHandlers.ts); Stacki
+// the GitHub calls and the files (electron/handlers/appsHandlers.ts); Webstudio
 // Studio replaces this module with its HTTP client (studio/scripts/shared-source.json,
 // studio/src/features/apps/appsClient.ts). Every reply is parsed before a component sees it.
 import { assert } from '../../shared/core/assert';

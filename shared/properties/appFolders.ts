@@ -1,7 +1,7 @@
 // The folder side of installed apps (docs/apps.md, "Apps added as a folder").
-// `.stacki/apps/<id>/` is the source of truth for what is installed: a folder
+// `.webstudio/apps/<id>/` is the source of truth for what is installed: a folder
 // that holds a valid bundle is an installed app the moment it is there, whether
-// Stacki wrote it or a person, an AI agent, a pull or a copy put it there. The
+// Webstudio wrote it or a person, an AI agent, a pull or a copy put it there. The
 // lockfile (shared/properties/apps.ts) adds what a folder cannot say: where the
 // app came from, its auto-update switch and its digest; a folder it does not
 // name is listed with source `local`.
@@ -18,7 +18,7 @@ import { parseOptionalMessageRef, type MessageRef } from '../core/i18n/messageRe
 import { APP_LIMITS, appsFailure, parseAppSummary, type AppSummary } from './apps';
 
 export const APP_FOLDER_LIMITS = {
-  /** Entries read from `.stacki/apps/` in one scan: every app's folder, the lockfile, the settings file and stray files. */
+  /** Entries read from `.webstudio/apps/` in one scan: every app's folder, the lockfile, the settings file and stray files. */
   entriesMax: APP_LIMITS.appsMax * 4,
   /** A folder's name as the wire carries it; the file system's own bound. */
   folderCharsMax: 255,
@@ -34,7 +34,7 @@ export const APP_FOLDER_LIMITS = {
   stampCharsMax: 64,
 } as const satisfies Record<string, number>;
 
-/** A folder under `.stacki/apps/` that does not read as an app: an Installed row with the reason, never run. */
+/** A folder under `.webstudio/apps/` that does not read as an app: an Installed row with the reason, never run. */
 export interface AppFolderBroken {
   readonly folder: string;
   readonly message: string;
@@ -54,7 +54,7 @@ export interface AppFolderStamps {
 }
 
 /**
- * A folder name under `.stacki/apps/`: one segment, not hidden, no separators.
+ * A folder name under `.webstudio/apps/`: one segment, not hidden, no separators.
  * Not an app id: a broken folder may be named anything a file system allows.
  */
 export function parseAppFolderName(input: unknown): string {

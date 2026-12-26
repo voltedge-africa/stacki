@@ -227,7 +227,7 @@ export async function pageSaved(path: string, read: () => PageStateSnapshot): Pr
   return false;
 }
 
-/** The project's stylesheets as they are on disk now, less the ones it locks (.stacki/styles.json). */
+/** The project's stylesheets as they are on disk now, less the ones it locks (.webstudio/styles.json). */
 export async function readMovableSheets(projectPath: string): Promise<readonly MovableSheet[]> {
   const listed = await readStyleFiles(projectPath);
   if (!listed.ok) {

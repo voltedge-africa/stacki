@@ -1,5 +1,5 @@
 // Goal: the sign-in choice for a hosted Studio is checked once, at the boundary, and every
-// consumer (the create-stacki command and Desktop's Add Studio dialog) gets the same variables,
+// consumer (the create-webstudio command and Desktop's Add Studio dialog) gets the same variables,
 // the same secret commands and the same refusals.
 // Method: table-driven pure tests. Valid drafts are built for every kind and their variables
 // compared with the contract in studio/docs/auth-providers.md; each known-bad shape is refused
@@ -206,7 +206,7 @@ test('the wire parser accepts a checked choice and refuses everything else', () 
 // A project's own file: comments, trailing commas, other vars and routes the edit must not disturb.
 const FILE = `{
   // Name of the Worker.
-  "name": "stacki-studio",
+  "name": "webstudio-studio",
   "vars": {
     "STUDIO_ORIGIN": "https://studio.example.com", // keep
     "EDITOR_ACCESS": "repository",

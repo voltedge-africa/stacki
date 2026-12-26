@@ -28,7 +28,7 @@ import { indentUnitBelow } from '#dist/shared/core/indent.js';
 type Placement = 'before' | 'after' | 'first-child' | 'last-child';
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-insert-indent-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-insert-indent-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'src/components'), { recursive: true });
   fs.writeFileSync(path.join(root, 'src/components/Card.astro'), '<article><slot /></article>');

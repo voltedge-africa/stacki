@@ -163,7 +163,7 @@ function swapRelative(value: string, context: SwapLinkContext, where: ValueKind)
   if (NON_PAGE_FILE.test(value)) {
     return value;
   }
-  const base = 'https://stacki.invalid' + context.routes.base + (owner.before === '/' ? '/' : owner.before);
+  const base = 'https://webstudio.invalid' + context.routes.base + (owner.before === '/' ? '/' : owner.before);
   const resolved = new URL(value, base);
   const meant = resolved.pathname + resolved.search + resolved.hash;
   return swapPath(meant, context.routes, 'link');

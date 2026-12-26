@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "stacki",
+      "name": "webstudio",
       "dependencies": {
         "@astrojs/compiler": "^4.0.0",
         "@img/sharp-wasm32": "0.35.5",

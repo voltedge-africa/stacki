@@ -4,9 +4,9 @@
 // sent to the page. A GET takes no Git workspace lease, so typing never waits on a save.
 // Only people who may edit roles can search: the search spends the project's GitHub budget.
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createGitHubUserSearch } from '../../../vendor/stacki/electron/git/githubUserSearch';
-import { parseGitHubUserSearchRequest } from '../../../vendor/stacki/shared/ipc/githubUserSearch';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { createGitHubUserSearch } from '../../../vendor/webstudio/electron/git/githubUserSearch';
+import { parseGitHubUserSearchRequest } from '../../../vendor/webstudio/shared/ipc/githubUserSearch';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { NativeRepository } from '../github/nativeRepository';
 import { requestRole } from './serverAccess';
 

@@ -1,4 +1,4 @@
-// The Agent Client Protocol as Stacki reads it: JSON-RPC 2.0, one message per
+// The Agent Client Protocol as Webstudio reads it: JSON-RPC 2.0, one message per
 // line on an adapter's stdio (https://agentclientprotocol.com, protocol v1).
 // Hand-written rather than taken from @agentclientprotocol/sdk: about a dozen
 // methods matter to the panel, each parsed into a discriminated union with its
@@ -14,7 +14,7 @@ import { err, ok, type Result } from '../../core/result';
 import { toArray, toRecord } from '../../core/record';
 import { AI_LIMITS } from './aiLimits';
 
-/** The protocol version Stacki speaks. */
+/** The protocol version Webstudio speaks. */
 export const ACP_PROTOCOL_VERSION = 1;
 /** ACP's error code for "sign in first" (`AUTH_REQUIRED`). */
 export const ACP_AUTH_REQUIRED = -32000;
@@ -188,7 +188,7 @@ export interface AcpInitialize {
   readonly close: boolean;
   readonly delete: boolean;
   readonly title: boolean;
-  /** `session/list`: the agent lists the sessions it keeps, including those started outside Stacki. */
+  /** `session/list`: the agent lists the sessions it keeps, including those started outside Webstudio. */
   readonly list: boolean;
   /** `mcpCapabilities`: the remote MCP kinds a session may be given; stdio is always taken. */
   readonly mcp: { readonly http: boolean; readonly sse: boolean };
@@ -317,7 +317,7 @@ function bad(message: string): Result<never, AcpWireError> {
 }
 
 // ---------------------------------------------------------------------------
-// Results Stacki asks for
+// Results Webstudio asks for
 // ---------------------------------------------------------------------------
 
 export function parseInitializeResult(input: unknown): Result<AcpInitialize, AcpWireError> {
@@ -420,7 +420,7 @@ export function parsePromptResult(input: unknown): Result<AcpPromptEnd, AcpWireE
 }
 
 // ---------------------------------------------------------------------------
-// What the adapter sends Stacki
+// What the adapter sends Webstudio
 // ---------------------------------------------------------------------------
 
 export function parseSessionNotification(input: unknown): Result<AcpSessionNotification, AcpWireError> {

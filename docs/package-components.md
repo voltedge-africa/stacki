@@ -1,6 +1,6 @@
 # Package component libraries
 
-Desktop and Studio read the same tracked `.stacki/component-sources.json` file. Local
+Desktop and Studio read the same tracked `.webstudio/component-sources.json` file. Local
 components continue to work without configuration. Package sources add components to the
 palette without copying their implementation into the site.
 
@@ -19,7 +19,7 @@ palette without copying their implementation into the site.
 ```
 
 `directory` is relative to the installed package. `importPrefix` describes the imports the
-site already supports through Astro/Vite or package exports. Stacki does not install a Vite
+site already supports through Astro/Vite or package exports. Webstudio does not install a Vite
 alias for the site. For example, `Button.astro` in this directory is inserted using
 `@/components/Button.astro`. A package export prefix can be used instead when the package
 exposes its components directly. Missing packages and overlapping source/import prefixes
@@ -37,7 +37,7 @@ Discovery parses source without executing it. Preview rendering uses the site's 
 component runtime. Installed implementations are read-only; instance properties, slot content
 and page markup remain editable. Package implementation changes belong in the package release.
 
-Insertion recipes remain in `.stacki/components.json`, keyed by the component's identity.
+Insertion recipes remain in `.webstudio/components.json`, keyed by the component's identity.
 Nested recipe references use that same identity. Package components can participate in recipes
 alongside local components. Run `astro-studio check-project <project-directory>` after changing
 sources or recipes to detect missing components, invalid slots and recipe cycles.
@@ -51,7 +51,7 @@ dependency so its catalog and previews reflect the installed version.
 # Pull request publishing
 
 Select **Open a pull request for review** under **GitHub workflow** in Publish settings.
-Both hosts save this choice in `.stacki/publish.json`:
+Both hosts save this choice in `.webstudio/publish.json`:
 
 ```json
 "githubWorkflow": { "kind": "pull-request" }
@@ -65,7 +65,7 @@ switching branches, or committing to the working branch.
 Each distinct parent/tree snapshot gets its own review branch. Submitting the same snapshot
 again recovers its existing open PR, including after a lost response. Further edits produce
 a new review rather than changing an earlier submission. An externally modified review branch
-or closed PR requires attention; Stacki does not force-update or reopen it.
+or closed PR requires attention; Webstudio does not force-update or reopen it.
 
 Review submission does not deploy, run publish hooks, clean up published assets, or advance
 the draft synchronization baseline. Hosting-only publishing is refused while review mode is

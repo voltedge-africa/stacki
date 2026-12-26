@@ -143,7 +143,7 @@ function traceContext(app: ShellView): ImageTraceContext | undefined {
   };
 }
 
-// A component's parsed template. A component Stacki cannot edit visually has none to read.
+// A component's parsed template. A component Webstudio cannot edit visually has none to read.
 async function readComponent(path: string): Promise<ComponentSource | undefined> {
   const read = await readPage(path);
   if (!read.editable || !('imports' in read.model)) {

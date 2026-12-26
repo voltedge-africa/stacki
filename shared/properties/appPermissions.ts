@@ -6,9 +6,9 @@
 // lives with the roles file in shared/properties/projectRoles.ts, which imports
 // this module, so the id rule and its bounds have one home.
 //
-// Stacki enforces only its own access. An app permission is an honest signal
-// the app reads (`stacki.role.get()`, `stacki.role.can()`) and must respect in
-// its own features; Stacki never checks it on the app's behalf.
+// Webstudio enforces only its own access. An app permission is an honest signal
+// the app reads (`webstudio.role.get()`, `webstudio.role.can()`) and must respect in
+// its own features; Webstudio never checks it on the app's behalf.
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
 import { toArray } from '../core/record';

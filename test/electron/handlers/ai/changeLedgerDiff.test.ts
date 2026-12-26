@@ -25,7 +25,7 @@ const files = {
 const noSnapshots = { snapshot: async () => undefined, changes: async () => [], blob: async () => undefined };
 
 test('a pending file’s before and after are readable until it is settled', async () => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ledger-diff-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ledger-diff-')));
   fs.writeFileSync(path.join(root, 'edit.md'), 'one\ntwo\n');
   fs.writeFileSync(path.join(root, 'gone.md'), 'bye\n');
   const ledger = new ChangeLedger(root, files, noSnapshots, []);
@@ -59,7 +59,7 @@ test('a pending file’s before and after are readable until it is settled', asy
 });
 
 test('an unknown turn or path has no diff', async () => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ledger-none-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ledger-none-')));
   const ledger = new ChangeLedger(root, files, noSnapshots, []);
   assert.equal(ledger.diffOf(toTurnId(`t${'9'.repeat(16)}`), 'a.md'), undefined);
   assert.equal(diffOfTurns([], toTurnId(`t${'9'.repeat(16)}`), 'a.md'), undefined);

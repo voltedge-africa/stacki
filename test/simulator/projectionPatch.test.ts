@@ -48,19 +48,19 @@ const VALUES = [
 ] as const;
 const REFUSED = ['"', "'", '`', '\\', '<', '>', '{', '}', '\n', '\r', '\t', '\u0000', '\u007f'];
 
-// STACKI_SIMULATOR_SEEDS raises the seed count off the gate, as in
+// WEBSTUDIO_SIMULATOR_SEEDS raises the seed count off the gate, as in
 // simulator.test.ts; the gate runs 12. Step 10's Markdown events took a share
 // of the attribute edits this samples: 8 seeds patched 78 candidates, 12 patch
 // 120, above the 100 the sample must reach.
 function seedCount(): number {
-  const raw = process.env['STACKI_SIMULATOR_SEEDS'];
+  const raw = process.env['WEBSTUDIO_SIMULATOR_SEEDS'];
   if (raw === undefined) {
     return 12;
   }
   const seeds = Number(raw);
-  assert.ok(Number.isSafeInteger(seeds), 'STACKI_SIMULATOR_SEEDS is an integer');
-  assert.ok(seeds > 0, 'STACKI_SIMULATOR_SEEDS is positive');
-  assert.ok(seeds <= 100_000, 'STACKI_SIMULATOR_SEEDS is at most 100 000');
+  assert.ok(Number.isSafeInteger(seeds), 'WEBSTUDIO_SIMULATOR_SEEDS is an integer');
+  assert.ok(seeds > 0, 'WEBSTUDIO_SIMULATOR_SEEDS is positive');
+  assert.ok(seeds <= 100_000, 'WEBSTUDIO_SIMULATOR_SEEDS is at most 100 000');
   return seeds;
 }
 
@@ -243,7 +243,7 @@ test('a splice that is not a string value, or a file that does not parse, is ref
 });
 
 test('a long value patches: the attribute bound is the string ceiling', () => {
-  // A value past attrCharsMax cannot be built, and Stacki has no product size limit.
+  // A value past attrCharsMax cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.attrCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   const { projection, bytes, splice } = titleSplice(NESTED, 'w'.repeat(1024 * 1024));
   const patched = projectValueSplice(projection, bytes, splice);

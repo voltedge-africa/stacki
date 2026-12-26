@@ -73,7 +73,7 @@ test("a message that is not the server's is refused", () => {
 
 test('the boot block names the seed and the server\u2019s system, and an upload answers a path', () => {
   const seed = { pendingProject: '/site', snapshots: [] };
-  const preferences = { 'stacki.settings.tab': 'apps' };
+  const preferences = { 'webstudio.settings.tab': 'apps' };
   assert.deepStrictEqual(parseBootBlock(decodeWire(encodeWire({ seed, platform: 'win32', client: 'shell', preferences }))), {
     seed,
     platform: 'win32',

@@ -13,7 +13,7 @@ export function isBrowserLink(url: string): boolean {
   return BROWSER_PROTOCOLS.has(new URL(url).protocol);
 }
 
-// Whether a navigation of the app's window stays on Stacki's own page: the same
+// Whether a navigation of the app's window stays on Webstudio's own page: the same
 // file in a packaged build, the same origin as the dev server in development.
 export function isAppPage(url: string, appUrl: string): boolean {
   if (!URL.canParse(url) || !URL.canParse(appUrl)) {
@@ -30,7 +30,7 @@ export function isAppPage(url: string, appUrl: string): boolean {
 // What any page may be granted. Electron grants every request by default, and a
 // previewed site, or a page it embeds, may run scripts the user never read, so a
 // permission is refused unless it is named here: nothing in it reveals the person
-// or reaches their devices. These are what a site and Stacki use in ordinary
+// or reaches their devices. These are what a site and Webstudio use in ordinary
 // browsing: copying, full screen, games and canvases that take the pointer or
 // keys, video players, and a site's own storage and background work.
 const OPEN_PERMISSIONS: ReadonlySet<string> = new Set([
@@ -78,7 +78,7 @@ export interface PermissionAsk {
   readonly permission: string;
   /** The asking page's address or origin; '' when Electron names none. */
   readonly requestingUrl: string;
-  /** Stacki's own page. */
+  /** Webstudio's own page. */
   readonly appUrl: string;
   readonly pages: SessionPages;
   /** What a 'media' ask names. */
@@ -151,7 +151,7 @@ export function guardSessionPermissions(
 }
 
 /**
- * Whether a camera or microphone request is dictation's: audio only, from Stacki's own page.
+ * Whether a camera or microphone request is dictation's: audio only, from Webstudio's own page.
  * Why not simply refuse 'media' like the rest: the composer's voice input is Chromium's speech
  * recognition, which asks for the microphone through this permission, and a blanket refusal
  * made every dictation fail with "not-allowed" before macOS was even asked. A previewed site

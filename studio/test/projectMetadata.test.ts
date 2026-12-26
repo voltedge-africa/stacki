@@ -16,9 +16,9 @@ import { structuralEdits } from '../src/features/source/sourceOperations';
 import { applyEdits, parsePage } from '../src/features/source/source';
 import { filePath, record } from '../src/shared/validation';
 import { metadataFiles } from '../src/features/settings/projectMetadata';
-import { METADATA_FILES, metadataKind, parseMetadataResult, type MetadataKind } from '../vendor/stacki/shared/properties/projectMetadata';
-import { DEFAULT_PUBLISH_CONFIG, parsePublishSource } from '../vendor/stacki/shared/properties/publishConfig';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { METADATA_FILES, metadataKind, parseMetadataResult, type MetadataKind } from '../vendor/webstudio/shared/properties/projectMetadata';
+import { DEFAULT_PUBLISH_CONFIG, parsePublishSource } from '../vendor/webstudio/shared/properties/publishConfig';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 const firstSettings = {
   components: {
@@ -108,7 +108,7 @@ test('Desktop and Studio exchange publish settings through the same project file
       ok: true,
       value: { source: changed },
     });
-    assert.deepEqual(await metadataFiles(setup.root), ['.stacki/publish.json']);
+    assert.deepEqual(await metadataFiles(setup.root), ['.webstudio/publish.json']);
   } finally {
     await setup.close();
   }
@@ -156,14 +156,14 @@ for (const [key, value] of Object.entries(firstSettings)) {
   test(`${kind} creates its own file on first Studio save without guide settings`, async () => {
     const setup = await fixture();
     try {
-      const directory = path.join(setup.root, '.stacki');
+      const directory = path.join(setup.root, '.webstudio');
       assert.deepEqual(await setup.get(kind), {});
       assert.equal((await setup.post({ kind, source: '{broken' })).status, 400);
       await assert.rejects(readdir(directory), { code: 'ENOENT' });
       const source = JSON.stringify(value);
       const changed = JSON.stringify(value, undefined, 2) + '\n';
       assert.equal((await setup.post({ kind, source })).status, 200);
-      // Studio's own state shares `.stacki/` in its self-ignored `studio` folder.
+      // Studio's own state shares `.webstudio/` in its self-ignored `studio` folder.
       const shared = (await readdir(directory)).filter((name) => name !== 'studio');
       assert.deepEqual(shared, [path.basename(METADATA_FILES[kind])]);
       assert.equal((await setup.get(kind))['source'], source);
@@ -242,7 +242,7 @@ test('Studio saves shared recipes, rejects stale saves, and inserts the saved ne
     });
     assert.equal((await setup.post({ kind: 'components', source })).status, 200);
     assert.equal((await setup.post({ kind: 'components', source })).status, 400);
-    assert.equal(await readFile(path.join(setup.root, '.stacki/components.json'), 'utf8'), source);
+    assert.equal(await readFile(path.join(setup.root, '.webstudio/components.json'), 'utf8'), source);
     const settings = await loadInsertionDefaults(setup.root);
     const original = '<main><!-- Keep this comment. --></main>\n';
     const output = applyEdits(
@@ -271,7 +271,7 @@ test('Studio saves shared recipes, rejects stale saves, and inserts the saved ne
     assert.equal((await setup.post({ kind: 'components', source: changed, base: source })).status, 200);
     assert.equal((await setup.post({ kind: 'components', source, base: source })).status, 400);
     const external = changed.replace('Updated', 'External');
-    await writeFile(path.join(setup.root, '.stacki/components.json'), external);
+    await writeFile(path.join(setup.root, '.webstudio/components.json'), external);
     assert.equal((await setup.get('components'))['source'], external);
     assert.equal((await setup.post({ kind: 'components', source: changed, base: external })).status, 200);
   } finally {
@@ -298,9 +298,9 @@ test('guide settings are shared files; malformed values and arbitrary metadata p
     assert.equal((await setup.get('guide'))['source'], source);
     assert.equal((await setup.post({ kind: 'guide', source: source.replace('0.1', '4'), base: source })).status, 400);
     assert.equal((await setup.post({ kind: '../credentials', source })).status, 400);
-    assert.equal(filePath('.stacki/guide.json'), '.stacki/guide.json');
-    assert.throws(() => filePath('.stacki/secret.json'));
-    assert.ok((await metadataFiles(setup.root)).includes('.stacki/guide.json'));
+    assert.equal(filePath('.webstudio/guide.json'), '.webstudio/guide.json');
+    assert.throws(() => filePath('.webstudio/secret.json'));
+    assert.ok((await metadataFiles(setup.root)).includes('.webstudio/guide.json'));
   } finally {
     await setup.close();
   }
@@ -313,10 +313,10 @@ test('page and folder ordering survives Studio reopen and rejects stale or inval
     assert.deepEqual(await setup.get('pages'), {});
     assert.equal((await setup.post({ kind: 'pages', source })).status, 200);
     assert.equal((await setup.get('pages'))['source'], source);
-    assert.equal(await readFile(path.join(setup.root, '.stacki/pages.json'), 'utf8'), source);
+    assert.equal(await readFile(path.join(setup.root, '.webstudio/pages.json'), 'utf8'), source);
     assert.equal((await setup.post({ kind: 'pages', source })).status, 400);
     assert.equal((await setup.post({ kind: 'pages', source: '{}', base: source })).status, 400);
-    assert.equal(filePath('.stacki/pages.json'), '.stacki/pages.json');
+    assert.equal(filePath('.webstudio/pages.json'), '.webstudio/pages.json');
   } finally {
     await setup.close();
   }

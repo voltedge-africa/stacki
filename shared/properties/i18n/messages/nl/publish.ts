@@ -38,7 +38,7 @@ export const messages = {
   'publish.account.setup.stillRunning': '{provider} wordt nog ingesteld. Probeer het zo meteen opnieuw.',
   'publish.account.setup.timedOut': 'Het instellen van {provider} duurde te lang. Controleer je verbinding en probeer het opnieuw.',
   'publish.account.setup.verifyFailed':
-    'De download van {provider} kwam niet overeen met wat Stacki verwachtte en is daarom niet gebruikt. Probeer het opnieuw.',
+    'De download van {provider} kwam niet overeen met wat Webstudio verwachtte en is daarom niet gebruikt. Probeer het opnieuw.',
   'publish.account.signInTitle': 'Inloggen bij {provider}',
   'publish.account.starting': 'Inloggen bij {provider} starten…',
   'publish.account.step.setup': 'Bezig met instellen…',
@@ -99,26 +99,26 @@ export const messages = {
   'publish.custom.link.otherRepository':
     'De opgeslagen deploylink is voor een andere repository toegevoegd. Voeg hem opnieuw toe in de publicatie-instellingen.',
   'publish.custom.link.privacy':
-    'Stacki bewaart deze link alleen versleuteld op deze computer, nooit in het project. Ieder ander die publiceert, voegt zijn eigen link toe.',
+    'Webstudio bewaart deze link alleen versleuteld op deze computer, nooit in het project. Ieder ander die publiceert, voegt zijn eigen link toe.',
   'publish.custom.link.remove': 'Verwijderen',
   'publish.custom.link.replace': 'Vervangen',
   'publish.custom.link.saveFailed': 'Kon de deploylink op deze computer niet bijwerken.',
-  'publish.custom.link.studio': 'Deploylinks werken alleen in de Stacki-desktopapp.',
-  'publish.custom.link.unavailable': 'Deze computer kan geen geheimen versleutelen, dus Stacki bewaart de deploylink niet.',
+  'publish.custom.link.studio': 'Deploylinks werken alleen in de Webstudio-desktopapp.',
+  'publish.custom.link.unavailable': 'Deze computer kan geen geheimen versleutelen, dus Webstudio bewaart de deploylink niet.',
   'publish.custom.linkBuildsGitHub': 'Je host bouwt wat op GitHub staat. Push eerst om nieuwe wijzigingen mee te nemen.',
   'publish.custom.mode': 'Hoe er wordt gedeployd',
   'publish.custom.mode.github': 'Automatisch deployen via GitHub',
-  'publish.custom.mode.githubHint': 'Je host werkt zichzelf bij wanneer GitHub verandert. Stacki pusht alleen naar GitHub.',
+  'publish.custom.mode.githubHint': 'Je host werkt zichzelf bij wanneer GitHub verandert. Webstudio pusht alleen naar GitHub.',
   'publish.custom.mode.link': 'Deploylink',
-  'publish.custom.mode.linkHint': 'Stacki pusht naar GitHub en stuurt daarna een POST-verzoek naar de privé-deploylink van je host.',
+  'publish.custom.mode.linkHint': 'Webstudio pusht naar GitHub en stuurt daarna een POST-verzoek naar de privé-deploylink van je host.',
   'publish.custom.mode.script': 'Deployscript',
   'publish.custom.mode.scriptHint':
-    'Stacki bouwt een schone kopie van je site en voert daarna dit package.json-script uit. Bestanden die Git negeert, zoals .env, staan niet in de kopie.',
+    'Webstudio bouwt een schone kopie van je site en voert daarna dit package.json-script uit. Bestanden die Git negeert, zoals .env, staan niet in de kopie.',
   'publish.custom.more': 'Naam van de host en siteadres',
   'publish.custom.noScripts': 'Geen scripts in package.json',
   'publish.custom.nothingNew': 'Niets nieuws om te versturen',
   'publish.custom.provider': 'Aangepast',
-  'publish.custom.request.redirected': 'De deploylink verwees door, dus Stacki is gestopt. Kopieer de definitieve link van je host.',
+  'publish.custom.request.redirected': 'De deploylink verwees door, dus Webstudio is gestopt. Kopieer de definitieve link van je host.',
   'publish.custom.request.refused': 'Je host heeft het deployverzoek niet geaccepteerd (status {status}).',
   'publish.custom.request.timedOut': 'Je host reageerde niet op tijd. De deploy is misschien gestart, controleer dus je host voordat je het opnieuw probeert.',
   'publish.custom.request.unreachable': 'Kon je host niet bereiken. Controleer je host voordat je het opnieuw probeert.',
@@ -129,7 +129,7 @@ export const messages = {
   'publish.custom.scriptRan': 'Deployscript voor deze wijzigingen uitgevoerd',
   'publish.custom.targetAuto': 'Je host werkt bij vanuit GitHub, dus Publiceren pusht alleen daarheen.',
   'publish.custom.updatesFromGitHub': 'Werkt bij wanneer GitHub verandert',
-  'publish.custom.updatesFromGitHubTip': 'Je host deployt zelf na een push. Stacki kan niet zien wanneer dat klaar is.',
+  'publish.custom.updatesFromGitHubTip': 'Je host deployt zelf na een push. Webstudio kan niet zien wanneer dat klaar is.',
   'publish.custom.yourHost': 'Je host',
   'publish.destination.add': 'Bestemming toevoegen',
   'publish.destination.afterPublish': 'Na publiceren hierheen',
@@ -137,24 +137,24 @@ export const messages = {
   'publish.destination.beforePublish': 'Vóór publiceren hierheen',
   'publish.destination.branch': 'Branch', // same
   'publish.destination.buildScriptHint':
-    'Deze build krijgt STACKI_PUBLISH_ENV=staging en STACKI_PUBLISH_DESTINATION={id}. Wat hier verandert, zoals concepten tonen of noindex toevoegen, bepaalt je site.',
+    'Deze build krijgt WEBSTUDIO_PUBLISH_ENV=staging en WEBSTUDIO_PUBLISH_DESTINATION={id}. Wat hier verandert, zoals concepten tonen of noindex toevoegen, bepaalt je site.',
   'publish.destination.defaultLabel': 'Staging', // same
-  'publish.destination.desktopOnly': 'Extra bestemmingen publiceer je vanuit de Stacki-desktopapp.',
+  'publish.destination.desktopOnly': 'Extra bestemmingen publiceer je vanuit de Webstudio-desktopapp.',
   'publish.destination.environment': 'Wrangler-omgeving',
   'publish.destination.error.builtForProduction':
-    '{label}: de build was niet gericht op env.{environment}, dus Stacki heeft hem niet gedeployd. De Cloudflare-adapter kiest de omgeving op basis van CLOUDFLARE_ENV.',
+    '{label}: de build was niet gericht op env.{environment}, dus Webstudio heeft hem niet gedeployd. De Cloudflare-adapter kiest de omgeving op basis van CLOUDFLARE_ENV.',
   'publish.destination.error.changed': 'De instellingen van {label} zijn tijdens het publiceren gewijzigd, dus er is niets meer verzonden. Publiceer opnieuw.',
   'publish.destination.error.currentBranch': 'Je zit op de branch {branch}. Kies een aparte branch voor {label}.',
   'publish.destination.error.defaultUnknown':
-    'Stacki kon niet bepalen wat de standaardbranch op GitHub is. Push één keer naar GitHub en publiceer dan naar {label}.',
+    'Webstudio kon niet bepalen wat de standaardbranch op GitHub is. Push één keer naar GitHub en publiceer dan naar {label}.',
   'publish.destination.error.diverged':
-    'De branch {branch} op GitHub bevat commits die Stacki niet heeft gepubliceerd. Merge of verwijder ze, of kies een andere branch.',
-  'publish.destination.error.hostUnconfirmed': 'Stacki kon {label} niet controleren bij de host en heeft daarom niet gepubliceerd.',
+    'De branch {branch} op GitHub bevat commits die Webstudio niet heeft gepubliceerd. Merge of verwijder ze, of kies een andere branch.',
+  'publish.destination.error.hostUnconfirmed': 'Webstudio kon {label} niet controleren bij de host en heeft daarom niet gepubliceerd.',
   'publish.destination.error.linkedProject':
     '{label}: deze map is aan dat project gekoppeld, dus Publiceren behandelt het als productie. Kies een ander project of sla eerst de hosting van productie op.',
   'publish.destination.error.noEnvironment': '{label}: de Wrangler-configuratie heeft geen sectie env.{environment}.',
   'publish.destination.error.notSetUp': 'Die bestemming is niet ingesteld. Voeg hem toe in de publicatie-instellingen.',
-  'publish.destination.error.pagesUnconfirmed': 'Stacki kon de productiebranch van Pages niet bevestigen en heeft daarom niet naar {label} gepubliceerd.',
+  'publish.destination.error.pagesUnconfirmed': 'Webstudio kon de productiebranch van Pages niet bevestigen en heeft daarom niet naar {label} gepubliceerd.',
   'publish.destination.error.productionAddress': '{label} heeft het siteadres van productie. Geef het een eigen adres.',
   'publish.destination.error.productionLink':
     'Productie en een andere bestemming kunnen geen deploylink delen. Gebruik een link die alleen die bestemming deployt.',
@@ -163,8 +163,8 @@ export const messages = {
     '{label} zou {host} overnemen, dat door productie wordt bediend. Geef het in de Wrangler-configuratie eigen routes of een lege routelijst.',
   'publish.destination.error.productionScript': '{label} voert een script uit dat productie deployt. Verwijder dat script daar.',
   'publish.destination.error.providerChanged': 'De productiehost is veranderd sinds {label} is ingesteld. Stel het opnieuw in via de publicatie-instellingen.',
-  'publish.destination.error.review': 'Dit project publiceert via pull-requestreview, dus Stacki publiceert niet rechtstreeks naar andere bestemmingen.',
-  'publish.destination.error.routesUnreadable': 'Stacki kon de Wrangler-routes niet lezen en kan dus niet uitsluiten dat {label} een andere site verandert.',
+  'publish.destination.error.review': 'Dit project publiceert via pull-requestreview, dus Webstudio publiceert niet rechtstreeks naar andere bestemmingen.',
+  'publish.destination.error.routesUnreadable': 'Webstudio kon de Wrangler-routes niet lezen en kan dus niet uitsluiten dat {label} een andere site verandert.',
   'publish.destination.error.sameAsProduction': '{label} verwijst naar dezelfde plek als productie. Kies een ander doel.',
   'publish.destination.error.sameRepository':
     '{label} gebruikt een project dat vanuit deze repository bouwt, dus het kan je live site zijn. Kies een ander project.',
@@ -179,14 +179,14 @@ export const messages = {
   'publish.destination.error.vercelFirstDeploy':
     '{label}: Vercel maakt de eerste deployment van een project productie. Publiceer eerst één keer naar productie.',
   'publish.destination.error.vercelUnconfirmed':
-    'Stacki kon niet bevestigen dat Vercel al een productiedeployment heeft en heeft daarom niet naar {label} gepubliceerd.',
+    'Webstudio kon niet bevestigen dat Vercel al een productiedeployment heeft en heeft daarom niet naar {label} gepubliceerd.',
   'publish.destination.hint.cloudflareEnvironment': 'Bouwt op deze computer en deployt dan deze Wrangler-omgeving. GitHub en productie blijven onaangeroerd.',
   'publish.destination.hint.cloudflareWorker':
     'Deployt een tweede Worker zonder de routes of planningen van productie. Die houdt dezelfde bindings en gebruikt dus dezelfde gegevens. GitHub blijft onaangeroerd.',
   'publish.destination.hint.githubBranch':
     'Pusht je huidige bestanden alleen naar deze branch, nooit geforceerd. Je host moet de branch zelf bouwen. Je eigen branch en productie blijven onaangeroerd.',
   'publish.destination.hint.link':
-    'Pusht je huidige bestanden alleen naar deze branch en verstuurt dan de deploylink van deze bestemming. Gebruik een link die deze branch deployt. Stacki kan niet controleren wat een link start.',
+    'Pusht je huidige bestanden alleen naar deze branch en verstuurt dan de deploylink van deze bestemming. Gebruik een link die deze branch deployt. Webstudio kan niet controleren wat een link start.',
   'publish.destination.hint.netlify': 'Maakt een Netlify-conceptdeploy onder deze alias. Je livesite en GitHub blijven onaangeroerd.',
   'publish.destination.hint.ownProject':
     'Publiceert als de live site van dit project, dus gebruik een project dat alleen voor deze bestemming is gemaakt. GitHub blijft onaangeroerd.',
@@ -194,7 +194,7 @@ export const messages = {
     'Deployt deze Worker zonder je Wrangler-routes of planningen. Hij houdt dezelfde bindings, dus controleer welke gegevens die bereiken. GitHub blijft onaangeroerd.',
   'publish.destination.hint.pages': 'Deployt een previewbranch van je Pages-project. GitHub en productie blijven onaangeroerd.',
   'publish.destination.hint.script':
-    'Bouwt een schone kopie van je site en voert dan dit script uit. Stacki kan niet controleren wat een script doet, zorg dus dat het alleen deze bestemming deployt.',
+    'Bouwt een schone kopie van je site en voert dan dit script uit. Webstudio kan niet controleren wat een script doet, zorg dus dat het alleen deze bestemming deployt.',
   'publish.destination.hint.vercel':
     'Maakt een Vercel-preview, die Vercel bouwt. Het project heeft eerst een productiedeployment nodig. GitHub blijft onaangeroerd.',
   'publish.destination.hooksHint': 'De scripts van productie en van andere bestemmingen draaien hier nooit. Gebruik npm-scriptnamen, gescheiden door komma’s.',
@@ -236,7 +236,7 @@ export const messages = {
   'publish.destination.step.deploying': 'Deployen naar {label}…',
   'publish.destination.step.pushing': 'Pushen naar de branch {branch}…',
   'publish.destination.title': 'Bestemmingen',
-  'publish.destination.unreadable': 'Stacki kon .stacki/publish-destinations.json niet lezen. Herstel het bestand en open deze instellingen opnieuw.',
+  'publish.destination.unreadable': 'Webstudio kon .webstudio/publish-destinations.json niet lezen. Herstel het bestand en open deze instellingen opnieuw.',
   'publish.destination.vercelPreview': 'Vercel-preview',
   'publish.destination.worker.choose': 'Kies een Worker…',
   'publish.destination.worker.new': 'Nieuw. Wordt aangemaakt bij je eerste publicatie hierheen',
@@ -298,13 +298,13 @@ export const messages = {
   'publish.menu.settings': 'Publicatie-instellingen…',
   'publish.moreOptions': 'Meer publicatieopties',
   'publish.netlify.error.adapterNeeded': 'Deze site wordt op aanvraag gerenderd. Voeg de adapter @astrojs/netlify toe om op Netlify te deployen.',
-  'publish.netlify.error.config': 'Stacki kon netlify.toml niet lezen. Herstel het bestand en publiceer opnieuw.',
+  'publish.netlify.error.config': 'Webstudio kon netlify.toml niet lezen. Herstel het bestand en publiceer opnieuw.',
   'publish.netlify.error.createFailed': 'Netlify kon de site niet aanmaken. Probeer het opnieuw.',
   'publish.netlify.error.createUnconfirmed': 'Netlify heeft de nieuwe site niet bevestigd. Vernieuw de projectlijst voordat je het opnieuw probeert.',
   'publish.netlify.error.nameRefused': 'Netlify heeft die naam niet geaccepteerd. Misschien is hij al bezet. Probeer een andere.',
   'publish.netlify.error.otherAdapter': 'Deze site gebruikt de Astro-adapter van een andere host. Stap over op @astrojs/netlify om op Netlify te deployen.',
   'publish.netlify.error.otherSite': 'Netlify heeft naar een andere site gedeployd dan de gekozen site. Controleer je Netlify-dashboard.',
-  'publish.netlify.error.outputFolder': 'Stacki kon de buildmap van de site niet vinden. Controleer het buildscript of stel publish in netlify.toml in.',
+  'publish.netlify.error.outputFolder': 'Webstudio kon de buildmap van de site niet vinden. Controleer het buildscript of stel publish in netlify.toml in.',
   'publish.netlify.error.siteNotFound': 'Netlify kan deze site niet vinden met het ingelogde account. Kies hem opnieuw in de publicatie-instellingen.',
   'publish.netlify.error.unconfirmed': 'Netlify heeft de deploy niet bevestigd. Controleer de site in je Netlify-dashboard.',
   'publish.netlify.newSite.create': 'Site aanmaken',
@@ -396,7 +396,7 @@ export const messages = {
   'publish.status.destinationPushed': 'Alleen naar de eigen branch gepusht',
   'publish.status.githubDone': 'Wijzigingen naar GitHub gepusht',
   'publish.status.hostingDone': 'Hostingdeployment voltooid',
-  'publish.status.keepOpen': 'Houd Stacki open tot het publiceren klaar is.',
+  'publish.status.keepOpen': 'Houd Webstudio open tot het publiceren klaar is.',
   'publish.status.openPullRequest': 'Pull request openen',
   'publish.status.project': 'Project: {project}', // same
   'publish.status.reviewSent': 'Je wijzigingen zijn ter beoordeling gestuurd. De live site verandert zodra ze zijn goedgekeurd.',
@@ -440,10 +440,11 @@ export const messages = {
   'publish.stopped.final': 'Wat al is verstuurd, blijft staan. Een voltooide push of deployment kan niet ongedaan worden gemaakt.',
   'publish.stopped.nothingRan': 'Er is niets naar GitHub of je host gestuurd.',
   'publish.stopped.nothingSent':
-    'Stacki heeft niets naar GitHub of je host gestuurd. Je eigen build, scripts en Git-hooks hebben mogelijk iets verstuurd voordat ze stopten.',
+    'Webstudio heeft niets naar GitHub of je host gestuurd. Je eigen build, scripts en Git-hooks hebben mogelijk iets verstuurd voordat ze stopten.',
   'publish.stopped.pushUnconfirmed': 'De push is onderbroken. GitHub heeft hem mogelijk wel of niet ontvangen.',
   'publish.stopped.reviewUnconfirmed': 'Het pull request is mogelijk al geopend. Controleer GitHub.',
-  'publish.stopped.scripts': 'Een build of script heeft iets actief achtergelaten. Stacki kan niet nagaan wat het heeft verstuurd, en het draait mogelijk nog.',
+  'publish.stopped.scripts':
+    'Een build of script heeft iets actief achtergelaten. Webstudio kan niet nagaan wat het heeft verstuurd, en het draait mogelijk nog.',
   'publish.studio.accountUnreachable': 'Inloggen op het account is niet bereikbaar. Probeer het opnieuw.',
   'publish.studio.error.alreadySyncing': 'Publiceren synchroniseert al met GitHub. Wacht tot het publiceren klaar is.',
   'publish.studio.error.baselineMissing': 'Repositorybasislijn ontbreekt.',
@@ -509,16 +510,16 @@ export const messages = {
   'publish.worker.setup.existingConfig':
     'Deze site heeft al eigen Cloudflare-instellingen, maar die zeggen niet wat er gepubliceerd moet worden. Vraag een ontwikkelaar om de buildmap eraan toe te voegen.',
   'publish.worker.setup.installFailed':
-    'Stacki kon de publicatietool van Cloudflare niet aan deze site toevoegen. Controleer je internetverbinding en probeer het opnieuw.',
+    'Webstudio kon de publicatietool van Cloudflare niet aan deze site toevoegen. Controleer je internetverbinding en probeer het opnieuw.',
   'publish.worker.setup.needed': 'Deze site is nog niet ingesteld voor Cloudflare Workers.',
-  'publish.worker.setup.notSite': 'Deze map is geen websiteproject, dus Stacki kan hem niet instellen voor Cloudflare.',
+  'publish.worker.setup.notSite': 'Deze map is geen websiteproject, dus Webstudio kan hem niet instellen voor Cloudflare.',
   'publish.worker.setup.onDemand':
     'Deze site maakt pagina’s op aanvraag en heeft daarvoor de Astro-uitbreiding van Cloudflare nodig. Vraag een ontwikkelaar om die toe te voegen en probeer het daarna opnieuw.',
   'publish.worker.setup.otherHost': 'Deze site is gemaakt voor een andere host en kan daarom niet op Cloudflare Workers worden gepubliceerd.',
-  'publish.worker.setup.outputFolder': 'Stacki kan niet zien naar welke map deze site wordt gebouwd en kan Cloudflare daarom niet instellen.',
+  'publish.worker.setup.outputFolder': 'Webstudio kan niet zien naar welke map deze site wordt gebouwd en kan Cloudflare daarom niet instellen.',
   'publish.worker.setup.running': 'Cloudflare instellen…',
-  'publish.worker.setup.writeFailed': 'Stacki kon de Cloudflare-instellingen niet opslaan in de map van deze site.',
-  'publish.worker.setupHint': 'Stacki stelt deze site in voor Cloudflare en kiest de Worker. Je eerste publicatie maakt hem aan.',
+  'publish.worker.setup.writeFailed': 'Webstudio kon de Cloudflare-instellingen niet opslaan in de map van deze site.',
+  'publish.worker.setupHint': 'Webstudio stelt deze site in voor Cloudflare en kiest de Worker. Je eerste publicatie maakt hem aan.',
   'publish.worker.title': 'Cloudflare Worker toevoegen',
   'publish.workflow.direct': 'Publiceren naar de huidige branch',
   'publish.workflow.label': 'GitHub-workflow',

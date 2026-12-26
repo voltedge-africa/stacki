@@ -1,5 +1,5 @@
 // What Format says when the project's formatter choice stops it (docs/formatting.md): formatting turned off for the
-// project, a chosen formatter that is not installed, a formatter Stacki does not run. Kept apart from useCodeFormat.ts
+// project, a chosen formatter that is not installed, a formatter Webstudio does not run. Kept apart from useCodeFormat.ts
 // so Studio, which runs no formatter, maps it to its own and carries none of the formatting catalogs.
 import type { CodeFormatReply } from '../../../shared/ipc/codeIntel';
 import type { Translator } from '../../lib/i18n/localeContext';

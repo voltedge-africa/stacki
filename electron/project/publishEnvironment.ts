@@ -12,7 +12,7 @@ export function publishEnvironment(): NodeJS.ProcessEnv {
     'GITHUB_TOKEN',
     'AI_API_KEY',
     // Only a destination's own publish names a destination; one inherited from this computer would mislead its scripts.
-    'STACKI_PUBLISH_DESTINATION',
+    'WEBSTUDIO_PUBLISH_DESTINATION',
   ]) {
     delete environment[name];
   }
@@ -21,8 +21,8 @@ export function publishEnvironment(): NodeJS.ProcessEnv {
 
 /**
  * The environment every Netlify CLI run starts from. CI=true and no terminal keep the CLI from ever prompting;
- * BROWSER=none keeps it from opening a page itself (Stacki opens only the sign-in address it has checked); its
- * telemetry and update notice stay off for runs Stacki starts. The site is always named by --site, never inherited.
+ * BROWSER=none keeps it from opening a page itself (Webstudio opens only the sign-in address it has checked); its
+ * telemetry and update notice stay off for runs Webstudio starts. The site is always named by --site, never inherited.
  * NETLIFY_AUTH_TOKEN, when the machine or hosted Studio provides one, is left for the CLI to read.
  */
 export function netlifyEnvironment(): NodeJS.ProcessEnv {

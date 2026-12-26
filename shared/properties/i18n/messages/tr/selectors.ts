@@ -38,7 +38,7 @@ export const messages = {
   'selectors.filter.unknown': 'Belirlenemedi',
   'selectors.filter.unused': 'Kullanılmayan',
   'selectors.folder.root': 'Proje kökü',
-  'selectors.keepList.readError': '.stacki/styles.json okunamadı: {error}',
+  'selectors.keepList.readError': '.webstudio/styles.json okunamadı: {error}',
   'selectors.lock.changeSheet': 'Stil sayfası kilidini değiştir',
   'selectors.lock.unlockStyle': 'Stilin kilidini aç',
   'selectors.more': 'Daha fazla göster',

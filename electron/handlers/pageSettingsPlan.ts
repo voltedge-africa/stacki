@@ -181,12 +181,12 @@ function swapFile(source: string, context: SwapFileContext): SwapFileOutcome {
       : [];
     return { after: source, links: 0, reviews };
   }
-  if (file === '.stacki/pages.json') {
+  if (file === '.webstudio/pages.json') {
     return { after: swapOrder(source, context), links: 0, reviews: [] };
   }
   const linked = swapPageLinks(source, { routes: context.routes, file, owner: context.owner });
   const imported = renamePageImports(linked.text, file, context.relocated, context.aliases);
-  const after = file.startsWith('.stacki/') && file.endsWith('.json') ? swapSettingsPaths(imported, context) : imported;
+  const after = file.startsWith('.webstudio/') && file.endsWith('.json') ? swapSettingsPaths(imported, context) : imported;
   // Lines that compare against the current URL decide what a page shows (an active nav link); their bare '/' is not
   // rewritten, so a person checks them. Feeds and sitemaps list pages by hand, so they are checked too.
   const feed = /(^|\/)(rss|feed|sitemap)[^/]*$/i.test(file);
@@ -288,13 +288,13 @@ function* planRemove(root: string, page: string): SlicedWork<Result<RelocationPl
   }
   const extension = /\.(astro|mdx?)$/i.exec(page)?.[0] ?? '.astro';
   const folder = page.includes('/') ? page.slice(0, page.lastIndexOf('/') + 1) : '';
-  const sentinel = folder + 'stacki-removed-page' + extension;
+  const sentinel = folder + 'webstudio-removed-page' + extension;
   const sentinelRoute = pageURLPath(sentinel);
   const origins = renameOrigins(root, inventory.files.filter(isConfigFile));
   const reviews: PageSettingsReview[] = [];
   let links = 0;
   for (const file of inventory.files.filter(isRenameTextCandidate)) {
-    if (file === from || isConfigFile(file) || file.startsWith('.stacki/')) {
+    if (file === from || isConfigFile(file) || file.startsWith('.webstudio/')) {
       yield;
       continue;
     }
@@ -395,7 +395,7 @@ function bracketed(source: string, opening: RegExp): string | undefined {
 }
 
 export function isConfigFile(file: string): boolean {
-  return /^astro\.config\.[cm]?[jt]s$/.test(file) || file === '.stacki/publish.json' || file === '.stacki/publish-destinations.json';
+  return /^astro\.config\.[cm]?[jt]s$/.test(file) || file === '.webstudio/publish.json' || file === '.webstudio/publish-destinations.json';
 }
 
 function firstUnparsable(texts: readonly RenameText[], files: readonly FileChange[]): string | undefined {

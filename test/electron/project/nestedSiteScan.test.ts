@@ -29,7 +29,7 @@ function site(folder: string, name = 'web'): FixtureFiles {
 }
 
 function project(context: TestContext, files: FixtureFiles): string {
-  const built = buildProject(files, 'stacki-nested-');
+  const built = buildProject(files, 'webstudio-nested-');
   context.onTestFinished(() => removeProject(built.root));
   return built.root;
 }
@@ -212,7 +212,7 @@ test('installed packages, hidden folders and the insides of build output are nev
     ...site('apps/x/node_modules/theme'),
     ...site('bower_components/theme'),
     ...site('.git/theme'),
-    ...site('.stacki/preview'),
+    ...site('.webstudio/preview'),
     ...site('.cache/site'),
     ...site('dist/copied'),
     ...site('build/server/copied'),

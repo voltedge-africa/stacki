@@ -7,7 +7,7 @@
 // a provider-qualified identity such as `github:octocat`; requestPerson.ts), trusted
 // only with the matching `x-studio-token` (checked before this runs). A local Studio has no sign-in: its user is admin, as before.
 //
-// Which role: the one naming that person (a bare login means `github:<login>`) in `.stacki/roles.json`, else the
+// Which role: the one naming that person (a bare login means `github:<login>`) in `.webstudio/roles.json`, else the
 // file's default role. No file is admin for everyone (today's behaviour). A file
 // that does not parse fails closed to the built-in client role, so a typo can
 // never widen access; fix it with Git or on Desktop. A broken file that was using
@@ -24,9 +24,9 @@ import {
   roleViewOf,
   type AccessFeature,
   type RoleView,
-} from '../../../vendor/stacki/shared/properties/projectRoles';
-import { metadataKind } from '../../../vendor/stacki/shared/properties/projectMetadata';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+} from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { metadataKind } from '../../../vendor/webstudio/shared/properties/projectMetadata';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { requestPerson } from '../auth/requestPerson';
 import { readMetadataSource } from '../settings/projectMetadata';
 import { METADATA_ACCESS, roleRefusal } from './documentAccess';

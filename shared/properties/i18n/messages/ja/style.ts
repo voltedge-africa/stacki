@@ -533,7 +533,7 @@ export const messages = {
   'style.provenanceList.usedValue': '使用値（ソースは未記載）',
   'style.provenanceList.usedValueIn': '{condition} の使用値（ソースは未記載）',
   'style.provenanceList.usedValueTip':
-    'ページはこの値を使用していますが、ここに記載されたルールはどれもこの値を生成していません。ブラウザ、スクリプト、別のクエリ、または Stacki が読み取れなかったルールに由来する可能性があります。',
+    'ページはこの値を使用していますが、ここに記載されたルールはどれもこの値を生成していません。ブラウザ、スクリプト、別のクエリ、または Webstudio が読み取れなかったルールに由来する可能性があります。',
   'style.radiusControl.borderRadius': '角丸',
   'style.radiusControl.bottomLeft': '左下',
   'style.radiusControl.bottomRight': '右下',

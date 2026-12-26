@@ -434,9 +434,9 @@ export const CmsIcon = /* @__PURE__ */ centralIcon(centralDatabase, 20);
 // A storefront: apps are installed from the marketplace, and the grid it replaced read as a table.
 export const AppsIcon = /* @__PURE__ */ centralIcon(centralMarketplace, 20);
 
-// The Stacki mark from the wordmark (welcome/StackiLogo.tsx), in `currentColor`
+// The Webstudio mark from the wordmark (welcome/WebstudioLogo.tsx), in `currentColor`
 // so it takes the color of the row it sits in.
-export const StackiMarkIcon = ({ size = 16, className, style }: IconProps) => (
+export const WebstudioMarkIcon = ({ size = 16, className, style }: IconProps) => (
   <svg
     width={size}
     height={size}
@@ -446,7 +446,7 @@ export const StackiMarkIcon = ({ size = 16, className, style }: IconProps) => (
     style={{ display: 'block', flexShrink: 0, ...style }}
     aria-hidden="true"
   >
-    <path d={paths.stackiMarkPath} fill="currentColor" />
+    <path d={paths.webstudioMarkPath} fill="currentColor" />
   </svg>
 );
 

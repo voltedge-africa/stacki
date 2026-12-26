@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // Where an MDX file holds code: its imports and exports, every `{…}`, and the browser code of a tag. There is no MDX
 // parser among Studio's dependencies, so this reads conservatively: only a code fence that starts its line, or a code
 // span that surely closes where this reads it to, hides braces. Anything it is unsure about counts as code, which can

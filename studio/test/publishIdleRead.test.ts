@@ -36,8 +36,8 @@ async function freePort(): Promise<number> {
 
 test('the idle check reads the publish state with the container token alone', async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-idle-read-'));
-  await mkdir(path.join(root, '.stacki'), { recursive: true });
-  await writeFile(path.join(root, '.stacki/roles.json'), JSON.stringify(ROLES));
+  await mkdir(path.join(root, '.webstudio'), { recursive: true });
+  await writeFile(path.join(root, '.webstudio/roles.json'), JSON.stringify(ROLES));
   await writeFile(path.join(root, 'package.json'), '{"type":"module"}');
   await mkdir(path.join(root, 'node_modules'));
   await mkdir(path.join(root, 'public'));

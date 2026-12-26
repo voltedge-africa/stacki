@@ -1,4 +1,4 @@
-# Stacki: the front door for working on this repository and for installing Stacki on this workstation.
+# Webstudio: the front door for working on this repository and for installing Webstudio on this workstation.
 # `make` lists the targets. Each one calls a script of package.json or of scripts/ and desktop/scripts/, which stay
 # TypeScript (AGENTS.md §17): nothing is built or checked here that they do not do.
 .DEFAULT_GOAL := help
@@ -7,16 +7,16 @@
 # The version the package folder is named after.
 VERSION := $(shell bun -p "require('./package.json').version")
 # What 'make package' makes: the app folder a person can start, with its own runtime, server, launcher and shell.
-PACKAGE := release/desktop/stacki-$(VERSION)-linux-x64
+PACKAGE := release/desktop/webstudio-$(VERSION)-linux-x64
 
-# Where 'make install' puts the app and the 'stacki' command. Settings and projects are not kept here: the app keeps
-# its own in ~/.config/Stacki, and they outlast an uninstall.
-STACKI_HOME  ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/stacki
-STACKI_BIN   ?= $(HOME)/.local/bin
+# Where 'make install' puts the app and the 'webstudio' command. Settings and projects are not kept here: the app keeps
+# its own in ~/.config/Webstudio, and they outlast an uninstall.
+WEBSTUDIO_HOME  ?= $(or $(XDG_DATA_HOME),$(HOME)/.local/share)/webstudio
+WEBSTUDIO_BIN   ?= $(HOME)/.local/bin
 SYSTEMD_USER ?= $(or $(XDG_CONFIG_HOME),$(HOME)/.config)/systemd/user
 
 # Where the server listens, the name other computers open it by and the project it opens are settings, not variables
-# of this file: they are in ~/.config/Stacki/stacki.toml, which 'make install' makes and 'stacki settings' prints.
+# of this file: they are in ~/.config/Webstudio/webstudio.toml, which 'make install' makes and 'webstudio settings' prints.
 # 'make serve' reads the same file; PORT and ROOT say otherwise for that one run.
 
 # What 'make serve' runs. It is built when it is not there; after a change to the source, 'make build' makes it again.
@@ -46,18 +46,18 @@ check: ## the static checks on the whole tree: types, lint, format, repository p
 test: ## the full gate, about 12 minutes; SUITE=<names> runs only those suites, which never replaces the gate
 	env -u ELECTRON_RUN_AS_NODE bun run test $(SUITE)
 
-package: ## build, then make the app folder release/desktop/stacki-<version>-linux-x64 and its .tar.gz
+package: ## build, then make the app folder release/desktop/webstudio-<version>-linux-x64 and its .tar.gz
 	bun run app:package
 
-report: ## measure the packaged app's memory and start times against the limits; RUNS=<n>, JSON=<file>. Close every other Stacki first
+report: ## measure the packaged app's memory and start times against the limits; RUNS=<n>, JSON=<file>. Close every other Webstudio first
 	@test -x $(PACKAGE)/AppRun || { echo "report: there is no packaged app; run 'make package' first"; exit 2; }
 	bun scripts/reports/resourceReport.mts --app=$(PACKAGE) $(if $(RUNS),--runs=$(RUNS)) $(if $(JSON),--json=$(JSON))
 
-install: package ## install the desktop app with its 'stacki' command, and the server as the systemd user service 'stacki', with the package's own install.sh
-	STACKI_HOME=$(STACKI_HOME) STACKI_BIN=$(STACKI_BIN) SYSTEMD_USER=$(SYSTEMD_USER) $(PACKAGE)/install.sh
+install: package ## install the desktop app with its 'webstudio' command, and the server as the systemd user service 'webstudio', with the package's own install.sh
+	WEBSTUDIO_HOME=$(WEBSTUDIO_HOME) WEBSTUDIO_BIN=$(WEBSTUDIO_BIN) SYSTEMD_USER=$(SYSTEMD_USER) $(PACKAGE)/install.sh
 
-link: ## print a link that signs one more browser on this machine in to the running Stacki; each works once, and that browser stays signed in
-	@$(STACKI_BIN)/stacki connect
+link: ## print a link that signs one more browser on this machine in to the running Webstudio; each works once, and that browser stays signed in
+	@$(WEBSTUDIO_BIN)/webstudio connect
 
-uninstall: ## stop and remove the service, the menu entry, the link handler and the 'stacki' command; the app folder, the settings and the projects stay
-	STACKI_HOME=$(STACKI_HOME) STACKI_BIN=$(STACKI_BIN) SYSTEMD_USER=$(SYSTEMD_USER) sh deploy/uninstall.sh
+uninstall: ## stop and remove the service, the menu entry, the link handler and the 'webstudio' command; the app folder, the settings and the projects stay
+	WEBSTUDIO_HOME=$(WEBSTUDIO_HOME) WEBSTUDIO_BIN=$(WEBSTUDIO_BIN) SYSTEMD_USER=$(SYSTEMD_USER) sh deploy/uninstall.sh

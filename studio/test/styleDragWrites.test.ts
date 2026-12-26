@@ -20,8 +20,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRooms } from '../src/features/collaboration/rooms';
 import { saveSource } from '../src/features/settings/styleRoutes';
-import { loadEmbedDocs, writeEmbedDocument, type EmbedSource } from '../vendor/stacki/src/features/style/model/webflow';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { loadEmbedDocs, writeEmbedDocument, type EmbedSource } from '../vendor/webstudio/src/features/style/model/webflow';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 const FILE = 'src/styles/global.css';
 const INITIAL = '.section.hero { clip-path: inset(0% round 0%); }';

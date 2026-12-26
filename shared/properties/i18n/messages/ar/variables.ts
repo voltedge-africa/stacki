@@ -36,7 +36,7 @@ export const messages = {
   'variables.error.prefixHeading': 'هذا العنوان بادئة اسم وليس تعليق CSS.',
   'variables.error.rename': 'تعذّرت إعادة التسمية.',
   'variables.error.renamedTwice': 'تمت إعادة تسمية {name} مرتين دفعة واحدة.',
-  'variables.error.restart': 'يجب إعادة تشغيل Stacki قبل استخدام هذا.',
+  'variables.error.restart': 'يجب إعادة تشغيل Webstudio قبل استخدام هذا.',
   'variables.error.restoreRename': 'تعذّر التراجع عن إعادة التسمية.',
   'variables.error.restoreStylesheet': 'تعذّرت استعادة ورقة الأنماط هذه.',
   'variables.error.ruleGone': 'لم يعد {selector} موجودًا في {file}.',

@@ -159,8 +159,8 @@ async function activate(directory: string, staging: string, backup: string) {
   }
 }
 
-// The updater's staging, backups and lock, under `.stacki/studio/`, which
-// ignores its own contents. An older site's `.stacki-studio` moves in whole,
+// The updater's staging, backups and lock, under `.webstudio/studio/`, which
+// ignores its own contents. An older site's `.webstudio-studio` moves in whole,
 // once, so earlier backups stay where recovery looks for them.
 async function updateStorage(site: string): Promise<string> {
   const local = path.join(site, STUDIO_LOCAL_DIRECTORY);

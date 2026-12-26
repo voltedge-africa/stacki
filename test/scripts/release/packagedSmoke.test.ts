@@ -54,10 +54,10 @@ async function runProbe(platform: 'darwin' | 'win32', bridgePlatform: string, an
 }
 
 test('each platform types a command its own shell runs, and the echo alone is not the marker', () => {
-  assert.equal(smokeTerminalCommand('win32'), "Write-Output ('stacki-' + 'pty-ok')\r");
-  assert.equal(smokeTerminalCommand('darwin'), "printf 'stacki-%s' 'pty-ok'\n");
+  assert.equal(smokeTerminalCommand('win32'), "Write-Output ('webstudio-' + 'pty-ok')\r");
+  assert.equal(smokeTerminalCommand('darwin'), "printf 'webstudio-%s' 'pty-ok'\n");
   for (const platform of ['darwin', 'win32'] as const) {
-    assert.doesNotMatch(smokeTerminalCommand(platform), /stacki-pty-ok/, `${platform}: the typed command never contains the joined marker`);
+    assert.doesNotMatch(smokeTerminalCommand(platform), /webstudio-pty-ok/, `${platform}: the typed command never contains the joined marker`);
   }
   assert.equal(smokePlatform('win32'), 'win32');
   assert.throws(() => smokePlatform('freebsd'), /No package smoke test for freebsd/);
@@ -65,27 +65,27 @@ test('each platform types a command its own shell runs, and the echo alone is no
 
 test('the macOS and Windows probes pass on the PTY output and close the terminal', async () => {
   for (const platform of ['darwin', 'win32'] as const) {
-    const passed = await runProbe(platform, platform, (command) => [command, 'stacki-pty-ok']);
+    const passed = await runProbe(platform, platform, (command) => [command, 'webstudio-pty-ok']);
     assert.equal(passed.result, SMOKE_OK);
     assert.ok(passed.closed, `${platform}: the probe closes its terminal`);
   }
 });
 
 test('the probes fail on the wrong platform, and on the echo without output', async () => {
-  await assert.rejects(runProbe('win32', 'darwin', () => ['stacki-pty-ok']), /win32 preload missing/);
+  await assert.rejects(runProbe('win32', 'darwin', () => ['webstudio-pty-ok']), /win32 preload missing/);
   await assert.rejects(runProbe('darwin', 'darwin', (command) => [command]), /Native terminal produced no output/);
 });
 
 test('the Linux probe keeps its names', () => {
   const probe = linuxSmokeRendererProbe('/site');
   assert.match(probe, /"linux-smoke"/);
-  assert.match(probe, /"stacki-linux-pty-ok"/);
+  assert.match(probe, /"webstudio-linux-pty-ok"/);
   assert.match(probe, /"linux-package-ok"/);
 });
 
 test('the smoke waits for the app page, never the about:blank a new window is first listed as', () => {
   const blank = { type: 'page', url: 'about:blank', webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/BLANK' };
-  const app = { type: 'page', url: 'file:///C:/Stacki/resources/app.asar/dist/renderer/index.html', webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/APP' };
+  const app = { type: 'page', url: 'file:///C:/Webstudio/resources/app.asar/dist/renderer/index.html', webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/APP' };
   const worker = { type: 'service_worker', url: 'file:///worker.js', webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/WORKER' };
   assert.equal(appPageSocket([blank]), undefined, 'still loading: the smoke asks again');
   assert.equal(appPageSocket([]), undefined);

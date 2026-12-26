@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': 'קבצים כאן מועתקים לאתר כמות שהם, כמו favicon.ico או robots.txt.',
   'configSite.redirectsHelp': 'כתובות ששולחות מבקרים לדפים אחרים.',
   'configSite.root': 'תיקיית הפרויקט',
-  'configSite.rootHelp': 'התיקייה ש-Astro רואה כפרויקט. Stacki פותח את הפרויקט מהתיקייה שלו עצמו.',
+  'configSite.rootHelp': 'התיקייה ש-Astro רואה כפרויקט. Webstudio פותח את הפרויקט מהתיקייה שלו עצמו.',
   'configSite.scopedStyleStrategy': 'שיטת סגנונות רכיב',
   'configSite.scopedStyleStrategy.attribute': 'מאפייני data',
   'configSite.scopedStyleStrategy.class': 'שמות מחלקות',

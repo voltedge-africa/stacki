@@ -20,7 +20,7 @@ import { withPageRendering } from '#dist/electron/project/rendering/scanRenderin
 type Files = Readonly<Record<string, string>>;
 
 function project(files: Files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-rendering-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-rendering-'));
   for (const [file, text] of Object.entries(files)) {
     const full = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -34,7 +34,7 @@ function project(files: Files) {
       const folder = pending[index] ?? '';
       for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
         const file = folder ? folder + '/' + entry.name : entry.name;
-        if (file === '.stacki/io') {
+        if (file === '.webstudio/io') {
           continue;
         }
         if (entry.isDirectory()) {

@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Cursor-Chat (/)',
   'studio.account.cursorChatUnavailable': 'Verfügbar in der Seitenbearbeitungsvorschau',
   'studio.account.github': 'GitHub-Konto',
-  'studio.account.label': 'Stacki-Konto',
+  'studio.account.label': 'Webstudio-Konto',
   'studio.account.loading': 'Konto wird geladen …',
   'studio.account.local': 'Lokale Entwicklung · keine Anmeldung nötig',
-  'studio.account.menu': 'Stacki-Kontomenü',
+  'studio.account.menu': 'Webstudio-Kontomenü',
   'studio.account.signOut': 'Abmelden',
   'studio.account.signOutTitle': 'Von diesem Studio abmelden',
   'studio.account.signOutWait': 'Warte, bis deine Änderungen gespeichert sind',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.boot.checkingSession': 'Deine Sitzung wird geprüft …',
   'studio.attention.draftFailed.action': 'Speichern wiederholen',
   'studio.attention.draftFailed.text': 'Der Server konnte deinen Entwurf nicht ablegen. Deine Änderungen bleiben in diesem Browser erhalten.',
@@ -98,7 +98,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'Die Anmeldung ist vorübergehend nicht verfügbar. Versuche es unten erneut. Falls es weiterhin nicht klappt, wende dich an den Website-Inhaber.',
   'studio.login.problem.access': 'Dein GitHub-Konto benötigt Schreibzugriff auf dieses Repository. Nimm die Einladung an und melde dich dann erneut an.',
-  'studio.login.problem.cancelled': 'Die GitHub-Autorisierung wurde abgebrochen. Versuche es erneut und autorisiere Stacki Studio.',
+  'studio.login.problem.cancelled': 'Die GitHub-Autorisierung wurde abgebrochen. Versuche es erneut und autorisiere Webstudio Studio.',
   'studio.login.problem.configuration':
     'Die GitHub-Anmeldung erfordert Aufmerksamkeit des Website-Inhabers. Bitte ihn, die Zugangsdaten der GitHub App und die Callback-URL zu prüfen.',
   'studio.login.problem.email':
@@ -110,7 +110,7 @@ export const messages = {
   'studio.login.prompt': 'Melde dich an, um deine Website zu bearbeiten und zu veröffentlichen.',
   'studio.login.ready': 'Du kannst es unten erneut mit der Anmeldung versuchen.',
   'studio.login.reference': 'Referenz: {reference}',
-  'studio.login.title': 'Anmelden · Stacki Studio',
+  'studio.login.title': 'Anmelden · Webstudio Studio',
   'studio.login.tryAgainIn': 'Erneut versuchen in {time}',
   'studio.login.welcomeHeading': 'Willkommen in deinem Studio',
   'studio.panel.close': 'Panel schließen',

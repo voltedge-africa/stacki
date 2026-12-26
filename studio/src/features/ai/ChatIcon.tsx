@@ -1,4 +1,4 @@
-import { centralIcon } from '../../../vendor/stacki/src/ui/central/CentralIcon';
+import { centralIcon } from '../../../vendor/webstudio/src/ui/central/CentralIcon';
 import {
   add as centralAdd,
   arrowUp as centralArrowUp,
@@ -9,7 +9,7 @@ import {
   microphone as centralMicrophone,
   stop as centralStop,
   trashCanSimple as centralTrashCanSimple,
-} from '../../../vendor/stacki/src/ui/central/centralGeometry';
+} from '../../../vendor/webstudio/src/ui/central/centralGeometry';
 
 const icons = {
   plus: centralIcon(centralAdd),

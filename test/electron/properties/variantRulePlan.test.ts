@@ -43,7 +43,7 @@ interface Project {
 }
 
 function project(run: (files: Project) => void): void {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-variant-rules-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-variant-rules-'));
   const component = path.join(root, 'src/components/Button.astro');
   const page = path.join(root, 'src/pages/index.astro');
   fs.mkdirSync(path.dirname(component), { recursive: true });

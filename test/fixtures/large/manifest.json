@@ -35,9 +35,9 @@
     "percent": 25,
     "target": 2621440,
     "bytes": 2621440,
-    "utf16Units": 2370027,
+    "utf16Units": 2384320,
     "nodes": 3426,
-    "sha256": "6f5d7e8f4cf789580a6ad5d22e63ca7e6b3bbba472fdee2824e98e44ff6e22a2"
+    "sha256": "342ff76ec6a61beb84fbd8da6f7ed4944217afb2c9ca97aa488fe56f589a55e5"
   },
   {
     "name": "bytes-50",
@@ -45,9 +45,9 @@
     "percent": 50,
     "target": 5242880,
     "bytes": 5242880,
-    "utf16Units": 4729320,
+    "utf16Units": 4758319,
     "nodes": 3426,
-    "sha256": "eba55fe31b4e65399c02250beb3e94c1713e5ffba5261de99349a978bbb55b82"
+    "sha256": "f3fd2e04b61aa8a4e61c700c58627b1f011e5133c040486842de5f9670747484"
   },
   {
     "name": "bytes-100",
@@ -55,8 +55,8 @@
     "percent": 100,
     "target": 10485760,
     "bytes": 10485760,
-    "utf16Units": 9447850,
+    "utf16Units": 9506712,
     "nodes": 3426,
-    "sha256": "8b00580de0c86b728d57a0e83142b8d560096fe59cd5cb02d95fba4c67d7635d"
+    "sha256": "739eb12c43e53f26e0e2392d9ac0b909107e0e89eba63cb7e4a38963fd889753"
   }
 ]

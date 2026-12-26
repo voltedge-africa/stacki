@@ -1,5 +1,5 @@
 // A project file's state in a panel: loaded when the panel opens and again whenever the window regains focus
-// (an edit made outside Stacki shows then), replaced by the answer of a change, and set apart from a running
+// (an edit made outside Webstudio shows then), replaced by the answer of a change, and set apart from a running
 // app that lacks the channel. A reply for a project the panel has since left, or one overtaken by a newer
 // load or a change, is dropped. An unchanged answer keeps the state object, so a refocus redraws nothing.
 import { useCallback, useEffect, useRef, useState } from 'react';

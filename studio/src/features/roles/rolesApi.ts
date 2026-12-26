@@ -1,7 +1,7 @@
 // Goal: the Roles view's three server calls, parsed at the boundary (AGENTS.md §2): which sign-in method the site uses and
 // whether the person may manage it, the passkey administration list and its commands. The server decides every one of them
 // again (`canManage`, same-origin, roles.json write rules); this module only asks and parses.
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 
 export interface AuthInfo {
   readonly provider: string;

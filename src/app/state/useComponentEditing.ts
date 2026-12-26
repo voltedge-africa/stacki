@@ -1,4 +1,4 @@
-// The component editing settings of the open project (.stacki/components.json: lineBreaks, richText), read once and
+// The component editing settings of the open project (.webstudio/components.json: lineBreaks, richText), read once and
 // again after every metadata write the app makes and every project scan, so a switch turned in the defaults editor
 // reaches the canvas and the Properties panel at once. A file that cannot be read leaves every setting off: today's
 // editing, never a wrong one.

@@ -218,7 +218,7 @@ export const messages = {
   'props.dataHome.opened': '{name} geopend in {place}',
   'props.dataHome.showCode': 'Code voor {name} tonen',
   'props.dataHome.tip.cms': 'Opent het type {collection} in {system}, in het CMS-paneel. De query staat in {file}.',
-  'props.dataHome.tip.code': 'Stacki kan aan de code niet zien waar {name} wordt bewaard, dus dit opent de code in {file}.',
+  'props.dataHome.tip.code': 'Webstudio kan aan de code niet zien waar {name} wordt bewaard, dus dit opent de code in {file}.',
   'props.dataHome.tip.collection':
     'Opent de collectie {collection} in het CMS-paneel, waar je items kunt toevoegen, verwijderen en bewerken. Ze wordt gelezen in {file}.',
   'props.dataHome.tip.dataFile': 'Opent {file} in het CMS-paneel.',
@@ -281,7 +281,7 @@ export const messages = {
   'props.dynamic.addTitle': '{name} aan dit item toevoegen?',
   'props.dynamic.notData': '{name} is hier code. Een gegevensbestand bevat tekst, getallen en lijsten, dus het kan daar niet worden opgeslagen.',
   'props.dynamic.readOnly':
-    'De waarden van deze sectie staan niet in een gegevensbestand waarin Stacki kan opslaan, zoals een Markdown-item of een lijst die in de pagina is geschreven. Wijzig ze waar ze zijn geschreven.',
+    'De waarden van deze sectie staan niet in een gegevensbestand waarin Webstudio kan opslaan, zoals een Markdown-item of een lijst die in de pagina is geschreven. Wijzig ze waar ze zijn geschreven.',
   'props.dynamic.undoAdd': '{name} toevoegen',
   'props.dynamic.writeFailed': '{name} kon niet worden opgeslagen in {file}: {reason}',
   'props.edit.badPath': 'Selecteer een Astro-component in de src-map van dit project.',
@@ -441,7 +441,7 @@ export const messages = {
   'props.loop.lineage.savedIt': 'Filters, sortering en limiet hieronder worden opgeslagen in {file} en gelden overal waar het wordt gebruikt.',
   'props.loop.lineage.sortedBy': 'Gesorteerd op {sort}',
   'props.loop.lineage.thisPage': 'Deze pagina',
-  'props.loop.lineage.unrecognised': 'De code leest geen collectie die Stacki herkent.',
+  'props.loop.lineage.unrecognised': 'De code leest geen collectie die Webstudio herkent.',
   'props.loop.literal.areCode': 'Deze items zijn code',
   'props.loop.literal.empty': 'Nog geen items.',
   'props.loop.literal.item': 'Item', // same
@@ -540,7 +540,7 @@ export const messages = {
   'props.loop.source.via': 'via {name}', // same
   'props.loop.note.kept': 'Deze lijst bevat al code die de besturing niet kan tonen. Die blijft zoals ze is; wat je hier instelt, wordt daarna toegepast.',
   'props.loop.note.unknownShape':
-    'Stacki kan niet zien wat deze lijst bevat. Typ de veldnamen om op te filteren en te sorteren; de lijst zelf blijft zoals ze is.',
+    'Webstudio kan niet zien wat deze lijst bevat. Typ de veldnamen om op te filteren en te sorteren; de lijst zelf blijft zoals ze is.',
   'props.loop.typed.boolean': 'Aan of uit',
   'props.loop.typed.date': 'Datum',
   'props.loop.typed.invalid': 'Gebruik een veldnaam zoals title of author.name.',
@@ -558,7 +558,7 @@ export const messages = {
   'props.map.tail.filter': 'Lege items weggelaten',
   'props.map.tail.join': 'Samengevoegd met {separator}',
   'props.map.tail.joinSpace': 'Samengevoegd met een spatie',
-  'props.map.tail.tip': 'Code na de lus die op de weergegeven items werkt. Stacki laat deze precies zoals geschreven; wijzig hem in de code.',
+  'props.map.tail.tip': 'Code na de lus die op de weergegeven items werkt. Webstudio laat deze precies zoals geschreven; wijzig hem in de code.',
   'props.map.then': 'Daarna',
   'props.map.tooLong': 'Deze code is te lang.',
   'props.map.why.nestedPattern':
@@ -612,11 +612,11 @@ export const messages = {
   'props.number.increase': 'Verhogen',
   'props.number.increaseTitle': 'Verhogen — ⇧ met 10, ⌥ met 0,1',
   'props.override.choosing': 'Kiezen in {owner}…',
-  'props.override.useStacki': 'De kiezer van Stacki gebruiken',
+  'props.override.useWebstudio': 'De kiezer van Webstudio gebruiken',
   'props.panel.noAttributes': 'Dit HTML-element heeft geen attributen ingesteld.',
   'props.panel.noProps': 'Deze component declareert geen props (voeg een interface Props of een Astro.props-destructuring toe om er beschikbaar te maken).',
   'props.remove.blockedTitle': '{name} kan nog niet worden verwijderd',
-  'props.remove.checkFailed': 'Stacki kon niet controleren waar {name} wordt gebruikt:',
+  'props.remove.checkFailed': 'Webstudio kon niet controleren waar {name} wordt gebruikt:',
   'props.remove.component': 'Verwijdert {name} uit {component}, inclusief elke variant.',
   'props.remove.confirm': 'Eigenschap verwijderen',
   'props.remove.kept': {

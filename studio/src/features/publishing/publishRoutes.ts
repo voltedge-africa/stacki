@@ -1,11 +1,11 @@
 import { gitWorkspaceBusy, gitWorkspaceNeedsRecovery } from '../history/gitWorkspaceLease';
-import { parsePublishTarget } from '../../../vendor/stacki/shared/properties/publishConfig';
-import { GITHUB_PROVIDER_ID, identityProvider } from '../../../vendor/stacki/shared/properties/memberIdentity';
+import { parsePublishTarget } from '../../../vendor/webstudio/shared/properties/publishConfig';
+import { GITHUB_PROVIDER_ID, identityProvider } from '../../../vendor/webstudio/shared/properties/memberIdentity';
 import { requestPerson } from '../auth/requestPerson';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Publisher } from './publish';
 import { requestRole } from '../roles/serverAccess';
-import { publishAction } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { publishAction } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

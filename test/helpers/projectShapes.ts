@@ -1,6 +1,6 @@
 // The catalogue of unusual-but-valid Astro project shapes the sweep tests open.
 //
-// Why: Stacki's promise is that it opens every Astro site; one shape that crashes the scan is
+// Why: Webstudio's promise is that it opens every Astro site; one shape that crashes the scan is
 // a customer's project showing black. Each entry is one shape named for what is unusual about
 // it, so a new report from the field becomes one more entry and a permanent regression test.
 //
@@ -17,7 +17,7 @@ export interface ProjectShape {
   readonly name: string;
   readonly area: ShapeArea;
   readonly files: FixtureFiles;
-  /** The project-relative folder Stacki is opened on (default: the built root). */
+  /** The project-relative folder Webstudio is opened on (default: the built root). */
   readonly directory?: string;
   /** Page files (relative to the pages folder) the scan must list. Omit to skip the check. */
   readonly pages?: readonly string[];

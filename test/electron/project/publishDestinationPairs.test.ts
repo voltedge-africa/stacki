@@ -61,7 +61,7 @@ test('publishing one destination deploys it alone and changes no other destinati
     deployCalls(project.calls()).map((call) => call.argv),
     [['deploy', '--site', 'site-1', '--json', '--alias', 'qa', '--no-build', '--dir', 'dist']],
   );
-  assert.ok(project.calls().every((call) => call.env['STACKI_PUBLISH_DESTINATION'] === 'qa'));
+  assert.ok(project.calls().every((call) => call.env['WEBSTUDIO_PUBLISH_DESTINATION'] === 'qa'));
   const first = await readDeploymentReceipt(project.root, 'qa');
   project.forget();
   assert.equal((await publishDestination(project, publisher, 'staging')).kind, 'done');
@@ -96,7 +96,7 @@ test('a renamed destination keeps its status', async (context) => {
   const project = await site(context, NONE, [entry('d1', target)]);
   assert.equal((await publishDestination(project, publisherFor(), 'd1')).kind, 'done');
   const renamed = destinationsFile([entry('d1', target, { label: 'Client sign-off' })]);
-  write(project.root, '.stacki/publish-destinations.json', JSON.stringify(renamed));
+  write(project.root, '.webstudio/publish-destinations.json', JSON.stringify(renamed));
   // The settings file is part of what is published, so the files changed; the record and its time are still the same ones.
   assert.ok((await readPublishAvailability(project.root)).destinations?.[0]?.publishedAtMs !== undefined);
 });
@@ -122,9 +122,9 @@ test('an own Vercel project deploys to its own project, and tells Vercel’s bui
     '--prod',
     '--yes',
     '--build-env',
-    'STACKI_PUBLISH_ENV=staging',
+    'WEBSTUDIO_PUBLISH_ENV=staging',
     '--build-env',
-    'STACKI_PUBLISH_DESTINATION=review',
+    'WEBSTUDIO_PUBLISH_DESTINATION=review',
   ]);
   assert.equal(deploy?.env['VERCEL_PROJECT_ID'], 'prj_2');
   assert.equal(deploy?.env['VERCEL_ORG_ID'], 'team_2');
@@ -194,7 +194,7 @@ for (const [name, target, question] of OWN_PROJECTS) {
     const repository = 'github.com/example/fixture';
     const unknown = await site(context, NONE, [entry('staging', target)]);
     await refusedAs(unknown, answering(answer([], repository)), 'publish.destination.error.sameRepository');
-    // Stacki deploys production itself here, to a project that is not this one.
+    // Webstudio deploys production itself here, to a project that is not this one.
     const direct = await site(context, WORKERS, [entry('staging', target)]);
     assert.equal((await publishDestination(direct, answering(answer([], repository)), 'staging')).kind, 'done');
     const elsewhere = await site(context, NONE, [entry('staging', target)]);
@@ -214,7 +214,7 @@ test('the project a folder is linked to is production while no publish settings 
     [ownNetlify, '.netlify/state.json', { siteId: 'site-2' }],
   ] as const) {
     const project = await site(context, NONE, [entry('staging', target)]);
-    fs.rmSync(path.join(project.root, '.stacki/publish.json'));
+    fs.rmSync(path.join(project.root, '.webstudio/publish.json'));
     write(project.root, file, JSON.stringify(contents));
     const publisher = publisherFor();
     publisher.start(project.root, 'destination:staging');
@@ -350,7 +350,7 @@ test('the Wrangler name is production’s wherever Cloudflare could be building 
   const target: DestinationTarget = { kind: 'host', hosting: { provider: 'cloudflare-workers', accountId: 'account-2', project: 'my-site' } };
   const unknown = await site(context, NONE, [entry('staging', target)], files);
   await refusedAs(unknown, publisherFor(), 'publish.destination.error.sameAsProduction');
-  // Stacki deploys production to another provider, so this file says nothing about it.
+  // Webstudio deploys production to another provider, so this file says nothing about it.
   const elsewhere = await site(context, NETLIFY, [entry('staging', target)], files);
   assert.equal((await publishDestination(elsewhere, publisherFor(), 'staging')).kind, 'done');
 });
@@ -382,21 +382,21 @@ const script = entry('staging', { kind: 'script', script: 'deploy:staging' }, { 
 
 test('a destination edited while it builds is not deployed', async (context) => {
   const edited = destinationsFile([{ ...script, target: { kind: 'script', script: 'ship' } }]);
-  await refusedAfterBuild(await sabotaged(context, '.stacki/publish-destinations.json', edited), 'publish.destination.error.changed');
+  await refusedAfterBuild(await sabotaged(context, '.webstudio/publish-destinations.json', edited), 'publish.destination.error.changed');
 });
 
 test('a neighbour that starts using the same place while it builds stops the deploy', async (context) => {
   const crowded = destinationsFile([script, entry('qa', { kind: 'script', script: 'deploy:staging' })]);
-  await refusedAfterBuild(await sabotaged(context, '.stacki/publish-destinations.json', crowded), 'publish.destination.error.shared');
+  await refusedAfterBuild(await sabotaged(context, '.webstudio/publish-destinations.json', crowded), 'publish.destination.error.shared');
 });
 
 test('production moving while a destination builds stops the deploy', async (context) => {
   const moved = production(NONE, { customHosting: { deploy: 'script', script: 'deploy:staging' } });
-  await refusedAfterBuild(await sabotaged(context, '.stacki/publish.json', moved), 'publish.destination.error.changed');
+  await refusedAfterBuild(await sabotaged(context, '.webstudio/publish.json', moved), 'publish.destination.error.changed');
 });
 
 test('a destination removed while it builds is not pushed', async (context) => {
-  const project = await sabotaged(context, '.stacki/publish-destinations.json', destinationsFile([]), { kind: 'github-branch', branch: 'staging' });
+  const project = await sabotaged(context, '.webstudio/publish-destinations.json', destinationsFile([]), { kind: 'github-branch', branch: 'staging' });
   await refusedAfterBuild(project, 'publish.destination.error.notSetUp');
 });
 
@@ -421,17 +421,17 @@ test('each link destination sends only its own link, and a copied link is never 
 });
 
 test('production’s scripts never learn of a destination, even one set on this computer', async (context) => {
-  process.env['STACKI_PUBLISH_DESTINATION'] = 'staging';
+  process.env['WEBSTUDIO_PUBLISH_DESTINATION'] = 'staging';
   context.onTestFinished(() => {
-    delete process.env['STACKI_PUBLISH_DESTINATION'];
+    delete process.env['WEBSTUDIO_PUBLISH_DESTINATION'];
   });
   const project = await site(context, NONE, []);
-  write(project.root, '.stacki/publish.json', JSON.stringify(production(NONE, { customHosting: { deploy: 'script', script: 'ship' } })));
+  write(project.root, '.webstudio/publish.json', JSON.stringify(production(NONE, { customHosting: { deploy: 'script', script: 'ship' } })));
   const publisher = publisherFor();
   publisher.start(project.root, 'hosting');
   assert.equal((await finished(publisher, project.root)).kind, 'done');
   assert.deepEqual(scriptsRun(project.calls()), ['before', 'build', 'ship', 'after']);
-  assert.ok(project.calls().every((call) => call.env['STACKI_PUBLISH_DESTINATION'] === undefined));
+  assert.ok(project.calls().every((call) => call.env['WEBSTUDIO_PUBLISH_DESTINATION'] === undefined));
 });
 
 test('a destination that is not saved does nothing', async (context) => {

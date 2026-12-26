@@ -25,7 +25,7 @@ const posix = { skip: process.platform === 'win32' };
 const command = { executable: 'wrangler', arguments: ['deploy'], environment: {} } as const;
 
 function site(context: TestContext, script = ''): string {
-  const root = longTemporaryFolder('stacki-publish-limits-');
+  const root = longTemporaryFolder('webstudio-publish-limits-');
   context.onTestFinished(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const bin = path.join(root, 'node_modules', '.bin');
   mkdirSync(bin, { recursive: true });

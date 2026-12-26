@@ -7,13 +7,13 @@ export const messages = {
   'site.block.astroMissingHelp': 'पहले प्रोजेक्ट के पैकेज इंस्टॉल करें। तब तक ये सेटिंग सिर्फ़ देखी जा सकती हैं।',
   'site.block.astroUntested': 'इस Astro वर्शन पर सिर्फ़ देखें',
   'site.block.astroUntestedHelp':
-    'यह प्रोजेक्ट Astro {version} इस्तेमाल करता है। Stacki ने ये सेटिंग Astro 7 के साथ जाँची हैं, इसलिए वह इन्हें यहाँ नहीं बदलेगा। इन्हें कोड के रूप में एडिट करें।',
+    'यह प्रोजेक्ट Astro {version} इस्तेमाल करता है। Webstudio ने ये सेटिंग Astro 7 के साथ जाँची हैं, इसलिए वह इन्हें यहाँ नहीं बदलेगा। इन्हें कोड के रूप में एडिट करें।',
   'site.block.configCode': 'कोड से बनी सेटिंग',
-  'site.block.configCodeHelp': 'आपका astro.config अपनी सेटिंग कोड से बनाता है, इसलिए Stacki उन्हें सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में एडिट करें।',
+  'site.block.configCodeHelp': 'आपका astro.config अपनी सेटिंग कोड से बनाता है, इसलिए Webstudio उन्हें सुरक्षित रूप से नहीं बदल सकता। इसे कोड के रूप में एडिट करें।',
   'site.block.configMissing': 'astro.config नहीं है',
   'site.block.configMissingHelp': 'इस प्रोजेक्ट में astro.config फ़ाइल नहीं है, इसलिए Astro के डिफ़ॉल्ट लागू होते हैं और यहाँ कुछ नहीं बदला जा सकता।',
   'site.block.configUnreadable': 'astro.config पढ़ा नहीं जा सकता',
-  'site.block.configUnreadableHelp': 'आपका astro.config बहुत बड़ा है या उसमें कोई गड़बड़ी है, इसलिए Stacki उसे नहीं बदलेगा। पहले उसे कोड में ठीक करें।',
+  'site.block.configUnreadableHelp': 'आपका astro.config बहुत बड़ा है या उसमें कोई गड़बड़ी है, इसलिए Webstudio उसे नहीं बदलेगा। पहले उसे कोड में ठीक करें।',
   'site.cancel': 'रद्द करें',
   'site.choice.buildFormat.directory': '/about/', // same
   'site.choice.buildFormat.directoryHelp': 'हर पेज का अपना फ़ोल्डर',

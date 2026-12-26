@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import { serverHarness } from '../../helpers/serverHarness.ts';
 
 test('class suggestions read src/ and public/', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-classes-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-classes-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'public/js'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));

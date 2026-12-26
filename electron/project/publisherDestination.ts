@@ -102,7 +102,7 @@ function doneState(run: PublishRun, destination: Destination): DesktopPublishSta
   return { kind: 'done', ...run.completed(), ...(handoff === undefined ? {} : { handoff }) };
 }
 
-/** What a destination with a host of its own was handed, which is all Stacki can say happened. */
+/** What a destination with a host of its own was handed, which is all Webstudio can say happened. */
 function handedTo(destination: Destination): CustomDeploy | undefined {
   const { kind } = destination.target;
   return kind === 'script' ? 'script' : kind === 'link' ? 'link' : kind === 'github-branch' ? 'github' : undefined;
@@ -159,7 +159,7 @@ const prepareJob = Effect.fnUntraced(function* (publish: DestinationPublish, set
 /**
  * Branches a host is known to deploy as production, beyond GitHub's default. A Pages project, production's or another
  * destination's own, is asked for its own: the settings' copy may be out of date. Other hosts' choices are not
- * Stacki's to read.
+ * Webstudio's to read.
  */
 const productionBranchNames = Effect.fnUntraced(function* (
   publish: DestinationPublish,
@@ -211,7 +211,7 @@ const settingsNow = Effect.fnUntraced(function* (publish: DestinationPublish, jo
     return yield* destinationRefused(now.error);
   }
   const { destination, config, others } = now.value;
-  // Only where production deploys is compared: Stacki itself rewrites other parts of publish.json, such as the site's address.
+  // Only where production deploys is compared: Webstudio itself rewrites other parts of publish.json, such as the site's address.
   const moved = !isDeepStrictEqual(config.hosting, job.config.hosting) || !isDeepStrictEqual(config.customHosting, job.config.customHosting);
   if (moved || !isDeepStrictEqual(destination, job.destination)) {
     return yield* destinationRefused(described('publish.destination.error.changed', { label: job.destination.label }));

@@ -43,9 +43,9 @@ const labels = (pills: readonly { readonly label: string }[]) => pills.map((pill
 
 test('each source kind maps to its pills', () => {
   assert.deepEqual(labels(appPlacePills(FILE, NONE)), ['Local']);
-  assert.match(appPlacePills(FILE, NONE)[0]?.tooltip ?? '', /pins\.zip; only in this project's \.stacki\/apps folder/);
+  assert.match(appPlacePills(FILE, NONE)[0]?.tooltip ?? '', /pins\.zip; only in this project's \.webstudio\/apps folder/);
   assert.deepEqual(labels(appPlacePills(LOCAL, NONE)), ['Local']);
-  assert.equal(appPlacePills(LOCAL, NONE)[0]?.tooltip, "Only in this project's .stacki/apps folder");
+  assert.equal(appPlacePills(LOCAL, NONE)[0]?.tooltip, "Only in this project's .webstudio/apps folder");
   assert.deepEqual(labels(appPlacePills(GITHUB, NONE)), ['GitHub'], 'no visibility before the host answers');
   assert.deepEqual(labels(appPlacePills(MARKETPLACE, NONE)), ['Marketplace'], 'an app installed from the marketplace says so, not GitHub');
   const place = (visibility: 'private' | 'public' | undefined) => ({ place: { owner: 'octocat', repository: 'heat-map', visibility }, listed: false });

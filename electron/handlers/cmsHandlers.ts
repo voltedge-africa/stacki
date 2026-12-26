@@ -83,7 +83,7 @@ function* cmsListSliced(projectPath: string): SlicedWork<{ readonly files: CmsFi
       }
     }
   }
-  // The project may name its data files (.stacki/folders.json, `cms.files`):
+  // The project may name its data files (.webstudio/folders.json, `cms.files`):
   // then exactly those are read, each with its single values, and nothing is
   // detected. Without the key the walk below finds them, as it always has.
   const folders = configOf(readProjectFolders(projectPath));

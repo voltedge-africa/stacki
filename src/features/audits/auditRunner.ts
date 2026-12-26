@@ -51,7 +51,7 @@ export interface AuditRunInput {
   readonly scan: ScanResult;
   /** The open file, read from the editor when it is editable. */
   readonly open: { readonly path: string; readonly kind: 'page' | 'component'; readonly read: AuditRead | undefined } | undefined;
-  /** The project's audit settings (`.stacki/audits.json`). */
+  /** The project's audit settings (`.webstudio/audits.json`). */
   readonly settings: AuditFile;
   /** What earlier runs read and rendered; reused for files that have not changed since. */
   readonly cache?: AuditCache;

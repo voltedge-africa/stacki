@@ -24,12 +24,12 @@ import {
 import { writeGesture } from '../src/features/source/gestureWrite';
 import { flatten, parsePage, type ParserNode } from '../src/features/source/source';
 import { NOT_SHOWN, planPageChange, settingsLockReason } from '../demo/pageChange';
-import { connectedPath } from '../vendor/stacki/src/features/props/textConnect';
-import { nodeGesture } from '../vendor/stacki/src/editor/editGestures';
-import { listPropsOf } from '../vendor/stacki/src/editor/listProps';
-import { readPropsDestructure, withProp } from '../vendor/stacki/src/editor/loopProps';
-import { parsePageNode } from '../vendor/stacki/shared/page/pageNode';
-import { ADMIN_VIEW } from '../vendor/stacki/shared/properties/projectRoles';
+import { connectedPath } from '../vendor/webstudio/src/features/props/textConnect';
+import { nodeGesture } from '../vendor/webstudio/src/editor/editGestures';
+import { listPropsOf } from '../vendor/webstudio/src/editor/listProps';
+import { readPropsDestructure, withProp } from '../vendor/webstudio/src/editor/loopProps';
+import { parsePageNode } from '../vendor/webstudio/shared/page/pageNode';
+import { ADMIN_VIEW } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const FILE = 'src/pages/index.astro';
 const PAGE = `---

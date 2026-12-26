@@ -137,7 +137,7 @@ function readNote(folder: string): JournalRead {
   return entries === undefined ? { kind: 'none' } : { kind: 'unfinished', entries };
 }
 
-/** The note, parsed like any file: one Stacki wrote, but a damaged one is ignored rather than trusted. */
+/** The note, parsed like any file: one Webstudio wrote, but a damaged one is ignored rather than trusted. */
 export function parseNote(raw: string): readonly JournalEntry[] | undefined {
   let parsed: unknown;
   try {

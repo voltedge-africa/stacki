@@ -1,7 +1,7 @@
 // Goal: every request a provider makes to an identity service is bounded and its answer is parsed, never trusted.
 // Bounds: a timeout, no redirects (a redirect could send a client secret elsewhere), and a response read in chunks and
 // abandoned past a byte limit, so a hostile or broken endpoint cannot make the Worker buffer without end.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 
 export const FETCH_LIMITS = {
   timeoutMs: 10_000,

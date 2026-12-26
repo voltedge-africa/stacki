@@ -1,6 +1,6 @@
 // "Add EmDash to this project": the part of the EmDash dialog that installs EmDash into the open Astro project instead of
 // starting a new one. The procedure is EmDash's own existing-project guide (shared/properties/emdashInstall.ts says which
-// steps Stacki does and which it shows).
+// steps Webstudio does and which it shows).
 //
 // A run is only ever started by the confirm button, after the person has seen the exact command and every file that can
 // change, and it sends that command back so main refuses to run anything else. While it runs there is a turning ring, the
@@ -245,7 +245,7 @@ function FileList({ files }: { readonly files: Ready['files'] }) {
   );
 }
 
-/** What changed on disk, in a disclosure; nothing is reverted by Stacki. */
+/** What changed on disk, in a disclosure; nothing is reverted by Webstudio. */
 export function ChangedFiles({ files }: { readonly files: readonly string[] }) {
   const translate = useTranslate();
   if (files.length === 0) {

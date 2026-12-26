@@ -1,5 +1,5 @@
-import { codeWindowFor, FRONTMATTER_SUBJECT } from '../../../vendor/stacki/src/features/code/codeWindowTarget';
-import { parsePageNode } from '../../../vendor/stacki/shared/page/pageNode';
+import { codeWindowFor, FRONTMATTER_SUBJECT } from '../../../vendor/webstudio/src/features/code/codeWindowTarget';
+import { parsePageNode } from '../../../vendor/webstudio/shared/page/pageNode';
 import { flatten, parsePage, applyEdits } from '../source/source';
 import { frontmatterEdit, nodeTextEdit } from '../settings/settingsEdits';
 import { frontmatterRange } from '../source/frontmatter';

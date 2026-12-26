@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 
 // A page renders at any size; the one ceiling is the longest string there is.
 const MAX_HTML = PLATFORM_LIMITS.stringUnitsMax;

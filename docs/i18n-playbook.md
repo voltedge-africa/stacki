@@ -56,7 +56,7 @@ Parity test checks: same files, same keys, same `{placeholders}` and same `<tags
 
 - Register: **es tú** (Elige, Escribe), **fr vous** (Choisissez), **de du** (Wähle, dein; ignore the few `Sie` in `settings.secrets.*`, they are
   being fixed), **pt-BR você** (Escolha). Buttons and menu items use the infinitive or a noun (Elegir, Choisir, Auswählen, Escolher).
-- Keep English: Stacki, Astro, Lumos, Sanity, GitHub, Cloudflare, CMS, MCP, HTML/CSS/JS, CSS property names and values, tag and class names,
+- Keep English: Webstudio, Astro, Lumos, Sanity, GitHub, Cloudflare, CMS, MCP, HTML/CSS/JS, CSS property names and values, tag and class names,
   file paths, key names in shortcuts (Cmd, Ctrl, Shift, Alt, Enter, Esc), units (px, rem, %), code identifiers, `frontmatter`, `slot`, `prop` in code.
 - Concise: UI width matters, German is longest; prefer the short natural word. No machine-literal calques. Ellipsis: `…` (de writes ` …` after a space).
 - Typographic apostrophe `’` in fr/es/pt; keep English as the source wrote it.
@@ -121,7 +121,7 @@ translated text in an element you supply. `{{` `}}` are literal braces; `<` that
 // en:  'ns.folders.saved': 'Saved in {file} for Desktop and Studio. <docs>Learn more</docs>'
 // de:  'ns.folders.saved': 'Gespeichert in {file} für Desktop und Studio. <docs>Mehr erfahren</docs>'
 const translateRich = useTranslateRich();
-<p>{translateRich('ns.folders.saved', { file: <CodeInline>.stacki/folders.json</CodeInline>, docs: (text) => <a href={DOCS_URL}>{text}</a> })}</p>
+<p>{translateRich('ns.folders.saved', { file: <CodeInline>.webstudio/folders.json</CodeInline>, docs: (text) => <a href={DOCS_URL}>{text}</a> })}</p>
 ```
 
 - Function value = tag, anything else = slot. A mark the **message** uses that you did not pass crashes (programmer error); a **translation** using a mark
@@ -222,7 +222,7 @@ translateDescribed({ message: finding.title, messageRef: finding.titleRef });
 
 ## 9. Main process (Electron menu, dialogs, native messages)
 
-`shared/` catalogs are loaded by the main process too. The renderer's choice (`stacki.locale`) is mirrored to main over `locale:set`
+`shared/` catalogs are loaded by the main process too. The renderer's choice (`webstudio.locale`) is mirrored to main over `locale:set`
 (`LocaleProvider onPreference` → `src/ipc/localeBridge.ts`), stored in `settings.json` as `localePreference`, and `"system"` resolves from
 `app.getPreferredSystemLanguages()`. Changing the language rebuilds the menu. Main speaks only the namespaces `menu`, `dialog`, `error`.
 

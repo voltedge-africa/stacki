@@ -1,4 +1,4 @@
-# Stacki
+# Webstudio
 
 Visual Builder for Astro.
 
@@ -16,7 +16,7 @@ MIT licensed — fork it, build on it, ship your own version.
 - **Git & GitHub** — the branch chip in the title bar shows the current branch and dirty state. From its dropdown you can switch branches, create branches, commit, push, or publish a brand-new repo to GitHub (via the `gh` CLI).
 - **Tell an AI what's selected** — **⇧⌘C** copies whatever the canvas has selected as the trail of `file:line-range` pointers that leads to it: the page, each component drilled into on the way down, then the node itself. Paste that into Claude Code or any AI chat that can read the project and it knows exactly which markup you mean.
 - **Code fallback** — pages with markup too complex for the visual model open in a code editor instead, still with live preview.
-- **Open links** — a `stacki://open?repo=…` link or button in your own tool, a web page or a terminal opens a project in Desktop, always after a confirmation; **Git panel → ⋯ → Copy open link** makes one for the open project ([docs/deep-links.md](docs/deep-links.md)).
+- **Open links** — a `webstudio://open?repo=…` link or button in your own tool, a web page or a terminal opens a project in Desktop, always after a confirmation; **Git panel → ⋯ → Copy open link** makes one for the open project ([docs/deep-links.md](docs/deep-links.md)).
 - **New project** — "Start from Lumos" or "Start from Astro" creates a named site with the framework's own scaffolder and installs its dependencies for you.
 
 ## Running in development
@@ -39,7 +39,7 @@ bun start
 
 The root `src`, `shared`, and `electron` directories are the canonical editor.
 `studio/` contains collaboration, Cloudflare hosting, and browser transport adapters.
-`bun run studio:build` assembles the shared editor into `studio/vendor/stacki` before
+`bun run studio:build` assembles the shared editor into `studio/vendor/webstudio` before
 building; never maintain that generated copy by hand. Native filesystem writes stay
 in Electron. Hosted writes go through the authenticated Cloudflare Container draft.
 
@@ -59,7 +59,7 @@ bun run studio:release     # versioned source bundle
 ```
 
 Studio uses its own dependency lockfile so native modules never enter its cloud
-installation. Both artifacts use the root Stacki version and the same release feed.
+installation. Both artifacts use the root Webstudio version and the same release feed.
 
 ## Packaging installers
 
@@ -87,7 +87,7 @@ Official builds are published by CI, not from anyone's laptop. Pushing a
 `v*` tag runs `.github/workflows/release.yml`, which builds a signed and
 notarized macOS builds for Apple Silicon and Intel, a Windows installer, and Linux x64
 AppImage and Debian packages, plus a versioned Studio source bundle. It uploads them to the
-`stacki-releases` repo and only
+`webstudio-releases` repo and only
 makes the release visible once every platform has landed and the Linux
 packages pass installed-app smoke tests. Shipped apps auto-update from that feed via
 `electron-updater`.
@@ -102,11 +102,11 @@ Ubuntu 22.04; installed packages are tested on Ubuntu 22.04 and 24.04.
 On Ubuntu or Debian, install the `.deb` with your package manager:
 
 ```bash
-sudo apt install ./stacki_VERSION_amd64.deb
+sudo apt install ./webstudio_VERSION_amd64.deb
 ```
 
-Replace `VERSION` with the downloaded version. Open Stacki from the application
-menu or run `stacki`. The installer configures Chromium's sandbox helper, including
+Replace `VERSION` with the downloaded version. Open Webstudio from the application
+menu or run `webstudio`. The installer configures Chromium's sandbox helper, including
 on Ubuntu 24.04. Updates use the same in-app update menu and may request your
 administrator password to replace the installed package.
 
@@ -114,8 +114,8 @@ For other compatible glibc-based distributions, make the AppImage executable
 and launch it:
 
 ```bash
-chmod +x Stacki-VERSION.AppImage
-./Stacki-VERSION.AppImage
+chmod +x Webstudio-VERSION.AppImage
+./Webstudio-VERSION.AppImage
 ```
 
 Keep it in a writable folder so automatic updates can replace it. AppImages
@@ -126,7 +126,7 @@ or XWayland; native Wayland and ARM64 packages are not currently tested.
 
 Building from source on Linux additionally needs Python 3, make, and a C++
 compiler for `node-pty` (`sudo apt install build-essential python3` on Ubuntu).
-Use Node.js 22.18 or newer to build Stacki. Build installers on Linux itself so
+Use Node.js 22.18 or newer to build Webstudio. Build installers on Linux itself so
 the terminal contains a Linux native module, rather than a Mac or Windows binary.
 
 The install script backports the temporary-keychain password fix from

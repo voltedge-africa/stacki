@@ -1,16 +1,16 @@
 #!/bin/sh
-# Installs this folder's Stacki for the person who runs it: the app, the 'stacki' command, the menu entry that opens
-# stacki:// links, and the server as the systemd user service 'stacki'. Nothing needs an administrator.
+# Installs this folder's Webstudio for the person who runs it: the app, the 'webstudio' command, the menu entry that opens
+# webstudio:// links, and the server as the systemd user service 'webstudio'. Nothing needs an administrator.
 #
 #   ./install.sh [--no-service]
 #
-# STACKI_HOME, STACKI_BIN and SYSTEMD_USER say where, when the usual places are not wanted. Running it again installs
-# over what is there. Settings and projects are not touched: they are in ~/.config/Stacki (stacki settings).
+# WEBSTUDIO_HOME, WEBSTUDIO_BIN and SYSTEMD_USER say where, when the usual places are not wanted. Running it again installs
+# over what is there. Settings and projects are not touched: they are in ~/.config/Webstudio (webstudio settings).
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-home=${STACKI_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/stacki}
-bin=${STACKI_BIN:-$HOME/.local/bin}
+home=${WEBSTUDIO_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/webstudio}
+bin=${WEBSTUDIO_BIN:-$HOME/.local/bin}
 units=${SYSTEMD_USER:-${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user}
 service=yes
 for argument in "$@"; do
@@ -21,7 +21,7 @@ for argument in "$@"; do
 done
 
 if [ ! -f "$here/app.json" ] || [ ! -x "$here/runtime/node" ]; then
-  echo "install: $here is not a Stacki app folder" >&2
+  echo "install: $here is not a Webstudio app folder" >&2
   exit 1
 fi
 # A machine with no systemd for its users gets the app and the command, and is told so.
@@ -30,7 +30,7 @@ if [ "$service" = yes ] && ! systemctl --user show-environment >/dev/null 2>&1; 
   service=no
 fi
 if [ "$service" = yes ]; then
-  systemctl --user stop stacki 2>/dev/null || true
+  systemctl --user stop webstudio 2>/dev/null || true
 fi
 
 if [ "$here" != "$home" ]; then
@@ -48,25 +48,25 @@ fi
 
 mkdir -p "$bin"
 # The launcher finds the app in the folder it is in, so the command needs to name nothing else.
-printf '#!/bin/sh\nexec "%s/runtime/node" "%s/launcher/launcher.mjs" "$@"\n' "$home" "$home" > "$bin/stacki"
-chmod 0755 "$bin/stacki"
-"$bin/stacki" --integrate
+printf '#!/bin/sh\nexec "%s/runtime/node" "%s/launcher/launcher.mjs" "$@"\n' "$home" "$home" > "$bin/webstudio"
+chmod 0755 "$bin/webstudio"
+"$bin/webstudio" --integrate
 
 if [ "$service" = yes ]; then
   mkdir -p "$units"
-  sed -e "s|@STACKI_HOME@|$home|g" "$home/stacki.service" > "$units/stacki.service"
+  sed -e "s|@WEBSTUDIO_HOME@|$home|g" "$home/webstudio.service" > "$units/webstudio.service"
   systemctl --user daemon-reload
-  systemctl --user enable stacki
-  systemctl --user restart stacki
+  systemctl --user enable webstudio
+  systemctl --user restart webstudio
 fi
 
-"$bin/stacki" settings
-echo "Stacki is installed in $home."
-echo "  desktop app: stacki [project]     sign a browser in: stacki connect"
+"$bin/webstudio" settings
+echo "Webstudio is installed in $home."
+echo "  desktop app: webstudio [project]     sign a browser in: webstudio connect"
 if [ "$service" = yes ]; then
-  echo "  the server:  systemctl --user status stacki     its log: journalctl --user -u stacki"
+  echo "  the server:  systemctl --user status webstudio     its log: journalctl --user -u webstudio"
 fi
 case ":$PATH:" in
   *":$bin:"*) ;;
-  *) echo "  $bin is not on your PATH: add it, or run $bin/stacki" ;;
+  *) echo "  $bin is not on your PATH: add it, or run $bin/webstudio" ;;
 esac

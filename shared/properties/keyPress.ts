@@ -1,8 +1,8 @@
-// How Stacki names a key press, once, for every place that matches shortcuts:
+// How Webstudio names a key press, once, for every place that matches shortcuts:
 // the editor's own undo and redo (src/app/model/appKeys.ts, Studio's
 // useEditorKeys.ts and its canvas forwarding), the shortcuts an app claims or
 // forwards (appShortcuts.ts), and the app SDK in every app frame (appSdk.ts
-// writes this very function's text into stacki-sdk.js). When two of those named
+// writes this very function's text into webstudio-sdk.js). When two of those named
 // a press differently, Ctrl+Z on a German keyboard undid in the canvas and
 // redid in an app window (flowtricks/stacki-releases#6).
 //

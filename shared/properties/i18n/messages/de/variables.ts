@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Diese Überschrift ist ein Namenspräfix, kein CSS-Kommentar.',
   'variables.error.rename': 'Das konnte nicht umbenannt werden.',
   'variables.error.renamedTwice': '{name} wird in einem Durchgang zweimal umbenannt.',
-  'variables.error.restart': 'Stacki muss neu gestartet werden, bevor das verwendet werden kann.',
+  'variables.error.restart': 'Webstudio muss neu gestartet werden, bevor das verwendet werden kann.',
   'variables.error.restoreRename': 'Die Umbenennung konnte nicht wiederhergestellt werden.',
   'variables.error.restoreStylesheet': 'Das Stylesheet konnte nicht wiederhergestellt werden.',
   'variables.error.ruleGone': '{selector} ist nicht mehr in {file}.',

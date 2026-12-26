@@ -1,5 +1,5 @@
 // Writes the update feed for the archives of one release, each entry signed (desktop/update/signature.ts). The private
-// key is read from STACKI_UPDATE_SIGNING_KEY and goes nowhere else.
+// key is read from WEBSTUDIO_UPDATE_SIGNING_KEY and goes nowhere else.
 //
 //   node desktop/scripts/signFeed.mts <version> <feed file> <platform>=<archive> [<platform>=<archive> …]
 //

@@ -3,7 +3,7 @@
 // `localStorage.getItem`, `match`) is converted where it is read — `?? undefined`
 // — or checked there with `=== null`. What stays is the fixed list of platform
 // calls that require a `null` argument, each named below; anything else needs
-// an `eslint-disable-next-line stacki/no-null -- <reason>`.
+// an `eslint-disable-next-line webstudio/no-null -- <reason>`.
 
 import type { TSESTree } from '@typescript-eslint/utils';
 import type { RuleModule } from './ast.mts';

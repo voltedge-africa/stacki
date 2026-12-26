@@ -336,7 +336,7 @@ export function detectorFor(host: Pick<ChosenHost, 'way'>, detectors: { readonly
   };
 }
 
-const MEASURES_KEY = 'stacki.dictation.recogniser';
+const MEASURES_KEY = 'webstudio.dictation.recogniser';
 
 /** The measures in this browser's own storage: they are about this browser on this computer, so the server does not keep them. */
 export function storedMeasures(storage: () => Pick<Storage, 'getItem' | 'setItem'>): ChosenHostDeps['measures'] {

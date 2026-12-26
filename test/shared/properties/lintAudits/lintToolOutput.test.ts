@@ -4,11 +4,11 @@
 // findings (AGENTS.md rule 11).
 // Methodology: canned outputs in test/fixtures/lintAudits/outputs. CAPTURED from the real tool: eslint-report.json
 // (`eslint --format json-with-metadata`, ESLint 10.16.0, the eslint-flat fixture), eslint-print-config.json
-// (`eslint --print-config`) and eslint-describe.json (Stacki's describe script against ESLint 10.16.0's API). HAND-WRITTEN
+// (`eslint --print-config`) and eslint-describe.json (Webstudio's describe script against ESLint 10.16.0's API). HAND-WRITTEN
 // from each tool's documented types (Stylelint 18's `LintResult`/`Warning`, Lighthouse CI 0.16's assertion results and
 // a Lighthouse 13 report): stylelint-report.json, stylelint-print-config.json, lighthouse-assertion-results.json,
 // lighthouse-lhr.json. `<root>` in a canned report stands for the project folder. Also CAPTURED, from real runs on a probe
-// project with the files Stacki's planner writes for the two audits that replaced built-in checks (2026-12-06):
+// project with the files Webstudio's planner writes for the two audits that replaced built-in checks (2026-12-06):
 // eslint-placeholder-report.json (ESLint 10.16.0 with eslint-plugin-astro 3.2.3, "No placeholder text") and
 // stylelint-raw-values-report.json (Stylelint 18.2.0, postcss-html 2.0.1, stylelint-declaration-strict-value 1.13.0,
 // "Spacing and type sizes use variables"); eslint-moved-checks-report.json and stylelint-colors-units-report.json (every
@@ -258,7 +258,7 @@ function filePaths(report: unknown): readonly string[] {
 }
 
 test('real runs: a TypeScript Astro project reads without one parse error, and generated folders are never linted', () => {
-  // The files Stacki writes now, with @typescript-eslint/parser 8.74.0 and TypeScript 6.0.3 installed: a frontmatter with
+  // The files Webstudio writes now, with @typescript-eslint/parser 8.74.0 and TypeScript 6.0.3 installed: a frontmatter with
   // `import type`, `interface Props` and `as Props`, a .ts file, a .tsx file and a .d.ts with `declare module`.
   const report = parseEslintReport(canned('eslint-typescript-report.json'), [ROOT]);
   assert.ok(report.ok);
@@ -281,17 +281,17 @@ test('real runs: a TypeScript Astro project reads without one parse error, and g
     assert.ok(linted.includes(`${ROOT}/${file}`), `${file} is read`);
   }
   assert.ok(
-    linted.every((file) => !/\/(\.astro|\.stacki|dist)\//.test(file)),
-    'the ignores keep .astro/, .stacki/ and dist/ out of the run',
+    linted.every((file) => !/\/(\.astro|\.webstudio|dist)\//.test(file)),
+    'the ignores keep .astro/, .webstudio/ and dist/ out of the run',
   );
 });
 
 test('reading a report drops findings in generated folders, so an older setup never shows them', () => {
-  // A real run with the files an older Stacki wrote (no ignores, no TypeScript parser): what the owner saw.
+  // A real run with the files an older Webstudio wrote (no ignores, no TypeScript parser): what the owner saw.
   const raw = canned('eslint-old-setup-report.json');
   assert.ok(
-    filePaths(raw).some((file) => file.includes('/.stacki/canvas/')),
-    'the old run did lint Stacki’s canvas pages',
+    filePaths(raw).some((file) => file.includes('/.webstudio/canvas/')),
+    'the old run did lint Webstudio’s canvas pages',
   );
   assert.ok(filePaths(raw).some((file) => file.includes('/.astro/content.d.ts')));
   const report = parseEslintReport(raw, [ROOT]);
@@ -303,7 +303,7 @@ test('reading a report drops findings in generated folders, so an older setup ne
   );
   // The same holds for Stylelint, and for every generated folder.
   const stylelint = parseStylelintReport(
-    ['.stacki/canvas/a.astro', '.astro/x.css', 'dist/a.css', 'node_modules/p/a.css', '.vercel/a.css', '.netlify/a.css', '.output/a.css', 'src/a.css'].map(
+    ['.webstudio/canvas/a.astro', '.astro/x.css', 'dist/a.css', 'node_modules/p/a.css', '.vercel/a.css', '.netlify/a.css', '.output/a.css', 'src/a.css'].map(
       (file) => ({ source: `${ROOT}/${file}`, warnings: [{ line: 1, column: 1, rule: 'color-no-hex', severity: 'warning', text: 'Hex' }] }),
     ),
     [ROOT],

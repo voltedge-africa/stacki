@@ -17,7 +17,7 @@ export const messages = {
   'cmsConnections.form.dataset': 'Dataset', // same
   'cmsConnections.form.draftEndpoint': 'Concept-endpoint',
   'cmsConnections.form.hint.custom':
-    'Stacki stuurt elke wijziging op het canvas als JSON {{document, field, value, draft: true}} naar dit adres, met de header hierboven.',
+    'Webstudio stuurt elke wijziging op het canvas als JSON {{document, field, value, draft: true}} naar dit adres, met de header hierboven.',
   'cmsConnections.form.hint.sanity': 'Maak er een aan via sanity.io/manage → je project → API → Tokens, met de rol Editor. Hij leest concepten en schrijft ze.',
   'cmsConnections.form.keyHeader': 'Sleutelheader',
   'cmsConnections.form.projectId': 'Project-ID',
@@ -44,10 +44,10 @@ export const messages = {
   'cmsConnections.input.secret.paste': 'Plak de API-sleutel.',
   'cmsConnections.input.secret.printable': 'Een API-sleutel bestaat uit afdrukbare tekens op één regel.',
   'cmsConnections.kind.custom': 'Eigen CMS',
-  'cmsConnections.list.noEncryption': 'Deze computer kan geen sleutels versleutelen, dus Stacki slaat er geen op.',
-  'cmsConnections.sanityDetected': 'Deze site gebruikt Sanity. Koppel het om de inhoud in Stacki te bewerken.',
+  'cmsConnections.list.noEncryption': 'Deze computer kan geen sleutels versleutelen, dus Webstudio slaat er geen op.',
+  'cmsConnections.sanityDetected': 'Deze site gebruikt Sanity. Koppel het om de inhoud in Webstudio te bewerken.',
   'cmsConnections.signIn.browser':
-    'Log in op de Sanity-pagina in je browser en kom daarna hier terug. Stacki maakt een Editor-sleutel voor het project van deze site en bewaart alleen die sleutel.',
+    'Log in op de Sanity-pagina in je browser en kom daarna hier terug. Webstudio maakt een Editor-sleutel voor het project van deze site en bewaart alleen die sleutel.',
   'cmsConnections.signIn.cancelled': 'Inloggen geannuleerd.',
   'cmsConnections.signIn.complete': 'Gekoppeld.',
   'cmsConnections.signIn.connect': 'Koppelen',
@@ -66,7 +66,7 @@ export const messages = {
     other: '{count} velden',
   },
   'cmsConnections.site.fieldsInCodeAll': 'Velden gebouwd in code',
-  'cmsConnections.site.fieldsInCodeHint': 'Het schema bouwt deze velden met code, die Stacki niet uitvoert. Ze verschijnen zodra Sanity is gekoppeld.',
+  'cmsConnections.site.fieldsInCodeHint': 'Het schema bouwt deze velden met code, die Webstudio niet uitvoert. Ze verschijnen zodra Sanity is gekoppeld.',
   'cmsConnections.site.fieldsInCodeSome': {
     one: '{count} extra veld gebouwd in code',
     other: '{count} extra velden gebouwd in code',
@@ -78,13 +78,13 @@ export const messages = {
   'cmsConnections.site.projectDataset': 'Project {projectId}, dataset {dataset}', // same
   'cmsConnections.site.rowHint': 'Gelezen uit het Sanity-schema van deze site, zonder inloggen. Open het om de collecties te zien.',
   'cmsConnections.site.unread': 'Niet gelezen',
-  'cmsConnections.site.unreadNoDefineType': 'Dit bestand declareert een documenttype zonder defineType (Sanity v2-stijl), dat Stacki nog niet leest.',
+  'cmsConnections.site.unreadNoDefineType': 'Dit bestand declareert een documenttype zonder defineType (Sanity v2-stijl), dat Webstudio nog niet leest.',
   'cmsConnections.site.unreadTypeWithoutName': {
-    one: 'Een type in dit bestand krijgt zijn naam van code, dus Stacki kan het niet lezen zonder de code uit te voeren.',
-    other: '{count} types in dit bestand krijgen hun naam van code, dus Stacki kan ze niet lezen zonder de code uit te voeren.',
+    one: 'Een type in dit bestand krijgt zijn naam van code, dus Webstudio kan het niet lezen zonder de code uit te voeren.',
+    other: '{count} types in dit bestand krijgen hun naam van code, dus Webstudio kan ze niet lezen zonder de code uit te voeren.',
   },
   'cmsConnections.studio.pasteKey': 'Plak een Sanity-sleutel om te koppelen vanuit Studio.',
-  'cmsConnections.studio.payloadUnavailable': 'Een Payload-verbinding testen is nog niet beschikbaar in Stacki Studio. Gebruik Stacki Desktop.',
+  'cmsConnections.studio.payloadUnavailable': 'Een Payload-verbinding testen is nog niet beschikbaar in Webstudio Studio. Gebruik Webstudio Desktop.',
   'cmsConnections.studio.requestFailed': 'De CMS-aanvraag is mislukt.',
   'cmsConnections.studio.saveFailed': 'De verbinding kon niet worden opgeslagen.',
   'cmsConnections.title': 'CMS-verbindingen',

@@ -59,7 +59,7 @@ function registerProjectCreateAstroHandlers({ ipcMain, send, showOpenDialog }: P
       '--',
       '--template',
       template,
-      '--no-install', // Stacki installs, then makes the first commit (finishNewSite).
+      '--no-install', // Webstudio installs, then makes the first commit (finishNewSite).
       '--no-git',
       ...(ai ? [] : ['--no-ai']),
       '--skip-houston',
@@ -140,7 +140,7 @@ function registerAstroCopyHandlers({ ipcMain, send, showOpenDialog }: Pick<MainH
   // (electron/project/folderOpen.ts) before it is opened, copied or refused like the dialog's choice.
   ipcMain.handle('project:inspectFolder', (_event, candidate) => folderOpenChoice(candidate));
   ipcMain.handle('project:checkAstroCopy', (_event, request) => checkAstroCopyTarget(normalizedRequest(request)));
-  // The copy, then the steps every new site gets: Stacki's defaults, the install and a first commit.
+  // The copy, then the steps every new site gets: Webstudio's defaults, the install and a first commit.
   // A manager that is missing fails before any folder exists; a failed install keeps the finished copy
   // (opening it installs again) and says so.
   ipcMain.handle('project:createAstroCopy', async (_event, input): Promise<AstroCopyReply> => {

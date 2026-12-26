@@ -10,7 +10,7 @@ import { FONT_STYLES, type FontStyle } from './fontsContract';
 import { isFamilyName } from './fontNames';
 
 /**
- * The hosts Stacki contacts for online fonts, and nothing else: Fontsource's list and files, Bunny Fonts' list and
+ * The hosts Webstudio contacts for online fonts, and nothing else: Fontsource's list and files, Bunny Fonts' list and
  * files, Fontshare's list and files, and Adobe Fonts' public description of a web project.
  */
 export const CATALOG_HOSTS = ['api.fontsource.org', 'cdn.jsdelivr.net', 'fonts.bunny.net', 'api.fontshare.com', 'cdn.fontshare.com', 'typekit.com'] as const;
@@ -129,7 +129,7 @@ export function weightList(input: unknown): readonly number[] | undefined {
   return weights.length === values.length ? [...new Set(weights)].sort((first, second) => first - second) : undefined;
 }
 
-/** One entry of the list; undefined when any field Stacki uses is missing or odd. */
+/** One entry of the list; undefined when any field Webstudio uses is missing or odd. */
 export function parseCatalogFamily(input: unknown): CatalogFamily | undefined {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     return undefined;
@@ -250,7 +250,7 @@ export type PreviewFace =
 
 /**
  * The one file a preview downloads, built here from checked parts, never taken from a reply, so a reply cannot point
- * Stacki anywhere else. Fontsource: `cdn.jsdelivr.net/fontsource/fonts/{id}@latest/{subset}-{weight}-{style}.woff2`.
+ * Webstudio anywhere else. Fontsource: `cdn.jsdelivr.net/fontsource/fonts/{id}@latest/{subset}-{weight}-{style}.woff2`.
  * Bunny Fonts: `fonts.bunny.net/{id}/files/{id}-{subset}-{weight}-{style}.woff2` (the path its stylesheets name).
  * Fontshare: `cdn.fontshare.com/wf/{key}.woff2` (the file its list names for that face).
  */

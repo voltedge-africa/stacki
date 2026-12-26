@@ -12,8 +12,8 @@ test-results/
 
 .studio-image/
 
-# Assembled from the canonical Stacki source by scripts/assemble.ts.
-vendor/stacki/
+# Assembled from the canonical Webstudio source by scripts/assemble.ts.
+vendor/webstudio/
 release/
 
 # Project-specific secrets and draft state.

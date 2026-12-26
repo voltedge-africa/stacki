@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} não é uma fonte de feed.',
   'cmsFeed.pageWithoutFeed': 'Essa página não indica um feed. Cole o endereço do próprio feed.',
   'cmsFeed.problem.badCharacter': 'Este feed tem um caractere que não é permitido em um feed (linha {line}, coluna {column}).',
-  'cmsFeed.problem.declarations': 'Este feed declara entidades próprias, que o Stacki não lê por segurança.',
+  'cmsFeed.problem.declarations': 'Este feed declara entidades próprias, que o Webstudio não lê por segurança.',
   'cmsFeed.problem.malformed': 'Este feed tem um erro na marcação (linha {line}, coluna {column}).',
   'cmsFeed.problem.notFeed': 'Esse link abre um arquivo, mas não um feed RSS ou Atom.',
   'cmsFeed.problem.notUtf8': 'Este feed não é um texto UTF-8 válido.',

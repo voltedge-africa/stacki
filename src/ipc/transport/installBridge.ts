@@ -5,5 +5,5 @@ import { browserBridge } from './browserBridge';
 const bridge = browserBridge(window);
 if (bridge !== undefined) {
   window.avb = bridge.avb;
-  window.stackiBoot = bridge.stackiBoot;
+  window.webstudioBoot = bridge.webstudioBoot;
 }

@@ -37,7 +37,7 @@ export interface ShellSession {
   readonly bridge: ShellBridge;
   /** The page has drawn its first real frame: show the window, where it started hidden (macOS, Windows). Safe to call early, late and more than once. */
   readonly firstFrame: () => void;
-  /** Starts Stacki again as soon as this server has ended. The caller stops the server next. */
+  /** Starts Webstudio again as soon as this server has ended. The caller stops the server next. */
   readonly restart: () => void;
   /** Part of every orderly stop: closes the window, waits for its processes and gives the lock back. */
   readonly end: () => Promise<void>;

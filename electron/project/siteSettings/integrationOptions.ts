@@ -5,7 +5,7 @@
 //
 // A value written as code is traced by the shared setting trace (../settingTrace/traceResolve.ts), the same one
 // Settings rows use: names, imports, keys and .env files, never run. This file keeps only what is add-on specific:
-// which options are plain data Stacki may rewrite, and the shape the Add-ons rows read.
+// which options are plain data Webstudio may rewrite, and the shape the Add-ons rows read.
 import ts from 'typescript';
 import { assert } from '../../../shared/core/assert';
 import { packageNameOf } from '../../../shared/properties/packages/packageNames';
@@ -59,7 +59,7 @@ function clipped(code: string): string {
   return flat.length > SITE_INTEGRATIONS_LIMITS.codeCharsMax ? `${flat.slice(0, SITE_INTEGRATIONS_LIMITS.codeCharsMax - 1)}…` : flat;
 }
 
-/** The value a literal holds, when Stacki can write it back: text, a number, a switch, a list of text. */
+/** The value a literal holds, when Webstudio can write it back: text, a number, a switch, a list of text. */
 function optionValueOf(expression: ts.Expression): OptionValue | undefined {
   const literal = literalOf(expression);
   if (literal === undefined) {

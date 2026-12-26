@@ -1,5 +1,5 @@
 // Goal: the folder is the source of truth for installed apps (docs/apps.md, "Apps
-// added as a folder"). A folder in `.stacki/apps/<id>/` with a valid bundle is an
+// added as a folder"). A folder in `.webstudio/apps/<id>/` with a valid bundle is an
 // installed app at once: with the lockfile's record when the lockfile names it,
 // as source `local` (with its digest, never auto-updated) when it does not, and
 // served to its frame either way; listing never writes the lockfile. A lockfile
@@ -26,14 +26,14 @@ import { createAppFoldersListener } from '#dist/electron/project/appsWatcher.js'
 import { serveAppRequest } from '#dist/electron/handlers/appsHandlers.js';
 import { parseAppManifest, type AppInstallSource } from '#dist/shared/properties/apps.js';
 import { changedAppFolders, parseAppFoldersBroken, parseAppFolderName } from '#dist/shared/properties/appFolders.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 const encoder = new TextEncoder();
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>';
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-scan-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-scan-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
@@ -44,20 +44,20 @@ function manifest(id: string, version = '1.0.0'): Record<string, unknown> {
 
 // An app folder as an agent writes it: the manifest, the entry and the icon.
 function writeFolder(root: string, folder: string, fields: Record<string, unknown>, html = '<p>hello</p>'): void {
-  const directory = path.join(root, '.stacki/apps', folder);
+  const directory = path.join(root, '.webstudio/apps', folder);
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(path.join(directory, 'stacki-app.json'), JSON.stringify(fields));
+  fs.writeFileSync(path.join(directory, 'webstudio-app.json'), JSON.stringify(fields));
   fs.writeFileSync(path.join(directory, 'index.html'), html);
   fs.writeFileSync(path.join(directory, 'icon.svg'), ICON);
 }
 
 function zip(id: string, version: string): Uint8Array {
-  const files = { 'stacki-app.json': JSON.stringify(manifest(id, version)), 'index.html': `<p>${version}</p>`, 'icon.svg': ICON };
+  const files = { 'webstudio-app.json': JSON.stringify(manifest(id, version)), 'index.html': `<p>${version}</p>`, 'icon.svg': ICON };
   return writeStoredZip(Object.entries(files).map(([filePath, text]) => ({ path: filePath, bytes: encoder.encode(text) })));
 }
 
 const service = createAppService({
-  stackiVersion: STACKI_VERSION,
+  webstudioVersion: WEBSTUDIO_VERSION,
   fetch: () => Promise.reject(new Error('offline')),
   now: () => Date.parse('2026-11-10T12:00:00Z'),
 });
@@ -87,8 +87,8 @@ test('a folder alone is installed at once as a local app; an installed folder ke
   assert.equal(dropped?.lock.version, '1.0.0');
   assert.deepEqual(listed.broken, []);
   // It opens at once: the file route serves it, the SDK included.
-  assert.equal(serveAppRequest('stacki-app://dropped/index.html', root).status, 200);
-  assert.equal(serveAppRequest('stacki-app://dropped/stacki-sdk.js', root).status, 200);
+  assert.equal(serveAppRequest('webstudio-app://dropped/index.html', root).status, 200);
+  assert.equal(serveAppRequest('webstudio-app://dropped/webstudio-sdk.js', root).status, 200);
   // Listing never writes: the lockfile names only the installed app.
   assert.deepEqual(
     readAppsLock(root).apps.map((entry) => entry.id),
@@ -97,14 +97,14 @@ test('a folder alone is installed at once as a local app; an installed folder ke
   // Removing a folder app removes its folder.
   const removed = service.uninstall(root, 'dropped');
   assert.ok(removed.ok, removed.ok ? '' : removed.message);
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps/dropped')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps/dropped')), false);
 });
 
 test('a lockfile entry whose folder is gone is not listed and is dropped on the next write', () => {
   const root = project();
   install(root, 'kept');
   install(root, 'gone');
-  fs.rmSync(path.join(root, '.stacki/apps/gone'), { recursive: true });
+  fs.rmSync(path.join(root, '.webstudio/apps/gone'), { recursive: true });
   assert.deepEqual(
     listInstalledFolders(root).apps.map((app) => app.manifest.id),
     ['kept'],
@@ -124,12 +124,12 @@ test('an id that does not match its folder, and an invalid manifest or bundle, a
   const root = project();
   writeFolder(root, 'named-wrong', manifest('other-id'));
   writeFolder(root, 'bad-json', manifest('bad-json'));
-  fs.writeFileSync(path.join(root, '.stacki/apps/bad-json/stacki-app.json'), '{ not json');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/bad-json/webstudio-app.json'), '{ not json');
   writeFolder(root, 'no-entry', { ...manifest('no-entry'), entry: 'missing.html' });
   writeFolder(root, 'empty-folder', manifest('empty-folder'));
-  fs.rmSync(path.join(root, '.stacki/apps/empty-folder/stacki-app.json'));
+  fs.rmSync(path.join(root, '.webstudio/apps/empty-folder/webstudio-app.json'));
   writeFolder(root, 'bad-file', manifest('bad-file'));
-  fs.writeFileSync(path.join(root, '.stacki/apps/bad-file/tool.exe'), 'MZ');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/bad-file/tool.exe'), 'MZ');
   const listed = listInstalledFolders(root);
   assert.deepEqual(listed.apps, []);
   const rows = new Map(listed.broken.map((row) => [row.folder, row]));
@@ -138,27 +138,27 @@ test('an id that does not match its folder, and an invalid manifest or bundle, a
     assert.ok(row !== undefined, `${folder} is broken`);
     return row.message;
   };
-  assert.match(reason('named-wrong'), /named "named-wrong" but its stacki-app.json says "id": "other-id"/);
+  assert.match(reason('named-wrong'), /named "named-wrong" but its webstudio-app.json says "id": "other-id"/);
   assert.match(reason('bad-json'), /not JSON/);
   assert.match(reason('no-entry'), /entry file missing\.html is missing/);
-  assert.match(reason('empty-folder'), /no stacki-app\.json/);
+  assert.match(reason('empty-folder'), /no webstudio-app\.json/);
   assert.match(reason('bad-file'), /not a type an app may hold/);
   assert.equal(rows.size, 5);
   // Never served, and the rows cross the wire through their parser.
-  assert.equal(serveAppRequest('stacki-app://bad-file/index.html', root).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://bad-file/index.html', root).status, 404);
   assert.equal(parseAppFoldersBroken(JSON.parse(JSON.stringify(listed.broken))).length, 5);
 });
 
 test('dotfiles, the lockfile, the settings file and the app data folder are not apps', () => {
   const root = project();
   install(root, 'real');
-  fs.writeFileSync(path.join(root, '.stacki/apps/settings.json'), '{}');
-  fs.writeFileSync(path.join(root, '.stacki/apps/.DS_Store'), 'x');
-  fs.mkdirSync(path.join(root, '.stacki/apps/.staging-0123'), { recursive: true });
-  fs.mkdirSync(path.join(root, '.stacki/app-data'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.stacki/app-data/real.json'), '{}');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/settings.json'), '{}');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/.DS_Store'), 'x');
+  fs.mkdirSync(path.join(root, '.webstudio/apps/.staging-0123'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.webstudio/app-data'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.webstudio/app-data/real.json'), '{}');
   // A hidden file inside an app's folder (Finder's) does not break it.
-  fs.writeFileSync(path.join(root, '.stacki/apps/real/.DS_Store'), 'x');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/real/.DS_Store'), 'x');
   const listed = listInstalledFolders(root);
   assert.deepEqual(
     listed.apps.map((app) => app.manifest.id),
@@ -176,11 +176,11 @@ test('a folder app edited in place shows its new version and digest, and keeps r
   assert.equal(again?.manifest.version, '1.1.0');
   assert.equal(again?.lock.version, '1.1.0');
   assert.notEqual(again?.lock.sha256, first?.lock.sha256);
-  assert.equal(serveAppRequest('stacki-app://agent-app/index.html', root).status, 200);
+  assert.equal(serveAppRequest('webstudio-app://agent-app/index.html', root).status, 200);
   // Broken by an edit: listed with the reason, no longer served.
-  fs.writeFileSync(path.join(root, '.stacki/apps/agent-app/stacki-app.json'), '{');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/agent-app/webstudio-app.json'), '{');
   assert.equal(listInstalledFolders(root).broken[0]?.folder, 'agent-app');
-  assert.equal(serveAppRequest('stacki-app://agent-app/index.html', root).status, 404);
+  assert.equal(serveAppRequest('webstudio-app://agent-app/index.html', root).status, 404);
 });
 
 test('an installed app edited in place keeps running, with its new manifest version', () => {
@@ -219,7 +219,7 @@ test('the merge over hand-made readings: lockfile only, folder only, both, broke
   const merged = mergeInstalledApps(lock, [
     read('both', '0'.repeat(64)),
     read('folder-only', '1'.repeat(64)),
-    { kind: 'broken', folder: 'Broken Folder', message: 'stacki-app.json is not JSON' },
+    { kind: 'broken', folder: 'Broken Folder', message: 'webstudio-app.json is not JSON' },
   ]);
   assert.deepEqual(
     merged.apps.map((app) => [app.manifest.id, app.lock.source.kind, app.lock.sha256.slice(0, 1), app.lock.autoUpdate]),
@@ -229,7 +229,7 @@ test('the merge over hand-made readings: lockfile only, folder only, both, broke
     ],
   );
   assert.equal(merged.apps[1]?.lock.installedAt, '2026-11-10T00:00:00.000Z');
-  assert.deepEqual(merged.broken, [{ folder: 'Broken Folder', message: 'stacki-app.json is not JSON' }]);
+  assert.deepEqual(merged.broken, [{ folder: 'Broken Folder', message: 'webstudio-app.json is not JSON' }]);
 });
 
 test('folder names on the wire are one visible segment', () => {
@@ -244,12 +244,12 @@ test('stamps move with a folder’s files, and only that folder is named', () =>
   writeFolder(root, 'one', manifest('one'));
   writeFolder(root, 'two', manifest('two'));
   const before = readAppFolderStamps(root);
-  fs.writeFileSync(path.join(root, '.stacki/apps/two/index.html'), '<p>changed and longer</p>');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/two/index.html'), '<p>changed and longer</p>');
   const after = readAppFolderStamps(root);
   assert.deepEqual(changedAppFolders(before, after), { folders: ['two'], any: true });
-  fs.writeFileSync(path.join(root, '.stacki/apps/apps.json'), '{"version":1,"apps":[]}\n');
+  fs.writeFileSync(path.join(root, '.webstudio/apps/apps.json'), '{"version":1,"apps":[]}\n');
   assert.deepEqual(changedAppFolders(after, readAppFolderStamps(root)), { folders: [], any: true });
-  fs.rmSync(path.join(root, '.stacki/apps/one'), { recursive: true });
+  fs.rmSync(path.join(root, '.webstudio/apps/one'), { recursive: true });
   assert.deepEqual(changedAppFolders(after, readAppFolderStamps(root)).folders, ['one']);
 });
 
@@ -271,9 +271,9 @@ test('the watcher waits out a burst and sends one notice naming the folders that
   });
   // A burst: each event re-arms the one timer.
   listener.heard(path.join('apps', 'one', 'index.html'));
-  listener.heard(path.join('apps', 'two', 'stacki-app.json'));
+  listener.heard(path.join('apps', 'two', 'webstudio-app.json'));
   listener.heard(undefined); // A coalesced event names no file and still counts.
-  listener.heard('folders.json'); // Elsewhere in .stacki: ignored.
+  listener.heard('folders.json'); // Elsewhere in .webstudio: ignored.
   listener.heard(path.join('preview', 'x.html'));
   assert.equal(timers.length, 3);
   assert.equal(cancelled, 2);

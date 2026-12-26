@@ -222,7 +222,7 @@ function KindFields(props: {
         <>
           <label>
             {translate('cmsConnections.form.draftEndpoint')}
-            <Input {...field('baseUrl')} placeholder="https://cms.example.com/stacki/drafts" />
+            <Input {...field('baseUrl')} placeholder="https://cms.example.com/webstudio/drafts" />
           </label>
           <label>
             {translate('cmsConnections.form.keyHeader')}

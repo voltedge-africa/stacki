@@ -510,7 +510,7 @@ export function attachAppFrame(source: MessageEventSource, app: AppSummary, fram
   sessions.set(source, session);
   assert(sessions.size <= FRAMES_MAX, 'App frames are bounded');
   return () => {
-    // A frame that goes mid-request (closed, crashed, unmounted) leaves Stacki's own picker to answer.
+    // A frame that goes mid-request (closed, crashed, unmounted) leaves Webstudio's own picker to answer.
     overrides.drop(session);
     if (sessions.get(source) === session) {
       sessions.delete(source);
@@ -543,24 +543,24 @@ function putBackOpenStep(session: AppSession): void {
   });
 }
 
-/** Where a menu shortcut goes when focus is in an element: a Stacki command, a text field in an app, or the app itself. */
-export type AppShortcutRoute = 'stacki' | 'native' | 'app';
+/** Where a menu shortcut goes when focus is in an element: a Webstudio command, a text field in an app, or the app itself. */
+export type AppShortcutRoute = 'webstudio' | 'native' | 'app';
 
 /**
  * The route for a menu shortcut (canonical text, `Mod+Z`) while `active` has
  * focus. Desktop's Edit menu takes ⌘Z, ⇧⌘Z and ⌘E before a focused frame sees
  * them, so the menu asks here: a text field in the app undoes its own typing, an
  * app that claims the key (manifest or `shortcuts.claim`) hears `shortcut.press`,
- * and anything else is Stacki's. Synchronous: the claims are known before the key.
+ * and anything else is Webstudio's. Synchronous: the claims are known before the key.
  */
 export function appShortcutRoute(shortcut: string, active: Element | undefined): AppShortcutRoute {
   if (typeof HTMLIFrameElement === 'undefined' || !(active instanceof HTMLIFrameElement)) {
-    return 'stacki';
+    return 'webstudio';
   }
   const source = active.contentWindow ?? undefined;
   const session = source === undefined ? undefined : sessions.get(source);
   if (source === undefined || session === undefined) {
-    return 'stacki'; // A canvas frame, or an app frame not yet attached: Stacki's, as before.
+    return 'webstudio'; // A canvas frame, or an app frame not yet attached: Webstudio's, as before.
   }
   const state = shortcutStates.get(session);
   if (session.app.manifest.shortcutClaims.includes(shortcut) || state?.claims.has(shortcut) === true) {
@@ -573,7 +573,7 @@ export function appShortcutRoute(shortcut: string, active: Element | undefined):
   if (state?.editableFocus === true) {
     return 'native';
   }
-  return 'stacki';
+  return 'webstudio';
 }
 
 /** Closes a custom frame; its opener hears `frame.close` with the result (undefined when the person closed it). */
@@ -611,11 +611,11 @@ const customFrames: AppCustomFrames = {
   close: (session, frameId, result): AppEditOutcome => {
     const id = frameId ?? session.frame?.id;
     if (id === undefined) {
-      return { applied: false, reason: 'Name the frame to close: this is not a custom frame' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+      return { applied: false, reason: 'Name the frame to close: this is not a custom frame' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
     }
     const frame = snapshot.frames.find((entry) => entry.id === id);
     if (frame === undefined || frame.appId !== session.app.manifest.id) {
-      return { applied: false, reason: 'This app has no open frame with that id' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+      return { applied: false, reason: 'This app has no open frame with that id' }; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
     }
     closeCustomFrame(id, result);
     return { applied: true };

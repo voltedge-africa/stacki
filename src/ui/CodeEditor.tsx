@@ -611,7 +611,7 @@ const plainTextLanguage = StreamLanguage.define<undefined>({
   startState: () => undefined,
   token: (stream) => {
     stream.skipToEnd();
-    // eslint-disable-next-line stacki/no-null -- CodeMirror's stream parser says "no style" with null.
+    // eslint-disable-next-line webstudio/no-null -- CodeMirror's stream parser says "no style" with null.
     return null;
   },
 });

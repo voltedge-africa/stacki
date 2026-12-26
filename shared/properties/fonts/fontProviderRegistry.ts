@@ -1,4 +1,4 @@
-// The one table of Astro's font providers that Stacki sets up: what each one is called in astro.config, which list
+// The one table of Astro's font providers that Webstudio sets up: what each one is called in astro.config, which list
 // of families "Add a font" browses for it, which keys of an entry it takes, and the extra value it needs (an Adobe
 // Fonts project ID, an npm package). Astro 7.4's `fontProviders` (astro/dist/assets/fonts/providers/index.d.ts)
 // exports adobe, bunny, fontshare, fontsource, google, googleicons, local and npm; each is one row here, so a provider
@@ -10,12 +10,12 @@ import { assert } from '../../core/assert';
 
 /**
  * Where a configured font comes from: Astro's providers, by the name `fontProviders.<name>()` gives them, and `other`
- * for any provider Stacki cannot name (a custom one, or a call it cannot read), which stays read-only.
+ * for any provider Webstudio cannot name (a custom one, or a call it cannot read), which stays read-only.
  */
 export const FONT_PROVIDERS = ['local', 'google', 'fontsource', 'bunny', 'fontshare', 'adobe', 'npm', 'googleicons', 'other'] as const;
 export type FontProvider = (typeof FONT_PROVIDERS)[number];
 
-/** Every provider Stacki can write: all of Astro's, never `other` (a provider it cannot name). */
+/** Every provider Webstudio can write: all of Astro's, never `other` (a provider it cannot name). */
 export type SettableProvider = Exclude<FontProvider, 'other'>;
 export const SETTABLE_PROVIDERS: readonly SettableProvider[] = FONT_PROVIDERS.filter((provider): provider is SettableProvider => provider !== 'other');
 
@@ -39,7 +39,7 @@ export type ProviderNeed = (typeof PROVIDER_NEEDS)[number];
 export interface ProviderSpec {
   readonly catalog: CatalogKind;
   readonly need: ProviderNeed;
-  /** Whether Stacki writes `subsets` for it: Astro passes them on only to providers whose files are split by alphabet. */
+  /** Whether Webstudio writes `subsets` for it: Astro passes them on only to providers whose files are split by alphabet. */
   readonly subsets: boolean;
   /** Whether the provider can serve italics on request (`styles: ['normal', 'italic']`). */
   readonly italic: boolean;

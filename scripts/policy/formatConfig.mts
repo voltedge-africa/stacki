@@ -29,7 +29,7 @@ export const formatConfig: NonNullable<UserConfig['fmt']> = {
     'dist/',
     'release/',
     'coverage/',
-    'test/.stacki-test/',
+    'test/.webstudio-test/',
     '**/generated/',
     // Fixtures and corpora are byte-exact inputs to round-trip tests; formatting them would change
     // what the tests measure.

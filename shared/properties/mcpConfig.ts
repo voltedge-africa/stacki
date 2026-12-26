@@ -4,7 +4,7 @@
 // modules: `.mcp.json` by mcpJson.ts, Codex's TOML by mcpToml.ts, a pasted terminal line by
 // mcpCommand.ts. They all end here, in `McpServerConfig`.
 //
-// Two transports reach the model as three kinds: `stdio` (Stacki's agent starts a command) and
+// Two transports reach the model as three kinds: `stdio` (Webstudio's agent starts a command) and
 // `http` / `sse` (it connects to a URL). Claude Code writes the same names in `.mcp.json`'s `type`.
 //
 // A value may reference a secret as `${NAME}` or `${NAME:-default}` (Claude Code's own expansion in

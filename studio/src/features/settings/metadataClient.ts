@@ -1,5 +1,5 @@
 import { request } from '../project/projectClient';
-import { parseMetadataFile, type MetadataKind } from '../../../vendor/stacki/shared/properties/projectMetadata';
+import { parseMetadataFile, type MetadataKind } from '../../../vendor/webstudio/shared/properties/projectMetadata';
 
 export async function readMetadata(_project: string, kind: MetadataKind) {
   return parseMetadataFile(await request(`/studio/api/metadata?kind=${kind}`));
@@ -31,4 +31,4 @@ export async function writeMetadata(_project: string, input: { readonly kind: Me
     }),
   );
 }
-import { parseCanvasFile } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { parseCanvasFile } from '../../../vendor/webstudio/shared/properties/defaultsCanvas';

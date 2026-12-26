@@ -11,8 +11,8 @@
 // disagree, so that state carries no template and an edit that needs it is refused
 // instead of guessed. This module is the contract between the bake and the demo: it
 // runs in Node and in the browser and imports neither.
-import type { Attr } from '../../../vendor/stacki/shared/page/pageNodeTypes';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import type { Attr } from '../../../vendor/webstudio/shared/page/pageNodeTypes';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 export const TEMPLATE_LIMITS = {
   templatesMax: 4_000,
@@ -43,14 +43,14 @@ export const PATH_SENTINEL = 'stkpathsentinelq';
 const HOLE_OPEN = '';
 const HOLE_CLOSE = '';
 const HOLE = /(\d+)/g;
-const SLOT_MARKER = /<template data-stacki-slot="([\w-]+)"><\/template>/g;
+const SLOT_MARKER = /<template data-webstudio-slot="([\w-]+)"><\/template>/g;
 
 /** Stands for a slot's content in a probe. An inert element, not a comment: components
  * commonly strip comments from slot content, and one that then found its slot empty
  * would render as if nothing had been written into it. */
 export function slotMarker(name: string): string {
   assert(/^[\w-]+$/.test(name), 'A slot name is a plain word');
-  return `<template data-stacki-slot="${name}"></template>`;
+  return `<template data-webstudio-slot="${name}"></template>`;
 }
 
 export type PropKind =
@@ -690,7 +690,7 @@ function fillHoles(template: ComponentTemplate, html: string, values: ReadonlyMa
         break;
       case 'scope':
         // A new rendering with more scopes than the page had numbers them past it.
-        output.push(scopes[scope] ?? `astro-stacki-${scope}`);
+        output.push(scopes[scope] ?? `astro-webstudio-${scope}`);
         scope++;
         break;
       case 'slot':

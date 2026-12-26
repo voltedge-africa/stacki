@@ -1,5 +1,5 @@
 // App storage on disk (shared/properties/appStorage.ts holds the contract): one
-// JSON file per app and scope. Project values are `.stacki/app-data/<id>.json`
+// JSON file per app and scope. Project values are `.webstudio/app-data/<id>.json`
 // in the project; local values are `<id>.json` in a folder the host names for
 // this person (Desktop's user data, a Studio's home folder). Desktop's main
 // process and the Studio server both use this module

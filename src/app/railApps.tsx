@@ -1,4 +1,4 @@
-// Apps a role pins to the left rail (`pinnedApps` in `.stacki/roles.json`,
+// Apps a role pins to the left rail (`pinnedApps` in `.webstudio/roles.json`,
 // shared/properties/projectRoles.ts), for both rails: Desktop's LeftRail.tsx and
 // Studio's EditorRail.tsx. A pinned app is its own rail button, drawn with its
 // tile (AppTile.tsx) and its `app.badge` count, below the built-in panels.

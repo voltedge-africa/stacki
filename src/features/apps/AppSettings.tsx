@@ -5,7 +5,7 @@
 // Why a prompt and not an event: an app that loads without its key fails in its
 // own way, differently for every app. Holding it back until its required
 // settings are filled gives every app the same first run, and the app can trust
-// that `stacki.settings.get()` holds every required value once it is running.
+// that `webstudio.settings.get()` holds every required value once it is running.
 //
 // Each person fills in their own values. A secret field is masked with a reveal
 // toggle; its value is kept outside the project (electron/project/appSettingsStore.ts),

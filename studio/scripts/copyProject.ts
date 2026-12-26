@@ -6,7 +6,7 @@ const excluded = new Set([
   '.git',
   '.astro',
   '.studio',
-  '.stacki-studio',
+  '.webstudio-studio',
   'dist',
   '.studio-state',
   'astro.studio.config.ts',
@@ -26,10 +26,10 @@ export async function copyProject(source: string, workspace: string, packageRoot
     const absolute = path.resolve(file);
     return (
       !excluded.has(path.basename(file)) &&
-      absolute !== path.join(project, '.stacki', 'preview') &&
-      absolute !== path.join(project, '.stacki', 'canvas') &&
+      absolute !== path.join(project, '.webstudio', 'preview') &&
+      absolute !== path.join(project, '.webstudio', 'canvas') &&
       // Studio's own drafts, history and backups are this machine's, not the site's.
-      absolute !== path.join(project, '.stacki', 'studio') &&
+      absolute !== path.join(project, '.webstudio', 'studio') &&
       absolute !== studio &&
       absolute !== destination &&
       !destination.startsWith(absolute + path.sep)

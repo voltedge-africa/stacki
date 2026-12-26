@@ -618,7 +618,7 @@ function imageOf(reading: Reading, element: Element): PasteImage | undefined {
     return undefined;
   }
   // An image copied from this editor says the address it is written with beside the one it is shown at.
-  const written = element.getAttribute('data-stacki-src') ?? element.getAttribute('src') ?? '';
+  const written = element.getAttribute('data-webstudio-src') ?? element.getAttribute('src') ?? '';
   const alt = (element.getAttribute('alt') ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ');
   const source = reading.pictures.get(element) ?? imageSource(written);
   return source === undefined ? undefined : { alt, source, width: width ?? 0, height: height ?? 0 };

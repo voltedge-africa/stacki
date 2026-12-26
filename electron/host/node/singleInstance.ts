@@ -1,8 +1,8 @@
 // One server per user profile: Electron's single-instance lock without Electron. The first launch holds a lock file
-// that says where its server answers; a second launch finds it, hands its arguments over (a folder, a `stacki://`
+// that says where its server answers; a second launch finds it, hands its arguments over (a folder, a `webstudio://`
 // link) and ends.
 //
-// THE FILE FORMAT, shared with whatever launches Stacki (desktop/). `instance.json` in the user data folder, readable
+// THE FILE FORMAT, shared with whatever launches Webstudio (desktop/). `instance.json` in the user data folder, readable
 // by the person alone (0600), always written whole:
 //
 //   { "format": 1,                          a reader that knows no such number treats the lock as somebody else's
@@ -16,7 +16,7 @@
 //
 //   GET  ?nonce=<32 hex>    200 { "proof": hmac("alive:" + nonce) }
 //   POST <body>             200 { "proof": hmac("taken:" + nonce) }, or 403 when the proof does not fit the body
-//        x-stacki-proof: hmac("hand-off:" + body)
+//        x-webstudio-proof: hmac("hand-off:" + body)
 //        body: { "nonce": "<32 hex>", "arguments": ["…"], "workingDirectory": "/…" }
 //
 // How to use it: listen first, on a port the system picks, then claim the lock with that address. So a lock that can
@@ -35,8 +35,8 @@ import { toArray } from '../../../shared/core/record';
 
 const LOCK_FILE = 'instance.json';
 const TAKEOVER_FOLDER = 'instance.takeover';
-export const INSTANCE_PATH = '/.stacki/instance';
-const PROOF_HEADER = 'x-stacki-proof';
+export const INSTANCE_PATH = '/.webstudio/instance';
+const PROOF_HEADER = 'x-webstudio-proof';
 
 const LIMITS = {
   /**
@@ -271,7 +271,7 @@ function processExists(processId: number): boolean {
     process.kill(processId, 0);
     return true;
   } catch (error: unknown) {
-    // Someone else's process: it exists, and only its answer can tell whether it is a Stacki.
+    // Someone else's process: it exists, and only its answer can tell whether it is a Webstudio.
     return errorCode(error) === 'EPERM';
   }
 }
@@ -360,7 +360,7 @@ export interface InstanceRequest {
   readonly method: string;
   /** The value of `nonce` in the query. */
   readonly nonce: string | undefined;
-  /** The `x-stacki-proof` header. */
+  /** The `x-webstudio-proof` header. */
   readonly proof: string | undefined;
   readonly body: string;
 }

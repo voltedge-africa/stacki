@@ -26,7 +26,7 @@ export interface TreeRow {
   readonly open: boolean | undefined;
   /** For an open folder whose listing has not arrived yet. */
   readonly loading: boolean;
-  /** `.git` and `.stacki/io`: listed and readable, never changed from the panel. */
+  /** `.git` and `.webstudio/io`: listed and readable, never changed from the panel. */
   readonly protected: boolean;
 }
 

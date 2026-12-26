@@ -103,7 +103,7 @@ export function servedScript(source: string): ServedScript {
   const body = Buffer.from(source, 'utf8');
   const digest = createHash('sha256').update(body);
   const base64 = digest.copy().digest('base64');
-  const path = `/.stacki/frame-${digest.digest('hex').slice(0, 32)}.js`;
+  const path = `/.webstudio/frame-${digest.digest('hex').slice(0, 32)}.js`;
   return {
     path,
     body,

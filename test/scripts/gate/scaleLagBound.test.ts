@@ -32,10 +32,10 @@ test('the measured factor is the median run against the reference', () => {
 });
 
 test('the override wins', () => {
-  process.env['STACKI_SCALE_LAG_MS'] = '900';
+  process.env['WEBSTUDIO_SCALE_LAG_MS'] = '900';
   try {
     assert.equal(lagMsBound(), 900);
   } finally {
-    delete process.env['STACKI_SCALE_LAG_MS'];
+    delete process.env['WEBSTUDIO_SCALE_LAG_MS'];
   }
 });

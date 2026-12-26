@@ -53,13 +53,13 @@ export const MARKDOWN_LIMITS = {
 } as const;
 
 /** The class of a block the editor shows as its source, kept as written. */
-export const KEPT_CLASS = 'stacki-markdown-kept';
+export const KEPT_CLASS = 'webstudio-markdown-kept';
 
 /**
  * The class of a raw HTML block (`<div>…</div>`, `<!-- … -->`): edited as HTML code and written back as its text, so
  * an untouched one keeps its bytes. A component (`<Card>`) is not one: it stays kept for the MDX tools.
  */
-export const HTML_BLOCK_CLASS = 'stacki-markdown-html';
+export const HTML_BLOCK_CLASS = 'webstudio-markdown-html';
 
 export type MarkdownBlockKind =
   | 'paragraph'
@@ -88,16 +88,16 @@ export interface MarkdownReadOptions {
 }
 
 /** The class of an MDX component block: its own source, edited through the component's props. */
-export const MDX_COMPONENT_CLASS = 'stacki-mdx-component';
+export const MDX_COMPONENT_CLASS = 'webstudio-mdx-component';
 
 /** The class of an MDX body's import lines: managed for the person, shown as one quiet row, edited as code. */
-export const MDX_IMPORTS_CLASS = 'stacki-mdx-imports';
+export const MDX_IMPORTS_CLASS = 'webstudio-mdx-imports';
 
 /** The class of a component inside a paragraph, `<Badge label="new" />`: its own source, edited through its props. */
-export const MDX_INLINE_COMPONENT_CLASS = 'stacki-mdx-inline';
+export const MDX_INLINE_COMPONENT_CLASS = 'webstudio-mdx-inline';
 
 /** The class of an MDX expression in text, `{frontmatter.title}`: its own source, braces included. */
-export const MDX_EXPRESSION_CLASS = 'stacki-mdx-expression';
+export const MDX_EXPRESSION_CLASS = 'webstudio-mdx-expression';
 
 export const MDX_READ_LIMITS = {
   /** How deep braces nest inside one expression: any depth (AGENTS.md rule 11), counted, never recursed. */

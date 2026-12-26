@@ -1,4 +1,4 @@
-// Oxlint's configs that Stacki edits in place (docs/lint-audits.md, "Oxlint"): `.oxlintrc.json`, which Oxlint reads as
+// Oxlint's configs that Webstudio edits in place (docs/lint-audits.md, "Oxlint"): `.oxlintrc.json`, which Oxlint reads as
 // JSON with comments and trailing commas, and the `lint` block of a Vite+ `vite.config.*`. Both are read with
 // TypeScript's own parser (a runtime dependency already, lintWiring.ts), so a comment, a trailing comma or a quote
 // style never stops a read, and an edit replaces only the span of the one property it changes: every other byte of the
@@ -16,13 +16,13 @@ import type { Data, DataRecord } from '../../../shared/core/boundary';
 import { err, ok, type Result } from '../../../shared/core/result';
 import type { LintDataEdit } from '../../../shared/properties/lintAudits/lintRulePlan';
 
-/** The two kinds of Oxlint config Stacki edits. */
+/** The two kinds of Oxlint config Webstudio edits. */
 export type OxlintLiteralKind = 'jsonc' | 'vite-lint';
 
 /**
- * A config as Stacki reads it. `data`: plain values, `value` the config object (for Vite+, the `lint` block, holding
+ * A config as Webstudio reads it. `data`: plain values, `value` the config object (for Vite+, the `lint` block, holding
  * only its `rules`). `no-lint`: a Vite+ config with no `lint` block; `editable` when one may be added. `code`: the path
- * Stacki would edit is not plain values.
+ * Webstudio would edit is not plain values.
  */
 export type OxlintLiteralReading =
   | { readonly kind: 'data'; readonly value: DataRecord }
@@ -244,7 +244,7 @@ function literalValue(node: ts.Expression, source: ts.SourceFile, depth: number)
     return ok(false);
   }
   if (node.kind === ts.SyntaxKind.NullKeyword) {
-    // eslint-disable-next-line stacki/no-null -- a config's JSON null is a value the tool reads
+    // eslint-disable-next-line webstudio/no-null -- a config's JSON null is a value the tool reads
     return ok(null);
   }
   if (ts.isArrayLiteralExpression(node)) {

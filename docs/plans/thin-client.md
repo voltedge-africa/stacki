@@ -16,7 +16,7 @@ the app starts (shell, webview processes, server and its helpers):
 | Interactive (process start to the interface answering input) | under 10 s |
 | Open a project (the click to the editor being usable) | under 10 s |
 
-Stacki apps (extensions) keep working in full. Libraries stay: Effect, TanStack, Base UI, Astro.
+Webstudio apps (extensions) keep working in full. Libraries stay: Effect, TanStack, Base UI, Astro.
 
 ## Where we start (measured 2026-12-24, Linux, 12 cores)
 
@@ -43,7 +43,7 @@ Stacki apps (extensions) keep working in full. Libraries stay: Effect, TanStack,
    WebSocket. The shell is reached *by the server* (as a Neutralino extension) for the few native
    things; the page never knows whether it is in the shell or in a browser tab.
 4. **Native-only, and optional:** the window itself (bounds, fullscreen, tray), the native folder
-   and file pickers, show-in-file-manager, the `stacki://` scheme and second-launch hand-off, and
+   and file pickers, show-in-file-manager, the `webstudio://` scheme and second-launch hand-off, and
    updating the shell. Each has a browser answer (an in-app folder browser, uploads, a link the
    person opens), so nothing is desktop-only.
 5. **One open project per server**, as today (`openProjectRoot`). Every connected client of that
@@ -58,8 +58,8 @@ Stacki apps (extensions) keep working in full. Libraries stay: Effect, TanStack,
    Browser replaces the secret.
 7. **Agent programs are counted apart, on one condition.** An agent's program (Claude's and Codex's
    adapters, `agy acp`, `opencode acp`) and what it starts are the person's own tools: 240 to 350 MB
-   each, none of it Stacki's to change. They are outside the limits and reported separately, as the
-   site's dev server is, **only because Stacki starts none before the person sends a first message
+   each, none of it Webstudio's to change. They are outside the limits and reported separately, as the
+   site's dev server is, **only because Webstudio starts none before the person sends a first message
    or asks for something only the agent can answer** (its list of earlier sessions). Opening the AI
    panel, its settings probe, a chat being shown and starting early prepare nothing outside a program
    that already runs; a program started for a list and then not used ends after 20 seconds. The
@@ -89,7 +89,7 @@ src/ipc/transport/     window.avb over the WebSocket; the boot seed
 | `boot:read` (synchronous) | the seed is inlined in the HTML the server sends |
 | preload in every frame (`nodeIntegrationInSubFrames`) | the frame script is injected by the preview proxy |
 | `webRequest` header stripping, `will-frame-navigate` | the preview proxy strips framing headers and holds redirects |
-| `stacki-asset:`, `stacki-app:`, `stacki-model:` | `/asset/…`, `/app/<id>/…` (sandboxed frame, signed link), `/model/…` |
+| `webstudio-asset:`, `webstudio-app:`, `webstudio-model:` | `/asset/…`, `/app/<id>/…` (sandboxed frame, signed link), `/model/…` |
 | `safeStorage` | the OS keyring where there is one (`secret-tool`, `security`, DPAPI); a 0600 key file otherwise |
 | `shell.trashItem` | the freedesktop bin, `osascript` on macOS, the recycle bin on Windows |
 | `utilityProcess` | `child_process.fork` |
@@ -415,7 +415,7 @@ the start screen, 129 to 121 MB with a project open), and `MALLOC_MMAP_THRESHOLD
 122 to 126 with a project open; 16 and 8 KB give the same, `MALLOC_ARENA_MAX=1` and `MALLOC_TOP_PAD_=1` nothing).
 
 What the server holds at idle (heap snapshot and `/proc/<pid>/smaps` of the packaged server). On the start screen about 54 of
-89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Stacki's
+89 MB are pages of the Node binary itself, its code and its read-only data, and 33 MB are memory of its own: no cut in Webstudio's
 modules reaches under 80 MB there. With a project open the heap holds 44 MB, of it 17 strings (module sources) and 11 compiled
 code; no cache of the project's data is large, so there was none to drop. The TypeScript compiler is the largest module by far.
 

@@ -66,7 +66,7 @@ six rows, with Add item outside the scrolling region. Property settings close on
 outside clicks, including clicks in the canvas, and remain dismissible when read-only.
 
 The panel listens for external changes to the open component and automatically
-loads the latest properties. Stacki's own writes are filtered by the project
+loads the latest properties. Webstudio's own writes are filtered by the project
 watcher and update the panel directly from their save results. External changes
 received during a save are coalesced into one refresh afterward. New source
 replaces an open property draft; unchanged source preserves it. Stale reads and
@@ -210,7 +210,7 @@ What no constant can stand in for is never guessed at:
   same lines (`props.edit.readsInCode`). The scan is syntactic and
   conservative: a shadowing loop variable counts too. Keys, CSS
   (`flex-direction`), markup text and client scripts do not.
-- **An instance spreads an object Stacki cannot see into** (`{...props}`). It may
+- **An instance spreads an object Webstudio cannot see into** (`{...props}`). It may
   or may not carry the prop; the deletion goes ahead, leaves that object alone,
   and lists the line under "Check by hand".
 
@@ -223,7 +223,7 @@ declared by a shared type is deleted in that type's file, as before.
 
 `typescript` and `@astrojs/compiler` move from development dependencies to runtime
 dependencies; their existing versions are unchanged. TypeScript parses authored
-types and expressions. Markup attributes and code regions are read by Stacki's
+types and expressions. Markup attributes and code regions are read by Webstudio's
 own template reader (`electron/parse/astroTemplateTree.ts`), held to the Astro
 compiler's tree by tests: the compiler's heap ran out on large pages.
 The platform has no TypeScript or Astro parser, and text replacement cannot

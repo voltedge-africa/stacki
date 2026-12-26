@@ -28,7 +28,7 @@ interface Program {
 
 /** Writes the modules, each rewritten, and gives a way to run one of them. */
 function program(modules: Readonly<Record<string, string>>): Program {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-first-use-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-first-use-'));
   for (const [name, source] of Object.entries(modules)) {
     fs.writeFileSync(path.join(folder, name), loadOnFirstUse(source, name).text);
   }

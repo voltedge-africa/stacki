@@ -1,7 +1,7 @@
 // Goal: renaming a component, or moving it to another folder under the components root, rewrites every real reference in the
 // project and nothing else, all files or none, and undo restores every byte. Real references: module specifiers (relative, alias
 // styles kept, `?raw` suffixes, `import type`, side-effect, dynamic import, re-exports), the local binding and the template's tags
-// when the file imports the component under its own name, the moved file's own relative imports, `.stacki/components.json` keys
+// when the file imports the component under its own name, the moved file's own relative imports, `.webstudio/components.json` keys
 // and nested references, role rules, and a markdown `layout:` line. Not references: prose and strings that merely contain the
 // name, comments, identifiers that only contain it (`CardWrapper`), a differently named local alias (only its specifier moves).
 // A file that would not parse and does not mention the component is skipped with a notice; one that does mention it refuses the
@@ -36,7 +36,7 @@ const FILES: Record<string, string> = {
   'src/pages/crowded.astro': '---\nimport Card from "../components/Card.astro";\nconst ContactCard = 2;\n---\n<Card />{ContactCard}\n',
   'src/pages/broken.astro': '---\nconst = ;\nimport {{{ \n---\n<p />\n',
   'src/styles/global.css': '/* see Card.astro for the card */\n.card { color: blue; }\n',
-  '.stacki/components.json': `${JSON.stringify(
+  '.webstudio/components.json': `${JSON.stringify(
     {
       version: 1,
       components: {
@@ -47,7 +47,7 @@ const FILES: Record<string, string> = {
     undefined,
     2,
   )}\n`,
-  '.stacki/roles.json': `${JSON.stringify(
+  '.webstudio/roles.json': `${JSON.stringify(
     {
       version: 1,
       roles: [
@@ -61,7 +61,7 @@ const FILES: Record<string, string> = {
 };
 
 function project(overrides: Record<string, string | undefined> = {}): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-component-rename-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-component-rename-')));
   for (const [rel, text] of Object.entries({ ...FILES, ...overrides })) {
     if (text !== undefined) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -132,12 +132,12 @@ test('renaming rewrites real references and leaves prose, comments, strings and 
   assert.match(read(root, 'src/styles/global.css'), /see Card\.astro/, 'CSS is never rewritten');
   assert.match(read(root, 'src/components/ContactCard.astro'), /article \{ color: red; \}/);
 
-  const defaults = parseDefaultsSource(read(root, '.stacki/components.json'));
+  const defaults = parseDefaultsSource(read(root, '.webstudio/components.json'));
   assert.ok(defaults.ok);
   assert.deepEqual(Object.keys(defaults.value.components).sort(), ['src/components/ContactCard.astro', 'src/components/Hero.astro']);
   assert.deepEqual(defaults.value.components['src/components/Hero.astro']?.children, [{ component: 'src/components/ContactCard.astro' }]);
-  assert.match(read(root, '.stacki/roles.json'), /src\/components\/ContactCard\.astro/);
-  assert.doesNotMatch(read(root, '.stacki/roles.json'), /components\/Card\.astro/);
+  assert.match(read(root, '.webstudio/roles.json'), /src\/components\/ContactCard\.astro/);
+  assert.doesNotMatch(read(root, '.webstudio/roles.json'), /components\/Card\.astro/);
 });
 
 test('a file that already uses the new name keeps its local binding, with a notice', () => {

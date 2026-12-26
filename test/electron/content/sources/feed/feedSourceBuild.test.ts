@@ -1,12 +1,12 @@
-// Goal: what Stacki writes for a feed source builds with a real Astro, and the built site shows exactly the posts
-// Stacki's table shows; then the generated loader's safety net holds at build time: a second build sends a
+// Goal: what Webstudio writes for a feed source builds with a real Astro, and the built site shows exactly the posts
+// Webstudio's table shows; then the generated loader's safety net holds at build time: a second build sends a
 // conditional request and keeps its posts on 304; a feed that is down keeps the last good posts from the cache; with
 // no cache it uses the committed snapshot; with neither it fails, naming the feed's host and never its path or query.
-// Method: throwaway projects get Stacki's generated config, loader and snapshot through the content service (exactly
+// Method: throwaway projects get Webstudio's generated config, loader and snapshot through the content service (exactly
 // the add the dialog makes, fetched through safeFetch's test seams). Then `astro build` runs there against a local
 // HTTPS server with a throwaway CA: the build's Node trusts it through NODE_EXTRA_CA_CERTS and resolves the feed's
 // name to 127.0.0.1 through a small preload written into the project. No case touches the network. Astro 7 is
-// Studio's install (linked); further installs can be named in STACKI_ASTRO_NODE_MODULES (comma-separated
+// Studio's install (linked); further installs can be named in WEBSTUDIO_ASTRO_NODE_MODULES (comma-separated
 // node_modules folders, e.g. Astro 5 and 6 copies), each run as its own project. Without Astro 7 the suite skips.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -27,7 +27,7 @@ const STUDIO_MODULES = path.join(ROOT, 'studio/node_modules');
 const REAL = ['astro', 'rolldown'].every((name) => fs.existsSync(path.join(STUDIO_MODULES, name, 'package.json')));
 // Skipped when it cannot run: studio/node_modules has no astro and rolldown (run npm --prefix studio ci).
 const realOnly = REAL ? {} : { skip: true };
-const EXTRA = (process.env['STACKI_ASTRO_NODE_MODULES'] ?? '')
+const EXTRA = (process.env['WEBSTUDIO_ASTRO_NODE_MODULES'] ?? '')
   .split(',')
   .map((folder) => folder.trim())
   .filter((folder) => folder !== '' && fs.existsSync(path.join(folder, 'astro', 'package.json')));
@@ -85,7 +85,7 @@ afterAll(() => {
 });
 
 function project(modules: string | undefined): string {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-feed-build-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-feed-build-')));
   projects.push(directory);
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ name: 'fixture', private: true, type: 'module' }),
@@ -188,7 +188,7 @@ async function runOn(context: { onTestFinished: (run: () => void | Promise<void>
   }
   await service.feedEdit({ kind: 'add', spec, revision: plan.revision });
 
-  // 1. The build lists the same posts, with the same words, as Stacki's table.
+  // 1. The build lists the same posts, with the same words, as Webstudio's table.
   const first = await build(projectPath);
   assert.ok(first.ok, `Astro ${String(major)} builds a feed source:\n${first.output}`);
   assert.doesNotMatch(first.output, /Could not update the feed/, 'the first build read the feed itself');
@@ -250,12 +250,12 @@ async function runOn(context: { onTestFinished: (run: () => void | Promise<void>
   console.log(`Astro ${String(major)}: build, conditional rebuild, warm cache, snapshot and failure checked`);
 }
 
-test('Stacki’s feed source builds on Astro 7, keeps the last good posts and falls back to its snapshot', realOnly, async (context) => {
+test('Webstudio’s feed source builds on Astro 7, keeps the last good posts and falls back to its snapshot', realOnly, async (context) => {
   await runOn(context, undefined);
 });
 
 for (const modules of EXTRA) {
-  test(`Stacki’s feed source builds on the Astro in ${modules}`, realOnly, async (context) => {
+  test(`Webstudio’s feed source builds on the Astro in ${modules}`, realOnly, async (context) => {
     await runOn(context, modules);
   });
 }

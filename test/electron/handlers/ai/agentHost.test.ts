@@ -5,7 +5,7 @@
 // connection holds its line and pending bounds; the event pump batches and
 // applies flow control; the chat store round-trips and skips what it cannot
 // read; the change ledger keeps, undoes, and hands a drifted file to the merge
-// editor; the adapter's environment carries no Stacki variable.
+// editor; the adapter's environment carries no Webstudio variable.
 // Methodology: real modules from dist/, a stand-in adapter process speaking ACP
 // (test/fixtures/ai/fakeAdapter.mts), PassThrough streams for the connection,
 // temporary folders for the store and project, and fake snapshots for the ledger.
@@ -32,7 +32,7 @@ import { waitFor } from '../../../helpers/waitFor.mts';
 const FAKE_ADAPTER = path.resolve('test/fixtures/ai/fakeAdapter.mts');
 
 function temporary(name: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `stacki-ai-${name}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `webstudio-ai-${name}-`));
 }
 
 const plainFiles = {
@@ -69,7 +69,7 @@ function fakeHost(options: { readonly thumbnail?: () => string } = {}) {
     },
     files: plainFiles,
     snapshots: noSnapshots,
-    environment: () => ({ PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`, HOME: os.homedir(), STACKI_SECRET: 'x' }),
+    environment: () => ({ PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`, HOME: os.homedir(), WEBSTUDIO_SECRET: 'x' }),
     now: () => 1_000,
     version: 'test',
     askBeforeTrust: () => true,
@@ -121,7 +121,7 @@ test('a whole turn: ask mode, permission, the edit recorded and undone, text joi
   assert.equal(fs.readFileSync(path.join(root, 'notes.txt'), 'utf8'), 'line one\nline 2\n');
   const all = events();
   const options = created(ofKind(all, 'options').at(-1));
-  assert.equal(options.options.find((option) => option.id === 'mode')?.currentValue, 'auto', 'the stand-in has no ask mode Stacki knows, so its own stays');
+  assert.equal(options.options.find((option) => option.id === 'mode')?.currentValue, 'auto', 'the stand-in has no ask mode Webstudio knows, so its own stays');
   const text = ofKind(all, 'text').map((event) => event.text);
   assert.deepEqual(text, ['Done and dusted.'], 'streamed chunks arrive joined');
   const changes = created(ofKind(all, 'changes')[0]);
@@ -157,13 +157,13 @@ test('a sign-in failure and a crash end the turn as values', async (context) => 
   assert.equal(created(ofKind(events(), 'turn-end').at(-1)).stop, 'error');
 });
 
-test('the adapter environment carries no Stacki variable and names the CLI', () => {
+test('the adapter environment carries no Webstudio variable and names the CLI', () => {
   const environment = adapterEnvironment(
-    { PATH: '/bin', STACKI_TOKEN: 'secret', ELECTRON_RUN_AS_NODE: '0', CLAUDECODE: '1', HOME: '/home' },
+    { PATH: '/bin', WEBSTUDIO_TOKEN: 'secret', ELECTRON_RUN_AS_NODE: '0', CLAUDECODE: '1', HOME: '/home' },
     'CODEX_PATH',
     '/bin/codex',
   );
-  assert.equal(environment['STACKI_TOKEN'], undefined);
+  assert.equal(environment['WEBSTUDIO_TOKEN'], undefined);
   assert.equal(environment['CLAUDECODE'], undefined);
   assert.equal(environment['ELECTRON_RUN_AS_NODE'], '1');
   assert.equal(environment['CODEX_PATH'], '/bin/codex');
@@ -171,11 +171,11 @@ test('the adapter environment carries no Stacki variable and names the CLI', () 
 });
 
 test('the adapter environment turns prompt suggestions off and overrides the shell', () => {
-  // The adapter asks the CLI for a next-prompt prediction after every turn; Stacki shows none, so it is pure cost.
+  // The adapter asks the CLI for a next-prompt prediction after every turn; Webstudio shows none, so it is pure cost.
   const fromEmpty = adapterEnvironment({ PATH: '/bin' }, 'CLAUDE_CODE_EXECUTABLE', '/bin/claude');
   assert.equal(fromEmpty['CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION'], 'false');
   const fromShell = adapterEnvironment({ PATH: '/bin', CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: 'true' }, 'CLAUDE_CODE_EXECUTABLE', '/bin/claude');
-  assert.equal(fromShell['CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION'], 'false', "the shell cannot turn it back on for Stacki's adapter");
+  assert.equal(fromShell['CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION'], 'false', "the shell cannot turn it back on for Webstudio's adapter");
 });
 
 test("the agent's title replaces the first line, the latest wins, and a rename wins over both", async (context) => {
@@ -404,7 +404,7 @@ test('a screenshot reaches the agent inline; with no preview to open, the chat k
   store.trust(root);
   const chat = created(store.create(root, 'codex', 'New chat', 1));
   // A marker no other part of a chat would contain, so finding it anywhere on disk means the bytes were written.
-  const data = Buffer.from('stacki-screenshot-bytes-marker').toString('base64');
+  const data = Buffer.from('webstudio-screenshot-bytes-marker').toString('base64');
   const note = 'Screenshot 1: element, 1280px breakpoint, src/components/Hero.astro Hero';
   const started = await host.prompt(root, chat.id, 'what is wrong here?', [{ kind: 'image', name: 'Screenshot 1 (2×2)', mimeType: 'image/png', data, note }]);
   assert.ok(started.ok);
@@ -428,7 +428,7 @@ test('a screenshot reaches the agent inline; with no preview to open, the chat k
   assert.ok(written.length > 0, 'the chat was stored');
   for (const text of written) {
     assert.ok(!text.includes(data), 'no stored file holds the image bytes');
-    assert.ok(!text.includes('stacki-screenshot-bytes-marker'), 'nor their decoded form');
+    assert.ok(!text.includes('webstudio-screenshot-bytes-marker'), 'nor their decoded form');
     assert.ok(!text.includes(note), 'nor the note');
   }
 });

@@ -1,11 +1,11 @@
 import { homedir } from 'node:os';
-import { setToolPathHome } from '../../../vendor/stacki/electron/lib/nodeTools';
+import { setToolPathHome } from '../../../vendor/webstudio/electron/lib/nodeTools';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash } from 'node:crypto';
-import { publishingRepositories } from '../../../vendor/stacki/electron/project/publishRepositories';
-import { parseRepositoryRequest, parseRepositoryResult } from '../../../vendor/stacki/shared/ipc/publishRepository';
-import { parseGitHubRepository } from '../../../vendor/stacki/shared/ipc/githubRepository';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { publishingRepositories } from '../../../vendor/webstudio/electron/project/publishRepositories';
+import { parseRepositoryRequest, parseRepositoryResult } from '../../../vendor/webstudio/shared/ipc/publishRepository';
+import { parseGitHubRepository } from '../../../vendor/webstudio/shared/ipc/githubRepository';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

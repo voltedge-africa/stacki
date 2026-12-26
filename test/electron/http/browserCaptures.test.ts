@@ -1,7 +1,7 @@
 // Goal: in a browser's tab, where nothing can photograph the window, an AI screenshot, a short recording and an app's
 // canvas snapshot show what is on screen: the editor's own panels and the previewed site inside them, which is another
 // origin. The drawing is held to the browser's own photograph of the same moment.
-// Method: launchStacki, which is the server in this process and this computer's Chromium. The site has what a drawing gets wrong first: a design
+// Method: launchWebstudio, which is the server in this process and this computer's Chromium. The site has what a drawing gets wrong first: a design
 // system's variables in shorthands, `rem` on a resized root, a web font, pictures in markup and in styles, a fixed
 // header, a running animation, form state, and attributes no XML document may hold. The page asks for its pictures
 // through `window.avb`, as the composer and the app host do; DevTools photographs the same page; the two are compared
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, HEADLINE_SELECTED, makeSite, selectOnCanvas } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitForSteady } from '../../helpers/waitFor.mts';
 
 const PAGE = `---
@@ -72,7 +72,7 @@ const DIFFERENCE = `async (one, other, region) => {
 }`;
 
 test('a screenshot, a snapshot and a recording of the editor and the site in it look like the window', async (context) => {
-  const root = longTemporaryFolder('stacki-captures-');
+  const root = longTemporaryFolder('webstudio-captures-');
   const site = makeSite(root, { page: PAGE });
   fs.mkdirSync(path.join(site, 'public'));
   fs.writeFileSync(
@@ -83,9 +83,9 @@ test('a screenshot, a snapshot and a recording of the editor and the site in it 
     path.join(site, 'public', 'block.svg'),
     '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40"><rect width="60" height="40" fill="#1982c4"/></svg>',
   );
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const { page, until } = editorPage(stacki.page);
-  await selectOnCanvas(stacki, '.headline', HEADLINE_SELECTED);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until } = editorPage(webstudio.page);
+  await selectOnCanvas(webstudio, '.headline', HEADLINE_SELECTED);
   // Both held still: the site's animation has reached its end, and no tooltip or spinner is on its way.
   await waitForSteady({
     what: 'the window stands still',
@@ -145,5 +145,5 @@ test('a screenshot, a snapshot and a recording of the editor and the site in it 
   assert.ok(typeof recorded === 'object' && recorded !== null);
   assert.ok(Number(Reflect.get(recorded, 'frames')) >= 3, JSON.stringify(recorded));
   assert.deepEqual({ ...recorded, frames: 0 }, { frames: 0, reason: 'person', thumb: true, type: 'image/jpeg' });
-  await stacki.close();
+  await webstudio.close();
 });

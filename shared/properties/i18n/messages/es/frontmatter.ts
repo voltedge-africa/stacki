@@ -59,7 +59,7 @@ export const messages = {
   'frontmatter.query.collection': 'Toda la colección {collection}',
   'frontmatter.query.entry': '{collection} {entry}',
   'frontmatter.query.openInCms': 'Abrir en el CMS',
-  'frontmatter.query.tip': 'Stacki lee esto para una prop de la página y lo quita cuando nada lo usa, así que no se edita aquí.',
+  'frontmatter.query.tip': 'Webstudio lee esto para una prop de la página y lo quita cuando nada lo usa, así que no se edita aquí.',
   'frontmatter.remove': 'Eliminar',
   'frontmatter.rename': 'Renombrar variable',
   'frontmatter.renameLabel': 'Nuevo nombre para {name}',

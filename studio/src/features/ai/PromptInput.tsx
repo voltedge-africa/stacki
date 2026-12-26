@@ -12,17 +12,17 @@ import { EditorView, keymap, placeholder as placeholderExtension } from '@codemi
 import { useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { AI_LIMITS } from '../../../vendor/stacki/shared/properties/ai/aiLimits';
-import { plainTextOf, type ComposerSegments, type MentionChip } from '../../../vendor/stacki/shared/properties/ai/mentions';
-import { ChipPicker, chipPickerOptionId } from '../../../vendor/stacki/src/ui/chipEditor/ChipPicker';
-import { createChipEditor } from '../../../vendor/stacki/src/ui/chipEditor/chipEditor';
-import { CHIP_CHARACTER } from '../../../vendor/stacki/src/ui/chipEditor/chipModel';
-import { chipTrigger, pickerKeymap, type ActiveTrigger, type PickerKey } from '../../../vendor/stacki/src/ui/chipEditor/chipTrigger';
-import { FileTypeIcon } from '../../../vendor/stacki/src/ui/ElementIcons';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { AI_LIMITS } from '../../../vendor/webstudio/shared/properties/ai/aiLimits';
+import { plainTextOf, type ComposerSegments, type MentionChip } from '../../../vendor/webstudio/shared/properties/ai/mentions';
+import { ChipPicker, chipPickerOptionId } from '../../../vendor/webstudio/src/ui/chipEditor/ChipPicker';
+import { createChipEditor } from '../../../vendor/webstudio/src/ui/chipEditor/chipEditor';
+import { CHIP_CHARACTER } from '../../../vendor/webstudio/src/ui/chipEditor/chipModel';
+import { chipTrigger, pickerKeymap, type ActiveTrigger, type PickerKey } from '../../../vendor/webstudio/src/ui/chipEditor/chipTrigger';
+import { FileTypeIcon } from '../../../vendor/webstudio/src/ui/ElementIcons';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { baseName, chipCountOf, fileChip, matchFiles, sameDraft } from './mentionFiles';
-import '../../../vendor/stacki/src/features/ai/mentions/mentions.css';
+import '../../../vendor/webstudio/src/features/ai/mentions/mentions.css';
 
 export interface PromptHandle {
   readonly focus: () => void;

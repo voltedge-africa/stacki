@@ -1,11 +1,11 @@
-// Studio's server side of the stamps a Stacki app's page index keys its cache by
-// (vendor/stacki/src/features/apps/appPageIndex.ts): `/studio/api/file-stamps`,
+// Studio's server side of the stamps a Webstudio app's page index keys its cache by
+// (vendor/webstudio/src/features/apps/appPageIndex.ts): `/studio/api/file-stamps`,
 // Desktop's `apps:fileStamps` over HTTP. One batch is at most
 // APP_FILE_STAMPS_MAX source files, each confined to the project; a file that is
 // gone answers undefined (null on the wire, as JSON writes it) rather than failing the batch.
 import { stat } from 'node:fs/promises';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { APP_FILE_STAMPS_MAX } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { APP_FILE_STAMPS_MAX } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
 import { safePath } from '../project/projectServer';
 import { record, sourcePath } from '../../shared/validation';
 

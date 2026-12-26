@@ -1,7 +1,7 @@
 // Goal: local Studio shares website source without overwriting project configuration.
 // Method: use temporary projects to check installation detection, generated paths,
 // session storage boundaries, startup failures, and the browser entry's loopback restriction;
-// and that Studio's own folders move into the self-ignored `.stacki/studio/` once, whole.
+// and that Studio's own folders move into the self-ignored `.webstudio/studio/` once, whole.
 // Stand-in Astro CLIs record the real spawned environments: Studio's child carries the telemetry
 // opt-outs, and the canvas spawn, which Studio shares a host with, gains none of them.
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ import { once } from 'node:events';
 setToolPathHome(os.homedir());
 
 test('local configuration uses website source and leaves its Astro config intact', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-local-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-local-'));
   try {
     const config = 'export default { site: "https://example.com" };\n';
     await writeFile(path.join(root, 'astro.config.mjs'), config);
@@ -40,8 +40,8 @@ test('local configuration uses website source and leaves its Astro config intact
     assert.ok(source.includes('astro.config.mjs'));
     assert.doesNotMatch(source, /\.studio\/workspace/);
     assert.equal(await readFile(path.join(root, 'astro.config.mjs'), 'utf8'), config);
-    // Session storage sits inside `.stacki/studio/`, which ignores its own contents.
-    assert.equal(await readFile(path.join(root, '.stacki/studio/.gitignore'), 'utf8'), '*\n');
+    // Session storage sits inside `.webstudio/studio/`, which ignores its own contents.
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/.gitignore'), 'utf8'), '*\n');
     assert.throws(() => writeLocalStudioConfig(root, root, 80), /nonprivileged/);
     assert.throws(() => writeLocalStudioConfig(root, root, 1.5), /integer/);
   } finally {
@@ -50,7 +50,7 @@ test('local configuration uses website source and leaves its Astro config intact
 });
 
 test('missing, malformed and symlinked Studio installations are not started', async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-detection-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-detection-'));
   try {
     assert.equal(hasLocalStudio(root), false);
     const metadata = path.join(root, 'studio/src/shared');
@@ -70,8 +70,8 @@ test('missing, malformed and symlinked Studio installations are not started', as
     await mkdir(other);
     await symlink(path.join(root, 'studio'), path.join(other, 'studio'), 'dir');
     assert.equal(hasLocalStudio(other), false);
-    await mkdir(path.join(root, '.stacki/studio'), { recursive: true });
-    await symlink(other, path.join(root, '.stacki/studio/state'), 'dir');
+    await mkdir(path.join(root, '.webstudio/studio'), { recursive: true });
+    await symlink(other, path.join(root, '.webstudio/studio/state'), 'dir');
     assert.throws(() => writeLocalStudioConfig(root, root, 4399), /real directory/);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -80,27 +80,27 @@ test('missing, malformed and symlinked Studio installations are not started', as
 
 test('the website entry embeds only a local Studio origin', () => {
   const html = studioEntryHTML('http://127.0.0.1:4399');
-  assert.match(html, /title="Stacki Studio" src="http:\/\/127.0.0.1:4399\/studio"/);
+  assert.match(html, /title="Webstudio Studio" src="http:\/\/127.0.0.1:4399\/studio"/);
   for (const origin of ['https://example.com', 'javascript:alert(1)', 'http://127.0.0.1']) {
     assert.throws(() => studioEntryHTML(origin), /local HTTP origin/);
   }
 });
 
-test("an older Studio's folders move into .stacki/studio once, whole", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-move-'));
+test("an older Studio's folders move into .webstudio/studio once, whole", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-move-'));
   try {
     await mkdir(path.join(root, '.studio-state/drafts'), { recursive: true });
     await writeFile(path.join(root, '.studio-state/drafts/a.bin'), 'draft');
-    await mkdir(path.join(root, '.stacki-studio'));
-    await writeFile(path.join(root, '.stacki-studio/update.lock'), 'lock');
+    await mkdir(path.join(root, '.webstudio-studio'));
+    await writeFile(path.join(root, '.webstudio-studio/update.lock'), 'lock');
     prepareStudioLocal(root);
-    assert.equal(await readFile(path.join(root, '.stacki/studio/.gitignore'), 'utf8'), '*\n');
-    assert.equal(await readFile(path.join(root, '.stacki/studio/state/drafts/a.bin'), 'utf8'), 'draft');
-    assert.equal(await readFile(path.join(root, '.stacki/studio/updates/update.lock'), 'utf8'), 'lock');
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/.gitignore'), 'utf8'), '*\n');
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/state/drafts/a.bin'), 'utf8'), 'draft');
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/updates/update.lock'), 'utf8'), 'lock');
     await mkdir(path.join(root, '.studio-state'));
     prepareStudioLocal(root);
     assert.equal(
-      await readFile(path.join(root, '.stacki/studio/state/drafts/a.bin'), 'utf8'),
+      await readFile(path.join(root, '.webstudio/studio/state/drafts/a.bin'), 'utf8'),
       'draft',
       'a second old folder never replaces or merges into the moved one',
     );
@@ -110,13 +110,13 @@ test("an older Studio's folders move into .stacki/studio once, whole", async () 
 });
 
 test('only Studio-owned paths read as Studio state', () => {
-  for (const owned of ['.stacki/studio', '.stacki/studio/state/a.bin', '.studio-state', 'x/.stacki-studio/y']) {
+  for (const owned of ['.webstudio/studio', '.webstudio/studio/state/a.bin', '.studio-state', 'x/.webstudio-studio/y']) {
     assert.equal(isStudioLocalPath(owned), true, owned);
   }
-  for (const site of ['.stacki/components.json', '.stacki/studios.json', 'studio/src/app.ts', 'src/studio-state.ts']) {
+  for (const site of ['.webstudio/components.json', '.webstudio/studios.json', 'studio/src/app.ts', 'src/studio-state.ts']) {
     assert.equal(isStudioLocalPath(site), false, site);
   }
-  assert.throws(() => isStudioLocalPath('.stacki\\studio'), /POSIX paths/);
+  assert.throws(() => isStudioLocalPath('.webstudio\\studio'), /POSIX paths/);
 });
 
 const TELEMETRY_NAMES = Object.keys(STUDIO_TELEMETRY_DISABLED);
@@ -148,7 +148,7 @@ function withHostEnvironment(context: TestContext, values: Readonly<Record<strin
 
 test('Studio started from Desktop carries the telemetry opt-outs, over an inherited value', async (context) => {
   withHostEnvironment(context, { WRANGLER_SEND_METRICS: 'true' });
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-studio-telemetry-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-studio-telemetry-'));
   await mkdir(path.join(root, 'studio/dist'), { recursive: true });
   await writeFile(path.join(root, 'studio/dist/integration.mjs'), '');
   await mkdir(path.join(root, 'node_modules/astro/bin'), { recursive: true });
@@ -175,7 +175,7 @@ test('Studio started from Desktop carries the telemetry opt-outs, over an inheri
 
 test("Desktop's canvas spawn keeps its environment", async (context) => {
   withHostEnvironment(context, {});
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-canvas-telemetry-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-canvas-telemetry-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   const bin = path.join(root, 'astro.mjs');
   await writeFile(bin, RECORD_ENVIRONMENT);

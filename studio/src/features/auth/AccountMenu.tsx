@@ -1,11 +1,11 @@
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import release from '../../shared/release.json';
 import type { Session } from './useSession';
 import { AccountAvatar, Avatar } from './Avatar';
-import { StackiLogo } from '../../shared/ui/StackiLogo';
+import { WebstudioLogo } from '../../shared/ui/WebstudioLogo';
 import { useRef, useState } from 'react';
-import Popup from '../../../vendor/stacki/src/ui/Popup';
-import { CommentIcon } from '../../../vendor/stacki/src/ui/Icons';
+import Popup from '../../../vendor/webstudio/src/ui/Popup';
+import { CommentIcon } from '../../../vendor/webstudio/src/ui/Icons';
 import { RoleMenu } from '../roles/RoleMenu';
 import { SoundToggle } from '../settings/SoundToggle';
 import { AppsPrivacyToggle } from '../apps/AppsPrivacyToggle';
@@ -33,7 +33,7 @@ export function AccountMenu(props: AccountMenuProps) {
         aria-label={translate('studio.account.menu')}
         data-tooltip={translate('studio.account.menu')}
       >
-        <StackiLogo />
+        <WebstudioLogo />
       </button>
       <Popup
         mode="popover"

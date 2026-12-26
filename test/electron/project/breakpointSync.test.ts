@@ -37,7 +37,7 @@ const COMPONENT = '<div class="card"></div>\n<style>@media(min-width:64rem){.car
 const HTML = '<!doctype html>\n<style>\n@media (min-width: 1024px) { a { color: red } }\n</style>\n<script>const s = "@media (min-width: 64rem)";</script>\n';
 
 function fixture(options: { readonly lumos?: boolean } = {}): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-bp-sync-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-bp-sync-'));
   const write = (rel: string, text: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
@@ -58,7 +58,7 @@ function fixture(options: { readonly lumos?: boolean } = {}): string {
 
 const read = (root: string, rel: string): string => fs.readFileSync(path.join(root, rel), 'utf8');
 function savedRecord(root: string) {
-  const parsed = parseBreakpointSyncSource(read(root, '.stacki/breakpoint-sync.json'));
+  const parsed = parseBreakpointSyncSource(read(root, '.webstudio/breakpoint-sync.json'));
   assert.equal(parsed.ok, true);
   assert.ok(parsed.ok);
   return parsed.value;
@@ -98,7 +98,7 @@ test('the scan lists every place in every kind of file, skips what is not the pr
     before,
     'scanning writes nothing',
   );
-  assert.equal(fs.existsSync(path.join(root, '.stacki')), false, 'not even the record');
+  assert.equal(fs.existsSync(path.join(root, '.webstudio')), false, 'not even the record');
   // The HTML file's px bound is the same boundary in the other unit, and is written as the new breakpoint was typed.
   assert.equal(scan.files[0]?.occurrences[0]?.after, '70rem');
 });
@@ -251,7 +251,7 @@ test('undo puts every file and the record back, redo writes them again', async (
   assert.equal(read(root, 'src/pages/index.astro'), PAGE);
   assert.equal(read(root, 'src/components/Card.astro'), COMPONENT);
   assert.equal(read(root, 'public/legacy.html'), HTML);
-  assert.equal(read(root, '.stacki/breakpoint-sync.json'), serializeBreakpointSyncRecord(EMPTY_SYNC_RECORD), 'the record is back to nothing');
+  assert.equal(read(root, '.webstudio/breakpoint-sync.json'), serializeBreakpointSyncRecord(EMPTY_SYNC_RECORD), 'the record is back to nothing');
   const redone = restoreBreakpointSync(root, { journalId: applied.journalId, direction: 'redo' });
   assert.equal(redone.ok, true);
   assert.deepEqual(
@@ -263,8 +263,8 @@ test('undo puts every file and the record back, redo writes them again', async (
 
 test('a hand-broken record is reported, nothing is remembered, and the file is never written over', async () => {
   const root = fixture();
-  fs.mkdirSync(path.join(root, '.stacki'));
-  fs.writeFileSync(path.join(root, '.stacki/breakpoint-sync.json'), '{ nope');
+  fs.mkdirSync(path.join(root, '.webstudio'));
+  fs.writeFileSync(path.join(root, '.webstudio/breakpoint-sync.json'), '{ nope');
   const scan = await scanOf(root);
   assert.match(scan.recordProblem ?? '', /not valid JSON/);
   const checked = new Set(initialChecked(scan));
@@ -272,7 +272,7 @@ test('a hand-broken record is reported, nothing is remembered, and the file is n
   assert.ok(first?.occurrences[0]);
   checked.delete(key(first.rel, first.occurrences[0].locator));
   applyBreakpointSync(root, applyRequest(root, 'laptop', scan, checked));
-  assert.equal(read(root, '.stacki/breakpoint-sync.json'), '{ nope');
+  assert.equal(read(root, '.webstudio/breakpoint-sync.json'), '{ nope');
 });
 
 test('a file of any size is read in full: nothing is skipped for being big', async () => {
@@ -338,7 +338,7 @@ test('the usage scan counts where every breakpoint is used, per file, and writes
     'the usage view shows what is there, not a change',
   );
   assert.equal(fs.readFileSync(path.join(root, 'src/styles/site.css'), 'utf8'), before);
-  assert.equal(fs.existsSync(path.join(root, '.stacki')), false, 'scanning writes not even the record');
+  assert.equal(fs.existsSync(path.join(root, '.webstudio')), false, 'scanning writes not even the record');
   // node_modules, dist and the .gitignore'd folder never appear.
   assert.ok(usage.entries.every((entry) => entry.files.every((file) => !/node_modules|dist|generated/.test(file.rel))));
 });
@@ -353,8 +353,8 @@ test('a rescan sees a changed file, and the choices the person saved are honoure
     { file: site.rel, locator: site.occurrences[0]?.locator ?? '', reason: 'exact', checked: false },
     { file: site.rel, locator: site.occurrences[2]?.locator ?? '', reason: 'inclusive', checked: true },
   ]);
-  fs.mkdirSync(path.join(root, '.stacki'));
-  fs.writeFileSync(path.join(root, '.stacki/breakpoint-sync.json'), serializeBreakpointSyncRecord(record));
+  fs.mkdirSync(path.join(root, '.webstudio'));
+  fs.writeFileSync(path.join(root, '.webstudio/breakpoint-sync.json'), serializeBreakpointSyncRecord(record));
   for (let round = 0; round < 2; round += 1) {
     const again = await scanBreakpointUsage(root, LIST);
     const places = again.entries.find((entry) => entry.id === 'laptop')?.files.find((file) => file.rel === 'src/styles/site.css')?.occurrences;
@@ -388,10 +388,10 @@ test('a rescan sees a changed file, and the choices the person saved are honoure
 
 test('a Lumos project is reported, and an unreadable record is reported once with nothing remembered', async () => {
   const root = fixture({ lumos: true });
-  fs.mkdirSync(path.join(root, '.stacki'));
-  fs.writeFileSync(path.join(root, '.stacki/breakpoint-sync.json'), '{ nope');
+  fs.mkdirSync(path.join(root, '.webstudio'));
+  fs.writeFileSync(path.join(root, '.webstudio/breakpoint-sync.json'), '{ nope');
   const usage = await scanBreakpointUsage(root, LIST);
   assert.equal(usage.lumos, true);
   assert.match(usage.recordProblem ?? '', /not valid JSON/);
-  assert.equal(read(root, '.stacki/breakpoint-sync.json'), '{ nope');
+  assert.equal(read(root, '.webstudio/breakpoint-sync.json'), '{ nope');
 });

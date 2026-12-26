@@ -201,7 +201,7 @@ export type DesktopPublishState =
       readonly run?: PublishRunId | undefined;
       readonly github: boolean;
       readonly hosting: boolean;
-      /** Set for a custom host, so the popup says only what Stacki saw happen, never that the site is live. */
+      /** Set for a custom host, so the popup says only what Webstudio saw happen, never that the site is live. */
       readonly handoff?: CustomDeploy | undefined;
       /** Absent for production. */
       readonly destination?: PublishedDestination | undefined;
@@ -210,7 +210,7 @@ export type DesktopPublishState =
       readonly kind: 'failed';
       readonly run?: PublishRunId | undefined;
       readonly message: string;
-      /** The translatable form of `message` when Stacki wrote the sentence; free-form tool output has none. */
+      /** The translatable form of `message` when Webstudio wrote the sentence; free-form tool output has none. */
       readonly messageRef?: MessageRef | undefined;
       readonly github: boolean;
       readonly hosting: boolean;

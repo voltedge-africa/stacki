@@ -1,7 +1,7 @@
 // The ordinary Navigator and Settings panel on the component canvas's page (useDesktopComponentCanvas.ts). The page is
 // generated from the canvas settings, so neither panel may write it: the Navigator lists each frame's instance under
 // its frame's name, and the Settings panel shows the selected frame's preview values (src/app/model/canvasPanelValues.ts)
-// with every writer it has replaced by one that goes to `.stacki/component-canvas.json`: a writer left as the page's
+// with every writer it has replaced by one that goes to `.webstudio/component-canvas.json`: a writer left as the page's
 // would be refused, since the page is never edited. Beside each prop that can be split
 // into frames, next to its {} button, a toggle gives each of its values a frame of its own; a prop that is split is
 // the frame's own and is greyed out, since each of its values already has a frame.

@@ -20,10 +20,10 @@ const POSIX = { windows: false } as const;
 test('a Windows preload path becomes a file URL, never a path whose drive reads as a URL scheme', () => {
   const cases = [
     [
-      'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\stacki-sheet-net-ab12\\sheet-test-hosts.mjs',
-      'file:///C:/Users/RUNNER%7E1/AppData/Local/Temp/stacki-sheet-net-ab12/sheet-test-hosts.mjs',
+      'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\webstudio-sheet-net-ab12\\sheet-test-hosts.mjs',
+      'file:///C:/Users/RUNNER%7E1/AppData/Local/Temp/webstudio-sheet-net-ab12/sheet-test-hosts.mjs',
     ],
-    ['D:\\a\\stacki\\stacki\\hosts.mjs', 'file:///D:/a/stacki/stacki/hosts.mjs'],
+    ['D:\\a\\webstudio\\webstudio\\hosts.mjs', 'file:///D:/a/webstudio/webstudio/hosts.mjs'],
     ['C:\\Users\\Ann Lee\\Temp\\hosts.mjs', 'file:///C:/Users/Ann%20Lee/Temp/hosts.mjs'],
     ['\\\\server\\share\\hosts.mjs', 'file://server/share/hosts.mjs'],
   ] as const;
@@ -38,7 +38,7 @@ test('a Windows preload path becomes a file URL, never a path whose drive reads 
 });
 
 test('a POSIX preload path becomes a file URL too', () => {
-  assert.equal(preloadImportFlag('/tmp/stacki sheet/hosts.mjs', POSIX), '--import=file:///tmp/stacki%20sheet/hosts.mjs');
+  assert.equal(preloadImportFlag('/tmp/webstudio sheet/hosts.mjs', POSIX), '--import=file:///tmp/webstudio%20sheet/hosts.mjs');
 });
 
 test('a relative preload path is refused in either style', () => {
@@ -50,9 +50,9 @@ test('a relative preload path is refused in either style', () => {
 });
 
 test('a scratch folder is named by its native real path', (context) => {
-  const folder = scratchFolder(context, 'stacki-sheet-long-');
+  const folder = scratchFolder(context, 'webstudio-sheet-long-');
   assert.equal(folder, fs.realpathSync.native(folder));
-  const own = longTemporaryFolder('stacki-long-temporary-');
+  const own = longTemporaryFolder('webstudio-long-temporary-');
   context.onTestFinished(() => fs.rmSync(own, { recursive: true, force: true }));
   assert.equal(own, fs.realpathSync.native(own));
   assert.throws(() => longTemporaryFolder(''), /expected a plain name prefix/);
@@ -61,7 +61,7 @@ test('a scratch folder is named by its native real path', (context) => {
 });
 
 test('a child Node loads the preload childNetwork names and answers the stand-in names with 127.0.0.1', (context) => {
-  const network = childNetwork(scratchFolder(context, 'stacki-sheet-child-'), 1);
+  const network = childNetwork(scratchFolder(context, 'webstudio-sheet-child-'), 1);
   assert.match(network['NODE_OPTIONS'] ?? '', /^--import=file:\/\//);
   const probe = [
     "const dns = require('node:dns');",

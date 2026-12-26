@@ -7,7 +7,7 @@
 import type { InsertTab } from './insertGrid';
 import { parseInsertFolderKey, type InsertFolderKey } from './insertFolders';
 
-const INSERT_TAB_KEY = 'stacki.insertPalette.tab';
+const INSERT_TAB_KEY = 'webstudio.insertPalette.tab';
 
 /** The tab a first-time palette opens on. */
 export const INSERT_TAB_DEFAULT: InsertTab = 'all';
@@ -40,7 +40,7 @@ export function saveInsertTab(tab: InsertTab): void {
  * per project: a short list of [project, folder] pairs, newest first, capped so a person who opens many
  * projects never grows it without bound. A project with no pill chosen has no entry.
  */
-const INSERT_FOLDERS_KEY = 'stacki.insertPalette.folders';
+const INSERT_FOLDERS_KEY = 'webstudio.insertPalette.folders';
 
 /** Projects whose folder pill is remembered; the oldest is forgotten first. */
 export const insertFolderProjectsMax = 50;

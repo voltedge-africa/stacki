@@ -5,7 +5,7 @@
 // safeStorage: the macOS Keychain, DPAPI on Windows, the Secret Service on
 // Linux), and nothing is saved when that is not available.
 //
-// Not in the project: `.stacki/` is committed to Git, and a key there would be
+// Not in the project: `.webstudio/` is committed to Git, and a key there would be
 // published with the site.
 
 import fs from 'node:fs';
@@ -52,7 +52,7 @@ export class MediaConnectionStore {
   /** Saves a connection with its keys; one for the same bucket or zone replaces the old one. */
   save(projectRoot: string, draft: MediaConnectionDraft): MediaConnection {
     if (!this.crypt.available()) {
-      throw new Error('This computer cannot encrypt keys for Stacki, so none are saved. On Linux, install and unlock a keyring (GNOME Keyring or KWallet).');
+      throw new Error('This computer cannot encrypt keys for Webstudio, so none are saved. On Linux, install and unlock a keyring (GNOME Keyring or KWallet).');
     }
     const { secret, ...fields } = draft;
     const connection = parseMediaConnection({ ...fields, id: randomUUID() });

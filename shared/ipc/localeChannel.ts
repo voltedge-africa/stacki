@@ -1,5 +1,5 @@
 // The renderer's chosen interface language, mirrored to the main process so the application menu and native dialogs speak it
-// (docs/i18n-playbook.md, "Main process"). The renderer's `stacki.locale` remains the source of truth: it tells main at startup and on
+// (docs/i18n-playbook.md, "Main process"). The renderer's `webstudio.locale` remains the source of truth: it tells main at startup and on
 // every change, and main keeps the last value in settings.json so the menu is right from its first paint on the next launch.
 import { boolean, object } from '../core/boundary';
 import { LOCALE_PREFERENCES, type LocalePreference } from '../core/i18n/locales';

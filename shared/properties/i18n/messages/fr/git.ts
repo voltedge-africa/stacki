@@ -172,16 +172,16 @@ export const messages = {
   'git.error.mergeSelf': '« {branch} » est la branche sur laquelle vous êtes : il n’y a rien à fusionner dedans.', // review
   'git.error.messageTooLong': 'Ce message est trop long. Raccourcissez-le et réessayez.',
   'git.error.noRemote': 'Ce projet n’a pas encore de dépôt GitHub connecté. Publiez-le d’abord.',
-  'git.error.notInstalled': 'Git n’est pas installé, ou Stacki ne le trouve pas. Installez Git, puis rouvrez le projet.',
+  'git.error.notInstalled': 'Git n’est pas installé, ou Webstudio ne le trouve pas. Installez Git, puis rouvrez le projet.',
   'git.error.nothingToCommit': 'Il n’y a rien de nouveau à enregistrer.',
   'git.error.offline': 'Impossible de joindre GitHub. Vérifiez votre connexion internet et réessayez.',
   'git.error.operationInProgress':
     'Une opération {operation} est inachevée dans ce projet. Terminez-la ou abandonnez-la d’abord (par exemple avec « git {operation} --abort »), puis réessayez.',
   'git.error.originExists': 'Ce projet a déjà un dépôt distant origin. Il n’a pas été modifié.',
   'git.error.outputTooLarge':
-    'Ce projet compte plus de fichiers modifiés que Stacki ne peut en lister. Ajoutez les dossiers générés (comme node_modules) à .gitignore.',
+    'Ce projet compte plus de fichiers modifiés que Webstudio ne peut en lister. Ajoutez les dossiers générés (comme node_modules) à .gitignore.',
   'git.error.pullBranchChanged': 'La branche actuelle a changé. Actualisez Git et réessayez de récupérer les modifications.',
-  'git.error.pushRejected': 'GitHub a des modifications que ce projet n’a pas encore. Récupérez-les d’abord, puis renvoyez : Stacki ne les écrase jamais.',
+  'git.error.pushRejected': 'GitHub a des modifications que ce projet n’a pas encore. Récupérez-les d’abord, puis renvoyez : Webstudio ne les écrase jamais.',
   'git.error.refInvalid': 'Cette version est introuvable.',
   'git.error.restoreMissing': 'Cette version n’a pas ce fichier : il a été ajouté plus tard.',
   'git.error.restoreUnsaved': 'Il y a ici des modifications non enregistrées. Enregistrez-les d’abord : revenir en arrière les écraserait.',

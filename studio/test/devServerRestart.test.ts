@@ -169,14 +169,14 @@ test('a second evaluation of the config runs the first copy and shares its works
   const root = path.join(tmpdir(), 'studio-restart-shared');
   assert.equal(studioRuntime(root), studioRuntime(root));
   assert.notEqual(studioRuntime(root), studioRuntime(root + '-other'));
-  const first = globalThis.stackiStudioIntegration;
+  const first = globalThis.webstudioStudioIntegration;
   assert.ok(first, 'The first copy registered itself');
   // A later copy finds the registered one and hands over, whatever its own code is.
   const sentinel = { name: 'first-copy', hooks: {} };
-  globalThis.stackiStudioIntegration = () => sentinel;
+  globalThis.webstudioStudioIntegration = () => sentinel;
   try {
     assert.equal(studio({ root, assets: root, port: 1 }), sentinel);
   } finally {
-    globalThis.stackiStudioIntegration = first;
+    globalThis.webstudioStudioIntegration = first;
   }
 });

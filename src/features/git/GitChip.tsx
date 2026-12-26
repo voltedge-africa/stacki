@@ -358,8 +358,8 @@ interface CommitState {
 }
 
 // What a commit says when the message is left empty. A picked type still
-// applies to it, so `feat` with no message commits `feat: Update from Stacki`.
-const COMMIT_MESSAGE_FALLBACK = 'Update from Stacki';
+// applies to it, so `feat` with no message commits `feat: Update from Webstudio`.
+const COMMIT_MESSAGE_FALLBACK = 'Update from Webstudio';
 
 function useCommitAction(props: RepositoryProps, state: CommitState, commitType: CommitTypeControl): () => void {
   return () => {

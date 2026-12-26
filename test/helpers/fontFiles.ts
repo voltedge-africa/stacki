@@ -1,4 +1,4 @@
-// Small synthetic font files for the font tests: just the tables Stacki reads (head, name, OS/2 and, for a
+// Small synthetic font files for the font tests: just the tables Webstudio reads (head, name, OS/2 and, for a
 // variable font, fvar; when asked, a GSUB feature list and a format 12 character map), wrapped as TTF, OTF, WOFF or WOFF2 the way each format's specification lays them out.
 // Real glyphs are not needed: the reader looks only at names and style. One real WOFF2 (Inter, SIL Open Font
 // License) lives in studio/test/fixtures/site for the build test.

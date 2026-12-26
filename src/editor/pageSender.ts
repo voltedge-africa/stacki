@@ -333,7 +333,7 @@ function withdraw(
 ): void {
   recordNoChange(record);
   // The toast names the reason in words; the log keeps what a report needs to find the cause (never shown in the UI).
-  console.warn('Stacki refused an edit:', { reason: refusal.reason, path, base: origin.checksum });
+  console.warn('Webstudio refused an edit:', { reason: refusal.reason, path, base: origin.checksum });
   if (refusal.reported) {
     deps.notice(refusal.reason);
   }

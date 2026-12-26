@@ -1,6 +1,6 @@
 // Work proportional to a project's size, written once and run two ways.
 //
-// Stacki has no product size limit, so a scan of thousands of pages or a data
+// Webstudio has no product size limit, so a scan of thousands of pages or a data
 // file of tens of megabytes must finish, however long it takes. What it must
 // never do is freeze the main process while it does: the window, the preview
 // and the file watcher all share this one thread. So a walker is written as a

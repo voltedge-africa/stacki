@@ -1,6 +1,6 @@
 import { outlineInfo } from '../preview/outlineInfo';
 import type { ParserNode } from '../source/source';
-import type { RectMap } from '../../../vendor/stacki/src/features/preview/PreviewOverlays';
+import type { RectMap } from '../../../vendor/webstudio/src/features/preview/PreviewOverlays';
 import { Avatar } from '../auth/Avatar';
 import { peerPath, type Peer } from './presence';
 import { presenceColor } from './presenceColors';

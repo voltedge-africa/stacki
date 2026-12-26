@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts 中没有使用此 ID 的已发布 Web 项目。请检查 ID，并在 fonts.adobe.com 上发布该项目。',
   'fontOrigins.adobe.project': 'Web 项目 ID',
   'fontOrigins.adobe.projectHelp':
-    '在 fonts.adobe.com 上打开“我的 Adobe Fonts”，然后打开“Web 项目”。ID 是项目旁显示的简短代码。它不是密码：每个使用该项目的页面都会显示它。Stacki 从不索要你的 Adobe 密码。',
+    '在 fonts.adobe.com 上打开“我的 Adobe Fonts”，然后打开“Web 项目”。ID 是项目旁显示的简短代码。它不是密码：每个使用该项目的页面都会显示它。Webstudio 从不索要你的 Adobe 密码。',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki 无法读取此提供方，因此保持原样。请在代码中更改。',
+  'fontOrigins.custom': 'Webstudio 无法读取此提供方，因此保持原样。请在代码中更改。',
   'fontOrigins.draft.package': '选择字体来自的软件包。',
   'fontOrigins.draft.project': '输入你的 Adobe Fonts Web 项目的 ID。',
   'fontOrigins.freeCommercial': '可免费商用',

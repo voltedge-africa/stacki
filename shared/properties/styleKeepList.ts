@@ -1,4 +1,4 @@
-// The project's `.stacki/styles.json`: class and id names, and whole
+// The project's `.webstudio/styles.json`: class and id names, and whole
 // stylesheets or folders of them, that the unused-selector cleanup must never
 // remove. It is a tracked project setting, shared by Desktop, Studio and the
 // `check-project` command, so every tool answers "may this go?" the same way.
@@ -31,7 +31,7 @@ export interface StyleKeepList {
   readonly newStyleLocations?: NewStyleLocations;
 }
 
-/** The locations a project uses: its own section, else the older single template for both scopes, else Stacki's default. */
+/** The locations a project uses: its own section, else the older single template for both scopes, else Webstudio's default. */
 export function effectiveNewStyleLocations(keepList: StyleKeepList): NewStyleLocations {
   return keepList.newStyleLocations ?? locationsOfLegacy(keepList.newStyleTag ?? DEFAULT_NEW_STYLE_TAG);
 }
@@ -73,7 +73,7 @@ export function serializeStyleKeepList(keepList: StyleKeepList): string {
   const base = lockedStylesheets.length === 0 ? { version: 1, keep } : { version: 1, keep, lockedStylesheets };
   // Likewise the new-style-tag section: written only once somebody set it.
   // The locations section is written once somebody set it, and the page's tag is mirrored into the older section so a
-  // Stacki that does not know the new one still reads a sensible template.
+  // Webstudio that does not know the new one still reads a sensible template.
   const withTag = keepList.newStyleTag === undefined ? base : { ...base, newStyleTag: newStyleTagDocument(keepList.newStyleTag) };
   const shape =
     keepList.newStyleLocations === undefined
@@ -218,7 +218,7 @@ function lockedPath(input: unknown): string {
 }
 
 /**
- * The `.stacki/styles.json` text a project made by Stacki starts with: the new style tag `is:global`,
+ * The `.webstudio/styles.json` text a project made by Webstudio starts with: the new style tag `is:global`,
  * because the Style panel writes plain selectors and a scoped tag would hash them away from the
  * element. An existing file keeps everything it holds, and a section it already wrote is kept as it
  * is. Undefined when the existing text is not a styles file the parser accepts: such a file is never

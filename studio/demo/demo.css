@@ -85,7 +85,7 @@ body:has(.demo-bar:not([hidden])) .toast-stack {
     sans-serif;
 }
 
-/* The Stacki menu stays for its Sound effects switch and version. Editing roles, cursor
+/* The Webstudio menu stays for its Sound effects switch and version. Editing roles, cursor
  * chat and the local sign-in line describe a shared, self-hosted Studio, not a demo for
  * one visitor. */
 .account-popover .role-menu,

@@ -184,7 +184,7 @@ export function workerConfigSource(project: string, date: string, site: SiteBuil
           compatibility_flags: ['nodejs_compat'],
           assets: { binding: 'ASSETS', directory: site.directory },
         };
-  return `// Cloudflare Workers settings Stacki wrote when this site was added as a Worker. Edit freely.\n${JSON.stringify(value, undefined, 2)}\n`;
+  return `// Cloudflare Workers settings Webstudio wrote when this site was added as a Worker. Edit freely.\n${JSON.stringify(value, undefined, 2)}\n`;
 }
 
 export function compatibilityDate(today: Date): string {

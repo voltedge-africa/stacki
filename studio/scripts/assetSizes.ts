@@ -1,7 +1,7 @@
 // The size limit for every file the build serves, and the check that holds it.
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 
 // Cloudflare Workers refuses a static asset over 25 MiB, and it refuses the whole deploy, not just that file (issue #113:
 // dist/studio.js was 25.4 MiB). The build stops at 20 MiB so a regression fails on the developer's machine, with a file

@@ -34,7 +34,7 @@ import { appPerson, appPersonId, normalizeRemote } from '#dist/electron/project/
 import { waitFor } from '../../helpers/waitFor.mts';
 
 function project(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-storage-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-storage-'));
 }
 
 test('keys are path-like segments, bounded in length and depth', () => {
@@ -123,7 +123,7 @@ test('writes are atomic, read back, and notice their writer at once', () => {
   const local = { scope: 'local' as const, directory: localAppStorageDirectory(path.join(root, 'user-data'), root, 'desktop') };
   assert.deepEqual(store.set('pins', { scope: 'project' }, 'pins/hero', '{"x":1}', 'w1'), { applied: true });
   assert.deepEqual(store.set('pins', local, 'draft', 'mine', 'w1'), { applied: true });
-  const dataDirectory = path.join(root, '.stacki', 'app-data');
+  const dataDirectory = path.join(root, '.webstudio', 'app-data');
   assert.deepEqual(fs.readdirSync(dataDirectory), ['pins.json'], 'no temporary file is left beside the data');
   assert.equal(parseAppStorageSource(fs.readFileSync(path.join(dataDirectory, 'pins.json'), 'utf8')).get('pins/hero'), '{"x":1}');
   assert.equal(store.get('pins', { scope: 'project' }, 'pins/hero'), '{"x":1}');
@@ -145,7 +145,7 @@ test('writes are atomic, read back, and notice their writer at once', () => {
 
 test('a file that does not parse fails the read and is left as it is', () => {
   const root = project();
-  const file = path.join(root, '.stacki', 'app-data', 'pins.json');
+  const file = path.join(root, '.webstudio', 'app-data', 'pins.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, '<<<<<<< ours\n');
   const store = createAppStorageStore({ projectRoot: root, notify: () => undefined });
@@ -165,7 +165,7 @@ test('the watcher hears an outside change with no writer, and not the store’s 
     store.set('pins', { scope: 'project' }, 'a', '1', 'w1');
     assert.deepEqual(changes, [{ appId: 'pins', scope: 'project', keys: ['a'], writer: 'w1' }], 'the own write is noticed by the write');
     // A pull: another file arrives whole.
-    const file = path.join(root, '.stacki', 'app-data', 'pins.json');
+    const file = path.join(root, '.webstudio', 'app-data', 'pins.json');
     fs.writeFileSync(
       file,
       serializeAppStorage(

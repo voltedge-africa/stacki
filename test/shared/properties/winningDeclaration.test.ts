@@ -32,7 +32,7 @@ test('each malformed field is refused', () => {
   ]) {
     assert.throws(() => parseWinningDeclaration(bad), Error, JSON.stringify(bad)?.slice(0, 60));
   }
-  // An expression is bounded only by the string: a longer one cannot be built, and Stacki has no product size limit.
+  // An expression is bounded only by the string: a longer one cannot be built, and Webstudio has no product size limit.
   assert.equal(BOUNDARY_LIMITS.textLengthMax, PLATFORM_LIMITS.stringUnitsMax);
   const long = 'x'.repeat(1024 * 1024);
   assert.equal(parseWinningDeclaration({ ...good, expression: long }).expression, long);

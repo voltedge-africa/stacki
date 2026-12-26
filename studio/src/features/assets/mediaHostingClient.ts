@@ -15,15 +15,15 @@ import {
   type MediaListing,
   type MediaResult,
   type MediaSaveResult,
-} from '../../../vendor/stacki/shared/properties/mediaHosting';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+} from '../../../vendor/webstudio/shared/properties/mediaHosting';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import {
   parseMediaAccountChoices,
   type MediaAccountChoices,
   type MediaAccountConnect,
   type MediaAccountKey,
-} from '../../../vendor/stacki/shared/properties/mediaAccounts';
-import { parseVideoUploadTicket, type VideoUploadTicket } from '../../../vendor/stacki/shared/properties/mediaHosting';
+} from '../../../vendor/webstudio/shared/properties/mediaAccounts';
+import { parseVideoUploadTicket, type VideoUploadTicket } from '../../../vendor/webstudio/shared/properties/mediaHosting';
 import { MEDIA_CONNECTION_HEADER } from './mediaConnectionBook';
 import { request } from '../project/projectClient';
 

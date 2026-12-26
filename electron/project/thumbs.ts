@@ -35,7 +35,7 @@ const SOURCE_DIRECTORIES = ['src', 'public'] as const;
 // A site's own folders rarely nest past four or five; deeper trees are left
 // out of the fingerprint rather than walked.
 const THUMB_LIMITS = { walkDepthMax: 8 } as const;
-const SKIP = new Set(['node_modules', 'dist', '.git', '.astro', '.stacki', '.vercel', '.netlify']);
+const SKIP = new Set(['node_modules', 'dist', '.git', '.astro', '.webstudio', '.vercel', '.netlify']);
 
 function fingerprint(projectPath: string): string {
   const hash = crypto.createHash('sha1');

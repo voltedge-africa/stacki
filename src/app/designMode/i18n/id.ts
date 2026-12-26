@@ -54,7 +54,7 @@ export const designModeId: DesignCatalog = {
   'unlink.busy': 'Halaman masih diperbarui. Coba lepas tautan lagi sebentar lagi.',
   'unlink.notInstance': 'Hanya komponen yang ditempatkan di halaman ini yang bisa dilepas tautannya.',
   'unlink.inList': 'Komponen ini diulang oleh daftar, jadi tautannya tidak bisa dilepas sendiri.',
-  'unlink.unreadable': 'Stacki tidak dapat membaca file komponen ini, jadi tautannya tidak dilepas.',
+  'unlink.unreadable': 'Webstudio tidak dapat membaca file komponen ini, jadi tautannya tidak dilepas.',
   'unlink.notSame': 'Melepas tautan akan mengubah tampilan komponen ini, jadi komponen dibiarkan seperti semula.',
   'unlink.notRendered': 'Komponen ini tidak menampilkan apa pun di halaman ini, jadi tidak ada yang perlu dilepas.',
   'unlink.script': 'Komponen ini menjalankan skripnya sendiri, yang akan hilang pada elemen biasa, jadi tautannya tidak bisa dilepas.',

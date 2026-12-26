@@ -17,7 +17,7 @@ class MacUpdaterProbe extends MacUpdater {
 
 const files = ['arm64', 'x64'].flatMap((architecture) =>
   ['dmg', 'zip'].map((extension) => {
-    const name = `Stacki-0.1.88-${architecture}.${extension}`;
+    const name = `Webstudio-0.1.88-${architecture}.${extension}`;
     return {
       url: new URL(`https://example.com/${name}`),
       info: { url: name, sha512: Buffer.alloc(64).toString('base64'), size: 12345 },
@@ -32,7 +32,7 @@ test('universal installations select the correct native ZIP regardless of manife
       assert.equal(selected.length, 2);
       assert.equal(
         selected.find((file) => file.url.pathname.endsWith('.zip'))?.info.url,
-        `Stacki-0.1.88-${architecture}.zip`,
+        `Webstudio-0.1.88-${architecture}.zip`,
       );
       assert.ok(selected.every((file) => file.info.url.includes(`-${architecture}.`)));
     }
@@ -42,8 +42,8 @@ test('universal installations select the correct native ZIP regardless of manife
 test('legacy universal assets remain usable before the architecture split', () => {
   const universal = [
     {
-      url: new URL('https://example.com/Stacki-0.1.87-universal.zip'),
-      info: { url: 'Stacki-0.1.87-universal.zip', sha512: '', size: 12345 },
+      url: new URL('https://example.com/Webstudio-0.1.87-universal.zip'),
+      info: { url: 'Webstudio-0.1.87-universal.zip', sha512: '', size: 12345 },
     },
   ];
   for (const architecture of ['arm64', 'x64'] as const) {

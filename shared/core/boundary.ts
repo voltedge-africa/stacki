@@ -18,7 +18,7 @@ export type Parser<T> = (input: unknown) => T;
 export type Parsed<P> = P extends Parser<infer T> ? T : never;
 // `null` here is a JSON value a project's data files hold, not absence: a content
 // entry's `null` field must round-trip to the file as `null`.
-// eslint-disable-next-line stacki/no-null -- JSON null is data in project files, not absence
+// eslint-disable-next-line webstudio/no-null -- JSON null is data in project files, not absence
 export type Data = undefined | null | boolean | number | string | Data[] | DataRecord;
 export interface DataRecord {
   readonly [key: string]: Data;
@@ -78,7 +78,7 @@ export function optional<T>(parse: Parser<T>): Parser<T | undefined> {
 
 // For external producers that write `null` themselves (a project iframe's
 // messages, legacy payloads). Our own results say absence with `undefined`.
-// eslint-disable-next-line stacki/no-null -- parses producers outside our types that send null
+// eslint-disable-next-line webstudio/no-null -- parses producers outside our types that send null
 export function nullable<T>(parse: Parser<T>): Parser<T | null> {
   return (input) => (input === null ? input : parse(input));
 }

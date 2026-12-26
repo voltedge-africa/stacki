@@ -1,11 +1,11 @@
 // Apps added as a folder, in the Apps panel (shared/properties/appFolders.ts).
-// A folder dropped into `.stacki/apps/<id>/` by hand, by an AI agent, a pull or
+// A folder dropped into `.webstudio/apps/<id>/` by hand, by an AI agent, a pull or
 // a copy is installed at once and listed with every other app. Two pieces here:
 // - `BrokenAppRow`: a folder that does not read as an app, as a row of the same
 //   Installed list, with the parser's reason and, on Desktop, Show in Finder.
 // - `AppFolderScanSection`: in a folder app's details, a secret scan of its
 //   files as one status line, and `AppServicesSection`, what an app reaches
-//   outside Stacki, as a compact list.
+//   outside Webstudio, as a compact list.
 //   Information only, never a gate. Shared by Desktop and Studio.
 import { useCallback, useEffect, useState } from 'react';
 import { APPS_DIRECTORY, type AppSummary } from '../../../shared/properties/apps';

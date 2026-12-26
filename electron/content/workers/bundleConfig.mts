@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const SENTINEL = '<<<stacki:content-bundle>>>';
+export const SENTINEL = '<<<webstudio:content-bundle>>>';
 
 // Where each bundler sits in a project, in the order they are tried: esbuild first, because a project that has it
 // has always been read with it. Vite 7 and older bring esbuild; Vite 8 (Astro 7) brings rolldown and no esbuild.

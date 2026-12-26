@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'Ваши страницы появятся здесь, когда сборка завершится.',
   'sitemapPanel.empty.buildingTitle': 'Собираем карту сайта',
   'sitemapPanel.empty.desktop': 'Карта сайта создаётся при сборке сайта.',
-  'sitemapPanel.empty.desktopNote': 'Собрать в Stacki Desktop',
+  'sitemapPanel.empty.desktopNote': 'Собрать в Webstudio Desktop',
   'sitemapPanel.empty.nothing': 'Карта сайта появится после сборки сайта или когда запустится его предпросмотр.',
   'sitemapPanel.empty.preview': 'Эту карту сайта создаёт ваш собственный код. Запустите предпросмотр, чтобы её увидеть.',
   'sitemapPanel.empty.title': 'Карты сайта пока нет',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': 'Открыть {name}',
   'sitemapPanel.help.current': 'Актуально: эта сборка соответствует вашим страницам и настройкам на сейчас.',
   'sitemapPanel.help.desktop':
-    'Сборка выполняется на вашем компьютере, поэтому доступна в Stacki Desktop. Откройте там этот проект, чтобы собрать его и увидеть карту сайта.',
+    'Сборка выполняется на вашем компьютере, поэтому доступна в Webstudio Desktop. Откройте там этот проект, чтобы собрать его и увидеть карту сайта.',
   'sitemapPanel.help.earlier':
     'Прежняя сборка: карта сайта, оставшаяся после последней сборки. Она может не совпадать с вашими страницами; пересоберите, чтобы убедиться.',
   'sitemapPanel.help.extra': 'Адреса, добавленные вручную: указаны в карте сайта, хотя ни одна страница проекта их не создаёт.',

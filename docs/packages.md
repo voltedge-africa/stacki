@@ -41,7 +41,7 @@ Astro, package updates and security, each with its own state and time (`healthCh
 
 One calm line when nothing needs a look: "Everything is up to date" only after an update check, otherwise "Nothing
 needs attention" with the offers to check. Rows, in order: security warnings; Node.js missing or too old for the
-installed Astro (`engines.node`), with how to update it (Stacki never installs Node.js); Astro missing; the package
+installed Astro (`engines.node`), with how to update it (Webstudio never installs Node.js); Astro missing; the package
 manager (not found, conflicting lockfiles, no lockfile, not installed); packages that need a look (peers, Node.js);
 a newer Astro ("Your site runs on Astro 7.4. A newer version, 7.5, is available.", Update); other updates counted;
 then quiet offers (changes are npm-only for this manager, updates not checked, security off). Worked out by the pure
@@ -65,7 +65,7 @@ updates, Turn on).
 
 Never `npm audit` (it can send the project's name, its tree, platform and tool versions). Private, local, Git and
 workspace packages are never sent; a package the lockfile cannot place is "Not checked". Everything goes through
-safeFetch (public https only, bounded replies, fixed headers saying only that it is Stacki). A redirect is never
+safeFetch (public https only, bounded replies, fixed headers saying only that it is Webstudio). A redirect is never
 followed: any 3xx from either host is an error, so a name only ever reaches `registry.npmjs.org` and `api.npmjs.org`.
 
 Why the full document for the first publish date: neither `/<name>/latest` nor a search result has it (a search

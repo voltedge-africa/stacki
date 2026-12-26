@@ -43,7 +43,7 @@ export const messages = {
   'selectors.filter.unknown': 'לא ידוע',
   'selectors.filter.unused': 'לא בשימוש',
   'selectors.folder.root': 'שורש הפרויקט',
-  'selectors.keepList.readError': 'לא ניתן לקרוא את .stacki/styles.json: {error}',
+  'selectors.keepList.readError': 'לא ניתן לקרוא את .webstudio/styles.json: {error}',
   'selectors.lock.changeSheet': 'שינוי נעילת גיליון הסגנונות',
   'selectors.lock.unlockStyle': 'ביטול נעילת הסגנון',
   'selectors.more': 'הצגת עוד',

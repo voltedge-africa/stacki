@@ -21,14 +21,14 @@ export const CSS_VARIABLE_LIMITS = {
   renameTargetDepthMax: WALK_DEPTH_MAX,
 } as const;
 
-export const SKIPPED_DIRECTORIES = new Set(['node_modules', 'dist', '.git', '.astro', '.stacki']);
+export const SKIPPED_DIRECTORIES = new Set(['node_modules', 'dist', '.git', '.astro', '.webstudio']);
 
 export const toPosix = (filePath: string): string => filePath.split(path.sep).join('/');
 
 // --- reading ---------------------------------------------------------------
 
 export function* stylesheetsSliced(projectPath: string): SlicedWork<string[]> {
-  // The variables panel's folders (.stacki/folders.json), else src/, public/ and styles/.
+  // The variables panel's folders (.webstudio/folders.json), else src/, public/ and styles/.
   const roots = variableFolders(projectPath).map((folder) => path.join(projectPath, ...folder.split('/')));
   const found: string[] = [];
   function* walk(directory: string, depth: number): SlicedWork<void> {
@@ -65,7 +65,7 @@ export function findStylesheets(projectPath: string): string[] {
 }
 
 /**
- * The variables panel's folders (`variables` in .stacki/folders.json), read
+ * The variables panel's folders (`variables` in .webstudio/folders.json), read
  * through the same file access as the stylesheets: on
  * Desktop that is the disk, in Studio the request's draft snapshot, which holds
  * the folder settings beside the sources (variableServer.ts). A missing or

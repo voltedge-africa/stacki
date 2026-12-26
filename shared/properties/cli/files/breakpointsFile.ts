@@ -1,8 +1,8 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
-// `.stacki/breakpoints.json`: Desktop's frame width and the breakpoints the preview bar jumps to (version 4).
+// `.webstudio/breakpoints.json`: Desktop's frame width and the breakpoints the preview bar jumps to (version 4).
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { BREAKPOINT_DEFAULT_LIST, BREAKPOINT_LIMITS, DESKTOP_DEFAULT, parseBreakpoints, serializeBreakpoints } from '../../projectBreakpoints';
-import { arrayOf, field, literal, numberIn, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, numberIn, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../webstudioSchema';
 
 const ID_PATTERN = '^[a-z][a-z0-9-]*$';
 
@@ -37,7 +37,7 @@ function serializeBreakpointsDocument(document: Record<string, unknown>): string
 
 export const BREAKPOINTS_FILE: FileSchema = {
   id: 'breakpoints',
-  file: '.stacki/breakpoints.json',
+  file: '.webstudio/breakpoints.json',
   description:
     "Desktop's frame width and the breakpoints the preview bar jumps to. A breakpoint's direction is never stored: wider than Desktop it is a min-width (up) query, narrower a max-width (down) one. The list is strictly decreasing in pixels, Desktop included.",
   requires: 'settings:breakpoints',

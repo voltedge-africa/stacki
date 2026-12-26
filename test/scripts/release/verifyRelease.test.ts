@@ -26,7 +26,7 @@ import {
 } from '../../../scripts/release/verifyRelease.mts';
 
 const VERSION = '1.4.4';
-const assets: readonly ReleaseAsset[] = [...requiredAssetNames(VERSION), 'stacki-demo-studio.js'].map((name, index) => ({ name, sizeBytes: 100 + index }));
+const assets: readonly ReleaseAsset[] = [...requiredAssetNames(VERSION), 'webstudio-demo-studio.js'].map((name, index) => ({ name, sizeBytes: 100 + index }));
 const viewText = JSON.stringify({ tagName: `v${VERSION}`, isDraft: false, assets: assets.map((asset) => ({ name: asset.name, size: asset.sizeBytes })) });
 
 function updateYaml(version: string, file: string, sizeBytes: number): string {
@@ -66,9 +66,9 @@ test('evaluateRelease passes a complete release and names each single defect', (
   assert.ok(evaluateRelease(VERSION, complete.value).every((row) => row.verdict === 'pass'));
   const draft = evaluateRelease(VERSION, { ...complete.value, isDraft: true });
   assert.equal(draft.find((row) => row.name === 'published')?.verdict, 'fail');
-  const missing = evaluateRelease(VERSION, { ...complete.value, assets: complete.value.assets.filter((asset) => asset.name !== `Stacki-${VERSION}.AppImage`) });
-  assert.match(missing.find((row) => row.name === 'required assets')?.detail ?? '', /Stacki-1\.4\.4\.AppImage/);
-  const noDemo = evaluateRelease(VERSION, { ...complete.value, assets: complete.value.assets.filter((asset) => !asset.name.startsWith('stacki-demo-')) });
+  const missing = evaluateRelease(VERSION, { ...complete.value, assets: complete.value.assets.filter((asset) => asset.name !== `Webstudio-${VERSION}.AppImage`) });
+  assert.match(missing.find((row) => row.name === 'required assets')?.detail ?? '', /Webstudio-1\.4\.4\.AppImage/);
+  const noDemo = evaluateRelease(VERSION, { ...complete.value, assets: complete.value.assets.filter((asset) => !asset.name.startsWith('webstudio-demo-')) });
   assert.equal(noDemo.find((row) => row.name === 'demo assets')?.verdict, 'warn');
   assert.equal(exitCodeFor(noDemo), 0, 'a missing demo warns and does not fail');
   const wrongTag = evaluateRelease(VERSION, { ...complete.value, tagName: 'v1.4.3' });
@@ -76,7 +76,7 @@ test('evaluateRelease passes a complete release and names each single defect', (
 });
 
 test('evaluateUpdateMetadata checks version, listed files and sizes', () => {
-  const file = `Stacki-${VERSION}-x64.zip`;
+  const file = `Webstudio-${VERSION}-x64.zip`;
   const size = assets.find((asset) => asset.name === file)?.sizeBytes ?? 0;
   const parse = (text: string) => {
     const parsed = parseUpdateMetadata(text);
@@ -138,7 +138,7 @@ const instantSleeper = (): Promise<void> => Promise.resolve();
 
 function scriptedFetcher(): HttpFetcher {
   return (request) => {
-    if (request.url.endsWith('/stacki-release.txt')) {
+    if (request.url.endsWith('/webstudio-release.txt')) {
       return Promise.resolve(ok({ status: 200, body: VERSION, location: undefined }));
     }
     if (request.url.endsWith('/marketplace/admin')) {
@@ -146,7 +146,7 @@ function scriptedFetcher(): HttpFetcher {
     }
     if (request.url.includes('/releases/download/')) {
       const name = request.url.split('/').at(-1) ?? '';
-      const asset = name === 'latest.yml' ? `Stacki-Setup-${VERSION}.exe` : name === 'latest-mac.yml' ? `Stacki-${VERSION}-x64.zip` : `Stacki-${VERSION}.AppImage`;
+      const asset = name === 'latest.yml' ? `Webstudio-Setup-${VERSION}.exe` : name === 'latest-mac.yml' ? `Webstudio-${VERSION}-x64.zip` : `Webstudio-${VERSION}.AppImage`;
       const size = assets.find((candidate) => candidate.name === asset)?.sizeBytes ?? 0;
       return Promise.resolve(ok({ status: 200, body: updateYaml(VERSION, asset, size), location: undefined }));
     }

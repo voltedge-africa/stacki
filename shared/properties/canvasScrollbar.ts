@@ -61,7 +61,7 @@ export const CANVAS_SCROLLBAR_CSS = 'html, body { scrollbar-width: none !importa
  */
 export const STILL_PAGE_FRAME = { scrolling: 'no' } as const;
 
-const STYLE_ATTRIBUTE = 'data-stacki-page-frame';
+const STYLE_ATTRIBUTE = 'data-webstudio-page-frame';
 
 /**
  * Takes the scrollbar and its reserved gutter off the root of a page the app can write into (a same-origin copy with

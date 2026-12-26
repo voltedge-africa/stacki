@@ -1,5 +1,5 @@
-// The preload hands Stacki's API to whatever page the app's window shows, so the
-// window never leaves Stacki's own page; web links open in the browser instead.
+// The preload hands Webstudio's API to whatever page the app's window shows, so the
+// window never leaves Webstudio's own page; web links open in the browser instead.
 // A redirect is held as a navigation is: a navigation that starts on the page and
 // is answered with another address would otherwise arrive there.
 import type { Event, WebContents } from 'electron';

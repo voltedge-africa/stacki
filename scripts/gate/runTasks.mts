@@ -17,11 +17,11 @@
 // so Vite Task treats it as rebuildable and it never causes a miss by itself.
 const TYPE_CHECK_CACHE = 'node_modules/.cache/tsc';
 
-// Suites keep their browser profiles and scratch projects under node_modules/.stacki-test. Lint lists that folder
+// Suites keep their browser profiles and scratch projects under node_modules/.webstudio-test. Lint lists that folder
 // while walking the tree and then ignores it (Oxlint skips node_modules), but the listing alone made every lint after
 // a test run a cache miss. Nothing there is source, so it never decides lint's verdict and is left out of its inputs.
 // Mutable because Vite Task's `cache.input` type is a mutable array; nothing here changes it.
-const LINT_INPUT: Array<string | { readonly auto: boolean }> = [{ auto: true }, '!node_modules/.stacki-test/**'];
+const LINT_INPUT: Array<string | { readonly auto: boolean }> = [{ auto: true }, '!node_modules/.webstudio-test/**'];
 
 /** The `run` block of vite.config.mts. */
 export const runTasks = {

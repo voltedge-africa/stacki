@@ -36,7 +36,7 @@ export function isProgramSuite(source: string): boolean {
 
 // A program's module is replaced by one test that runs the program.
 const programSuites: Plugin = {
-  name: 'stacki-program-suites',
+  name: 'webstudio-program-suites',
   enforce: 'pre',
   transform(source, id) {
     const file = id.split('?', 1)[0] ?? id;
@@ -66,12 +66,12 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
   const selection = testRun.readSelection(runFolder);
   const selected = selection === undefined ? undefined : new Set(selection);
   const suites = discovery.suitesFor(discovery.discoverTestFiles(ROOT)).filter((suite) => selected?.has(suite.file) ?? true);
-  const jobs = pool.parseJobs(environment['STACKI_TEST_JOBS'], os.availableParallelism());
-  const electronJobs = pool.parseElectronJobs(environment['STACKI_TEST_ELECTRON_JOBS'], jobs);
-  const browserJobs = pool.parseBrowserJobs(environment['STACKI_TEST_BROWSER_JOBS'], jobs);
+  const jobs = pool.parseJobs(environment['WEBSTUDIO_TEST_JOBS'], os.availableParallelism());
+  const electronJobs = pool.parseElectronJobs(environment['WEBSTUDIO_TEST_ELECTRON_JOBS'], jobs);
+  const browserJobs = pool.parseBrowserJobs(environment['WEBSTUDIO_TEST_BROWSER_JOBS'], jobs);
   // The gate runs `pool` beside `electron` and gives the pool what the window suites leave (runTests.ts).
   // A run by hand (`vp test`) sets neither, and the pool takes every job.
-  const poolJobs = pool.parseJobs(environment['STACKI_TEST_POOL_JOBS'] ?? String(jobs), os.availableParallelism());
+  const poolJobs = pool.parseJobs(environment['WEBSTUDIO_TEST_POOL_JOBS'] ?? String(jobs), os.availableParallelism());
   const lanes = suites.map((suite) => ({ suite, lane: discovery.laneOf(ROOT, suite) }));
   const inLane = (lane: ReturnType<typeof discovery.laneOf>): readonly { readonly file: string }[] =>
     lanes.filter((entry) => entry.lane === lane).map((entry) => entry.suite);
@@ -110,9 +110,9 @@ export function testConfig(environment: NodeJS.ProcessEnv): TestOptions {
   // Sharing it, one process cleared it while the other was reading a file it had just listed: the other died at
   // start-up with ENOENT and its suites never ran (the first gate run after an install, 2026-12-24). A folder per
   // process means no process can clear what another is using. A run by hand names none and keeps Vitest's default.
-  const cacheName = environment['STACKI_TEST_CACHE'];
+  const cacheName = environment['WEBSTUDIO_TEST_CACHE'];
   if (cacheName !== undefined) {
-    assert.match(cacheName, CACHE_NAME, 'testConfig: STACKI_TEST_CACHE is project names joined by "-"');
+    assert.match(cacheName, CACHE_NAME, 'testConfig: WEBSTUDIO_TEST_CACHE is project names joined by "-"');
   }
   return {
     globalSetup: [path.join(ROOT, 'scripts', 'gate', 'testMemory.mts')],

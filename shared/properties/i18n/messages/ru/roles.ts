@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'Настройки редактора',
   'roles.feature.settingsFolders': 'Папки',
   'roles.feature.settingsCms': 'Подключения CMS и медиа',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'Скрытые инструкции',
   'roles.feature.settingsAudits': 'Проверки аудита',
   'roles.delete.noMembers': 'В ней нет участников.',
@@ -95,9 +95,9 @@ export const messages = {
   'roles.studio.role': 'Роль',
   'roles.studio.submit': 'Пригласить',
   'roles.studio.cancel': 'Отмена',
-  'roles.studio.noEmail': 'Stacki не отправляет писем. Скопируйте ссылку и отправьте её сами.',
+  'roles.studio.noEmail': 'Webstudio не отправляет писем. Скопируйте ссылку и отправьте её сами.',
   'roles.studio.signIn': 'Человек входит на {link} с этим аккаунтом {provider}.',
-  'roles.studio.accessReminder': 'Также разрешите этому человеку доступ в политике Cloudflare Zero Trust Access. Stacki не может её изменить.',
+  'roles.studio.accessReminder': 'Также разрешите этому человеку доступ в политике Cloudflare Zero Trust Access. Webstudio не может её изменить.',
   'roles.studio.passkeyLink': 'Одноразовая ссылка-приглашение, действует до {date}. Она показывается только сейчас.',
   'roles.studio.copy': 'Копировать ссылку',
   'roles.studio.copied': 'Скопировано',

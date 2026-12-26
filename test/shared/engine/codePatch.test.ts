@@ -140,7 +140,7 @@ test('a change past the diff budget is one region, still exact', () => {
   assert.equal(applyCodePatch(baseline, hunks), next);
 });
 
-// Stacki has no size limit: only a text longer than the platform's string could
+// Webstudio has no size limit: only a text longer than the platform's string could
 // be refused, and no such text can be built to ask. So the bound is pinned from
 // the other side: texts of many megabytes, one-byte and multi-byte, patch whole.
 test('a text of many megabytes patches whole, never refused and never truncated', () => {

@@ -1,8 +1,8 @@
-// Stacki's own `/` commands, listed in the composer's command menu above the agent's. They act in
-// Stacki rather than being sent to the agent: `/clear` starts a new chat (the Claude adapter refuses
+// Webstudio's own `/` commands, listed in the composer's command menu above the agent's. They act in
+// Webstudio rather than being sent to the agent: `/clear` starts a new chat (the Claude adapter refuses
 // `/clear`, because a protocol session cannot be emptied in place), `/export` copies the chat as
 // Markdown and `/find` opens the search of the chat. An agent command of the same name is left out of
-// the menu: Claude Code's own `/export` writes to a terminal Stacki does not show, so it would do nothing.
+// the menu: Claude Code's own `/export` writes to a terminal Webstudio does not show, so it would do nothing.
 import { assert } from '../../../../shared/core/assert';
 import type { ChatCommand } from '../../../../shared/properties/ai/chatModel';
 import type { Translator } from '../../../lib/i18n/localeContext';
@@ -17,7 +17,7 @@ export function builtinCommands(translate: Translator): readonly ChatCommand[] {
   return rows;
 }
 
-/** The menu's commands: Stacki's first, then the agent's without the names Stacki answers. */
+/** The menu's commands: Webstudio's first, then the agent's without the names Webstudio answers. */
 export function withBuiltinCommands(builtins: readonly ChatCommand[], advertised: readonly ChatCommand[]): readonly ChatCommand[] {
   const taken = new Set(builtins.map((command) => command.name));
   const merged = [...builtins, ...advertised.filter((command) => !taken.has(command.name))];
@@ -33,7 +33,7 @@ export function builtinCommandNamed(name: string): BuiltinCommandName | undefine
 /**
  * The built-in command a whole draft is (`/clear`, with any space around it), or undefined. Why the
  * whole draft: `/export these notes` is a message that happens to start with a command's name, and
- * only the bare command is the person asking Stacki to act.
+ * only the bare command is the person asking Webstudio to act.
  */
 export function builtinCommandOfDraft(text: string): BuiltinCommandName | undefined {
   const trimmed = text.trim();

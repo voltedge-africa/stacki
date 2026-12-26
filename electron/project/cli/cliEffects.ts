@@ -2,7 +2,7 @@
 // or deleting an installed app's folder.
 //
 // An effect is DATA (a kind and a JSON record that says everything needed to do it, to do the opposite, and to show it in a plan), never a closure.
-// That is what lets the undo journal hold it and `stacki undo` run its opposite after the process is gone, and why a test can inject a failing
+// That is what lets the undo journal hold it and `webstudio undo` run its opposite after the process is gone, and why a test can inject a failing
 // applier. Each kind registers four functions: read the record at the boundary, apply it (all or nothing by itself), name its opposite, and say what
 // it changes. The byte-file kinds live here; the component kinds register from electron/handlers (cliComponentCommands.ts), where the app's
 // component planner lives, so this folder never imports upward.
@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { err, ok, type Result } from '../../../shared/core/result';
 import { toArray, toRecord } from '../../../shared/core/record';
-import type { CliError, PlannedFile } from '../../../shared/properties/cli/stackiOutput';
+import type { CliError, PlannedFile } from '../../../shared/properties/cli/webstudioOutput';
 
 export const EFFECT_LIMITS = {
   /** Files in one effect: a component folder or an app bundle. */
@@ -95,7 +95,7 @@ export interface ByteFilesRecord {
   readonly files: readonly { readonly file: string; readonly base64: string }[];
 }
 
-const SAFE_PATH = /^\.stacki\/apps\/[a-z0-9][a-z0-9-]*\/[A-Za-z0-9._/-]+$/;
+const SAFE_PATH = /^\.webstudio\/apps\/[a-z0-9][a-z0-9-]*\/[A-Za-z0-9._/-]+$/;
 
 function readByteFiles(data: unknown): Result<ByteFilesRecord, CliError> {
   const list = toArray(toRecord(data)?.['files']);
@@ -113,7 +113,7 @@ function readByteFiles(data: unknown): Result<ByteFilesRecord, CliError> {
       !SAFE_PATH.test(file) ||
       file.split('/').some((part) => part === '..' || part === '.' || part === '')
     ) {
-      return err({ code: 'refused', message: 'An app folder record names a file outside .stacki/apps/<id>/.' });
+      return err({ code: 'refused', message: 'An app folder record names a file outside .webstudio/apps/<id>/.' });
     }
     files.push({ file, base64 });
   }
@@ -162,7 +162,7 @@ function removeEmptyDirectories(root: string, data: ByteFilesRecord): void {
   const directories = new Set<string>();
   for (const entry of data.files) {
     let directory = path.dirname(entry.file);
-    for (let depth = 0; depth < 16 && directory.startsWith('.stacki/apps/') && directory.split('/').length >= 3; depth += 1) {
+    for (let depth = 0; depth < 16 && directory.startsWith('.webstudio/apps/') && directory.split('/').length >= 3; depth += 1) {
       directories.add(directory);
       directory = path.dirname(directory);
     }

@@ -1,4 +1,4 @@
-// Stacki Apps from the Studio editor: the same calls as Desktop's bridge
+// Webstudio Apps from the Studio editor: the same calls as Desktop's bridge
 // (src/ipc/appsBridge.ts, which this module replaces in Studio through
 // scripts/shared-source.json), over HTTP to the Studio server
 // (appsServer.ts). App frames load from the server's file route; an uploaded
@@ -16,9 +16,9 @@ import {
   type AppSummary,
   type AppUpdateOutcome,
   type AppsResult,
-} from '../../../vendor/stacki/shared/properties/apps';
-import { parseInstalledAppList, parseReadableAppSummaries, type InstalledAppList } from '../../../vendor/stacki/shared/properties/appFolders';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+} from '../../../vendor/webstudio/shared/properties/apps';
+import { parseInstalledAppList, parseReadableAppSummaries, type InstalledAppList } from '../../../vendor/webstudio/shared/properties/appFolders';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { request } from '../project/projectClient';
 import { APP_FILES_PREFIX_PATH } from './appsPaths';
 

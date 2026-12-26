@@ -32,8 +32,8 @@ import {
   roleViewOf,
   can,
   type RoleView,
-} from '../vendor/stacki/shared/properties/projectRoles';
-import type { EditorPart } from '../vendor/stacki/shared/properties/projectRoles';
+} from '../vendor/webstudio/shared/properties/projectRoles';
+import type { EditorPart } from '../vendor/webstudio/shared/properties/projectRoles';
 import { record } from '../src/shared/validation';
 
 const PAGE = 'src/pages/index.astro';
@@ -103,7 +103,7 @@ const READ_ONLY: readonly EditorPart[] = ['sidePanel', 'canvasBar', 'drag', 'tex
 
 async function project() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-editor-options-'));
-  for (const folder of ['src/pages', 'src/components', 'src/layouts', 'src/assets', '.stacki']) {
+  for (const folder of ['src/pages', 'src/components', 'src/layouts', 'src/assets', '.webstudio']) {
     await mkdir(path.join(root, folder), { recursive: true });
   }
   await writeFile(path.join(root, PAGE), PAGE_SOURCE);
@@ -289,11 +289,11 @@ test('each named action needs its option, and a paste may only copy what the pag
 test('a read only role changes no document, and a limited one no component, stylesheet or other page file', () => {
   const change = (who: RoleView, file: string) => () => assertDocumentChangeAllowed(who, file, 'a', 'b');
   const reader = role(READ_ONLY);
-  for (const file of [PAGE, '.stacki/guide.json', 'src/content/post.md', 'src/styles/a.css', 'src/components/Card.astro']) {
+  for (const file of [PAGE, '.webstudio/guide.json', 'src/content/post.md', 'src/styles/a.css', 'src/components/Card.astro']) {
     assert.throws(change(reader, file), RoleRefusal, file);
   }
   const canvas = role(CANVAS_ONLY);
-  for (const file of ['src/components/Card.astro', 'src/styles/a.css', 'src/pages/api.ts', 'src/pages/post.md', '.stacki/variables.json']) {
+  for (const file of ['src/components/Card.astro', 'src/styles/a.css', 'src/pages/api.ts', 'src/pages/post.md', '.webstudio/variables.json']) {
     assert.throws(change(canvas, file), RoleRefusal, file);
   }
   assert.doesNotThrow(change(canvas, 'src/content/post.md'), 'the CMS stays while text and images are on');
@@ -385,7 +385,7 @@ test('a roles file that cannot be read stays as before, and one using options fa
     await site.remove();
   });
   const request = { headers: { 'x-studio-user': 'acme' } };
-  const roles = path.join(site.root, '.stacki/roles.json');
+  const roles = path.join(site.root, '.webstudio/roles.json');
   await writeFile(roles, '{ "version": 2 }');
   const client = await requestRole(site.root, request);
   assert.equal(client.editorOff.size, 0, 'a broken file without options is the plain client, as before');
@@ -399,7 +399,7 @@ test('a roles file that cannot be read stays as before, and one using options fa
 async function studio(off: readonly EditorPart[]) {
   const site = await project();
   await writeFile(
-    path.join(site.root, '.stacki/roles.json'),
+    path.join(site.root, '.webstudio/roles.json'),
     JSON.stringify({
       version: 1,
       defaultRole: 'writer',

@@ -58,7 +58,7 @@ export interface PerformanceState {
   readonly startedAt?: number;
 }
 
-const SCOPE_KEY = 'stacki.audits.scope';
+const SCOPE_KEY = 'webstudio.audits.scope';
 
 /** The scope a project's panel last used: the whole site unless the person chose this page. */
 export function storedScope(projectPath: string | undefined): AuditScope {

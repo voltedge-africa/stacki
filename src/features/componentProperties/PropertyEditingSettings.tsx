@@ -2,7 +2,7 @@
 // form, and, for the component's slots (which have no prop of their own), a row each at the top of the list that opens
 // the same rows, first in the list. Allow line breaks makes Enter type a `<br>`; Allow rich text editing makes the field rich text (Enter
 // starts a paragraph, a `+` changes the block, the Content field opens the rich text editor). Each row shows only where
-// the field can take it (componentDefaults.ts editingOffered), and each checkbox writes .stacki/components.json at once.
+// the field can take it (componentDefaults.ts editingOffered), and each checkbox writes .webstudio/components.json at once.
 import { createContext, useContext } from 'react';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';

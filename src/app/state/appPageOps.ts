@@ -251,7 +251,7 @@ export function usePageMoves(
       }
       await flushSave();
       const newPath = await moveProjectPage(projectPath, page.path, to);
-      window.dispatchEvent(new Event('stacki:pages-renamed'));
+      window.dispatchEvent(new Event('webstudio:pages-renamed'));
       const result = await rescan(projectPath);
       if (pageStateRef.current.currentPage?.path === page.path) {
         const np = result.pages.find((candidate) => candidate.path === newPath);
@@ -307,7 +307,7 @@ export function useRenamePageFolder(
       }
       await flushSave();
       await renameProjectPageFolder(projectPath, from, to);
-      window.dispatchEvent(new Event('stacki:pages-renamed'));
+      window.dispatchEvent(new Event('webstudio:pages-renamed'));
       const result = await rescan(projectPath);
       // Re-select the current page if it lived inside the renamed folder.
       const open = pageStateRef.current.currentPage;

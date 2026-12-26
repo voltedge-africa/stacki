@@ -705,7 +705,7 @@ export const IPC_PAYLOADS = {
     }),
   ),
   'cmsRemote:linkPreview': onFirstCall(() => object({ url: parseVideoLinkURL })),
-  // Stacki Apps (shared/properties/apps.ts). Install is staged, then committed once an admin confirms it.
+  // Webstudio Apps (shared/properties/apps.ts). Install is staged, then committed once an admin confirms it.
   'apps:list': onFirstCall(() => object({ ...project })),
   'apps:pickFile': onFirstCall(() => object({ ...project })),
   'apps:stageGitHub': onFirstCall(() => object({ ...project, source: parseGitHubSource, tag: optional(parseReleaseTag) })),
@@ -1005,7 +1005,7 @@ export const IPC_PAYLOADS = {
   // A folder dropped on the window, and the folders the app's icon or the command line handed over (shared/ipc/folderOpen.ts).
   'project:inspectFolder': onFirstCall(() => pathText),
   'project:takeOpenedFolders': onFirstCall(() => nothing),
-  // A `stacki://` link (shared/ipc/deepLinkChannel.ts): the waiting messages, Open or Cancel for an offer main made, and the open project's own link.
+  // A `webstudio://` link (shared/ipc/deepLinkChannel.ts): the waiting messages, Open or Cancel for an offer main made, and the open project's own link.
   'deepLink:take': onFirstCall(() => nothing),
   'deepLink:answer': onFirstCall(() => parseDeepLinkAnswerRequest),
   'deepLink:projectLink': onFirstCall(() => parseProjectOpenLinkRequest),

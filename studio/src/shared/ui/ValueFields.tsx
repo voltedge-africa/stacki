@@ -1,11 +1,11 @@
-import { Input } from '../../../vendor/stacki/src/ui/Input';
-import DateField from '../../../vendor/stacki/src/ui/DateField';
-import HtmlField from '../../../vendor/stacki/src/ui/HtmlField';
-import { calendarValue } from '../../../vendor/stacki/src/ui/dateFieldModel';
-import { containsHTML } from '../../../vendor/stacki/src/ui/htmlFieldModel';
-import Dropdown, { type DropdownOption } from '../../../vendor/stacki/src/ui/Dropdown';
+import { Input } from '../../../vendor/webstudio/src/ui/Input';
+import DateField from '../../../vendor/webstudio/src/ui/DateField';
+import HtmlField from '../../../vendor/webstudio/src/ui/HtmlField';
+import { calendarValue } from '../../../vendor/webstudio/src/ui/dateFieldModel';
+import { containsHTML } from '../../../vendor/webstudio/src/ui/htmlFieldModel';
+import Dropdown, { type DropdownOption } from '../../../vendor/webstudio/src/ui/Dropdown';
 import { useId } from 'react';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import { DndContext, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';

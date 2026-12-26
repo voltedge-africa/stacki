@@ -6,7 +6,7 @@
 // registry's type); the repository's corpus of real-world fixtures produces no error at all (the
 // false-positive budget, zero); and a large page is checked inside the real-time budget: a median of warm runs at most six times the
 // parse of the same page, which an edit pays anyway (about 25 ms on the reference laptop).
-// Set STACKI_PREFLIGHT_CORPUS to a folder of Astro sites to sweep them too, read-only.
+// Set WEBSTUDIO_PREFLIGHT_CORPUS to a folder of Astro sites to sweep them too, read-only.
 // Method: the real Astro parser from dist and the pure pre-flight, no I/O but reading fixtures.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -134,7 +134,7 @@ test('a gesture is refused for a new error, typed code is advised and goes ahead
   if (!refused.ok) {
     assert.equal(
       preflightRefusalText(refused.error.findings, ENGLISH_TRANSLATE),
-      'Stacki didn’t make this change because it would break the page: the StatWrap component isn’t imported in this file.',
+      'Webstudio didn’t make this change because it would break the page: the StatWrap component isn’t imported in this file.',
     );
   }
   const typed = preflightVerdict('apply-code-patch', { before, after });
@@ -208,8 +208,8 @@ test('false-positive budget: real-world fixtures produce no pre-flight error', (
   }
 });
 
-test('an external corpus of real sites, when given, is swept read-only', { skip: process.env['STACKI_PREFLIGHT_CORPUS'] === undefined }, () => {
-  const root = process.env['STACKI_PREFLIGHT_CORPUS'] ?? '';
+test('an external corpus of real sites, when given, is swept read-only', { skip: process.env['WEBSTUDIO_PREFLIGHT_CORPUS'] === undefined }, () => {
+  const root = process.env['WEBSTUDIO_PREFLIGHT_CORPUS'] ?? '';
   let checked = 0;
   for (const fixture of astroFiles(root, 100_000)) {
     let parsed;

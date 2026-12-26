@@ -172,7 +172,7 @@ export const messages = {
   'componentProps.variants.badValue': 'استخدم اسمًا قصيرًا بلا علامات اقتباس أو شرطات مائلة عكسية.',
   'componentProps.variants.booleanOptions': '{name} إما true أو false: لا يمكن إضافة خيارَيه أو إعادة تسميتهما أو إزالتهما.',
   'componentProps.variants.cannotAttach': '{name} غير معرَّف في الخصائص التي يتشاركها كل خيار، لذلك لا يمكن منحه قواعد متغيرات هنا.',
-  'componentProps.variants.cannotGroup': 'لم تُكتب Props بنوع يستطيع Stacki إضافة قواعد متغيرات إليه.',
+  'componentProps.variants.cannotGroup': 'لم تُكتب Props بنوع يستطيع Webstudio إضافة قواعد متغيرات إليه.',
   'componentProps.variants.condition': '{controller}: {options}', // same
   'componentProps.variants.conditional': 'شرطي',
   'componentProps.variants.duplicateOption': 'الخيار {value} موجود بالفعل.',
@@ -185,7 +185,7 @@ export const messages = {
   'componentProps.variants.noRuntimeType': 'لا يمكن لنوع المكوّن وقت التشغيل أن يقبل خاصية جديدة هنا.',
   'componentProps.variants.noType': 'ليس لـ {name} نوع ليُسمح به. حدّد له نوعًا أولًا.',
   'componentProps.variants.notAllowedThere': '{name} غير مسموح به لـ {value}.',
-  'componentProps.variants.optionInCode': 'تستخدم شيفرة المكوّن {value} بطريقة لا يستطيع Stacki تحديثها. غيّره في المصدر.',
+  'componentProps.variants.optionInCode': 'تستخدم شيفرة المكوّن {value} بطريقة لا يستطيع Webstudio تحديثها. غيّره في المصدر.',
   'componentProps.variants.optionPassed': 'يمرّر {file} القيمة {value} بوصفها {name}. غيّر تلك النسخة أولًا.',
   'componentProps.variants.optionsLimit': 'يمكن أن يكون للخاصية {max} خيارات على الأكثر.',
   'componentProps.variants.readOnly': 'لا يمكن تغيير قواعد المتغيرات التي يتحكم بها {name} إلا في المصدر.',

@@ -1,5 +1,5 @@
 // Which variables the suggestion dropdowns leave out, as the rest of the renderer sees it: one store per project,
-// backed by `.stacki/variables.json` (shared/properties/variableVisibility.ts says what the file holds).
+// backed by `.webstudio/variables.json` (shared/properties/variableVisibility.ts says what the file holds).
 //
 // Why a store and not component state: the Variables panel toggles a name and the style panel's variable picker must
 // drop it in the same frame, from a different part of the tree, with no await. The store keeps the last state read or

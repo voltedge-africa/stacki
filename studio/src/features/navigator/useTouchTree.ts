@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 // Reordering the Navigator by touch, on a phone or a tablet.
 //

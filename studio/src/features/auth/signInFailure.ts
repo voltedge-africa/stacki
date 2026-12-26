@@ -1,5 +1,5 @@
 import { GitHubRateLimitError } from './githubRateLimit';
-import type { MessageKey } from '../../../vendor/stacki/shared/properties/i18n/messages/en/studio';
+import type { MessageKey } from '../../../vendor/webstudio/shared/properties/i18n/messages/en/studio';
 
 export type SignInProblem = 'expired' | 'cancelled' | 'configuration' | 'unavailable' | 'access' | 'email' | 'rate-limit';
 type SignInStage = 'callback' | 'token' | 'profile' | 'repository' | 'session';

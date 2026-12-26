@@ -145,7 +145,7 @@ export function stepResult<Value>(result: Result<Value>): Effect.Effect<Value, P
 }
 
 export function publishFilesystemFailure(error: unknown): Result<never> {
-  // Stacki's own described refusals keep their reference; operating-system text stays as received.
+  // Webstudio's own described refusals keep their reference; operating-system text stays as received.
   return err({
     code: 'filesystem',
     ...(error instanceof Error ? problemOf(error) : described('publish.git.error.filesystem')),

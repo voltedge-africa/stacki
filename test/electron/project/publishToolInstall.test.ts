@@ -1,4 +1,4 @@
-// Goal: Stacki's own Wrangler install is planned, verified and moved into place atomically, and detection only ever
+// Goal: Webstudio's own Wrangler install is planned, verified and moved into place atomically, and detection only ever
 // accepts a whole, pinned copy. The negative space matters most: a lockfile with another hash or version, a missing
 // lockfile, a damaged or other-version copy, and leftovers of an interrupted install must never count as installed.
 // Method: run prepare and finish against temporary folders, playing npm's part by writing the files npm would write.
@@ -23,7 +23,7 @@ import {
 import { wranglerAvailableWithoutPATH } from '#dist/electron/project/publishExecutable.js';
 
 async function toolsFolder(context: TestContext): Promise<string> {
-  const tools = await mkdtemp(path.join(tmpdir(), 'stacki-tools-'));
+  const tools = await mkdtemp(path.join(tmpdir(), 'webstudio-tools-'));
   context.onTestFinished(() => rm(tools, { recursive: true, force: true }));
   return tools;
 }
@@ -46,19 +46,22 @@ async function playNPM(
 }
 
 test('the tools folder is the app data folder on each operating system', () => {
-  assert.equal(publishToolsDirectory('/Users/designer', 'darwin', {}), path.posix.join('/Users/designer', 'Library', 'Application Support', 'Stacki', 'tools'));
-  assert.equal(publishToolsDirectory('/home/designer', 'linux', {}), path.posix.join('/home/designer', '.config', 'Stacki', 'tools'));
-  assert.equal(publishToolsDirectory('/home/designer', 'linux', { XDG_CONFIG_HOME: '/data/config' }), path.posix.join('/data/config', 'Stacki', 'tools'));
-  // A relative XDG folder would land the tools wherever Stacki started, so it is ignored.
+  assert.equal(
+    publishToolsDirectory('/Users/designer', 'darwin', {}),
+    path.posix.join('/Users/designer', 'Library', 'Application Support', 'Webstudio', 'tools'),
+  );
+  assert.equal(publishToolsDirectory('/home/designer', 'linux', {}), path.posix.join('/home/designer', '.config', 'Webstudio', 'tools'));
+  assert.equal(publishToolsDirectory('/home/designer', 'linux', { XDG_CONFIG_HOME: '/data/config' }), path.posix.join('/data/config', 'Webstudio', 'tools'));
+  // A relative XDG folder would land the tools wherever Webstudio started, so it is ignored.
   assert.equal(
     publishToolsDirectory('/home/designer', 'linux', { XDG_CONFIG_HOME: 'config' }),
-    path.posix.join('/home/designer', '.config', 'Stacki', 'tools'),
+    path.posix.join('/home/designer', '.config', 'Webstudio', 'tools'),
   );
   assert.equal(
     publishToolsDirectory('/Users/designer', 'win32', { APPDATA: 'C:\\Users\\designer\\AppData\\Roaming' }),
-    path.win32.join('C:\\Users\\designer\\AppData\\Roaming', 'Stacki', 'tools'),
+    path.win32.join('C:\\Users\\designer\\AppData\\Roaming', 'Webstudio', 'tools'),
   );
-  assert.equal(publishToolsDirectory('/Users/designer', 'win32', {}), path.win32.join('/Users/designer', 'AppData', 'Roaming', 'Stacki', 'tools'));
+  assert.equal(publishToolsDirectory('/Users/designer', 'win32', {}), path.win32.join('/Users/designer', 'AppData', 'Roaming', 'Webstudio', 'tools'));
   assert.throws(() => publishToolsDirectory('relative', 'darwin', {}), /absolute home/);
 });
 
@@ -79,7 +82,7 @@ test('a verified install moves into place and is detected as ready', async (cont
   const plan = prepareWranglerInstall(tools, 'one');
   assert.ok(plan.ok);
   const manifest: unknown = JSON.parse(await readFile(path.join(plan.value.staging, 'package.json'), 'utf8'));
-  assert.deepEqual(manifest, { name: 'stacki-publish-tools', private: true, dependencies: { wrangler: WRANGLER_PIN.version } });
+  assert.deepEqual(manifest, { name: 'webstudio-publish-tools', private: true, dependencies: { wrangler: WRANGLER_PIN.version } });
   await playNPM(plan.value.staging);
   assert.deepEqual(checkAppWrangler(tools), { kind: 'missing' }, 'a staged install is not used before it is verified');
   assert.deepEqual(finishWranglerInstall(plan.value), { ok: true, value: undefined });
@@ -136,9 +139,9 @@ test('discarding removes only staging folders', () => {
   assert.throws(() => discardWranglerInstall({ staging: plan.target, target: plan.target }), /never removes the installed tool/);
 });
 
-test('a site without Wrangler finds Stacki’s pinned copy once it is installed', async (context) => {
+test('a site without Wrangler finds Webstudio’s pinned copy once it is installed', async (context) => {
   const tools = await toolsFolder(context);
-  const site = await mkdtemp(path.join(tmpdir(), 'stacki-tools-site-'));
+  const site = await mkdtemp(path.join(tmpdir(), 'webstudio-tools-site-'));
   context.onTestFinished(async () => {
     setAppToolsDirectory(undefined);
     await rm(site, { recursive: true, force: true });

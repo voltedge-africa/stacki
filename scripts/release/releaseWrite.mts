@@ -30,7 +30,7 @@ export type WriteRunner = (request: WriteRequest) => Result<string>;
 
 /** The workflows a release may dispatch, by repository. */
 export const DISPATCHABLE_WORKFLOWS: ReadonlyMap<string, readonly string[]> = new Map([
-  ['flowtricks/stacki', ['publish-create-stacki.yml', 'release-post.yml']],
+  ['flowtricks/stacki', ['publish-create-webstudio.yml', 'release-post.yml']],
   ['flowtricks/stacki-marketing-site', ['deploy.yml']],
 ]);
 
@@ -152,7 +152,7 @@ function ghViolation(argumentsList: readonly string[]): string | undefined {
 // The GitHub API writes of the remote bump (releaseBump.mts), each in one exact shape: the three
 // git-data creations read their body from a file the bump wrote into its own temporary folder; main
 // moves only with force=false (GitHub then accepts a fast-forward only); a tag is only created.
-const BUMP_INPUT = /^.*[\\/]stacki-release-bump-[A-Za-z0-9]{1,12}[\\/](blobs|trees|commits)\.json$/;
+const BUMP_INPUT = /^.*[\\/]webstudio-release-bump-[A-Za-z0-9]{1,12}[\\/](blobs|trees|commits)\.json$/;
 
 function apiViolation(rest: readonly string[]): string | undefined {
   const [methodFlag, method, endpoint, ...tail] = rest;

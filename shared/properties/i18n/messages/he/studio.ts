@@ -1,4 +1,4 @@
-// Hebrew `studio` strings (Stacki Studio). Held to English's keys by the compiler and to its placeholders by the parity test.
+// Hebrew `studio` strings (Webstudio Studio). Held to English's keys by the compiler and to its placeholders by the parity test.
 import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/studio';
 
@@ -8,14 +8,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'צ׳אט עם הסמן (/)',
   'studio.account.cursorChatUnavailable': 'זמין בתצוגה המקדימה של עריכת הדף',
   'studio.account.github': 'חשבון GitHub',
-  'studio.account.label': 'חשבון Stacki',
+  'studio.account.label': 'חשבון Webstudio',
   'studio.account.loading': 'טוען חשבון…',
   'studio.account.local': 'פיתוח מקומי · אין צורך בהתחברות',
-  'studio.account.menu': 'תפריט חשבון Stacki',
+  'studio.account.menu': 'תפריט חשבון Webstudio',
   'studio.account.signOut': 'התנתקות',
   'studio.account.signOutTitle': 'התנתקות מה־Studio הזה',
   'studio.account.signOutWait': 'יש להמתין לסיום שמירת העריכות',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'ניסיון שמירה חוזר',
   'studio.attention.draftFailed.text': 'השרת לא הצליח לאחסן את הטיוטה. העריכות נשמרות בדפדפן הזה.',
   'studio.attention.draftFailed.title': 'הטיוטה לא נשמרה',
@@ -91,7 +91,7 @@ export const messages = {
   'studio.login.neutral.rateLimit': 'ההתחברות מוגבלת זמנית. יש להמתין לפני ניסיון נוסף.',
   'studio.login.neutral.unavailable': 'ההתחברות אינה זמינה זמנית. אפשר לנסות שוב למטה. אם הבעיה נמשכת, יש לפנות לבעל האתר.',
   'studio.login.problem.access': 'חשבון ה־GitHub שלך צריך הרשאת Write למאגר הזה. יש לאשר את ההזמנה אליו ואז להתחבר שוב.',
-  'studio.login.problem.cancelled': 'ההרשאה של GitHub בוטלה. יש לנסות שוב ולאשר את Stacki Studio.',
+  'studio.login.problem.cancelled': 'ההרשאה של GitHub בוטלה. יש לנסות שוב ולאשר את Webstudio Studio.',
   'studio.login.problem.configuration': 'ההתחברות עם GitHub דורשת טיפול של בעל האתר. יש לבקש ממנו לבדוק את פרטי ה־GitHub App ואת כתובת ה־callback.',
   'studio.login.problem.email': 'GitHub דורש לאמת את כתובת האימייל הראשית לפני ההתחברות. יש לפתוח GitHub Settings → Emails, לאמת את הכתובת ולנסות שוב.',
   'studio.login.problem.expired': 'תוקף קישור ההתחברות הזה פג או שכבר נעשה בו שימוש. יש להתחיל התחברות חדשה עם GitHub למטה.',
@@ -100,7 +100,7 @@ export const messages = {
   'studio.login.prompt': 'יש להתחבר כדי לערוך ולפרסם את האתר.',
   'studio.login.ready': 'אפשר לנסות להתחבר שוב למטה.',
   'studio.login.reference': 'הפניה: {reference}',
-  'studio.login.title': 'התחברות · Stacki Studio',
+  'studio.login.title': 'התחברות · Webstudio Studio',
   'studio.login.tryAgainIn': 'אפשר לנסות שוב בעוד {time}',
   'studio.login.welcomeHeading': 'ברוכים הבאים ל־Studio שלכם',
   'studio.panel.close': 'סגירת הלוח',

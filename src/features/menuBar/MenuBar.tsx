@@ -30,7 +30,7 @@ export function MenuBar() {
   const menus = useMemo(() => applicationMenus({ isMac: surroundings.platform === 'darwin', isDev: false }), [surroundings]);
   const run = useCallback((command: PageMenuCommand) => runMenuCommand(command, field.current, translate), [translate]);
 
-  const nameOf = (menu: MenuModel): string => (menu.label === undefined ? 'Stacki' : translate(menu.label)); // i18n-ignore: the product's name.
+  const nameOf = (menu: MenuModel): string => (menu.label === undefined ? 'Webstudio' : translate(menu.label)); // i18n-ignore: the product's name.
   const entriesOf = (menu: MenuModel): readonly MenuEntry[] => menuEntries(menu, { surroundings, translate, run });
   const shown = compact
     ? [
@@ -108,7 +108,7 @@ export function menuEntries(
   if (menu.id !== 'file') {
     return rows;
   }
-  // In the desktop window: the same Stacki in a browser, for what the system's webview cannot do. In a browser's tab:
+  // In the desktop window: the same Webstudio in a browser, for what the system's webview cannot do. In a browser's tab:
   // the way to take the session back from every browser, since it outlives the server's restarts.
   const own: MenuEntry =
     surroundings.client === 'shell'

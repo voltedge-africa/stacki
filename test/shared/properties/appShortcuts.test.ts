@@ -70,7 +70,7 @@ test('command shortcuts are refused outside the reserved range, with the range n
     assert.equal(parseCommandShortcut(reserved.toLowerCase()), reserved);
   }
   assert.throws(() => parseCommandShortcut('Mod+K'), /App command shortcuts are Mod\+Alt\+Shift\+1/);
-  assert.throws(() => parseCommandShortcut('Mod+Shift+3'), /"Mod\+Shift\+3" is Stacki's/);
+  assert.throws(() => parseCommandShortcut('Mod+Shift+3'), /"Mod\+Shift\+3" is Webstudio's/);
   assert.throws(
     () =>
       parseAppManifest({

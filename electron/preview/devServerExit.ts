@@ -2,7 +2,7 @@
 //
 // Why: "Dev server exited before it was ready." alone told the person nothing. A server ended by a signal prints
 // nothing of its own (the Linux out-of-memory killer sends SIGKILL), and a CLI that crashes may be found gone before
-// its last words were read. The message now always says how it ended, with which command, and what else Stacki knows
+// its last words were read. The message now always says how it ended, with which command, and what else Webstudio knows
 // (the install on open that failed), so a report carries its cause.
 //
 // The verdict on an exit waits for the process's output to be read (`drainMsMax`): Node may emit `exit` before the

@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Chat del cursore (/)',
   'studio.account.cursorChatUnavailable': 'Disponibile nell’anteprima di modifica della pagina',
   'studio.account.github': 'Account GitHub',
-  'studio.account.label': 'Account Stacki',
+  'studio.account.label': 'Account Webstudio',
   'studio.account.loading': 'Caricamento dell’account…',
   'studio.account.local': 'Sviluppo locale · accesso non richiesto',
-  'studio.account.menu': 'Menu dell’account Stacki',
+  'studio.account.menu': 'Menu dell’account Webstudio',
   'studio.account.signOut': 'Esci',
   'studio.account.signOutTitle': 'Esci da questo studio',
   'studio.account.signOutWait': 'Attendi che le tue modifiche finiscano di essere salvate',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.attention.draftFailed.action': 'Riprova a salvare',
   'studio.attention.draftFailed.text': 'Il server non è riuscito a memorizzare la tua bozza. Le tue modifiche restano in questo browser.',
   'studio.attention.draftFailed.title': 'Bozza non salvata',
@@ -97,7 +97,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'L’accesso è temporaneamente non disponibile. Riprova qui sotto. Se il problema persiste, contatta il proprietario del sito.',
   'studio.login.problem.access': 'Il tuo account GitHub deve avere accesso in scrittura a questo repository. Accetta il suo invito, poi accedi di nuovo.',
-  'studio.login.problem.cancelled': 'Autorizzazione GitHub annullata. Riprova e autorizza Stacki Studio.',
+  'studio.login.problem.cancelled': 'Autorizzazione GitHub annullata. Riprova e autorizza Webstudio Studio.',
   'studio.login.problem.configuration':
     'L’accesso con GitHub richiede l’intervento del proprietario del sito. Chiedigli di controllare le credenziali della GitHub App e l’URL di callback.',
   'studio.login.problem.email':
@@ -109,7 +109,7 @@ export const messages = {
   'studio.login.prompt': 'Accedi per modificare e pubblicare il tuo sito web.',
   'studio.login.ready': 'Puoi riprovare ad accedere qui sotto.',
   'studio.login.reference': 'Riferimento: {reference}',
-  'studio.login.title': 'Accedi · Stacki Studio',
+  'studio.login.title': 'Accedi · Webstudio Studio',
   'studio.login.tryAgainIn': 'Riprova tra {time}',
   'studio.login.welcomeHeading': 'Benvenuto nel tuo studio',
   'studio.panel.close': 'Chiudi pannello',

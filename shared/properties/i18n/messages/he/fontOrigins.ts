@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'ל-Adobe Fonts אין פרויקט רשת שפורסם עם המזהה הזה. בדקו את המזהה ופרסמו את הפרויקט ב-fonts.adobe.com.',
   'fontOrigins.adobe.project': 'מזהה פרויקט רשת',
   'fontOrigins.adobe.projectHelp':
-    'ב-fonts.adobe.com פתחו את My Adobe Fonts ואז את Web Projects. המזהה הוא הקוד הקצר שמופיע ליד הפרויקט. הוא לא סיסמה: כל דף שמשתמש בפרויקט מציג אותו. Stacki אף פעם לא מבקש את סיסמת Adobe שלכם.',
+    'ב-fonts.adobe.com פתחו את My Adobe Fonts ואז את Web Projects. המזהה הוא הקוד הקצר שמופיע ליד הפרויקט. הוא לא סיסמה: כל דף שמשתמש בפרויקט מציג אותו. Webstudio אף פעם לא מבקש את סיסמת Adobe שלכם.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki לא יכול לקרוא את הספק הזה, ולכן משאיר אותו כפי שנכתב. שנו אותו בקוד.',
+  'fontOrigins.custom': 'Webstudio לא יכול לקרוא את הספק הזה, ולכן משאיר אותו כפי שנכתב. שנו אותו בקוד.',
   'fontOrigins.draft.package': 'בחרו את החבילה שממנה מגיע הגופן.',
   'fontOrigins.draft.project': 'הקלידו את המזהה של פרויקט הרשת שלכם ב-Adobe Fonts.',
   'fontOrigins.freeCommercial': 'חינם לשימוש מסחרי',

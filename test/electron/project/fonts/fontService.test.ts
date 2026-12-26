@@ -48,7 +48,7 @@ const LAYOUT = [
 ].join('\n');
 
 function project(files: Readonly<Record<string, string | Buffer>> = {}): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-fonts-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-fonts-')));
   const all: Record<string, string | Buffer> = {
     'package.json': '{ "dependencies": { "astro": "^7" } }\n',
     'node_modules/astro/package.json': '{ "name": "astro", "version": "7.4.13" }\n',

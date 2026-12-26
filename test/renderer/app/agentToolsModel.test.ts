@@ -75,7 +75,7 @@ test('caution: tools that change files or run commands are marked, scoped rules 
   assert.equal(toolRisk('NotebookEdit'), 'changes-files');
   assert.equal(toolRisk('Bash'), 'runs-commands');
   assert.equal(toolRisk('Bash(git status:*)'), 'runs-commands');
-  assert.equal(toolRisk('mcp__github__create_issue'), 'safe', 'an MCP tool is unknown to Stacki and wears no mark');
+  assert.equal(toolRisk('mcp__github__create_issue'), 'safe', 'an MCP tool is unknown to Webstudio and wears no mark');
   assert.equal(toolRisk('Task'), 'safe');
 });
 
@@ -209,7 +209,7 @@ test('round trip: an existing agent’s tools, unknown ones included, become chi
     tools: ['Read', 'Task', 'mcp__github__get_issue', 'Bash(git diff:*)', 'LegacyTool'],
     models: {},
   };
-  const path = '.stacki/agents/reviewer.json';
+  const path = '.webstudio/agents/reviewer.json';
   const read = readAgentSource(JSON.stringify(stored), path);
   assert.ok(read.ok, 'the stored fields read');
   const draft = draftOfFields(read.value);

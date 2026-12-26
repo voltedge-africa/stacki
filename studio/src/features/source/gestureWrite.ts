@@ -15,16 +15,16 @@
 // it was and says why. Studio's document is shared text, so the result is the
 // page's new text, which the caller hands to the shared document.
 import { studioTranslate } from '../../shared/studioTranslate';
-import { REJECTION_KEYS } from '../../../vendor/stacki/src/app/rejectionMessages';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { toByteString } from '../../../vendor/stacki/shared/core/span';
-import { EDIT_BATCH_EDITS_MAX, type Edit } from '../../../vendor/stacki/shared/engine/editRequest';
-import type { RejectionReason } from '../../../vendor/stacki/shared/engine/intent';
-import { parsePageResult } from '../../../vendor/stacki/shared/page/pageNode';
-import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
-import { previewEdits } from '../../../vendor/stacki/electron/documents/editPreview';
-import { nodeRefIn, replacementPageRequest, replacementRequests, type EditGesture, type PageOrigin } from '../../../vendor/stacki/src/editor/pageEdits';
-import type { EditorModel } from '../../../vendor/stacki/src/editor/pageView';
+import { REJECTION_KEYS } from '../../../vendor/webstudio/src/app/rejectionMessages';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { toByteString } from '../../../vendor/webstudio/shared/core/span';
+import { EDIT_BATCH_EDITS_MAX, type Edit } from '../../../vendor/webstudio/shared/engine/editRequest';
+import type { RejectionReason } from '../../../vendor/webstudio/shared/engine/intent';
+import { parsePageResult } from '../../../vendor/webstudio/shared/page/pageNode';
+import { parsePage } from '../../../vendor/webstudio/electron/parse/astroParser';
+import { previewEdits } from '../../../vendor/webstudio/electron/documents/editPreview';
+import { nodeRefIn, replacementPageRequest, replacementRequests, type EditGesture, type PageOrigin } from '../../../vendor/webstudio/src/editor/pageEdits';
+import type { EditorModel } from '../../../vendor/webstudio/src/editor/pageView';
 import { NODE_PROJECTOR } from './documentHost';
 
 /** Every Studio page is planned as the .astro it is parsed as (source.ts parses

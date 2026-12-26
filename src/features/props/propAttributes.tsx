@@ -131,7 +131,7 @@ export function AttributesSection(props: AttributesSectionProps) {
   // win (attributesBinding.ts).
   const restLocal = bindContext?.newProp?.restLocal;
   const binding = restLocal === undefined ? undefined : readAttributesBinding(node.props, restLocal);
-  // Stacki's own attributes stay on the node and are never a row: no edit here
+  // Webstudio's own attributes stay on the node and are never a row: no edit here
   // can reach them, so every write below carries them through untouched.
   const names = visibleAttributeNames(state.names);
 
@@ -309,7 +309,7 @@ export function withSpreadRenamed(props: PropValues | undefined, from: string, p
   return out;
 }
 
-/** The attributes in order without `name`, Stacki's own included. */
+/** The attributes in order without `name`, Webstudio's own included. */
 export function withoutAttribute(props: PropValues | undefined, name: string): Readonly<Record<string, Attr>> {
   const out: Record<string, Attr> = {};
   const entries = Object.entries(props ?? {});

@@ -2,8 +2,8 @@
 // conflict pauses saving, and a person who never opens the status menu must still see that a choice is waiting and make it. Each
 // conflict is asked about once; a dismissed dialog leaves the same two choices in the status menu, and a reload asks again.
 import { useEffect } from 'react';
-import { choiceDialog } from '../../../vendor/stacki/src/ui/ConfirmDialog';
-import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
+import { choiceDialog } from '../../../vendor/webstudio/src/ui/ConfirmDialog';
+import { useTranslate } from '../../../vendor/webstudio/src/lib/i18n/useTranslate';
 import type { ReplacedDraft } from './draftReplacement';
 import type { SharedDocument } from './useDocument';
 

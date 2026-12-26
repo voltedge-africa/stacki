@@ -42,8 +42,8 @@ interface FakeProcess {
 }
 
 function fakeSetup(options: { readonly environment?: Record<string, string>; readonly sessionNeedsSignIn?: (agent: AgentId) => boolean } = {}) {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-setup-native-'));
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-setup-home-'));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-setup-native-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-setup-home-'));
   for (const cli of ['gemini', 'agy']) {
     fs.writeFileSync(path.join(bin, process.platform === 'win32' ? `${cli}.cmd` : cli), '#!/bin/sh\n', { mode: 0o755 });
   }
@@ -175,7 +175,7 @@ test('Gemini signs in through ACP: the page it printed is shown, never opened ag
     fake.states.some((state) => state.step === 'signing-in' && state.url === GOOGLE_PAGE),
     'the card offers the page again',
   );
-  assert.deepEqual(fake.opened, [], 'the CLI opened its page itself; Stacki opens nothing');
+  assert.deepEqual(fake.opened, [], 'the CLI opened its page itself; Webstudio opens nothing');
   assert.deepEqual(fake.completed, ['gemini']);
   assert.equal(fake.started[0]?.killed, true, 'the sign-in process is let go once it answered');
 });
@@ -276,7 +276,7 @@ test('the local readers: Gemini’s folder, account email, sign-out files, and t
 
 /** A real `gemini` on the real pipe, which starts a "browser" when asked to sign in and answers as told. */
 async function geminiWithBrowser(context: TestContext, answer: 'signed-in' | 'refused' | 'waits') {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-ai-setup-browser-'));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-ai-setup-browser-'));
   const ids = path.join(bin, 'ids.json');
   const reply = answer === 'signed-in' ? { result: {} } : { error: { message: 'The sign-in was refused.' } };
   const line = JSON.stringify({ jsonrpc: '2.0', id: ACP_SIGN_IN_IDS.authenticate, ...reply });

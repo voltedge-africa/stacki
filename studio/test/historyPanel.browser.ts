@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 import { startStyleFixture } from './stylePanelFixture';
 import { HistoryRepository } from '../src/features/history/historyRepository';
 import { publishGit } from '../src/features/publishing/publishGit';
-import { parseCommitDiffRequest } from '../vendor/stacki/shared/ipc/gitCommitDiff';
+import { parseCommitDiffRequest } from '../vendor/webstudio/shared/ipc/gitCommitDiff';
 
 const fixture = await startStyleFixture();
 const origin = await createHistoryOrigin();

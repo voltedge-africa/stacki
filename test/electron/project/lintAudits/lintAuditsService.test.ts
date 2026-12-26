@@ -8,7 +8,7 @@
 // Methodology: temporary projects only (never a real site, never a browser). Each tool is a FAKE: a tiny Node script
 // installed as node_modules/<package> with its own `bin`, answering `--print-config` and a run with the canned outputs
 // in test/fixtures/lintAudits/outputs (ESLint's captured from ESLint 10.16.0, the others hand-written from the tools'
-// documented shapes). The fake ESLint also has the API entry Stacki's describe step imports. Chrome is a switch on the
+// documented shapes). The fake ESLint also has the API entry Webstudio's describe step imports. Chrome is a switch on the
 // host; the package manager is a recording stand-in that writes the packages it was asked for.
 import { LINT_GENERATED_GLOBS } from '#dist/shared/properties/lintAudits/lintGenerated.js';
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ import { err, ok } from '#dist/shared/core/result.js';
 const OUTPUTS = path.join(process.cwd(), 'test/fixtures/lintAudits/outputs');
 const FLAT_FIXTURE = path.join(process.cwd(), 'test/fixtures/lintAudits/eslint-flat');
 
-function project(files: Readonly<Record<string, string>>, prefix = 'stacki-lint-audits-'): string {
+function project(files: Readonly<Record<string, string>>, prefix = 'webstudio-lint-audits-'): string {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
@@ -201,7 +201,7 @@ function service(options: { readonly chrome?: boolean; readonly installs?: Insta
       return Promise.resolve('');
     },
     chromeInstalled: () => options.chrome ?? false,
-    homePath: path.join(os.tmpdir(), 'stacki-no-home'),
+    homePath: path.join(os.tmpdir(), 'webstudio-no-home'),
     now: Date.now,
   });
 }
@@ -304,30 +304,30 @@ test('needs wiring: a flat config written as code is untouched until the person 
   assert.deepEqual(
     planned.value.changes.map((change) => [change.file, change.created]),
     [
-      ['eslint.stacki.json', true],
-      ['eslint.stacki.mjs', true],
+      ['eslint.webstudio.json', true],
+      ['eslint.webstudio.mjs', true],
     ],
   );
   const wiring = planned.value.wiring;
   assert.ok(wiring !== undefined);
   assert.equal(wiring.mode, 'apply');
   assert.equal(wiring.file, 'eslint.config.mjs');
-  assert.equal(wiring.change?.added[0], "import stackiAudits from './eslint.stacki.mjs';", 'the import line, shown before it is written');
-  assert.ok(wiring.change?.added.includes('  ...stackiAudits,'), 'and the entry, last in the list');
-  assert.equal(read(root, 'eslint.stacki.json'), undefined, 'a plan writes nothing');
+  assert.equal(wiring.change?.added[0], "import webstudioAudits from './eslint.webstudio.mjs';", 'the import line, shown before it is written');
+  assert.ok(wiring.change?.added.includes('  ...webstudioAudits,'), 'and the entry, last in the list');
+  assert.equal(read(root, 'eslint.webstudio.json'), undefined, 'a plan writes nothing');
 
-  // Applied without the approval: Stacki's files are written, the person's config is not.
+  // Applied without the approval: Webstudio's files are written, the person's config is not.
   const applied = await lint.apply(root, { revision: before.revision, operation, plan: planned.value.digest });
   assert.ok(applied.ok, JSON.stringify(applied));
   assert.equal(read(root, 'eslint.config.mjs'), configText);
-  assert.deepEqual(JSON.parse(read(root, 'eslint.stacki.json') ?? ''), { rules: { 'no-alert': 'error', 'no-debugger': 'error' } });
+  assert.deepEqual(JSON.parse(read(root, 'eslint.webstudio.json') ?? ''), { rules: { 'no-alert': 'error', 'no-debugger': 'error' } });
   const waiting = toolOf(applied.value.status, 'eslint');
   assert.equal(waiting.setup.state, 'needs-wiring');
   assert.ok(waiting.setup.state === 'needs-wiring');
   assert.equal(waiting.setup.wiring.mode, 'apply');
   assert.equal(
     waiting.audits.find((audit) => audit.ruleId === 'no-alert')?.source.kind,
-    'stacki',
+    'webstudio',
     'rules written in the include are listed even before the tool reads them',
   );
 
@@ -342,9 +342,9 @@ test('needs wiring: a flat config written as code is untouched until the person 
   });
   assert.ok(wired.ok, JSON.stringify(wired));
   const after = read(root, 'eslint.config.mjs') ?? '';
-  assert.match(after, /^import stackiAudits from '\.\/eslint\.stacki\.mjs';\n\n/);
-  assert.match(after, /  \},\n  \.\.\.stackiAudits,\n\];\n$/);
-  assert.equal(after, `import stackiAudits from './eslint.stacki.mjs';\n\n${configText.replace(/\n\];\n$/, '\n  ...stackiAudits,\n];\n')}`);
+  assert.match(after, /^import webstudioAudits from '\.\/eslint\.webstudio\.mjs';\n\n/);
+  assert.match(after, /  \},\n  \.\.\.webstudioAudits,\n\];\n$/);
+  assert.equal(after, `import webstudioAudits from './eslint.webstudio.mjs';\n\n${configText.replace(/\n\];\n$/, '\n  ...webstudioAudits,\n];\n')}`);
   const removedLines = configText.split('\n').filter((line) => !after.split('\n').includes(line));
   assert.deepEqual(removedLines, [], 'no line of the person’s config was rewritten');
   assert.equal(toolOf(wired.value.status, 'eslint').setup.state, 'configured');
@@ -354,19 +354,19 @@ test('needs wiring: a flat config written as code is untouched until the person 
   const undone = await lint.revert(root, { token: wired.value.undo, direction: 'undo' });
   assert.ok(undone.ok);
   assert.equal(read(root, 'eslint.config.mjs'), configText);
-  assert.deepEqual(JSON.parse(read(root, 'eslint.stacki.json') ?? ''), { rules: { 'no-alert': 'error', 'no-debugger': 'error' } });
+  assert.deepEqual(JSON.parse(read(root, 'eslint.webstudio.json') ?? ''), { rules: { 'no-alert': 'error', 'no-debugger': 'error' } });
   const redone = await lint.revert(root, { token: wired.value.undo, direction: 'redo' });
   assert.ok(redone.ok);
   assert.equal(read(root, 'eslint.config.mjs'), after);
 });
 
-test('renaming writes only .stacki/audit-names.json, even for a rule set in code; clearing removes it; undo restores', async () => {
+test('renaming writes only .webstudio/audit-names.json, even for a rule set in code; clearing removes it; undo restores', async () => {
   const configText = read(FLAT_FIXTURE, 'eslint.config.mjs.txt') ?? '';
   const root = project({ 'package.json': '{}', 'eslint.config.mjs': configText });
   installEslint(root);
   const lint = service();
   const status = await statusOf(lint, root);
-  const file = '.stacki/audit-names.json';
+  const file = '.webstudio/audit-names.json';
   const nameOf = (value: typeof status): string | undefined => toolOf(value, 'eslint').audits.find((audit) => audit.ruleId === 'no-console')?.name;
   assert.equal(nameOf(status), undefined);
 
@@ -399,7 +399,7 @@ test('renaming writes only .stacki/audit-names.json, even for a rule set in code
   assert.ok(undone.ok);
   assert.equal(nameOf(undone.value.status), 'No stray logging');
 
-  // A file Stacki cannot read renames nothing, and is never written over.
+  // A file Webstudio cannot read renames nothing, and is never written over.
   fs.writeFileSync(path.join(root, file), '{ "version": 1,\n');
   const broken = await statusOf(lint, root);
   assert.equal(nameOf(broken), undefined);
@@ -478,19 +478,19 @@ test('chosen severities: each tool plans, writes, undoes and redoes the severity
       install: installEslint,
       ids: ['no-browser-dialogs', 'no-debugger'],
       severities: { 'no-browser-dialogs': 'warning' },
-      file: 'eslint.stacki.json',
+      file: 'eslint.webstudio.json',
       shown: '"no-alert": "warn"',
       written: { rules: { 'no-alert': 'warn', 'no-debugger': 'error' } },
       chrome: false,
     },
     {
       tool: 'stylelint',
-      files: { 'package.json': '{}', '.stylelintrc.json': '{ "extends": ["./stylelint.stacki.json"] }\n' },
+      files: { 'package.json': '{}', '.stylelintrc.json': '{ "extends": ["./stylelint.webstudio.json"] }\n' },
       install: installStylelint,
       // The fake's printed config has `defaultSeverity: warning`, so a rule chosen as error says so in its entry.
       ids: ['no-important'],
       severities: { 'no-important': 'error' },
-      file: 'stylelint.stacki.json',
+      file: 'stylelint.webstudio.json',
       shown: '"severity": "error"',
       written: {
         ignoreFiles: LINT_GENERATED_GLOBS,
@@ -552,7 +552,7 @@ test('an apply runs only the plan the person saw, on the files they saw', async 
   assert.deepEqual(await lint.apply(root, { revision: status.revision, operation, plan: 'f'.repeat(64) }), { ok: false, error: { code: 'plan-changed' } });
   fs.writeFileSync(path.join(root, '.stylelintrc.json'), '{ "rules": {} }\n');
   assert.deepEqual(await lint.apply(root, { revision: status.revision, operation, plan: planned.value.digest }), { ok: false, error: { code: 'changed' } });
-  assert.equal(read(root, 'stylelint.stacki.json'), undefined);
+  assert.equal(read(root, 'stylelint.webstudio.json'), undefined);
   assert.deepEqual(await lint.revert(root, { token: '00000000-0000-4000-8000-000000000000', direction: 'undo' }), { ok: false, error: { code: 'undo-gone' } });
 });
 
@@ -638,7 +638,7 @@ test('runs: ESLint and Stylelint reports become findings; Lighthouse needs Chrom
 // Linux folder name can hold that JSON must escape, so this case fails on every system when a fake writes the folder
 // unescaped, and proves the real reading keeps such a folder's files inside the project.
 test('runs: a project folder whose path JSON escapes (a backslash on Windows, a quote elsewhere) still gets its findings', async () => {
-  const prefix = process.platform === 'win32' ? 'stacki-lint-audits-' : 'stacki-lint "audits"-';
+  const prefix = process.platform === 'win32' ? 'webstudio-lint-audits-' : 'webstudio-lint "audits"-';
   const root = project({ 'package.json': '{}', 'eslint.config.mjs': 'export default [];\n', '.stylelintrc.json': '{}' }, prefix);
   assert.ok(JSON.stringify(root).length > root.length + 2, 'the folder holds a character JSON escapes');
   installEslint(root);
@@ -697,16 +697,16 @@ test('never two runs of a tool at once: a newer run stops the older, whose late 
   assert.deepEqual(timed, { ok: false, error: { code: 'timeout' } });
 });
 
-// A setup an older Stacki wrote: its loader has no ignores and no TypeScript parser, and the parser was never installed.
-// The project has its own setup, so Stacki uses it as it is (owner's decision): the status reads `configured` with its
-// audits, nothing is installed and no update is offered. Stacki's next change to its own include rewrites its files as
+// A setup an older Webstudio wrote: its loader has no ignores and no TypeScript parser, and the parser was never installed.
+// The project has its own setup, so Webstudio uses it as it is (owner's decision): the status reads `configured` with its
+// audits, nothing is installed and no update is offered. Webstudio's next change to its own include rewrites its files as
 // this version writes them; the person's config does not change.
-test('an older setup is used as it is: set up, never offered an update; Stacki\u2019s next change rewrites its own files', async () => {
+test('an older setup is used as it is: set up, never offered an update; Webstudio\u2019s next change rewrites its own files', async () => {
   const oldLoader = [
     "import { readFileSync } from 'node:fs';",
     "import pluginAstro from 'eslint-plugin-astro';",
     '',
-    "const settings = JSON.parse(readFileSync(new URL('./eslint.stacki.json', import.meta.url), 'utf8'));",
+    "const settings = JSON.parse(readFileSync(new URL('./eslint.webstudio.json', import.meta.url), 'utf8'));",
     '',
     'export default [',
     '  ...pluginAstro.configs.base,',
@@ -714,12 +714,12 @@ test('an older setup is used as it is: set up, never offered an update; Stacki\u
     '];',
     '',
   ].join('\n');
-  const config = "import stackiAudits from './eslint.stacki.mjs';\n\nexport default [...stackiAudits];\n";
+  const config = "import webstudioAudits from './eslint.webstudio.mjs';\n\nexport default [...webstudioAudits];\n";
   const root = project({
     'package.json': '{}',
     'eslint.config.mjs': config,
-    'eslint.stacki.json': `${JSON.stringify({ rules: { 'astro/jsx-a11y/alt-text': 'error' } }, undefined, 2)}\n`,
-    'eslint.stacki.mjs': oldLoader,
+    'eslint.webstudio.json': `${JSON.stringify({ rules: { 'astro/jsx-a11y/alt-text': 'error' } }, undefined, 2)}\n`,
+    'eslint.webstudio.mjs': oldLoader,
   });
   installEslint(root);
   for (const name of ['eslint-plugin-astro', 'eslint-plugin-jsx-a11y-x']) {
@@ -732,20 +732,20 @@ test('an older setup is used as it is: set up, never offered an update; Stacki\u
   const before = toolOf(status, 'eslint');
   assert.equal(before.setup.state, 'configured');
   assert.ok(before.setup.state === 'configured');
-  assert.equal(before.setup.managedFile, 'eslint.stacki.json');
+  assert.equal(before.setup.managedFile, 'eslint.webstudio.json');
   assert.ok(
     before.audits.some((entry) => entry.ruleId === 'astro/jsx-a11y/alt-text' && entry.enabled),
     'its audits are listed and counted',
   );
   assert.equal(installs.length, 0, 'nothing is installed by reading the status');
 
-  // Stacki's next change to its include rewrites its files for the rules they hold.
+  // Webstudio's next change to its include rewrites its files for the rules they hold.
   const rewrite = { kind: 'set-severity', tool: 'eslint', ruleId: 'astro/jsx-a11y/alt-text', severity: 'error' } as const;
   const rewritePlan = await lint.plan(root, { revision: status.revision, operation: rewrite });
   assert.ok(rewritePlan.ok, JSON.stringify(rewritePlan));
   const rewritten = await lint.apply(root, { revision: status.revision, operation: rewrite, plan: rewritePlan.value.digest });
   assert.ok(rewritten.ok, JSON.stringify(rewritten));
-  const loader = read(root, 'eslint.stacki.mjs') ?? '';
+  const loader = read(root, 'eslint.webstudio.mjs') ?? '';
   assert.match(loader, /\{ ignores: \[".astro\/\*\*"/);
   assert.match(loader, /@typescript-eslint\/parser/);
   assert.equal(read(root, 'eslint.config.mjs'), config);

@@ -160,7 +160,7 @@ function update(change: (current: PinState) => PinState): void {
 // Loading and saving
 // ---------------------------------------------------------------------------
 
-/** Reads the project's board. A pin stored as sent with no reply of its own (an older Stacki's queue) is a draft again. */
+/** Reads the project's board. A pin stored as sent with no reply of its own (an older Webstudio's queue) is a draft again. */
 export async function loadPins(projectPath: string): Promise<void> {
   assert(projectPath.length > 0, 'loadPins: a project is named');
   if (pinState().projectPath === projectPath && pinState().loaded) {
@@ -374,7 +374,7 @@ export function setPinHistory(next: PinHistory | undefined): void {
   history = next;
 }
 
-// A removal the person made. A removal Stacki makes (a pin whose work finished) is not theirs to undo and is not recorded.
+// A removal the person made. A removal Webstudio makes (a pin whose work finished) is not theirs to undo and is not recorded.
 function recordRemoval(removed: PinSnapshot, translate: Translator): void {
   history?.(removalStep(pinState().projectPath, removed, translate));
 }
@@ -663,7 +663,7 @@ export function addImagesToPin(id: PinId, images: readonly PinImageInput[], tran
 }
 
 /**
- * A crop is Stacki's, not the person's, so it needs no Save: on a saved pin it replaces the saved crop too, and a pin
+ * A crop is Webstudio's, not the person's, so it needs no Save: on a saved pin it replaces the saved crop too, and a pin
  * with no unsaved changes gets none from it. Anything the person added stays in the box until Save.
  */
 function withCrop(before: CommentPin, after: CommentPin, added: readonly PinImageRef[]): CommentPin {

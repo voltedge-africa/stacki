@@ -1,4 +1,4 @@
-// A date, or a date and time, picked from Stacki's own calendar rather than the
+// A date, or a date and time, picked from Webstudio's own calendar rather than the
 // browser's: the native picker is drawn by the operating system, in its own
 // colors and layout, and cannot be styled to sit with the rest of the editor.
 //

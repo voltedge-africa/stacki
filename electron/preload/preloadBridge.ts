@@ -22,7 +22,7 @@ const transport: BridgeTransport = {
 // The seed stays `unknown` until src/lib/bootSeed.ts parses it.
 function exposeBoot(): void {
   const seed: unknown = ipcRenderer.sendSync('boot:read');
-  contextBridge.exposeInMainWorld('stackiBoot', {
+  contextBridge.exposeInMainWorld('webstudioBoot', {
     seed,
     save: (text: string): void => ipcRenderer.send('boot:save', text),
     firstFrame: (): void => ipcRenderer.send('boot:first-frame'),

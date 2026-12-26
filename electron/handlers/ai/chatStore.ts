@@ -59,7 +59,7 @@ export interface ChatRecord extends ChatSummary {
   readonly titleSource: TitleSource;
   readonly sessionId: string | undefined;
   /**
-   * The session's last change as the agent listed it when Stacki last wrote to it or caught up with it (agentHost.ts
+   * The session's last change as the agent listed it when Webstudio last wrote to it or caught up with it (agentHost.ts
    * `catchUp`): a later one was made elsewhere. Absent until then, and in records from older builds.
    */
   readonly sessionSeen?: SessionSeen | undefined;

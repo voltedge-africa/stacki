@@ -23,7 +23,7 @@ import {
 } from './guideModel';
 import type { GuideMenuProps } from './GuideMenu';
 
-const GUIDE_STORAGE_PREFIX = 'stacki.columnGuide:';
+const GUIDE_STORAGE_PREFIX = 'webstudio.columnGuide:';
 // A stored record is a handful of short fields; anything longer is not one.
 const GUIDE_STORED_CHARS_MAX = 2_048;
 // Earlier records saved the old default 12 as a literal even when never edited.

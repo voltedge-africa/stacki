@@ -218,7 +218,7 @@ export const messages = {
   'props.dataHome.opened': '{name} dibuka di {place}',
   'props.dataHome.showCode': 'Tampilkan kode untuk {name}',
   'props.dataHome.tip.cms': 'Membuka tipe {collection} di {system}, di panel CMS. Kuerinya ada di {file}.',
-  'props.dataHome.tip.code': 'Stacki tidak dapat mengetahui dari kode di mana {name} disimpan, jadi ini membuka kode di {file}.',
+  'props.dataHome.tip.code': 'Webstudio tidak dapat mengetahui dari kode di mana {name} disimpan, jadi ini membuka kode di {file}.',
   'props.dataHome.tip.collection': 'Membuka koleksi {collection} di panel CMS, tempat entrinya dapat ditambah, dihapus, dan diedit. Dibaca di {file}.',
   'props.dataHome.tip.dataFile': 'Membuka {file} di panel CMS.',
   'props.dataHome.tip.frontmatter': 'Membuka {name} di pengaturan Frontmatter milik {file}.',
@@ -280,7 +280,7 @@ export const messages = {
   'props.dynamic.addTitle': 'Tambahkan {name} ke item ini?',
   'props.dynamic.notData': '{name} di sini berupa kode. File data berisi teks, angka, dan daftar, jadi tidak dapat disimpan di sana.',
   'props.dynamic.readOnly':
-    'Nilai bagian ini tidak ada di file data yang dapat Stacki simpan, seperti entri Markdown atau daftar yang ditulis di halaman. Ubah di tempat nilai itu ditulis.',
+    'Nilai bagian ini tidak ada di file data yang dapat Webstudio simpan, seperti entri Markdown atau daftar yang ditulis di halaman. Ubah di tempat nilai itu ditulis.',
   'props.dynamic.undoAdd': 'tambah {name}',
   'props.dynamic.writeFailed': 'Tidak dapat menyimpan {name} ke {file}: {reason}',
   'props.edit.badPath': 'Pilih komponen Astro di dalam folder src proyek ini.',
@@ -438,7 +438,7 @@ export const messages = {
   'props.loop.lineage.savedIt': 'Filter, urutan, dan batas di bawah disimpan ke {file}, dan berlaku di mana pun file itu digunakan.',
   'props.loop.lineage.sortedBy': 'Diurutkan menurut {sort}',
   'props.loop.lineage.thisPage': 'Halaman ini',
-  'props.loop.lineage.unrecognised': 'Kode tidak membaca koleksi yang dikenali Stacki.',
+  'props.loop.lineage.unrecognised': 'Kode tidak membaca koleksi yang dikenali Webstudio.',
   'props.loop.literal.areCode': 'Item ini berupa kode',
   'props.loop.literal.empty': 'Belum ada item.',
   'props.loop.literal.item': 'Item', // same
@@ -535,7 +535,7 @@ export const messages = {
   'props.loop.note.kept':
     'Daftar ini sudah memiliki kode yang tidak dapat ditampilkan kontrol. Kode tetap seperti yang ditulis; apa yang Anda atur di sini berlaku setelahnya.',
   'props.loop.note.unknownShape':
-    'Stacki tidak dapat melihat isi daftar ini. Ketik nama bidang untuk memfilter dan mengurutkan; daftarnya sendiri dipertahankan seperti yang ditulis.',
+    'Webstudio tidak dapat melihat isi daftar ini. Ketik nama bidang untuk memfilter dan mengurutkan; daftarnya sendiri dipertahankan seperti yang ditulis.',
   'props.loop.typed.boolean': 'Aktif atau mati',
   'props.loop.typed.date': 'Tanggal',
   'props.loop.typed.invalid': 'Gunakan nama bidang seperti title atau author.name.',
@@ -553,7 +553,7 @@ export const messages = {
   'props.map.tail.filter': 'Item kosong dilewati',
   'props.map.tail.join': 'Digabung dengan {separator}',
   'props.map.tail.joinSpace': 'Digabung dengan spasi',
-  'props.map.tail.tip': 'Kode setelah loop yang bekerja pada item yang dirender. Stacki menyimpannya persis seperti yang ditulis; ubah di kode.',
+  'props.map.tail.tip': 'Kode setelah loop yang bekerja pada item yang dirender. Webstudio menyimpannya persis seperti yang ditulis; ubah di kode.',
   'props.map.then': 'Lalu',
   'props.map.tooLong': 'Kode ini terlalu panjang.',
   'props.map.why.nestedPattern':
@@ -607,11 +607,11 @@ export const messages = {
   'props.number.increase': 'Tambah',
   'props.number.increaseTitle': 'Tambah — ⇧ sebanyak 10, ⌥ sebanyak 0.1',
   'props.override.choosing': 'Memilih di {owner}…',
-  'props.override.useStacki': 'Gunakan pemilih Stacki',
+  'props.override.useWebstudio': 'Gunakan pemilih Webstudio',
   'props.panel.noAttributes': 'Elemen HTML ini tidak memiliki atribut yang diatur.',
   'props.panel.noProps': 'Komponen ini tidak mendeklarasikan prop (tambahkan interface Props atau destrukturisasi Astro.props untuk menampilkannya).',
   'props.remove.blockedTitle': '{name} belum dapat dihapus',
-  'props.remove.checkFailed': 'Stacki tidak dapat memeriksa di mana {name} digunakan:',
+  'props.remove.checkFailed': 'Webstudio tidak dapat memeriksa di mana {name} digunakan:',
   'props.remove.component': 'Menghapus {name} dari {component}, termasuk setiap varian.',
   'props.remove.confirm': 'Hapus properti',
   'props.remove.kept': { other: 'Dipertahankan sebagai konstanta: {constant} (dibaca di baris {lines}).' },

@@ -1,4 +1,4 @@
-// The Folders tab's transport: `.stacki/folders.json` through the same metadata
+// The Folders tab's transport: `.webstudio/folders.json` through the same metadata
 // read and write every other project settings file uses (projectMetadataBridge),
 // so saves are witnessed against the bytes the tab read, and the system folder
 // dialog, whose answer is parsed here before the tab sees it.

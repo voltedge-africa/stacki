@@ -21,7 +21,7 @@ import { err, ok } from '#dist/shared/core/result.js';
 const OUTPUTS = path.join(process.cwd(), 'test/fixtures/lintAudits/outputs');
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-oxlint-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-oxlint-')));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);
@@ -124,7 +124,7 @@ function service() {
     silenceText: silencedText,
     installRun: () => Promise.resolve(''),
     chromeInstalled: () => false,
-    homePath: path.join(os.tmpdir(), 'stacki-no-home'),
+    homePath: path.join(os.tmpdir(), 'webstudio-no-home'),
     now: Date.now,
   });
 }
@@ -249,7 +249,7 @@ test('a plain project runs oxlint with JSON output and generated folders skipped
     '--ignore-pattern=.astro/**',
     '--ignore-pattern=dist/**',
     '--ignore-pattern=node_modules/**',
-    '--ignore-pattern=.stacki/**',
+    '--ignore-pattern=.webstudio/**',
     '--ignore-pattern=.vercel/**',
     '--ignore-pattern=.netlify/**',
     '--ignore-pattern=.output/**',

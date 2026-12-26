@@ -174,16 +174,16 @@ export const messages = {
   'git.error.mergeSelf': '„{branch}“ ist der Branch, auf dem du bist – es gibt nichts, womit gemergt werden könnte.', // review
   'git.error.messageTooLong': 'Diese Nachricht ist zu lang. Kürze sie und versuche es erneut.',
   'git.error.noRemote': 'Mit diesem Projekt ist noch kein GitHub-Repository verbunden. Veröffentliche es zuerst.',
-  'git.error.notInstalled': 'Git ist nicht installiert oder Stacki findet es nicht. Installiere Git und öffne das Projekt dann erneut.',
+  'git.error.notInstalled': 'Git ist nicht installiert oder Webstudio findet es nicht. Installiere Git und öffne das Projekt dann erneut.',
   'git.error.nothingToCommit': 'Es gibt nichts Neues zu speichern.',
   'git.error.offline': 'GitHub war nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.',
   'git.error.operationInProgress':
     'In diesem Projekt ist ein {operation} unfertig. Schließe ihn zuerst ab oder brich ihn ab (zum Beispiel mit „git {operation} --abort“) und versuche es dann erneut.',
   'git.error.originExists': 'Dieses Projekt hat bereits ein Remote namens origin. Es wurde nicht geändert.',
   'git.error.outputTooLarge':
-    'Dieses Projekt hat mehr geänderte Dateien, als Stacki auflisten kann. Füge die generierten Ordner (wie node_modules) zu .gitignore hinzu.',
+    'Dieses Projekt hat mehr geänderte Dateien, als Webstudio auflisten kann. Füge die generierten Ordner (wie node_modules) zu .gitignore hinzu.',
   'git.error.pullBranchChanged': 'Der aktuelle Branch hat sich geändert. Aktualisiere Git und versuche den Pull erneut.',
-  'git.error.pushRejected': 'GitHub hat Änderungen, die dieses Projekt noch nicht hat. Pulle zuerst und sende dann erneut – Stacki überschreibt sie nie.',
+  'git.error.pushRejected': 'GitHub hat Änderungen, die dieses Projekt noch nicht hat. Pulle zuerst und sende dann erneut – Webstudio überschreibt sie nie.',
   'git.error.refInvalid': 'Diese Version wurde nicht gefunden.',
   'git.error.restoreMissing': 'Diese Version enthält die Datei nicht – sie wurde erst später hinzugefügt.',
   'git.error.restoreUnsaved': 'Hier gibt es ungespeicherte Änderungen. Speichere sie zuerst – beim Zurückgehen würden sie überschrieben.',

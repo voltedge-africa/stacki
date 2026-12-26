@@ -13,7 +13,7 @@
 //                       binding and every use of it in that file take the new name, and so do the template's tags, in an .astro or
 //                       .mdx file: `<Old>`, `</Old>`, `<Old />`, and `{Old}` in an expression. An alias (`import Foo`) keeps its local
 //                       name, so only its specifier changes. A name that file already uses keeps the old local name instead (a notice).
-//   `.stacki`           the recipe key and every nested `component` reference in components.json (relinkDefaults), and each role's
+//   `.webstudio`           the recipe key and every nested `component` reference in components.json (relinkDefaults), and each role's
 //                       rules in roles.json (moveComponentRules), and the component's key in component-canvas.json
 //                       (relinkComponentCanvas).
 //   layout paths        a `layout:` line in a markdown or MDX file's frontmatter.
@@ -186,10 +186,10 @@ interface FileResult {
 
 function rewriteFile(file: string, source: string, context: Context): Result<FileResult, ComponentRenameFailure> {
   const { change } = context;
-  if (file === '.stacki/components.json') {
+  if (file === '.webstudio/components.json') {
     return rewriteDefaults(source, context);
   }
-  if (file === '.stacki/roles.json') {
+  if (file === '.webstudio/roles.json') {
     return rewriteRoles(source, context);
   }
   if (file === COMPONENT_CANVAS_FILE) {
@@ -259,7 +259,7 @@ function mentionsComponent(source: string, context: Context): boolean {
 function rewriteDefaults(source: string, context: Context): Result<FileResult, ComponentRenameFailure> {
   const parsed = parseDefaultsSource(source);
   if (!parsed.ok) {
-    return failure('unsafe-file', translateMain('error.componentRename.unreadable', { file: '.stacki/components.json' }));
+    return failure('unsafe-file', translateMain('error.componentRename.unreadable', { file: '.webstudio/components.json' }));
   }
   const { from, to } = context.change;
   if (!(from in parsed.value.components)) {
@@ -296,7 +296,7 @@ function rewriteRoles(source: string, context: Context): Result<FileResult, Comp
   try {
     roles = parseProjectRolesSource(source);
   } catch {
-    return failure('unsafe-file', translateMain('error.componentRename.unreadable', { file: '.stacki/roles.json' }));
+    return failure('unsafe-file', translateMain('error.componentRename.unreadable', { file: '.webstudio/roles.json' }));
   }
   let touched = false;
   const next = roles.roles.map((role) => {
@@ -670,7 +670,7 @@ function kindOf(file: string, change: ComponentRenameRequest): RenameFileKind {
   if (file === change.from) {
     return 'component';
   }
-  if (file.startsWith('.stacki/')) {
+  if (file.startsWith('.webstudio/')) {
     return 'settings';
   }
   if (file.startsWith('src/pages/')) {

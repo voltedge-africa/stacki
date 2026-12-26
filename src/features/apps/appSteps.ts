@@ -1,4 +1,4 @@
-// One undo step an app opens around several changes (`stacki.history.step`,
+// One undo step an app opens around several changes (`webstudio.history.step`,
 // docs/apps.md "Undo steps"): every file change and every project-scope storage
 // write between `history.begin` and `history.end` is one step. Undo puts back
 // the files and the stored values together, redo makes them again, and a step
@@ -194,7 +194,7 @@ export function stepFileChange(session: AppSession, operation: AppFileOperation,
       // Past the bound one undo step restores: this change is put back now (it alone is within
       // the bound), so the step's own put-back stays within it too.
       await restoreNow(step, change.before);
-      step.failure = `One step changes at most ${APP_FILE_LIMITS.restorePathsMax} paths; this one reached ${touched.size}`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+      step.failure = `One step changes at most ${APP_FILE_LIMITS.restorePathsMax} paths; this one reached ${touched.size}`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
       return { ok: false, message: step.failure };
     }
     for (const [index, before] of change.before.entries()) {
@@ -255,7 +255,7 @@ async function restoreNow(step: OpenStep, states: readonly AppFileState[]): Prom
 }
 
 function earlierFailure(reason: string): string {
-  return `An earlier change in this step failed, so it will be put back: ${reason}`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+  return `An earlier change in this step failed, so it will be put back: ${reason}`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
 }
 
 // A finished step as the host records it: undo puts back each path and key as the step found

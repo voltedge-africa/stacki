@@ -53,7 +53,7 @@ const OUTPUT_KEYS: Readonly<Record<Present['output'], MessageKey>> = {
 };
 
 // The commands EmDash's own CLI documents for copying a customer's site into a local one (`emdash login`,
-// `emdash site export`, `emdash site import`); the person signs in with EmDash, never through Stacki.
+// `emdash site export`, `emdash site import`); the person signs in with EmDash, never through Webstudio.
 const GUIDE_COMMANDS = {
   login: 'npx emdash login --url https://customer-site.example',
   export: 'npx emdash site export --url https://customer-site.example --output customer.emdash',

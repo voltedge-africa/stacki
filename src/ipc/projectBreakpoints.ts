@@ -1,4 +1,4 @@
-// The project's preview breakpoints, as the renderer sees them: one store per project, backed by `.stacki/breakpoints.json`
+// The project's preview breakpoints, as the renderer sees them: one store per project, backed by `.webstudio/breakpoints.json`
 // (shared/properties/projectBreakpoints.ts says what the file holds).
 //
 // Why a store: the preview bar, the canvas sizing, the all-breakpoints view and the Settings editor all read the same three

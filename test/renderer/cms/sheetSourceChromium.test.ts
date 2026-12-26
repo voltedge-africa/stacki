@@ -6,17 +6,17 @@
 // Method: the host's answers are made first, in this process, by the real sheet source service fetching from a local
 // HTTPS stand-in for Google through safeFetch's test seams (no network); the page's `window.avb` replays them through
 // the wire codec. The real components are bundled for the browser with their own stylesheets and mounted in one
-// headless Chromium page (mountInBrowser, test/helpers/stacki.ts), driven with real mouse events and script; boxes and
+// headless Chromium page (mountInBrowser, test/helpers/webstudio.ts), driven with real mouse events and script; boxes and
 // styles are read once each state is drawn and settled, and the page must end without an error. Screenshots go to
-// STACKI_SHEET_SOURCE_SHOTS when it names a folder. Skipped where no Chromium-family browser is installed (failed
-// instead under STACKI_REQUIRE_BROWSER=1).
+// WEBSTUDIO_SHEET_SOURCE_SHOTS when it names a folder. Skipped where no Chromium-family browser is installed (failed
+// instead under WEBSTUDIO_REQUIRE_BROWSER=1).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { sheetSourceService } from '#dist/electron/content/sources/sheet/sheetSourceService.js';
 import { scratchFolder, sheetFetch, startSheetServer } from '../../helpers/sheetServer.ts';
-import { mountInBrowser, type BrowserPage } from '../../helpers/stacki.ts';
+import { mountInBrowser, type BrowserPage } from '../../helpers/webstudio.ts';
 import { FRAMES_DRAWN_EXPRESSION, MOTION_SETTLED_EXPRESSION } from '../../helpers/waitFor.mts';
 
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd';
@@ -73,7 +73,7 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', asy
     response.end(ROWS);
   });
   // The answers, from the real service over a throwaway project (a stand-in astro package, no Astro run).
-  const projectPath = scratchFolder(context, 'stacki-sheet-shots-');
+  const projectPath = scratchFolder(context, 'webstudio-sheet-shots-');
   fs.mkdirSync(path.join(projectPath, 'node_modules/astro'), { recursive: true });
   fs.writeFileSync(path.join(projectPath, 'node_modules/astro/package.json'), JSON.stringify({ name: 'astro', version: '7.4.13' }));
   fs.mkdirSync(path.join(projectPath, 'src'), { recursive: true });
@@ -114,7 +114,7 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', asy
     },
   };
 
-  const entryFolder = scratchFolder(context, 'stacki-sheet-entry-');
+  const entryFolder = scratchFolder(context, 'webstudio-sheet-entry-');
   const entry = path.join(entryFolder, 'entry.tsx');
   fs.writeFileSync(entry, ENTRY(JSON.stringify(answers.web)));
   const mounted = await mountInBrowser(context, {
@@ -136,7 +136,7 @@ test('the sheet link step, its review and a stale sheet table, in Chromium', asy
     ],
   });
   const { page } = mounted;
-  const shotFolder = process.env['STACKI_SHEET_SOURCE_SHOTS'];
+  const shotFolder = process.env['WEBSTUDIO_SHEET_SOURCE_SHOTS'];
   const shots: string[] = [];
   const shot = async (name: string): Promise<void> => {
     if (shotFolder !== undefined && shotFolder !== '') {

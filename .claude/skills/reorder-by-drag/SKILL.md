@@ -1,6 +1,6 @@
 ---
 name: reorder-by-drag
-description: Stacki's rule for any list or ordering UI. Items are reordered by dragging, never with up or down arrow buttons or Move up / Move down menu entries, and the drop position is always the Navigator's blue insertion line between items, never a border, outline, shadow or fill on an item. Use whenever you build or change a list whose order the person can change.
+description: Webstudio's rule for any list or ordering UI. Items are reordered by dragging, never with up or down arrow buttons or Move up / Move down menu entries, and the drop position is always the Navigator's blue insertion line between items, never a border, outline, shadow or fill on an item. Use whenever you build or change a list whose order the person can change.
 ---
 
 # Reorder by drag

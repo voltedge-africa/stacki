@@ -78,7 +78,7 @@ import {
 } from '../../shared/ipc/devNetwork';
 import { err, ok } from '../../shared/core/result';
 
-// `astro dev stop` ends whatever server the project's lock names. That may be one another Stacki or a terminal
+// `astro dev stop` ends whatever server the project's lock names. That may be one another Webstudio or a terminal
 // started since ours: stopping ours must not stop theirs. Ports tell them apart.
 function lockNamesAnotherServer(server: DevServer): boolean {
   const lock = readAstroLock(server.projectPath);
@@ -240,7 +240,7 @@ export class DevServers {
     }
     const proc = server.proc;
     this.stop(false);
-    // Asked, waited for, then ended: the group Stacki started and nothing else (ownedProcesses.ts). A server whose
+    // Asked, waited for, then ended: the group Webstudio started and nothing else (ownedProcesses.ts). A server whose
     // process already ended is not ours to signal any more.
     if (proc !== undefined && ownsProcess(proc)) {
       await stopOwnedProcess(proc);
@@ -312,7 +312,7 @@ export class DevServers {
     // start another one.
     this.contentConfigAtStart = undefined;
     const { projectPath } = server;
-    this.pushLog('\n[stacki] the content config appeared after the preview started; restarting it so Astro loads its collections.\n');
+    this.pushLog('\n[webstudio] the content config appeared after the preview started; restarting it so Astro loads its collections.\n');
     const restarted = await this.restartAt(projectPath, devUrl);
     assert(hasContentConfig(projectPath), 'A server restarted for its content config starts with one');
     return restarted;
@@ -328,7 +328,7 @@ export class DevServers {
     if (server === undefined || server.external === true || !sameFilesystemPath(server.projectPath, projectPath)) {
       return false;
     }
-    this.pushLog('\n[stacki] the project .env changed; restarting the preview so Astro reads it.\n');
+    this.pushLog('\n[webstudio] the project .env changed; restarting the preview so Astro reads it.\n');
     return this.restartAt(server.projectPath, server.url);
   }
 
@@ -341,7 +341,7 @@ export class DevServers {
     if (server === undefined || server.external === true || !sameFilesystemPath(server.projectPath, projectPath)) {
       return undefined;
     }
-    this.pushLog('\n[stacki] an integration was added to the Astro config; restarting the preview so it is loaded.\n');
+    this.pushLog('\n[webstudio] an integration was added to the Astro config; restarting the preview so it is loaded.\n');
     await this.restartAt(server.projectPath, server.url);
     return this.server?.url;
   }
@@ -415,23 +415,23 @@ export class DevServers {
       return err({ kind: 'no-server' });
     }
     if (check.kind === 'fails') {
-      this.pushLog(`\n[stacki] the Astro config does not load, so the preview keeps running as it was: ${check.message}\n`);
+      this.pushLog(`\n[webstudio] the Astro config does not load, so the preview keeps running as it was: ${check.message}\n`);
       return err({ kind: 'config-invalid', message: check.message });
     }
     if (check.kind === 'unchecked') {
-      this.pushLog(`\n[stacki] the Astro config was not checked before the restart (${check.why}).\n`);
+      this.pushLog(`\n[webstudio] the Astro config was not checked before the restart (${check.why}).\n`);
     }
     this.pushLog(
       request.reason === 'auto'
-        ? '\n[stacki] the project changed in a way a running preview never loads; restarting it.\n'
-        : '\n[stacki] restarting the preview, as asked.\n',
+        ? '\n[webstudio] the project changed in a way a running preview never loads; restarting it.\n'
+        : '\n[webstudio] restarting the preview, as asked.\n',
     );
     try {
       const url = await this.restartAtAddress(server.projectPath, server.url);
       assert(this.server?.url === url, 'restartOnRequest: the server held is the one that answered');
       return ok({ kind: 'restarted', url });
     } catch (error: unknown) {
-      this.pushLog(`\n[stacki] the preview did not restart: ${errorMessage(error)}\n`);
+      this.pushLog(`\n[webstudio] the preview did not restart: ${errorMessage(error)}\n`);
       this.host.send('dev:exit', { code: 1, log: this.recentLog() });
       return err({ kind: 'failed' });
     }
@@ -567,15 +567,15 @@ export class DevServers {
     this.networkAccess = request.mode === 'network' && request.access === 'key' ? { kind: 'key', key: newPreviewKey() } : NETWORK_ACCESS_OPEN;
     this.pushLog(
       mode === 'network'
-        ? `\n[stacki] opening the preview on the local network${this.networkAccess.kind === 'key' ? ', to the devices that scan its code' : ''}; restarting it with --host 0.0.0.0.\n`
-        : '\n[stacki] taking the preview back to this computer only; restarting it with --host 127.0.0.1.\n',
+        ? `\n[webstudio] opening the preview on the local network${this.networkAccess.kind === 'key' ? ', to the devices that scan its code' : ''}; restarting it with --host 0.0.0.0.\n`
+        : '\n[webstudio] taking the preview back to this computer only; restarting it with --host 127.0.0.1.\n',
     );
     try {
       await this.restartAt(projectPath, devUrl);
       assert(this.networkMode(projectPath) === mode, 'restartInMode: the server restarted in the asked mode');
       return ok(this.networkState(projectPath, interfaces));
     } catch (error: unknown) {
-      this.pushLog(`\n[stacki] the preview did not restart: ${errorMessage(error)}\n`);
+      this.pushLog(`\n[webstudio] the preview did not restart: ${errorMessage(error)}\n`);
     }
     // The second and last restart: back to this computer only, the mode that started before.
     this.networkProject = undefined;
@@ -640,7 +640,7 @@ export class DevServers {
       const configPath = path.join(directory, 'astro.config.mjs');
       fs.writeFileSync(configPath, config);
       // The route's globs follow the project's component folders as they are now; a later
-      // change to .stacki/folders.json reaches previews when the dev server next starts.
+      // change to .webstudio/folders.json reaches previews when the dev server next starts.
       fs.writeFileSync(path.join(directory, 'preview.astro'), renderComponentPreviewPage(configOf(readProjectFolders(projectPath))));
       // The page imports the recipe node component from beside it (componentPreviewRecipe.ts).
       for (const [name, text] of Object.entries(previewSupportFiles())) {
@@ -658,7 +658,7 @@ export class DevServers {
       // the live patching and keeps everything else working.
       if (!parsesAsModule(configPath)) {
         this.pushLog(
-          '\n[stacki] the generated preview config did not parse; starting the dev ' +
+          '\n[webstudio] the generated preview config did not parse; starting the dev ' +
             'server without it. Outlines and live updates are off for this session.\n',
         );
         return undefined;
@@ -680,7 +680,7 @@ export class DevServers {
     if (serves) {
       return current.external === true ? { url: current.url, external: true } : { url: current.url };
     }
-    this.pushLog('\n[stacki] the preview server stopped answering; starting it again.\n');
+    this.pushLog('\n[webstudio] the preview server stopped answering; starting it again.\n');
     // Waited for: an `astro dev stop` still running would read the lock the new server writes, and end that one.
     // A server that will not end is left behind: the new one takes the next free port.
     await this.halt(current).catch(() => undefined);
@@ -754,7 +754,7 @@ export class DevServers {
     try {
       const url = await this.spawn(projectPath, localBin, { force: true, bare: true, installOnOpen }, assertActive);
       this.pushLog(
-        "\n[stacki] the preview would not start with this app's config, so it is " +
+        "\n[webstudio] the preview would not start with this app's config, so it is " +
           "running on the project's own. Outlines and live updates are off; the " +
           'log above says why.\n',
       );
@@ -886,8 +886,8 @@ export class DevServers {
     // directory", which reads like a broken project rather than a missing tool.
     if (!resolveNodeBin()) {
       throw new Error(
-        'Node.js could not be found. Install a current Node.js release, restart Stacki, and ' +
-          'try again. Stacki checks standard installers and common version managers.',
+        'Node.js could not be found. Install a current Node.js release, restart Webstudio, and ' +
+          'try again. Webstudio checks standard installers and common version managers.',
       );
     }
 

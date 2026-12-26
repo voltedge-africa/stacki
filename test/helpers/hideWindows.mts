@@ -15,7 +15,7 @@
 // on its first frame (windowReveal.ts); a test cannot pass that window an option.
 
 export const OFFSCREEN_PX = -32000;
-const INSTALLED = Symbol.for('stacki.hideWindows.installed');
+const INSTALLED = Symbol.for('webstudio.hideWindows.installed');
 
 /** What hiding needs of a BrowserWindow; a stand-in in a test provides the same. */
 export interface HideableWindow {

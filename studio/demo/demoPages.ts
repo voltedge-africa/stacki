@@ -3,7 +3,7 @@
 // dev server, and patches the difference onto the live page.
 import { BAKE_MESSAGES, BAKE_RENDERING_GLOBAL, BAKE_SECTION_ATTRIBUTE } from '../src/features/bake/bakeProtocol';
 import { joinOutput } from '../src/features/bake/componentTemplates';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { componentFilesIn, renderEditsInText, renderUse } from './componentRender';
 import type { BakePage, BakeSnapshot } from '../src/features/bake/bakeSnapshot';
 import { renderBaselineScript } from '../src/features/preview/renderBaseline';

@@ -9,7 +9,7 @@ import { test } from 'vite-plus/test';
 import { removeIntelBindings, verifyMacNativeBindings } from '#dist/scripts/release/macNativeBindings.js';
 
 test('only the Apple silicon package leaves out the Intel terminal binaries', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'stacki-mac-intel-'));
+  const directory = mkdtempSync(join(tmpdir(), 'webstudio-mac-intel-'));
   try {
     const folders = ['darwin-arm64', 'darwin-x64'].map((name) => join(directory, 'prebuilds', name));
     for (const folder of folders) {
@@ -39,7 +39,7 @@ for (const architecture of ['x64', 'arm64'] as const) {
       skip: process.platform === 'win32',
     },
     () => {
-      const directory = mkdtempSync(join(tmpdir(), 'stacki-mac-bindings-'));
+      const directory = mkdtempSync(join(tmpdir(), 'webstudio-mac-bindings-'));
       try {
         assert.throws(
           () => verifyMacNativeBindings(directory, architecture),

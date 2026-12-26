@@ -1,9 +1,9 @@
 // The hand-off prompt: audit findings written up for the coding agent, so it
-// can fix what needs a judgement Stacki will not make on its own — alt text
+// can fix what needs a judgement Webstudio will not make on its own — alt text
 // that says what an image shows, a label's words, copy rewritten to length.
 // The prompt states each finding, where it is (file, line, element path), why
 // it matters (the WCAG criterion or the SEO reason), and the rules an edit in a
-// Stacki project keeps. It never asks the agent to guess: content it cannot
+// Webstudio project keeps. It never asks the agent to guess: content it cannot
 // know is for it to ask about.
 //
 // The value it returns has the shape of an agent task (shared/properties/agentTask.ts);
@@ -16,11 +16,11 @@ export const AUDIT_PROMPT_FINDINGS_MAX = 60;
 /** Characters of the prompt, inside the agent task's own bound. */
 const PROMPT_CHARS_MAX = 50_000;
 
-/** The constraints every Stacki Astro project's edits keep, quoted in each prompt. */
-export const STACKI_PROJECT_RULES: readonly string[] = [
+/** The constraints every Webstudio Astro project's edits keep, quoted in each prompt. */
+export const WEBSTUDIO_PROJECT_RULES: readonly string[] = [
   'Edit the .astro source, never generated output; keep every other byte of a file as it is.',
   'When an issue is inside a component or layout, fix it in that component’s file, so every use is fixed; say which pages that touches.',
-  'Do not put Stacki markup in Astro files; do not rename or move components unless a finding asks for it.',
+  'Do not put Webstudio markup in Astro files; do not rename or move components unless a finding asks for it.',
   'Keep existing classes and styles; never rewrite selectors or scoping in a <style> block.',
   'Lumos projects use rem, never px, for sizes.',
   'Do not invent content. Where alt text, a label or copy needs words you cannot infer from the page, ask before writing them.',
@@ -52,11 +52,11 @@ export function auditPrompt(findings: readonly AuditFinding[], projectName: stri
   assert(first !== undefined, 'auditPrompt: the first finding exists');
   const title = findings.length === 1 ? `Fix: ${AUDIT_CHECKS[first.check].title}` : `Fix ${findings.length} audit findings`;
   const prompt = [
-    `Fix these accessibility and SEO findings from Stacki's Audits panel in the Astro project "${projectName}".`,
+    `Fix these accessibility and SEO findings from Webstudio's Audits panel in the Astro project "${projectName}".`,
     '',
     ...sections,
     '## Constraints',
-    ...STACKI_PROJECT_RULES.map((rule) => `- ${rule}`),
+    ...WEBSTUDIO_PROJECT_RULES.map((rule) => `- ${rule}`),
     '',
     'When you are done, list each finding and what you changed, or why you left it.',
   ].join('\n');

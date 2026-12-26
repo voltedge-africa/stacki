@@ -4,7 +4,7 @@ import type { Hosting } from '../../../shared/properties/publishConfig';
 
 export function PublishProviderIcon({ provider }: { readonly provider: Hosting['provider'] | 'github' | 'custom' }) {
   if (provider === 'custom') {
-    // A host Stacki has no mark for: the Central plug, "bring your own".
+    // A host Webstudio has no mark for: the Central plug, "bring your own".
     return <PlugIcon size={20} />;
   }
   return (

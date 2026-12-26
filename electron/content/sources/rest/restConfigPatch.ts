@@ -1,4 +1,4 @@
-// The content config's text for REST API sources: a collection declared with Stacki's restLoader(), its options
+// The content config's text for REST API sources: a collection declared with Webstudio's restLoader(), its options
 // (address, list path, address field, the key by its `.env` name, the snapshot, the fields) and its schema; the same
 // collection set up again (Edit connection); and the collection taken out. Built on the content config engine like
 // the CSV source (csvConfigPatch.ts): parsed as TypeScript, never run, edited by spans, the rest byte for byte. A
@@ -197,7 +197,7 @@ function loaderModulePath(): string {
 }
 
 // defineCollection, z and restLoader, reusing what the config already imports from a module that provides each. A
-// name bound to anything else is a refusal: Stacki's code would mean another thing.
+// name bound to anything else is a refusal: Webstudio's code would mean another thing.
 function importEdits(file: ts.SourceFile, configFile: string): Result<readonly SpanEdit[], RestConfigRefusal> {
   const relative = path.posix.relative(path.posix.dirname(configFile), SOURCE_LOADER_FILES['rest-api'].replace(/\.ts$/, ''));
   const loaderModule = relative.startsWith('.') ? relative : `./${relative}`;

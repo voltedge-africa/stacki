@@ -4,7 +4,7 @@
 // named in no role gets the file's default role; an admin edits anything; presence
 // and resynchronization stay open to every role.
 // Method: run real rooms behind a WebSocket server over a temporary project with
-// `.stacki/roles.json`, attach each connection with `connectionRole` from the
+// `.webstudio/roles.json`, attach each connection with `connectionRole` from the
 // upgrade request's `x-studio-user` header (STUDIO_CONTAINER_TOKEN set, as behind
 // the worker), send raw `update` and `action` messages as a client that skipped its
 // own checks would, and check the refusal message and the room's text. The
@@ -40,10 +40,10 @@ async function studio() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-socket-roles-'));
   await mkdir(path.join(root, 'src/pages'), { recursive: true });
   await mkdir(path.join(root, 'src/components'), { recursive: true });
-  await mkdir(path.join(root, '.stacki'));
+  await mkdir(path.join(root, '.webstudio'));
   await writeFile(path.join(root, PAGE), PAGE_SOURCE);
   await writeFile(path.join(root, COMPONENT), COMPONENT_SOURCE);
-  await writeFile(path.join(root, '.stacki/roles.json'), JSON.stringify(ROLES));
+  await writeFile(path.join(root, '.webstudio/roles.json'), JSON.stringify(ROLES));
   const rooms = new Map<string, Room>();
   for (const file of [PAGE, COMPONENT]) {
     const room = new Room(root, file);
@@ -206,9 +206,9 @@ test('a local Studio without sign-in edits as admin, and each document names the
   assert.equal((await connectionRole('/site', { headers: {} })()).isAdmin, true);
   assert.equal(documentFeatures(PAGE), undefined, 'pages are open; Client mode is checked per edit');
   assert.deepEqual(documentFeatures(COMPONENT), ['component:edit']);
-  assert.deepEqual(documentFeatures('.stacki/canvas/0b5c1d2e-3f40-4a5b-8c6d-7e8f9a0b1c2d.astro'), ['component:edit']);
-  assert.deepEqual(documentFeatures('.stacki/roles.json'), ['settings:roles']);
-  assert.equal(documentFeatures('.stacki/guide.json'), undefined);
+  assert.deepEqual(documentFeatures('.webstudio/canvas/0b5c1d2e-3f40-4a5b-8c6d-7e8f9a0b1c2d.astro'), ['component:edit']);
+  assert.deepEqual(documentFeatures('.webstudio/roles.json'), ['settings:roles']);
+  assert.equal(documentFeatures('.webstudio/guide.json'), undefined);
   assert.deepEqual(documentFeatures('src/styles/global.css'), ['panel:style', 'panel:selectors', 'code:edit']);
   assert.deepEqual(documentFeatures('src/content/blog/post.md'), ['panel:cms', 'code:edit']);
   assert.deepEqual(documentFeatures('src/lib/site.ts'), ['code:edit']);

@@ -62,7 +62,7 @@ serving the published website. Preview uses an isolated hostname.
 
 For a Container deployment, configure the build root as `studio`, build command
 `npm run build`, and deploy command `npx wrangler deploy --config cloudflare/wrangler.jsonc`.
-A `wrangler deploy` you run by hand or in your own pipeline is outside Stacki's control and sends Wrangler's metrics unless you set `WRANGLER_SEND_METRICS=false` or run `wrangler telemetry disable` once.
+A `wrangler deploy` you run by hand or in your own pipeline is outside Webstudio's control and sends Wrangler's metrics unless you set `WRANGLER_SEND_METRICS=false` or run `wrangler telemetry disable` once.
 Website deployment remains controlled by the website's own configuration. Accepting a
 Studio update creates a review branch; merge and redeploy the CMS to activate it.
 
@@ -107,12 +107,12 @@ Studio signs people in with **GitHub** unless you choose another type. Setup ask
 | SSO (OpenID Connect) | `oidc`          | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, optional `OIDC_NAME`, allow-lists, `AUTH_BOOTSTRAP_ADMIN`          | `OIDC_CLIENT_SECRET` (none for a public PKCE client) |
 | Passkeys             | `passkey`       | `AUTH_BOOTSTRAP_ADMIN`                                                                              | `AUTH_SETUP_CODE` (16 to 200 characters)             |
 
-- **Where to choose.** `npm create stacki@latest` asks "How should people sign in to Studio?"; scripts pass `--auth github|access|google|oidc|passkey` with the value flags (`npm create stacki@latest -- --help`). In Desktop, **Settings → Stacki Studio → Add to project** asks the same question, and **Change** next to the current sign-in type edits it later. All of them write the same variables with a surgical edit of `cloudflare/wrangler.jsonc`: comments, other variables and an existing `AUTH_PROVIDER` you set yourself are left alone unless you agree to replace it.
+- **Where to choose.** `npm create webstudio@latest` asks "How should people sign in to Studio?"; scripts pass `--auth github|access|google|oidc|passkey` with the value flags (`npm create webstudio@latest -- --help`). In Desktop, **Settings → Webstudio Studio → Add to project** asks the same question, and **Change** next to the current sign-in type edits it later. All of them write the same variables with a surgical edit of `cloudflare/wrangler.jsonc`: comments, other variables and an existing `AUTH_PROVIDER` you set yourself are left alone unless you agree to replace it.
 - **Allow-lists and unknown providers.** `AUTH_ALLOWED_EMAILS` / `AUTH_ALLOWED_DOMAINS` add default-role editors; `EDITOR_ACCESS=roles` switches them off. An `AUTH_PROVIDER` that is not one of the five stops the build, and Desktop shows it as a custom provider.
 - **Secrets are never asked for.** Setup and Desktop only print the `wrangler secret put` command (run it from the `studio` folder, as in the next section). Client secrets never enter a prompt, a file or a payload.
 - **Redirect URI.** Register `https://<your-site>/studio/auth/google/callback` (Google) or `https://<your-site>/studio/auth/oidc/callback` (SSO) with the identity service. Create a Google OAuth client of type Web application, or an OIDC application at your identity provider.
-- **First administrator.** `AUTH_BOOTSTRAP_ADMIN` is a qualified identity such as `google:me@example.com`, `oidc:me@corp.com`, `access:me@corp.com` or `passkey:owner`. It is required for every type except GitHub, so someone can administer. For passkeys, choose a long random code for `AUTH_SETUP_CODE` yourself (`npx wrangler secret put AUTH_SETUP_CODE --config cloudflare/wrangler.jsonc`; Stacki never generates or stores it), deploy, then open `<origin>/studio/auth/passkey/bootstrap` once to create the first passkey. Everyone else is invited from Studio's Roles view.
-- **Cloudflare Access.** Create a Zero Trust Access application covering the site's hostname and the path `/studio*` (or enable Access on the `workers.dev` route) with a policy that allows your team, then use its team domain (`myteam.cloudflareaccess.com`; a custom domain needs an explicit confirmation) and its application AUD tag. People must be **both** allowed in the Access policy **and** listed in `.stacki/roles.json`; invite them from the Roles panel.
+- **First administrator.** `AUTH_BOOTSTRAP_ADMIN` is a qualified identity such as `google:me@example.com`, `oidc:me@corp.com`, `access:me@corp.com` or `passkey:owner`. It is required for every type except GitHub, so someone can administer. For passkeys, choose a long random code for `AUTH_SETUP_CODE` yourself (`npx wrangler secret put AUTH_SETUP_CODE --config cloudflare/wrangler.jsonc`; Webstudio never generates or stores it), deploy, then open `<origin>/studio/auth/passkey/bootstrap` once to create the first passkey. Everyone else is invited from Studio's Roles view.
+- **Cloudflare Access.** Create a Zero Trust Access application covering the site's hostname and the path `/studio*` (or enable Access on the `workers.dev` route) with a policy that allows your team, then use its team domain (`myteam.cloudflareaccess.com`; a custom domain needs an explicit confirmation) and its application AUD tag. People must be **both** allowed in the Access policy **and** listed in `.webstudio/roles.json`; invite them from the Roles panel.
 - **GitHub App credentials stay required in every mode**, because publishing commits through the GitHub App.
 - **After switching** people need new credentials or invites, and existing sessions stop working on the next deploy. `astro-studio check-project` validates the result.
 
@@ -124,7 +124,7 @@ Create a GitHub App with repository Contents read/write and Metadata read access
 
 For collaborators outside the app owner's account, make the **GitHub App registration public** under Developer settings → GitHub Apps → Advanced. [GitHub restricts authorization of private Apps](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private). Public registration exposes the app's identity and permits installation by other accounts; it does not make the website repository public or bypass the studio's repository permission check. Keep the installation limited to the selected website repository.
 
-Register your own GitHub App for this project; the release bundle does not include an App registration or credentials. The website repository can remain private. Open the Stacki logo menu at the top left of the studio to see your signed-in account or sign out; profile pictures appear in the collaborator group.
+Register your own GitHub App for this project; the release bundle does not include an App registration or credentials. The website repository can remain private. Open the Webstudio logo menu at the top left of the studio to see your signed-in account or sign out; profile pictures appear in the collaborator group.
 
 If GitHub returns HTTP 429 during sign-in, the studio honors its `Retry-After` or rate-limit reset header and otherwise waits at least one minute. A signed, HTTP-only cooldown cookie blocks repeated login attempts from that browser during the wait; no automatic token-exchange retries run. Afterward, start a fresh sign-in instead of refreshing the callback URL. Existing valid studio sessions are reused. Safe failure references distinguish token exchange, profile lookup, and repository authorization without logging codes or tokens. See [GitHub's rate-limit guidance](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api#rate-limit-errors). Repository Write access alone cannot clear GitHub's upstream rate limit.
 
@@ -168,7 +168,7 @@ edit may use a connection; only GitHub Write or Admin collaborators may add or r
 
 Rotating `SESSION_SECRET` makes saved keys unreadable; add the connections again afterwards.
 A local Studio (`npm run dev`) keeps its connections in the user's home folder
-(`~/.stacki/studio-cms/`), never in the project.
+(`~/.webstudio/studio-cms/`), never in the project.
 
 From the website’s `studio/` directory, or a directory produced by `astro-studio init-cloudflare`:
 
@@ -218,7 +218,7 @@ The Worker forwards every signed-in person as `x-studio-identity`, a provider-qu
 (`github:octocat`, `access:a@b.com`, `google:a@b.com`, `oidc:…`, `passkey:client-acme`), with the
 same provider's aliases in `x-studio-aliases`; a GitHub person also keeps `x-studio-user`. The
 container trusts these headers only alongside the container token (`src/features/auth/requestPerson.ts`).
-Project roles (`.stacki/roles.json`) name members as qualified identities, and a bare name still
+Project roles (`.webstudio/roles.json`) name members as qualified identities, and a bare name still
 means a GitHub login, so every existing file keeps working. A request without a valid identity never
 gets a role, so every role-gated write is refused, even when no roles file exists. Which providers
 exist and how they decide who may edit is in [auth-providers.md](auth-providers.md).
@@ -245,11 +245,11 @@ For local GitHub publishing, supply `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, `
 
 ## GitHub changes a running workspace cannot take
 
-Automatic GitHub sync writes site source under `src/` and the `.stacki` metadata the server reads
-on demand (`.stacki/roles.json`, `audits.json`, `instructions.json`, `variables.json`,
+Automatic GitHub sync writes site source under `src/` and the `.webstudio` metadata the server reads
+on demand (`.webstudio/roles.json`, `audits.json`, `instructions.json`, `variables.json`,
 `styles.json`, `components.json`, `component-sources.json`, `guide.json`, `pages.json` and
 `publish.json`). The reason for each file is in `src/features/github/syncPaths.ts`. Any other
-change (dependencies, Astro or Vite configuration, `public/` files, `.stacki/folders.json`, which
+change (dependencies, Astro or Vite configuration, `public/` files, `.webstudio/folders.json`, which
 the component preview reads once at startup) stops the sync with "Restart from a fresh repository
 revision". Studio keeps editing from its current revision.
 
@@ -285,7 +285,7 @@ expiration of draft documents or history reset.
 If cleanup fails, publishing still succeeds and reports a warning. The next successful GitHub
 publish scans stored uploads again, including copies left by an earlier failed cleanup.
 Local development uses the same automatic cleanup with snapshots under
-`.stacki/studio/state/uploads`.
+`.webstudio/studio/state/uploads`.
 No additional storage service, scheduled job or package dependency is required.
 
 Publishing starts a job and returns immediately; the editor checks progress with

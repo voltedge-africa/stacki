@@ -56,7 +56,7 @@ export function registerLintAuditsHandlers(host: Host): void {
     if (root === undefined) {
       return notOpen;
     }
-    // An install changes node_modules under the dev server; the preview hears it as Stacki's own install.
+    // An install changes node_modules under the dev server; the preview hears it as Webstudio's own install.
     return input.request.operation.kind === 'install' ? trackInstall(() => service.apply(root, input.request)) : service.apply(root, input.request);
   });
   host.ipcMain.handle('lintAudits:revert', async (_event, input) => {

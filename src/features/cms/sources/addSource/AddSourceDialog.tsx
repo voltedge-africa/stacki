@@ -4,7 +4,7 @@
 // reads from the project arrives into skeleton rows, never a blank or a spinner. Refusals are toasts; explanations
 // are tooltips; no paragraph is ever appended under a control.
 //
-// A content config written in a way Stacki will not change is shown as it is: "Set in code", with the file to open,
+// A content config written in a way Webstudio will not change is shown as it is: "Set in code", with the file to open,
 // and nothing to add.
 import { useEffect, useState } from 'react';
 import type { SourcePlan, SourceStart } from '../../../../../shared/properties/cmsSources/csvSourceContract';
@@ -226,7 +226,7 @@ function ChooseKind(props: { readonly start: SourceStart; readonly onChoose: (so
       <div className="modal-body add-source-body">
         <div className="add-source-kinds" role="list">
           {registeredKinds().map((kind) => {
-            // Every kind Stacki writes a loader for needs the content layer (Astro 5 or later).
+            // Every kind Webstudio writes a loader for needs the content layer (Astro 5 or later).
             const unavailable = sourceStepUnavailable(kind);
             const reason =
               props.start.support.kind === 'unsupported'

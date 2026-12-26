@@ -1,11 +1,11 @@
-// Goal: the instructions registry accepts `.stacki/instructions.json` as the app writes it and refuses shapes the app would reject or ignore.
+// Goal: the instructions registry accepts `.webstudio/instructions.json` as the app writes it and refuses shapes the app would reject or ignore.
 // Method: run a realistic document through the registry check and the app parser (refusalOfSource), then known-bad shapes:
 // unknown key, wrong type, over the hidden-path bounds, duplicate paths, missing version.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { INSTRUCTIONS_FILE } from '#dist/shared/properties/cli/files/instructionsFile.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const schema = { kind: 'object', fields: INSTRUCTIONS_FILE.fields } as const;
 const good = { version: 1, hidden: ['docs/archive', '**/CHANGELOG.md'] };

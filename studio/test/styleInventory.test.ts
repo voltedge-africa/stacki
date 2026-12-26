@@ -6,7 +6,7 @@ import path from 'node:path';
 import { styleFiles } from '../src/features/settings/styleRoutes';
 import { readSource } from '../src/features/project/projectServer';
 
-test('style inventory retains Stacki formats, ordering and component provenance', async () => {
+test('style inventory retains Webstudio formats, ordering and component provenance', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-styles-'));
   const files = {
     'src/deep/global.css': '.a { color: red; }',

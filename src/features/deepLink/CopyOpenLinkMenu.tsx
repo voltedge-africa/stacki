@@ -1,6 +1,6 @@
-// "Copy open link" in the Git panel's header: the `stacki://open?…` link for the project as it is now (its remote, its
+// "Copy open link" in the Git panel's header: the `webstudio://open?…` link for the project as it is now (its remote, its
 // branch, the folder it sits in inside the repository and the page on screen), so a person's own tool, web page or
-// button can open it in Stacki the same way (docs/deep-links.md). Main builds the link from the open project, never
+// button can open it in Webstudio the same way (docs/deep-links.md). Main builds the link from the open project, never
 // from anything the page names, and drops any credential the remote carries. Shown only when the project has a remote.
 import MoreMenu from '../../ui/MoreMenu';
 import { useTranslate } from '../../lib/i18n/useTranslate';

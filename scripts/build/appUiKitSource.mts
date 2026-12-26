@@ -1,5 +1,5 @@
-// Builds the Stacki UI kit for apps from the editor's own components, so a
-// design change in Stacki reaches apps on the next build (docs/apps.md, "Look and
+// Builds the Webstudio UI kit for apps from the editor's own components, so a
+// design change in Webstudio reaches apps on the next build (docs/apps.md, "Look and
 // feel"). Run by `bun run build` (package.json build:base) before the compiler,
 // and by hand with scripts/build/appUiKit.mts, whose `--check` flag exits 1 when the
 // generated module differs from what the editor builds today.
@@ -14,7 +14,7 @@
 // and its body type apply at zero specificity, as they do in the editor, so the
 // cascade is the editor's own.
 //
-// Apps also get the design tokens as public `--stacki-*` variables, injected into
+// Apps also get the design tokens as public `--webstudio-*` variables, injected into
 // every page. Each token names where its value lives in the editor: a custom
 // property on its root, or one declaration of one rule (TOKEN_SOURCES).
 import { build, type Plugin } from 'esbuild';
@@ -50,7 +50,7 @@ const TRANSLATE_HOOK_SPECIFIER = /(^|\/)lib\/i18n\/useTranslate$/;
  * Where the kit's CSS applies: inside its elements' mounts and the layer its popups portal to
  * (src/ui/popupLayer.ts). A scoped rule matches inside its root, never the root itself.
  */
-export const KIT_SCOPE_ROOTS = ['.stacki-ui'] as const;
+export const KIT_SCOPE_ROOTS = ['.webstudio-ui'] as const;
 
 /** The kit's themes. The editor draws one, dark; a theme added here needs its own token values. */
 export const KIT_THEMES = ['dark'] as const;
@@ -91,7 +91,7 @@ export const TOKEN_SOURCES: ReadonlyArray<{ readonly name: string; readonly sour
   { name: 'warning', source: { kind: 'variable', variable: '--amber' } },
   { name: 'selection', source: { kind: 'variable', variable: '--selection' } },
   { name: 'selection-text', source: { kind: 'variable', variable: '--selection-text' } },
-  // Lines: the 1px divider between a header and its body, or between sections. Stacki draws no
+  // Lines: the 1px divider between a header and its body, or between sections. Webstudio draws no
   // borders on controls; `border` is the same color under the name CSS authors reach for first.
   { name: 'line', source: { kind: 'variable', variable: '--border' } },
   { name: 'border', source: { kind: 'variable', variable: '--border' } },
@@ -126,17 +126,17 @@ export const TOKEN_SOURCES: ReadonlyArray<{ readonly name: string; readonly sour
 
 export interface KitToken {
   readonly name: string;
-  /** The value with every variable resolved, as `stacki.ui.theme()` answers it. */
+  /** The value with every variable resolved, as `webstudio.ui.theme()` answers it. */
   readonly value: string;
 }
 
 export interface BuiltKit {
   readonly tokens: readonly KitToken[];
-  /** `:root { --stacki-…: … }`, injected into every app document. */
+  /** `:root { --webstudio-…: … }`, injected into every app document. */
   readonly tokensCSS: string;
-  /** The components' CSS, scoped to the kit, served at `__stacki/ui.css`. */
+  /** The components' CSS, scoped to the kit, served at `__webstudio/ui.css`. */
   readonly componentsCSS: string;
-  /** The components, served at `__stacki/ui.js`. */
+  /** The components, served at `__webstudio/ui.js`. */
   readonly script: string;
 }
 
@@ -377,11 +377,11 @@ function resolveVariables(value: string, variables: ReadonlyMap<string, string>)
 
 /**
  * The tokens on the document root at zero specificity (`:where`), so an app's
- * own `:root { --stacki-accent: … }` wins wherever the host puts this sheet.
+ * own `:root { --webstudio-accent: … }` wins wherever the host puts this sheet.
  */
 function tokenSheet(tokens: readonly KitToken[]): string {
   const [theme] = KIT_THEMES;
-  const lines = tokens.map((token) => `  --stacki-${token.name}: ${token.value};`);
+  const lines = tokens.map((token) => `  --webstudio-${token.name}: ${token.value};`);
   invariant(lines.length === TOKEN_SOURCES.length, 'Every token is written');
   return [`:where(:root),\n:where(:root[data-theme='${theme}']) {`, ...lines, '}'].join('\n');
 }

@@ -6,7 +6,7 @@ import { boolean, record, text } from '../../shared/core/boundary';
 import { parseOptionalMessageRef, type MessageRef } from '../../shared/core/i18n/messageReference';
 import { messageRef } from '../../shared/properties/i18n/messageRef';
 
-const RESTART = 'Stacki needs to be restarted before this can be used.';
+const RESTART = 'Webstudio needs to be restarted before this can be used.';
 /** A refused edit: the English `error` plus, when the producer named the sentence, the reference the panel translates (`translateDescribed({ message: error, messageRef: errorRef })`). */
 export type VariableEditResult =
   | { readonly ok: false; readonly error: string; readonly errorRef?: MessageRef | undefined }

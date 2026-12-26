@@ -33,7 +33,7 @@ const SNAPSHOT: BakeSnapshot = {
     'src/pages/index.astro': PAGE,
     'src/styles/a.css': '.a {}\n',
     'src/components/Card.astro': '<div>Card</div>\n',
-    '.stacki/guide.json': '{"version":1}',
+    '.webstudio/guide.json': '{"version":1}',
   },
   pages: [
     { file: 'src/pages/index.astro', route: '/', document: 'index.html' },

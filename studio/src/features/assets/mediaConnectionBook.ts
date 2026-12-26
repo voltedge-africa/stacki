@@ -15,7 +15,7 @@ import {
   type MediaConnectionDraft,
   type MediaConnectionList,
   type MediaSecret,
-} from '../../../vendor/stacki/shared/properties/mediaHosting';
+} from '../../../vendor/webstudio/shared/properties/mediaHosting';
 
 export interface StoredMediaConnection {
   readonly connection: MediaConnection;
@@ -24,9 +24,9 @@ export interface StoredMediaConnection {
 }
 
 /** The request header the Worker adds to a media call: which host, with which keys. */
-export const MEDIA_TARGET_HEADER = 'x-stacki-media-target';
+export const MEDIA_TARGET_HEADER = 'x-webstudio-media-target';
 /** The request header the editor names its connection in. */
-export const MEDIA_CONNECTION_HEADER = 'x-stacki-media-connection';
+export const MEDIA_CONNECTION_HEADER = 'x-webstudio-media-connection';
 
 export interface MediaTarget {
   readonly connection: MediaConnection;

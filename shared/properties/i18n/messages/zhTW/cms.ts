@@ -115,7 +115,7 @@ export const messages = {
   'cms.fileFields.undoAdd': '新增欄位',
   'cms.fileFields.undoRemove': '刪除欄位',
   'cms.fileFields.undoReorder': '重新排序欄位',
-  'cms.fileFields.unavailable': '請重新啟動 Stacki 以使用檔案設定。',
+  'cms.fileFields.unavailable': '請重新啟動 Webstudio 以使用檔案設定。',
   'cms.fileFields.value': '值',
   'cms.fileFields.valueFalse': '假',
   'cms.fileFields.valueTrue': '真',

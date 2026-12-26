@@ -13,7 +13,7 @@ export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export const SETTINGS_TAB_DEFAULT: SettingsTab = 'editor';
 
-const SETTINGS_TAB_KEY = 'stacki.settings.tab';
+const SETTINGS_TAB_KEY = 'webstudio.settings.tab';
 
 /**
  * Targets that named dictation before it had its own tab: it lived in Editor's AI section. Each still opens the

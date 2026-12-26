@@ -6,7 +6,7 @@ export const messages = {
   'settings.agents.delete.body': '{file} vai para a Lixeira.',
   'settings.agents.delete.confirm': 'Mover para a Lixeira',
   'settings.agents.delete.label': 'Excluir {name}',
-  'settings.agents.delete.pairedBody': 'Os dois arquivos de {name}, para o Claude e para o Codex, e seus campos em .stacki/agents vão para a Lixeira.',
+  'settings.agents.delete.pairedBody': 'Os dois arquivos de {name}, para o Claude e para o Codex, e seus campos em .webstudio/agents vão para a Lixeira.',
   'settings.agents.delete.title': 'Excluir {name}?',
   'settings.agents.empty.hint':
     'Um agente é um ajudante salvo para o seu chat de IA, com uma tarefa própria. Crie um que funcione tanto com o Claude quanto com o Codex.',
@@ -34,7 +34,7 @@ export const messages = {
   'settings.agents.form.editTitle': 'Editar {name}',
   'settings.agents.form.instructions': 'Instruções',
   'settings.agents.form.intro':
-    'O Stacki escreve um arquivo para o Claude e outro para o Codex a partir destes campos, para que os dois agentes continuem iguais.',
+    'O Webstudio escreve um arquivo para o Claude e outro para o Codex a partir destes campos, para que os dois agentes continuem iguais.',
   'settings.agents.form.model': 'Modelo',
   'settings.agents.form.modelClaude': 'Claude', // same
   'settings.agents.form.modelCodex': 'Codex', // same
@@ -59,7 +59,7 @@ export const messages = {
   'settings.agents.paired.edited': '{provider}: editado',
   'settings.agents.paired.inSync': '{provider}: sincronizado',
   'settings.agents.paired.info':
-    'Agentes que o Stacki criou para as duas CLIs. Um arquivo editado à mão deixa de corresponder aos seus campos; Ressincronizar o escreve de novo a partir deles.',
+    'Agentes que o Webstudio criou para as duas CLIs. Um arquivo editado à mão deixa de corresponder aos seus campos; Ressincronizar o escreve de novo a partir deles.',
   'settings.agents.paired.missing': '{provider}: ausente',
   'settings.agents.paired.title': 'Criados para Claude e Codex',
   'settings.agents.pairedTag': 'Ambas as CLIs',
@@ -163,7 +163,7 @@ export const messages = {
   'settings.breakpoints.explain':
     'Um número mais largo que o Desktop é uma consulta width >= valor; um mais estreito é width < valor. A visualização salta para a largura em que começa: 64rem é 1023px, 100rem é 1600px (1rem é 16px). Digite rem ou px, um número sozinho é px, e os números devem diminuir na lista. O Desktop é só a largura do quadro na visualização lado a lado.',
   'settings.breakpoints.frame': 'quadro de {width}px',
-  'settings.breakpoints.intro': 'Salvo em .stacki/breakpoints.json, então Stacki Desktop e Studio o compartilham.',
+  'settings.breakpoints.intro': 'Salvo em .webstudio/breakpoints.json, então Webstudio Desktop e Studio o compartilham.',
   'settings.breakpoints.laptop': 'Notebook',
   'settings.breakpoints.nameLabel': 'Nome de {device}',
   'settings.breakpoints.phone': 'Celular',
@@ -241,7 +241,7 @@ export const messages = {
   'settings.cms.payload.error.locked': 'Muitas tentativas; tente novamente em cerca de 10 minutos.',
   'settings.cms.payload.error.login': 'O Payload não aceitou esse e-mail e senha.',
   'settings.cms.payload.error.loginPaused':
-    'O Stacki ainda não tenta entrar de novo, para não bloquear a conta. Verifique e-mail e senha e tente em um minuto.',
+    'O Webstudio ainda não tenta entrar de novo, para não bloquear a conta. Verifique e-mail e senha e tente em um minuto.',
   'settings.cms.payload.error.malformed': '{address} respondeu, mas não como o Payload. Use o endereço do servidor do CMS, não o do site.',
   'settings.cms.payload.error.network': 'Não foi possível acessar o CMS. Verifique sua conexão com a internet e tente novamente.',
   'settings.cms.payload.error.noUser':
@@ -252,21 +252,21 @@ export const messages = {
   'settings.cms.payload.error.refused': 'Nada responde em {address}. O CMS está em execução e a porta está certa?',
   'settings.cms.payload.error.server': 'O Payload respondeu com erro do servidor ({status}). Verifique o servidor do CMS e tente novamente.',
   'settings.cms.payload.error.timeout': 'O CMS demorou demais para responder. Verifique sua conexão e tente novamente.',
-  'settings.cms.payload.error.tooLarge': 'É maior do que o Payload ou o Stacki aceitam ({limit}).',
-  'settings.cms.payload.error.tooLargeReply': 'A resposta do Payload é maior do que o Stacki lê.',
+  'settings.cms.payload.error.tooLarge': 'É maior do que o Payload ou o Webstudio aceitam ({limit}).',
+  'settings.cms.payload.error.tooLargeReply': 'A resposta do Payload é maior do que o Webstudio lê.',
   'settings.cms.payload.error.unauthorized': 'O Payload recusou esta chave ou login. Verifique-os e se a conta pode editar este conteúdo.',
   'settings.cms.payload.error.unresolved': 'Não foi possível encontrar {address}. Verifique o endereço e sua conexão com a internet.',
   'settings.cms.payload.error.wrongProtocol': '{address} não fala https. Use http para um servidor local ou corrija o endereço.',
   'settings.cms.payload.hint.apiKey':
     'Ative «useAPIKey» na coleção de autenticação e «Enable API key» para o usuário. Coleções com rascunhos são editadas como rascunho; coleções sem rascunhos alteram o conteúdo publicado.',
   'settings.cms.payload.hint.password':
-    'O Stacki entra uma vez e mantém a sessão só na memória. Prefira uma chave de API: cinco senhas erradas bloqueiam a conta por dez minutos.',
+    'O Webstudio entra uma vez e mantém a sessão só na memória. Prefira uma chave de API: cinco senhas erradas bloqueiam a conta por dez minutos.',
   'settings.cms.payload.liveNotice': 'Esta coleção não tem rascunhos: as edições são salvas ao vivo.',
   'settings.cms.payload.mode': 'Entrar com',
   'settings.cms.payload.mode.apiKey': 'Chave de API',
   'settings.cms.payload.mode.password': 'E-mail e senha',
   'settings.cms.payload.name': 'Nome',
-  'settings.cms.payload.noSecrets': 'O Stacki não conseguiu ler a chave desta conexão. Reconecte nas Configurações.',
+  'settings.cms.payload.noSecrets': 'O Webstudio não conseguiu ler a chave desta conexão. Reconecte nas Configurações.',
   'settings.cms.payload.password': 'Senha',
   'settings.cms.payload.save': 'Salvar conexão',
   'settings.cms.payload.saving': 'Salvando…',
@@ -316,7 +316,7 @@ export const messages = {
   'settings.empty.instructions': 'Abra um projeto para escolher o que o painel Instruções oculta.',
   'settings.empty.roles': 'Abra um projeto para definir seus papéis.',
   'settings.empty.styles': 'Abra um projeto para definir onde vão os seus novos estilos.',
-  'settings.empty.studio': 'Abra um projeto para adicionar o Stacki Studio.',
+  'settings.empty.studio': 'Abra um projeto para adicionar o Webstudio Studio.',
   'settings.folders.cms.info': 'Coleções e arquivos de dados que o painel CMS lista.',
   'settings.folders.collections.info': 'Lidas da configuração de conteúdo do Astro.',
   'settings.folders.picker.info': 'Desativada, uma fonte sai só do seletor de dados. O painel CMS ainda a lista.',
@@ -325,7 +325,7 @@ export const messages = {
   'settings.instructions.hidden.empty.title': 'Nada oculto',
   'settings.instructions.hidden.hide': 'Ocultar',
   'settings.instructions.hidden.info':
-    'Os caminhos partem da raiz do projeto: docs/archive oculta uma pasta, **/CHANGELOG.md todos os changelogs. A saída de build e node_modules ficam sempre ocultas. Compartilhado em .stacki/instructions.json.',
+    'Os caminhos partem da raiz do projeto: docs/archive oculta uma pasta, **/CHANGELOG.md todos os changelogs. A saída de build e node_modules ficam sempre ocultas. Compartilhado em .webstudio/instructions.json.',
   'settings.instructions.hidden.input': 'Caminho ou padrão a ocultar',
   'settings.instructions.hidden.placeholder': 'Caminho ou glob, ex.: docs/archive',
   'settings.instructions.hidden.show': 'Mostrar {pattern} novamente',
@@ -423,23 +423,23 @@ export const messages = {
   'settings.roles.section.access': 'Acesso',
   'settings.roles.section.roles': 'Papéis',
   'settings.roles.signedOut': 'Sem login: aqui você é admin.',
-  'settings.roles.viewAs.info': 'Veja o Stacki como outro papel. Só esta janela muda.',
+  'settings.roles.viewAs.info': 'Veja o Webstudio como outro papel. Só esta janela muda.',
   'settings.roles.viewAs.label': 'Ver como',
   'settings.saved': 'Salvo',
   'settings.saving': 'Salvando…',
   'settings.newStyles.component.info':
-    'Onde vão os novos estilos em um componente: um arquivo CSS do projeto ou uma tag style. As regras vão no último bloco @layer ou @media, ou em /* stacki:rules */.', // review
+    'Onde vão os novos estilos em um componente: um arquivo CSS do projeto ou uma tag style. As regras vão no último bloco @layer ou @media, ou em /* webstudio:rules */.', // review
   'settings.newStyles.component.title': 'Estilos criados em um componente', // review
   'settings.newStyles.createTag': 'Criar uma tag style', // review
   'settings.newStyles.location.label': 'Novos estilos vão em', // review
   'settings.newStyles.missing': '{path} não foi encontrado. Os novos estilos usam uma tag style até você escolher outro arquivo.', // review
   'settings.newStyles.missingHint': 'Não encontrado', // review
   'settings.newStyles.page.info':
-    'Onde vão os novos estilos em uma página: um arquivo CSS do projeto ou uma tag style. As regras vão no último bloco @layer ou @media, ou em /* stacki:rules */.', // review
+    'Onde vão os novos estilos em uma página: um arquivo CSS do projeto ou uma tag style. As regras vão no último bloco @layer ou @media, ou em /* webstudio:rules */.', // review
   'settings.newStyles.page.title': 'Estilos criados em uma página', // review
   'settings.secrets.empty.noFileBody': 'Ainda não há arquivo {file}. Adicionar um segredo cria o arquivo.', // review
   'settings.secrets.error.tooLarge': 'O arquivo {file} é grande demais para ser editado aqui.',
-  'settings.secrets.error.notText': 'UTF-8 inválido, então o Stacki não mexe no {file}.',
+  'settings.secrets.error.notText': 'UTF-8 inválido, então o Webstudio não mexe no {file}.',
   'settings.secrets.error.denied': 'Não foi possível ler o {file}. Verifique as permissões.',
   'settings.secrets.schema.addMissing': 'Adicionar {name} a este arquivo',
   'settings.secrets.schema.boolean': 'Ligado ou desligado',
@@ -455,7 +455,7 @@ export const messages = {
   'settings.secrets.schema.server': 'Servidor',
   'settings.secrets.schema.string': 'Texto',
   'settings.secrets.schema.tagHelp': 'O que o env.schema do astro.config diz sobre esta variável: onde é usada, se é pública ou secreta e seu tipo.',
-  'settings.secrets.unavailable': 'Reinicie o Stacki para usar os segredos.',
+  'settings.secrets.unavailable': 'Reinicie o Webstudio para usar os segredos.',
   'settings.secrets.add': 'Adicionar segredo',
   'settings.secrets.cancel': 'Cancelar',
   'settings.secrets.delete.action': 'Excluir {name}',
@@ -522,7 +522,7 @@ export const messages = {
   'settings.tab.instructions': 'Instruções',
   'settings.tab.roles': 'Papéis',
   'settings.tab.styles': 'Locais dos novos estilos',
-  'settings.tab.studio': 'Stacki Studio', // same
+  'settings.tab.studio': 'Webstudio Studio', // same
   'settings.mcp.add.docs': 'Guia de configuração de {name}',
   'settings.mcp.add.name': 'Nome do servidor',
   'settings.mcp.add.option.projectRef': 'Referência do projeto (opcional)',
@@ -590,16 +590,16 @@ export const messages = {
   'settings.mcp.edit.url': 'URL', // same
   'settings.mcp.error.changed': 'O arquivo mudou no disco. Recarregue para ver a versão mais recente.',
   'settings.mcp.error.codexUnavailable': 'O arquivo de configurações do Codex não está disponível.',
-  'settings.mcp.error.codexUnsupported': 'O arquivo de configurações do Codex está escrito de um jeito que o Stacki não edita.',
+  'settings.mcp.error.codexUnsupported': 'O arquivo de configurações do Codex está escrito de um jeito que o Webstudio não edita.',
   'settings.mcp.error.copy': 'Não foi possível copiar para a área de transferência.',
-  'settings.mcp.error.denied': 'O Stacki não consegue ler o arquivo. Verifique as permissões.',
+  'settings.mcp.error.denied': 'O Webstudio não consegue ler o arquivo. Verifique as permissões.',
   'settings.mcp.error.filesystem': 'Não foi possível salvar o arquivo.',
   'settings.mcp.error.invalid': 'Esta configuração não pode ser salva.',
   'settings.mcp.error.invalidName': 'Use letras, números, pontos, hifens e sublinhados, até 64 caracteres.',
   'settings.mcp.error.limit': 'O arquivo atingiu o limite de 64 servidores.',
   'settings.mcp.error.nameTaken': 'Já existe um servidor com este nome.',
   'settings.mcp.error.notFound': 'Esse servidor não está mais no arquivo. Recarregue para ver a versão mais recente.',
-  'settings.mcp.error.notText': 'O arquivo não é texto UTF-8 válido, então o Stacki não vai mexer nele.',
+  'settings.mcp.error.notText': 'O arquivo não é texto UTF-8 válido, então o Webstudio não vai mexer nele.',
   'settings.mcp.error.tooLarge': 'O arquivo é grande demais para ser editado aqui.',
   'settings.mcp.error.unmappable': 'O Codex não aceita este tipo de conexão nem esta referência a segredos.',
   'settings.mcp.error.unreadable': 'Não foi possível ler o arquivo. Corrija na visão JSON.',
@@ -641,7 +641,7 @@ export const messages = {
   'settings.mcp.menu.edit': 'Editar',
   'settings.mcp.menu.label': 'Opções de {name}',
   'settings.mcp.menu.remove': 'Remover',
-  'settings.mcp.paste.badConfig': 'Esse comando não descreve um servidor que o Stacki possa adicionar.',
+  'settings.mcp.paste.badConfig': 'Esse comando não descreve um servidor que o Webstudio possa adicionar.',
   'settings.mcp.paste.badJson': 'Não foi possível ler o JSON desse comando.',
   'settings.mcp.paste.badName': 'O nome do servidor não é válido. Use letras, números, pontos, hifens e sublinhados.',
   'settings.mcp.paste.badPair': 'Uma variável ou um cabeçalho desse comando não está escrito como NAME=valor ou Nome: valor.',
@@ -706,9 +706,9 @@ export const messages = {
   'settings.mcp.signIn.signOut.title': 'Desconectar o {agent} de {server}?',
   'settings.mcp.signIn.unknown': 'Não foi possível verificar',
   'settings.mcp.signIn.unsupported': 'Atualize o {agent} para entrar',
-  'settings.mcp.signIn.unsupported.hint': 'Esta versão do {agent} não consegue fazer login em servidores pelo Stacki. Atualize e verifique de novo.',
+  'settings.mcp.signIn.unsupported.hint': 'Esta versão do {agent} não consegue fazer login em servidores pelo Webstudio. Atualize e verifique de novo.',
   'settings.mcp.signIn.waiting': 'Aguardando seu navegador',
-  'settings.mcp.signIn.waiting.hint': 'Conclua o login no navegador. O Stacki para de esperar após {minutes} minutos.',
+  'settings.mcp.signIn.waiting.hint': 'Conclua o login no navegador. O Webstudio para de esperar após {minutes} minutos.',
   'settings.mcp.status.configured': 'Configurado',
   'settings.mcp.status.invalid': 'Precisa de atenção',
   'settings.mcp.status.needsSecrets': 'Precisa de segredos',
@@ -716,18 +716,18 @@ export const messages = {
   'settings.mcp.summary.remote': 'Servidor remoto · {host}',
   'settings.mcp.summary.remoteSse': 'Servidor remoto (SSE) · {host}',
   'settings.mcp.title': 'Servidores MCP',
-  'settings.mcp.unavailable': 'Reinicie o Stacki para usar os servidores MCP.',
+  'settings.mcp.unavailable': 'Reinicie o Webstudio para usar os servidores MCP.',
   'settings.mcp.value.hide': 'Ocultar {name}',
   'settings.mcp.value.show': 'Mostrar {name}',
   'settings.hosted.mcp.info':
     'Os servidores MCP ficam no .mcp.json do projeto, que os agentes do seu computador leem. O Studio hospedado ainda não pode mostrá-los nem editá-los.',
-  'settings.hosted.mcp.line': 'Ainda indisponível no Studio hospedado. Use o Stacki Desktop.',
+  'settings.hosted.mcp.line': 'Ainda indisponível no Studio hospedado. Use o Webstudio Desktop.',
   'settings.hosted.packages.info':
-    'Os pacotes são instalados no computador que compila o site. Adicione, atualize ou remova no Stacki Desktop, publique e depois implante o Studio de novo.',
-  'settings.hosted.packages.line': 'Indisponível no Studio hospedado. Use o Stacki Desktop.',
+    'Os pacotes são instalados no computador que compila o site. Adicione, atualize ou remova no Webstudio Desktop, publique e depois implante o Studio de novo.',
+  'settings.hosted.packages.line': 'Indisponível no Studio hospedado. Use o Webstudio Desktop.',
   'settings.hosted.secrets.info':
     'Os segredos ficam no arquivo .env do projeto, que nunca é commitado, então o Studio hospedado não pode lê-los nem alterá-los.',
-  'settings.hosted.secrets.line': 'Indisponível no Studio hospedado. Use o Stacki Desktop.',
+  'settings.hosted.secrets.line': 'Indisponível no Studio hospedado. Use o Webstudio Desktop.',
   'settings.title': 'Configurações',
   'settings.folders.loading': 'Carregando pastas…',
   'settings.folders.aria': 'Pastas do projeto',
@@ -739,7 +739,7 @@ export const messages = {
   'settings.folders.kind.assets': 'Recursos',
   'settings.folders.kind.styles': 'Estilos',
   'settings.folders.kind.variables': 'Variáveis',
-  'settings.folders.restart': 'Reinicie o Stacki para editar as pastas.',
+  'settings.folders.restart': 'Reinicie o Webstudio para editar as pastas.',
   'settings.folders.defaults': 'Pastas padrão.',
   'settings.folders.pages': 'Páginas',
   'settings.folders.pagesFollow': 'Segue {srcDir} em astro.config.',
@@ -825,7 +825,7 @@ export const messages = {
   'settings.element.sound': 'Efeitos sonoros',
   'settings.element.loopAddProp': 'Adicione a propriedade List em Código e depois escolha-a aqui.',
   'settings.element.loopFailed': 'Não foi possível alterar este laço. Edite-o em Código.',
-  'settings.element.loopDifferent': 'Este laço está escrito de forma diferente de como o Stacki escreve. Altere a lista dele em Código.',
+  'settings.element.loopDifferent': 'Este laço está escrito de forma diferente de como o Webstudio escreve. Altere a lista dele em Código.',
   'settings.element.attr.ambiguous': 'Este atributo está escrito mais de uma vez. Edite-o em Código.',
   'settings.element.attr.code': 'Aqui este atributo é código. Edite-o em Código.',
   'settings.element.attr.unsafe': 'Não é possível alterar este atributo com segurança: {reason}',

@@ -1,4 +1,4 @@
-// Goal: `astro-studio check-project` holds `.stacki/component-canvas.json` to the parser Desktop and the CLI use, and names a
+// Goal: `astro-studio check-project` holds `.webstudio/component-canvas.json` to the parser Desktop and the CLI use, and names a
 // key whose component was renamed, moved or deleted outside the app, so an external refactor is not done until it follows.
 // Method: build a disposable project on disk, run the real check with a valid file, a file naming a missing component and a
 // file the parser refuses, and list the metadata inventory Studio syncs.
@@ -22,8 +22,8 @@ async function fixture(canvas: unknown) {
     await mkdir(path.dirname(path.join(root, relative)), { recursive: true });
     await writeFile(path.join(root, relative), text);
   }
-  await mkdir(path.join(root, '.stacki'), { recursive: true });
-  await writeFile(path.join(root, '.stacki/component-canvas.json'), typeof canvas === 'string' ? canvas : JSON.stringify(canvas));
+  await mkdir(path.join(root, '.webstudio'), { recursive: true });
+  await writeFile(path.join(root, '.webstudio/component-canvas.json'), typeof canvas === 'string' ? canvas : JSON.stringify(canvas));
   return root;
 }
 
@@ -32,7 +32,7 @@ test('check-project accepts canvas settings for the project components and lists
   context.after(() => rm(root, { recursive: true, force: true }));
   context.mock.method(console, 'log', () => undefined);
   await checkProject(root);
-  assert.deepEqual(await metadataFiles(root), ['.stacki/component-canvas.json']);
+  assert.deepEqual(await metadataFiles(root), ['.webstudio/component-canvas.json']);
 });
 
 test('check-project names a canvas key whose component is gone, and refuses a file the parser refuses', async (context) => {

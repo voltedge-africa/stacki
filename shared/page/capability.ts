@@ -86,7 +86,7 @@ export function describeCapability(capability: Capability): string {
     case 'runtime-aggregate':
       return 'Assembled from several files — edit each source file';
     case 'unsupported':
-      return 'Stacki encountered an error identifying this element';
+      return 'Webstudio encountered an error identifying this element';
     default: {
       const exhaustive: never = capability;
       return exhaustive;

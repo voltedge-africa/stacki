@@ -18,7 +18,7 @@ export interface DeploymentReceipt {
   readonly version: 1;
   readonly tree: string;
   readonly configuration: string;
-  /** When it was published. Absent from receipts older Stacki wrote, which ignores both of these. */
+  /** When it was published. Absent from receipts older Webstudio wrote, which ignores both of these. */
   readonly publishedAtMs?: number;
   /** The address the host's tool printed for this deploy, when it printed one. */
   readonly url?: string;
@@ -141,7 +141,7 @@ const receiptPath = Effect.fnUntraced(function* (root: string, destination: Rece
         throw new Error('Git directory must be absolute.');
       }
       // The id names a file, so it is held to the destination id rule here too.
-      const name = destination === 'production' ? 'stacki-deployment.json' : `stacki-deployment-${parseDestinationId(destination)}.json`;
+      const name = destination === 'production' ? 'webstudio-deployment.json' : `webstudio-deployment-${parseDestinationId(destination)}.json`;
       return path.join(directory, name);
     },
     catch: receiptFailure,

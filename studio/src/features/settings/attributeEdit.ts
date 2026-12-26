@@ -18,20 +18,20 @@
 // here is made against the one snapshot its intent names, so the checksum
 // only has to match itself and a fixed one serves; the shared document, not a
 // checksum, is what orders concurrent writes.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { DescribedError } from '../../../vendor/stacki/shared/properties/describedError';
-import { described, type Described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
-import { toDigest, toFilePath, toIntentId } from '../../../vendor/stacki/shared/core/brand';
-import { LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { toByteSpan, toByteString } from '../../../vendor/stacki/shared/core/span';
-import { toIntent, type AttributePlacement, type Operation } from '../../../vendor/stacki/shared/engine/intent';
-import type { PropPlacements } from '../../../vendor/stacki/src/editor/editGestures';
-import { planIntent } from '../../../vendor/stacki/shared/engine/planner';
-import { parsePageResult, type Attr, type PageNode } from '../../../vendor/stacki/shared/page/pageNode';
-import { toAnchorRef } from '../../../vendor/stacki/shared/page/ref';
-import { createSnapshot } from '../../../vendor/stacki/shared/page/snapshot';
-import { projectPage, type ProjectedNode } from '../../../vendor/stacki/shared/page/sourceProjection';
-import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { DescribedError } from '../../../vendor/webstudio/shared/properties/describedError';
+import { described, type Described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
+import { toDigest, toFilePath, toIntentId } from '../../../vendor/webstudio/shared/core/brand';
+import { LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { toByteSpan, toByteString } from '../../../vendor/webstudio/shared/core/span';
+import { toIntent, type AttributePlacement, type Operation } from '../../../vendor/webstudio/shared/engine/intent';
+import type { PropPlacements } from '../../../vendor/webstudio/src/editor/editGestures';
+import { planIntent } from '../../../vendor/webstudio/shared/engine/planner';
+import { parsePageResult, type Attr, type PageNode } from '../../../vendor/webstudio/shared/page/pageNode';
+import { toAnchorRef } from '../../../vendor/webstudio/shared/page/ref';
+import { createSnapshot } from '../../../vendor/webstudio/shared/page/snapshot';
+import { projectPage, type ProjectedNode } from '../../../vendor/webstudio/shared/page/sourceProjection';
+import { parsePage } from '../../../vendor/webstudio/electron/parse/astroParser';
 import { applyEdits, nodeAt, type Edit } from '../source/source';
 import type { Component } from '../project/projectClient';
 

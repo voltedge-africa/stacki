@@ -1,4 +1,4 @@
-// A whole project tree as text, for byte-for-byte comparisons: every file under a root, keyed by relative path, excluding the CLI's own scratch (`.stacki/io`).
+// A whole project tree as text, for byte-for-byte comparisons: every file under a root, keyed by relative path, excluding the CLI's own scratch (`.webstudio/io`).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -9,9 +9,9 @@ export function snapshotTree(root: string): Readonly<Record<string, string>> {
     const relative = pending.pop() ?? '';
     for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
       const child = relative === '' ? entry.name : `${relative}/${entry.name}`;
-      if (child === '.stacki/io' || child === '.stacki') {
+      if (child === '.webstudio/io' || child === '.webstudio') {
         // The CLI's scratch folder (locks, journal) and the folder that holds it are not part of the project's content.
-        if (child === '.stacki') {
+        if (child === '.webstudio') {
           pending.push(child);
         }
         continue;

@@ -50,7 +50,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Połącz z Bunny',
   'assets.connect.bunny.choose': 'Strefa przechowywania',
   'assets.connect.bunny.explain':
-    'Wklej klucz API konta: Stacki znajdzie za jego pomocą strefy przechowywania, a następnie zachowa tylko hasło wybranej strefy, w postaci zaszyfrowanej. Klucz konta nie jest zapisywany.',
+    'Wklej klucz API konta: Webstudio znajdzie za jego pomocą strefy przechowywania, a następnie zachowa tylko hasło wybranej strefy, w postaci zaszyfrowanej. Klucz konta nie jest zapisywany.',
   'assets.connect.bunny.find': 'Znajdź strefy przechowywania',
   'assets.connect.bunny.keyLabel': 'Klucz API konta Bunny',
   'assets.connect.bunny.noZones': 'To konto nie ma jeszcze stref przechowywania.',
@@ -81,7 +81,7 @@ export const messages = {
   'assets.connect.r2.button': 'Połącz z Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare otworzy się z wypełnionym tokenem R2 do odczytu i zapisu. Utwórz go i wklej tutaj: Stacki znajdzie za jego pomocą buckety i zachowa tylko klucze wybranego bucketa, w postaci zaszyfrowanej.',
+    'Cloudflare otworzy się z wypełnionym tokenem R2 do odczytu i zapisu. Utwórz go i wklej tutaj: Webstudio znajdzie za jego pomocą buckety i zachowa tylko klucze wybranego bucketa, w postaci zaszyfrowanej.',
   'assets.connect.r2.find': 'Znajdź buckety',
   'assets.connect.r2.keyLabel': 'Token API Cloudflare',
   'assets.connect.r2.noBuckets': 'Ten token nie ma dostępu do żadnego bucketa R2. Najpierw utwórz bucket lub sprawdź konta tokenu.',
@@ -258,7 +258,7 @@ export const messages = {
   'assets.sort.type': 'Typ',
   'assets.source.addConnector': 'Dodaj konektor',
   'assets.source.project': 'Projekt',
-  'assets.source.removeBody': 'Stacki zapomni ten host i jego klucze. Pliki na hoście pozostaną nietknięte, a linki do nich nadal będą działać.',
+  'assets.source.removeBody': 'Webstudio zapomni ten host i jego klucze. Pliki na hoście pozostaną nietknięte, a linki do nich nadal będą działać.',
   'assets.source.removeTitle': 'Usunąć {label}?',
   'assets.source.switch': 'Zmień źródło',
   'assets.tile.clickToEdit': '{path} — kliknij, aby edytować',

@@ -2,7 +2,7 @@
    (.ui-tabs-indicator) that slides and resizes to the active tab. Its transform
    and width are set inline from the tab's layout offsets
    (src/ui/segmentIndicator.ts). The Apps panel's Installed / Marketplace switch
-   draws with it, and the app UI kit's `<stacki-tabs>` is the same component
+   draws with it, and the app UI kit's `<webstudio-tabs>` is the same component
    under this same file (scripts/build/appUiKit.mts). Background fills, never
    borders.
    Each tab is as wide as its label plus the same side padding, and the track

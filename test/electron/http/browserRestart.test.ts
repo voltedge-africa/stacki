@@ -32,7 +32,7 @@ async function freePort(): Promise<number> {
 }
 
 test('a page left open goes on after the server is started again: no reload, no new link, its project and canvas working', async (context) => {
-  const root = longTemporaryFolder('stacki-restart-');
+  const root = longTemporaryFolder('webstudio-restart-');
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const site = makeSite(root);
   const port = await freePort();

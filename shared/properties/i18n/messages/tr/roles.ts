@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'Düzenleyici ayarları',
   'roles.feature.settingsFolders': 'Klasörler',
   'roles.feature.settingsCms': 'CMS ve medya bağlantıları',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'Gizli talimatlar',
   'roles.feature.settingsAudits': 'Denetim kontrolleri',
   'roles.delete.noMembers': 'Hiç üyesi yok.',
@@ -90,9 +90,9 @@ export const messages = {
   'roles.studio.role': 'Rol',
   'roles.studio.submit': 'Davet et',
   'roles.studio.cancel': 'İptal',
-  'roles.studio.noEmail': 'Stacki e-posta göndermez. Bağlantıyı kopyalayıp kendiniz gönderin.',
+  'roles.studio.noEmail': 'Webstudio e-posta göndermez. Bağlantıyı kopyalayıp kendiniz gönderin.',
   'roles.studio.signIn': 'Bu kişi, {link} adresinde o {provider} hesabıyla oturum açar.',
-  'roles.studio.accessReminder': 'Bu kişiye Cloudflare Zero Trust Access ilkenizde de izin verin. Stacki onu düzenleyemez.',
+  'roles.studio.accessReminder': 'Bu kişiye Cloudflare Zero Trust Access ilkenizde de izin verin. Webstudio onu düzenleyemez.',
   'roles.studio.passkeyLink': 'Tek kullanımlık davet bağlantısı, {date} tarihine kadar geçerli. Yalnızca şimdi gösterilir.',
   'roles.studio.copy': 'Bağlantıyı kopyala',
   'roles.studio.copied': 'Kopyalandı',

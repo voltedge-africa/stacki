@@ -31,7 +31,7 @@ function crypt(options: { readonly available: () => boolean } = { available: () 
 }
 
 function world(context: { onTestFinished: (run: () => void) => void }, cryptography: ClaudeBillingCrypt = crypt()) {
-  const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-claude-billing-')));
+  const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-claude-billing-')));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const file = path.join(folder, 'claude-billing.json');
   const open = () => new ClaudeBillingStore(cryptography, () => folder);

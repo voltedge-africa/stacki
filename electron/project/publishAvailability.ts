@@ -1,4 +1,4 @@
-import { deploysFromStacki, type PublishConfig } from '../../shared/properties/publishConfig';
+import { deploysFromWebstudio, type PublishConfig } from '../../shared/properties/publishConfig';
 import {
   UNKNOWN_PUBLISH_AVAILABILITY,
   parseGitHubPush,
@@ -110,7 +110,7 @@ const githubAvailability = Effect.fnUntraced(function* (root: string, config: Pu
 });
 
 const hostingAvailability = Effect.fnUntraced(function* (root: string, config: PublishConfig) {
-  if (!deploysFromStacki(config)) {
+  if (!deploysFromWebstudio(config)) {
     return 'unconfigured' satisfies PublishDestinationState;
   }
   const receipt = yield* findReceipt(root);

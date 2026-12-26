@@ -1,6 +1,6 @@
-import { indentUnitOf } from '../../../vendor/stacki/shared/core/indent';
-import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSerialize';
-import { PLACEHOLDER_PROPS } from '../../../vendor/stacki/src/features/palette/astroAssets';
+import { indentUnitOf } from '../../../vendor/webstudio/shared/core/indent';
+import { serializeNodes } from '../../../vendor/webstudio/electron/parse/astroSerialize';
+import { PLACEHOLDER_PROPS } from '../../../vendor/webstudio/src/features/palette/astroAssets';
 import { parseInsertContent } from './insertContentContract';
 export { parseInsertContent } from './insertContentContract';
 import { insertFragment } from './sourceOperations';

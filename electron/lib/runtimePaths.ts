@@ -31,7 +31,7 @@ export const RUNTIME_PATHS = {
   preload: distPath('dist/electron/preload/preload.js'),
   /** The preload's frame half as a program of its own, for a framed document in a browser (preload/frameScript.ts). */
   frameScript: distPath('dist/electron/preload/frameScript.js'),
-  /** What a Stacki app's document gets besides, in a browser (preload/appFrameScript.ts). */
+  /** What a Webstudio app's document gets besides, in a browser (preload/appFrameScript.ts). */
   appFrameScript: distPath('dist/electron/preload/appFrameScript.js'),
   rendererIndex: distPath('dist/renderer/index.html'),
   morphClient: distPath('dist/electron/previewClient/morphClient.js'),

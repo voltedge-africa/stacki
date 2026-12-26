@@ -36,7 +36,7 @@ export const MEDIA_HOSTING_LIMITS = {
  * (electron/media/mediaOrder.ts). Listings never show it, and no file may take
  * its name.
  */
-export const MEDIA_ORDER_FILE = '.stacki-order.json';
+export const MEDIA_ORDER_FILE = '.webstudio-order.json';
 
 export const MEDIA_PROVIDER_KINDS = ['r2', 'bunny', 'bunnyStream', 's3'] as const;
 export type MediaProviderKind = (typeof MEDIA_PROVIDER_KINDS)[number];
@@ -633,11 +633,11 @@ function extensionOf(name: string): string {
 }
 
 // A video upload that goes straight from the browser to Bunny Stream, past
-// Stacki's own process: the main process (or the Studio server) makes the
+// Webstudio's own process: the main process (or the Studio server) makes the
 // video and signs the upload with the library's key, and answers a ticket,
 // which holds a signature that is good for this one video until it expires,
 // never the key itself. The browser then sends the file by TUS
-// (src/lib/tusUpload.ts), in pieces and with no size bound of Stacki's.
+// (src/lib/tusUpload.ts), in pieces and with no size bound of Webstudio's.
 
 /** The file a video's link names unless its field says otherwise: an MP4 every browser plays, which Bunny makes when MP4 fallback is on. */
 export const VIDEO_DEFAULT_FILE = 'play_720p.mp4';

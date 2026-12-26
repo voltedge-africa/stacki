@@ -22,7 +22,7 @@ import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
 import { repoPath } from '../../../helpers/sources.ts';
 
 function profile(context: TestContext): string {
-  const folder = longTemporaryFolder('stacki-instance-');
+  const folder = longTemporaryFolder('webstudio-instance-');
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
@@ -48,7 +48,7 @@ async function listen(context: TestContext, manner: 'answers' | 'hangs' = 'answe
         response.writeHead(404).end('{}');
         return;
       }
-      const given = request.headers['x-stacki-proof'];
+      const given = request.headers['x-webstudio-proof'];
       const answer = answerInstanceRequest(listener.instance, {
         method: request.method ?? '',
         nonce: url.searchParams.get('nonce') ?? undefined,
@@ -90,7 +90,7 @@ test('the first launch holds the lock; the second finds it and hands over', asyn
   }
   const second = await claimInstance({ userData, address: (await listen(context)).address });
   assert.deepEqual(second, { kind: 'running', instance: first.instance });
-  const given = { arguments: ['stacki://open?repo=a', 'C:\\Sites\\é', ''], workingDirectory: '/home/ada' };
+  const given = { arguments: ['webstudio://open?repo=a', 'C:\\Sites\\é', ''], workingDirectory: '/home/ada' };
   assert.equal(second.kind, 'running');
   if (second.kind === 'running') {
     assert.deepEqual(await handOff(second.instance, given), { ok: true, value: undefined });

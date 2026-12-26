@@ -72,7 +72,7 @@ async function layout(
     outcome?: unknown;
   } = {},
 ) {
-  const { parseProjectRoles } = await import('../vendor/stacki/shared/properties/projectRoles');
+  const { parseProjectRoles } = await import('../vendor/webstudio/shared/properties/projectRoles');
   const info = {
     provider,
     displayName: options.kind === 'custom' ? 'Acme SSO' : provider,
@@ -123,7 +123,7 @@ test('the invite starts on admin while the file is unclaimed, and on the least-p
   assert.ok(typeof loaded === 'object' && loaded !== null);
   const pick: unknown = Reflect.get(loaded, 'defaultInviteRole');
   assert.ok(typeof pick === 'function');
-  const { parseProjectRoles } = await import('../vendor/stacki/shared/properties/projectRoles');
+  const { parseProjectRoles } = await import('../vendor/webstudio/shared/properties/projectRoles');
   assert.equal(Reflect.apply(pick, undefined, [parseProjectRoles(roles({}))]), 'admin', 'unclaimed: its first member must be an admin');
   assert.equal(Reflect.apply(pick, undefined, [parseProjectRoles(roles({ admin: ['owner'] }))]), 'client');
 });
@@ -182,7 +182,7 @@ test('the outcome shows the sign-in link and the instruction, with the Access re
     expiresAt: undefined,
   });
   const access = await layout(draw, 'access', { inviting: false, outcome: outcome(true) });
-  assert.match(access, /Stacki sends no email/);
+  assert.match(access, /Webstudio sends no email/);
   assert.match(access, /https:\/\/studio\.example\.com\/studio/);
   assert.match(access, /Cloudflare Zero Trust Access policy/);
   assert.match(access, /Copy link/);

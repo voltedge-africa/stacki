@@ -2,7 +2,7 @@ import { pruneGitDrafts } from './gitWorkspacePrune';
 import type { Environment } from './environment';
 import { record } from '../shared/validation';
 import { discardBody } from './requestBody';
-import { assert } from '../../vendor/stacki/shared/core/assert';
+import { assert } from '../../vendor/webstudio/shared/core/assert';
 import {
   gitBundleDigest,
   gitDraftNamespace,

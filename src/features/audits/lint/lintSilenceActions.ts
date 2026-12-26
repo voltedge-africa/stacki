@@ -1,7 +1,7 @@
 // Taking a silence back, in one action (docs/lint-audits.md, "Silencing"): the disable comment loses exactly that
 // rule (the whole comment goes when it names no other), or a rule turned off everywhere is turned back on. Each is
 // still the plan main computes, applied as that very plan, with a toast that offers Undo. A config written as code
-// that must first read Stacki's file cannot be changed in one action: the caller's plan dialog asks for that step.
+// that must first read Webstudio's file cannot be changed in one action: the caller's plan dialog asks for that step.
 import type { Translator } from '../../../../shared/properties/i18n/messageRef';
 import type {
   LintAudit,
@@ -50,7 +50,7 @@ export function restoredSeverity(audit: Pick<LintAudit, 'recommendedId'>, recomm
 }
 
 /**
- * The rules silenced everywhere: turned off in a file the project or Stacki wrote (a data config or Stacki's include),
+ * The rules silenced everywhere: turned off in a file the project or Webstudio wrote (a data config or Webstudio's include),
  * never the many rules a preset in code leaves off.
  */
 export function silencedRules(audits: readonly LintAudit[]): readonly LintAudit[] {

@@ -91,7 +91,7 @@ import GlobalStyles from '@/components/global/GlobalStyles.astro';
 <Layout><GlobalStyles /></Layout>`;
 
 function project(context: { readonly onTestFinished: (callback: () => void) => void }): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-context-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preview-context-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const files: Readonly<Record<string, string>> = {
     'src/layouts/Layout.astro': layout,
@@ -213,7 +213,7 @@ test('the context module carries global CSS and document attributes, not page-on
   });
   assert.doesNotMatch(module.code, /page-only|scoped-only|\.nested/);
   assert.deepEqual(module.watchFiles, [path.join(root, 'src/layouts/Layout.astro'), path.join(root, 'src/components/global/GlobalStyles.astro')]);
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-context-empty-'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preview-context-empty-'));
   context.onTestFinished(() => fs.rmSync(empty, { recursive: true, force: true }));
   assert.equal(
     componentPreviewContextModule(empty, readPreviewProjectIndex(empty)).code,
@@ -224,13 +224,13 @@ test('the context module carries global CSS and document attributes, not page-on
 test('the Vite plugin samples instances from a cached index and watches what it read', (context) => {
   const root = project(context);
   const plugin = componentPreviewPlugin([root]);
-  const contextID = plugin.resolveId('virtual:stacki-component-preview-context');
-  assert.equal(contextID, '\0virtual:stacki-component-preview-context');
+  const contextID = plugin.resolveId('virtual:webstudio-component-preview-context');
+  assert.equal(contextID, '\0virtual:webstudio-component-preview-context');
   const fake = watcher();
   assert.match(plugin.load.call(fake, contextID) ?? '', /background-color: unset/);
   assert.deepEqual(fake.watched, [path.join(root, 'src/layouts/Layout.astro'), path.join(root, 'src/components/global/GlobalStyles.astro')]);
 
-  const propsID = path.join(root, 'src/components/button/ButtonMain.astro') + '?raw&stacki-preview-props';
+  const propsID = path.join(root, 'src/components/button/ButtonMain.astro') + '?raw&webstudio-preview-props';
   // The route tries the page's own instance first.
   const authored = (code: string | undefined): string => {
     assert.ok(code !== undefined);
@@ -255,7 +255,7 @@ test('the Vite plugin samples instances from a cached index and watches what it 
   assert.equal(authored(plugin.load.call(first, propsID)), expected);
   assert.deepEqual(
     first.watched,
-    [path.join(root, '.stacki/components.json'), path.join(root, 'src/pages/index.astro')],
+    [path.join(root, '.webstudio/components.json'), path.join(root, 'src/pages/index.astro')],
     'saving a recipe or editing the sampled page reloads the inputs',
   );
 

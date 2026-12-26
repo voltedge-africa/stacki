@@ -35,7 +35,7 @@ export function acquireFontPreview(key: string, sources: readonly string[]): Pro
     return existing.load.then((face) => (face === undefined ? undefined : existing.family));
   }
   familyCount++;
-  const family = `stacki-font-preview-${familyCount}`;
+  const family = `webstudio-font-preview-${familyCount}`;
   const entry: HeldFace = { family, load: loadFace(family, sources), holders: 1 };
   held.set(key, entry);
   return entry.load.then((face) => {

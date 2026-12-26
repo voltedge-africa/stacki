@@ -12,7 +12,7 @@ import { measureSpeedFactor } from '../../test/helpers/scaleFixtures';
 import { CodeGuard } from '../src/features/roles/codeGuard';
 import { parseAsRun } from '../src/features/roles/codeRuntimeCompiler';
 import { assertEditorRequest } from '../src/features/roles/editorRoutes';
-import { DEFAULT_PROJECT_ROLES, EDITOR_PARTS, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { DEFAULT_PROJECT_ROLES, EDITOR_PARTS, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const CLIENT = roleViewOf(DEFAULT_PROJECT_ROLES, 'client');
 const PAGE = 'src/pages/index.astro';

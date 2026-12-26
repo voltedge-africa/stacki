@@ -18,7 +18,7 @@ import { repoPath } from '../../../helpers/sources.ts';
 import { waitFor } from '../../../helpers/waitFor.mts';
 
 function folder(context: TestContext, files: Readonly<Record<string, string>> = {}): string {
-  const made = longTemporaryFolder('stacki-utility-');
+  const made = longTemporaryFolder('webstudio-utility-');
   context.onTestFinished(() => fs.rmSync(made, { recursive: true, force: true }));
   for (const [name, text] of Object.entries(files)) {
     fs.writeFileSync(path.join(made, name), text);
@@ -66,14 +66,14 @@ test('the script has its folder, arguments, environment, title and heap limit', 
   const script = `
     const v8 = require('node:v8');
     process.parentPort.postMessage({
-      cwd: process.cwd(), args: process.argv.slice(2), given: process.env.GIVEN, leaked: process.env.STACKI_SERVICE_NAME ?? 'none',
+      cwd: process.cwd(), args: process.argv.slice(2), given: process.env.GIVEN, leaked: process.env.WEBSTUDIO_SERVICE_NAME ?? 'none',
       arenas: process.env.MALLOC_ARENA_MAX ?? 'none', blocks: process.env.MALLOC_MMAP_THRESHOLD_ ?? 'none',
       title: process.title, heapMegabytes: Math.round(v8.getHeapStatistics().heap_size_limit / 1048576),
     });
     process.parentPort.on('message', () => undefined);`;
   const cwd = folder(context);
   const child = start(context, script, {
-    serviceName: 'Stacki test',
+    serviceName: 'Webstudio test',
     cwd,
     env: { ...process.env, GIVEN: 'yes', MALLOC_ARENA_MAX: '8', MALLOC_MMAP_THRESHOLD_: '' },
     execArgv: ['--js-flags=--max-old-space-size=96 --stack-trace-limit=5'],
@@ -83,7 +83,7 @@ test('the script has its folder, arguments, environment, title and heap limit', 
   assert.deepEqual(told['args'], ['first', 'second']);
   assert.equal(told['given'], 'yes');
   assert.equal(told['leaked'], 'none');
-  assert.equal(told['title'], 'Stacki test');
+  assert.equal(told['title'], 'Webstudio test');
   // The server's allocator settings, on Linux, and never over one the environment sets.
   assert.equal(told['arenas'], '8');
   assert.equal(told['blocks'], process.platform === 'linux' ? '32768' : '');

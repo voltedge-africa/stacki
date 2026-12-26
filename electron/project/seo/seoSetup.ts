@@ -1,5 +1,5 @@
 // Setting a file up from nothing, each on an explicit click and following the project's own folders and
-// config. Creating a public file is data. Adding the sitemap integration or letting Stacki manage it changes
+// config. Creating a public file is data. Adding the sitemap integration or letting Webstudio manage it changes
 // astro.config, and installing the package changes package.json and the lockfile: those need code permission,
 // are planned in full before anything runs, and are put back if they cannot finish.
 import { err, ok, type Result } from '../../../shared/core/result';

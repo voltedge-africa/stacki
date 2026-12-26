@@ -71,7 +71,7 @@ export function buildFileGitMarks(status: Repository): FileGitMarks {
 
 /** The mark of the entry at `path`; undefined for an unchanged one, and always outside a repository. */
 export function fileGitMark(marks: FileGitMarks | undefined, path: ExplorerPath, { folder }: { readonly folder: boolean }): GitMark | undefined {
-  // `.git` and Stacki's write staging are not the project's files: git has nothing to say about them.
+  // `.git` and Webstudio's write staging are not the project's files: git has nothing to say about them.
   if (marks === undefined || path === '' || isProtectedPath(path)) {
     return undefined;
   }

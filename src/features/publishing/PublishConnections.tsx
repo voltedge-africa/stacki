@@ -123,7 +123,7 @@ export function connectionRecovery(provider: Props['provider'], problem: Pick<Co
   const label = PROVIDER_LABELS[provider];
   switch (problem.reason) {
     case 'missing-cli':
-      // Cloudflare, Vercel and Netlify sign-in install their CLI first; Stacki never installs gh.
+      // Cloudflare, Vercel and Netlify sign-in install their CLI first; Webstudio never installs gh.
       if (provider === 'github') {
         return recoveryOf('refresh', 'publish.connection.recovery.refresh');
       }

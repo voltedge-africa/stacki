@@ -26,7 +26,7 @@ export const messages = {
   'configSite.publicDirHelp': '이곳의 파일은 그대로 사이트에 복사됩니다. favicon.ico나 robots.txt 같은 것입니다.',
   'configSite.redirectsHelp': '방문자를 다른 페이지로 보내는 주소입니다.',
   'configSite.root': '프로젝트 폴더',
-  'configSite.rootHelp': 'Astro가 프로젝트로 취급하는 폴더입니다. Stacki는 프로젝트를 자체 폴더에서 엽니다.',
+  'configSite.rootHelp': 'Astro가 프로젝트로 취급하는 폴더입니다. Webstudio는 프로젝트를 자체 폴더에서 엽니다.',
   'configSite.scopedStyleStrategy': '컴포넌트 스타일 방식',
   'configSite.scopedStyleStrategy.attribute': '데이터 속성',
   'configSite.scopedStyleStrategy.class': '클래스 이름',

@@ -1,6 +1,6 @@
-// A feed source's rows for the CMS table: the posts its snapshot holds (or Stacki's preview cache, when the person
+// A feed source's rows for the CMS table: the posts its snapshot holds (or Webstudio's preview cache, when the person
 // keeps no snapshot), read-only. Custom-loader collections otherwise list no rows (facts G6: only the build can run a
-// loader); a feed source is the exception because Stacki itself wrote the rows file its loader reads, in a shape it
+// loader); a feed source is the exception because Webstudio itself wrote the rows file its loader reads, in a shape it
 // parses back with bounds (feedSnapshot.ts). A missing or broken file lists no rows: Refresh writes it again.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ import { FEED_SNAPSHOT_LIMITS, parseSnapshot, rowsFileOf, type FeedRows } from '
 
 type FeedConfig = Extract<SourceConfig, { readonly kind: 'rss-feed' }>;
 
-/** The feed config a custom loader carries, when it is Stacki's feed loader; undefined for any other loader. */
+/** The feed config a custom loader carries, when it is Webstudio's feed loader; undefined for any other loader. */
 export function feedLoaderConfig(collection: ContentCollection): FeedConfig | undefined {
   const loader: unknown = collection.loader;
   if (typeof loader !== 'object' || loader === null || !('name' in loader) || !('source' in loader)) {

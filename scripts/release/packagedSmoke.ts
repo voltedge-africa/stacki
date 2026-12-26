@@ -50,10 +50,10 @@ export function smokePlatform(platform: string): SmokePlatform {
 export function smokeTerminalCommand(platform: SmokePlatform): string {
   switch (platform) {
     case 'win32':
-      return "Write-Output ('stacki-' + 'pty-ok')\r";
+      return "Write-Output ('webstudio-' + 'pty-ok')\r";
     case 'darwin':
     case 'linux':
-      return "printf 'stacki-%s' 'pty-ok'\n";
+      return "printf 'webstudio-%s' 'pty-ok'\n";
     default: {
       const exhaustive: never = platform;
       return exhaustive;
@@ -149,7 +149,7 @@ export async function rendererSocket(): Promise<string> {
     }
     await delay(SMOKE_LIMITS.socketDelayMs);
   }
-  throw new Error('Packaged Stacki never opened its renderer');
+  throw new Error('Packaged Webstudio never opened its renderer');
 }
 
 export async function evaluateProbe(url: string, expression: string, expected: string): Promise<void> {
@@ -208,7 +208,7 @@ export interface LaunchOptions {
 export async function launchAndProbe(options: LaunchOptions): Promise<void> {
   // The native long path: Desktop opens projects by realpathSync.native, and Windows' temp folder is
   // an 8.3 short name on GitHub's runners (the 1.4.24 short-temp-path class).
-  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), 'stacki-package-smoke-')));
+  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), 'webstudio-package-smoke-')));
   const project = join(directory, 'project');
   mkdirSync(join(project, 'src'), { recursive: true });
   const environment: NodeJS.ProcessEnv = { ...options.environment };
@@ -228,7 +228,7 @@ export async function launchAndProbe(options: LaunchOptions): Promise<void> {
     await Promise.race([
       rendererSocket().then((url) => evaluateProbe(url, packagedRendererProbe(project, options.probe), options.probe.result)),
       exited.then(() => {
-        throw new Error('Packaged Stacki exited before the smoke test');
+        throw new Error('Packaged Webstudio exited before the smoke test');
       }),
     ]);
   } finally {
@@ -245,14 +245,14 @@ export async function launchAndProbe(options: LaunchOptions): Promise<void> {
 }
 
 export function packagedProbe(platform: SmokePlatform): SmokeProbe {
-  return { platform, terminalId: SMOKE_TERMINAL_ID, command: smokeTerminalCommand(platform), marker: 'stacki-pty-ok', result: SMOKE_OK };
+  return { platform, terminalId: SMOKE_TERMINAL_ID, command: smokeTerminalCommand(platform), marker: 'webstudio-pty-ok', result: SMOKE_OK };
 }
 
 async function main(): Promise<void> {
   const platform = smokePlatform(process.platform);
   assert.notEqual(platform, 'linux', 'On Linux run linuxSmoke.js, which also checks the sandbox');
   const executable = process.argv[2];
-  assert.ok(executable, 'Pass the packaged Stacki executable');
+  assert.ok(executable, 'Pass the packaged Webstudio executable');
   await launchAndProbe({ executable, extraArguments: [], environment: process.env, probe: packagedProbe(platform) });
   console.log(`${platform} package: renderer, isolated preload, project IPC, and native PTY passed.`);
 }

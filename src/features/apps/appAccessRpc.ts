@@ -71,7 +71,7 @@ export type AppFileOutcome = { readonly applied: true; readonly paths: readonly 
  */
 export function accessRoleRefusal(method: AppMethod, role: RoleView): string | undefined {
   if (method.startsWith('files.') && !can(role, 'code:edit')) {
-    return `The ${role.name} role cannot edit code, so apps cannot read or change project files for it`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Stacki.
+    return `The ${role.name} role cannot edit code, so apps cannot read or change project files for it`; // i18n-ignore: refusal returned to the app over the SDK for its developer, never drawn by Webstudio.
   }
   return undefined;
 }
@@ -243,7 +243,7 @@ function auth(context: AppRpcContext): AppHostAuth {
 function network(context: AppRpcContext): AppHostNet {
   const net = context.host.net;
   if (net === undefined) {
-    throw new Error('Requests through Stacki are not available to apps in this editor');
+    throw new Error('Requests through Webstudio are not available to apps in this editor');
   }
   return net;
 }

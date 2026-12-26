@@ -7,7 +7,7 @@
 // then whole page edits through the plan, positive and negative.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { astroConditionCode, astroComparatorCode, sliceCode, type LoopQuery } from '../vendor/stacki/src/editor/loopQuery';
+import { astroConditionCode, astroComparatorCode, sliceCode, type LoopQuery } from '../vendor/webstudio/src/editor/loopQuery';
 import { literalArray, loopRun, queryOrder } from '../demo/loopOrder';
 import { NOT_SHOWN, planPageChange, settingsLockReason } from '../demo/pageChange';
 

@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': '最大的服务器岛屿请求',
   'configServer.islandBodySizeHelp': '服务器岛屿可返回的最大数据量，单位为字节。默认是 1 MB。',
   'configServer.open': '打开浏览器标签页',
-  'configServer.openHelp': 'Astro 自带的服务器启动时打开你的浏览器。Stacki 的预览不需要这个。',
+  'configServer.openHelp': 'Astro 自带的服务器启动时打开你的浏览器。Webstudio 的预览不需要这个。',
   'configServer.toolbarPlacement': '工具栏位置',
   'configServer.toolbarPlacement.center': '底部居中',
   'configServer.toolbarPlacement.left': '左下角',

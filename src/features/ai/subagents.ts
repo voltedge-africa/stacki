@@ -218,7 +218,7 @@ const TITLE_IDS =
 
 /**
  * A title as a row shows it: ids taken out (a designer has no use for `a7a4cd5`), spaces collapsed, a title shouted
- * in capitals lowered, and its first letter capitalised ("Release Stacki 1.4.14" keeps its own capitals). Bounded to
+ * in capitals lowered, and its first letter capitalised ("Release Webstudio 1.4.14" keeps its own capitals). Bounded to
  * `TITLE_CHARS_MAX`. Empty when nothing but ids was there.
  */
 export function cleanTitle(title: string): string {
@@ -577,7 +577,7 @@ function sentToBackground(call: ToolItem): boolean {
 
 /**
  * How an agent sent to the background stands. Nothing reports its end by itself: Claude's adapter tells that only to
- * JetBrains clients. What it does do for Stacki is hold a turn open until every agent that turn started or woke has
+ * JetBrains clients. What it does do for Webstudio is hold a turn open until every agent that turn started or woke has
  * finished, so the turn it last worked in is the proof: still running, the agent may be working or finished; ended
  * well, it finished; ended any other way, it did not.
  */

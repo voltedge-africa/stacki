@@ -58,7 +58,7 @@ const LISTING = `<?xml version="1.0" encoding="UTF-8"?>
   <Name>media</Name><Prefix>images/</Prefix><IsTruncated>false</IsTruncated>
   <Contents><Key>images/</Key><Size>0</Size></Contents>
   <Contents><Key>images/hero &amp; co.png</Key><Size>2048</Size><LastModified>2025-01-01T00:00:00.000Z</LastModified></Contents>
-  <Contents><Key>images/.stacki-order.json</Key><Size>40</Size></Contents>
+  <Contents><Key>images/.webstudio-order.json</Key><Size>40</Size></Contents>
   <Contents><Key>images/bad&#x1;name.png</Key><Size>1</Size></Contents>
   <CommonPrefixes><Prefix>images/2024/</Prefix></CommonPrefixes>
 </ListBucketResult>`;
@@ -202,7 +202,7 @@ test('Bunny: a folder lists as JSON with the zone password; directories, sizes a
     body: JSON.stringify([
       { ObjectName: '2024', IsDirectory: true, Length: 0, LastChanged: '2025-01-01T00:00:00' },
       { ObjectName: 'hero.png', IsDirectory: false, Length: 512, LastChanged: '2025-01-02T03:04:05.000' },
-      { ObjectName: '.stacki-order.json', IsDirectory: false, Length: 30 },
+      { ObjectName: '.webstudio-order.json', IsDirectory: false, Length: 30 },
     ]),
   }));
   const store = bunnyStore(BUNNY, 'zone-password', host.fetcher);
@@ -239,12 +239,12 @@ test('Bunny: a tree walk keeps every entry, nameable or not', async () => {
     body: request.url.endsWith('/top/')
       ? JSON.stringify([
           { ObjectName: 'sub', IsDirectory: true },
-          { ObjectName: '.stacki-order.json', IsDirectory: false, Length: 2 },
+          { ObjectName: '.webstudio-order.json', IsDirectory: false, Length: 2 },
         ])
       : JSON.stringify([{ ObjectName: 'deep.png', IsDirectory: false, Length: 2 }]),
   }));
   const store = bunnyStore(BUNNY, 'zone-password', host.fetcher);
-  assert.deepEqual(await store.keysUnder('top'), ['sub/', '.stacki-order.json', 'sub/deep.png']);
+  assert.deepEqual(await store.keysUnder('top'), ['sub/', '.webstudio-order.json', 'sub/deep.png']);
 });
 
 test('Bunny: a folder of any size lists whole, and any depth of folders is walked', async () => {

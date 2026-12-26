@@ -1,11 +1,11 @@
-// The indentation Stacki writes, and how to read the indentation a file already
-// has. Code Stacki writes on its own is tab-indented. Code it adds to a file the
+// The indentation Webstudio writes, and how to read the indentation a file already
+// has. Code Webstudio writes on its own is tab-indented. Code it adds to a file the
 // user owns follows that file when the file clearly indents with spaces, so a new
 // line never sits in a different style from the lines around it.
 
 import { assert } from './assert';
 
-/** One level of indentation in every Stacki editor and in the code Stacki writes. */
+/** One level of indentation in every Webstudio editor and in the code Webstudio writes. */
 export const CODE_INDENT_UNIT = '\t';
 
 /** The columns a tab takes in an editor, the width the editors showed before tabs. */

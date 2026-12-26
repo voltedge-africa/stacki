@@ -71,7 +71,7 @@ test('a deploy script runs after the build and the push, and only the push is cl
   assert.deepEqual(await finished(publisher, site.root), { kind: 'done', github: true, hosting: true, handoff: 'script' });
   assert.deepEqual(scriptsRun(site.calls()), ['before', 'build', 'ship', 'after']);
   for (const call of site.calls()) {
-    assert.equal(call.env['STACKI_PUBLISH_ENV'], 'production', call.argv[0]);
+    assert.equal(call.env['WEBSTUDIO_PUBLISH_ENV'], 'production', call.argv[0]);
   }
   assert.equal((await readPublishAvailability(site.root)).hosting, 'current');
   await edit(site.root);

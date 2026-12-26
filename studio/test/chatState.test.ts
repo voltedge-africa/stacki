@@ -4,8 +4,8 @@
 // The method is plain unit tests over the pure functions; the panel itself is covered by ai.browser.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formattersFor } from '../vendor/stacki/shared/core/i18n/format';
-import { ENGLISH_TRANSLATE } from '../vendor/stacki/shared/properties/i18n/englishTranslator';
+import { formattersFor } from '../vendor/webstudio/shared/core/i18n/format';
+import { ENGLISH_TRANSLATE } from '../vendor/webstudio/shared/properties/i18n/englishTranslator';
 import { ageLabel, formatDuration } from '../src/features/ai/chatClock';
 import { chatSections, newThread, reorder, restoreChats, type ChatThread } from '../src/features/ai/chatState';
 import { matchFiles, mentionFiles, sameDraft, textSegments } from '../src/features/ai/mentionFiles';

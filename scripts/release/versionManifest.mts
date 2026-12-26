@@ -23,7 +23,7 @@ export interface VersionFile {
 
 export const VERSION_FILES = [
   { path: 'package.json', kind: 'package-json' },
-  { path: 'packages/create-stacki/package.json', kind: 'package-json' },
+  { path: 'packages/create-webstudio/package.json', kind: 'package-json' },
   { path: 'studio/package.json', kind: 'package-json' },
   { path: 'studio/package-lock.json', kind: 'package-lock' },
   { path: 'studio/src/shared/release.json', kind: 'release-json' },

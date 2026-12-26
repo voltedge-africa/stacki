@@ -118,7 +118,7 @@ test('selectCheckRuns finds the exact run and the nearest green ancestor, newest
 test('versionOnlyDelta allows exactly the version files and release notes', () => {
   assert.deepEqual(versionOnlyDelta(['package.json', 'docs/releases.md', 'studio/src/shared/release.json']), { allowed: true, offending: [] });
   assert.deepEqual(versionOnlyDelta([]), { allowed: true, offending: [] });
-  const mixed = versionOnlyDelta(['package.json', 'src/app.ts', 'packages/create-stacki/package.json', 'docs/release-runbook.md']);
+  const mixed = versionOnlyDelta(['package.json', 'src/app.ts', 'packages/create-webstudio/package.json', 'docs/release-runbook.md']);
   assert.equal(mixed.allowed, false);
   assert.deepEqual(mixed.offending, ['src/app.ts', 'docs/release-runbook.md']);
   assert.equal(versionOnlyDelta(['package.json.bak']).allowed, false);
@@ -222,7 +222,7 @@ const JOBS_JSON = JSON.stringify({ jobs: REQUIRED_CHECK_JOBS.map((name) => ({ na
 function happyAnswers(): Record<string, string | undefined> {
   return {
     'git rev-parse --verify': `${HEAD}\n`,
-    [`git show ${HEAD}:package.json`]: '{"name":"stacki","version":"1.4.4"}',
+    [`git show ${HEAD}:package.json`]: '{"name":"webstudio","version":"1.4.4"}',
     'git ls-remote --tags': `${'1'.repeat(40)}\trefs/tags/v1.4.3\n${'2'.repeat(40)}\trefs/tags/v1.4.3^{}\n`,
     'git status --porcelain': ' M package.json\n?? notes.txt\n',
     'git rev-list --max-count': `${HEAD}\n${GREEN_BASE}\n`,
@@ -253,7 +253,7 @@ test('gatherFacts assembles the facts from scripted gh and git answers', () => {
 test('gatherFacts returns each failed read as a value, never a guess', () => {
   const failing: readonly (readonly [string, string | undefined, string])[] = [
     ['git rev-parse --verify', undefined, 'command-failed'],
-    [`git show ${HEAD}:package.json`, '{"name":"stacki"}', 'json-field'],
+    [`git show ${HEAD}:package.json`, '{"name":"webstudio"}', 'json-field'],
     [`git show ${HEAD}:package.json`, 'not json', 'json-malformed'],
     ['git ls-remote --tags', undefined, 'command-failed'],
     ['git ls-remote --tags', '', 'tags-none'],

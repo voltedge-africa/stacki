@@ -58,7 +58,7 @@ export const messages = {
   'frontmatter.query.collection': '모든 {collection}',
   'frontmatter.query.entry': '{entry} {collection}', // same
   'frontmatter.query.openInCms': 'CMS에서 열기',
-  'frontmatter.query.tip': 'Stacki가 페이지의 prop을 위해 이 값을 읽고, 아무것도 사용하지 않으면 제거합니다. 그래서 여기서는 편집하지 않습니다.',
+  'frontmatter.query.tip': 'Webstudio가 페이지의 prop을 위해 이 값을 읽고, 아무것도 사용하지 않으면 제거합니다. 그래서 여기서는 편집하지 않습니다.',
   'frontmatter.remove': '삭제',
   'frontmatter.rename': '변수 이름 바꾸기',
   'frontmatter.renameLabel': '{name}의 새 이름',

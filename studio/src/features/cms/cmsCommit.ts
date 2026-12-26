@@ -5,7 +5,7 @@ import { changeFiles } from '../project/changeFiles';
 import { safePath } from '../project/projectServer';
 import { sourcePath } from '../../shared/validation';
 import { savedSource } from '../../shared/dataFileRefusal';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { writesCode } from '../roles/codeGuard';
 import { assertRoleWrite } from '../roles/writeRules';
 

@@ -83,7 +83,7 @@ Electron/Astro integration passed. The development server's optimized shared
 frontmatter module was also fetched and executed successfully, and the unpacked
 parser dependency check passed.
 
-The optional external content fixture and `STACKI_CORPUS` checks are skipped when
+The optional external content fixture and `WEBSTUDIO_CORPUS` checks are skipped when
 their projects are absent. The parser's remaining known round-trip limitations
 are explicitly listed in `test/expectations.json`; a passing gate does not claim
 those existing defects are fixed. Native Windows packaging and every Astro

@@ -1,5 +1,5 @@
 // The renderer's face of `apps:fileStamps` (electron/handlers/appPageFilesHandlers.ts):
-// modification stamps for the pages and components a Stacki app reads, parsed
+// modification stamps for the pages and components a Webstudio app reads, parsed
 // before the page index (src/features/apps/appPageIndex.ts) trusts them.
 import { assert } from '../../shared/core/assert';
 import { record } from '../../shared/core/boundary';

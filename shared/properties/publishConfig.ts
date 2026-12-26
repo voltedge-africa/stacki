@@ -35,8 +35,8 @@ interface CustomHostingDetails {
   readonly siteUrl?: string;
 }
 /**
- * A host Stacki has no integration for. `github`: the host deploys by itself when GitHub changes, so Stacki only pushes.
- * `script`: Stacki builds, then runs a package.json script. `link`: Stacki pushes, then sends a request to the host's
+ * A host Webstudio has no integration for. `github`: the host deploys by itself when GitHub changes, so Webstudio only pushes.
+ * `script`: Webstudio builds, then runs a package.json script. `link`: Webstudio pushes, then sends a request to the host's
  * private deploy link. The link is a secret: it is never a key of this file (electron/project/deployLinkStore.ts).
  */
 export type CustomHosting = CustomHostingDetails &
@@ -44,7 +44,7 @@ export type CustomHosting = CustomHostingDetails &
 export interface PublishConfig {
   readonly publishedSite?: PublishedSite;
   /**
-   * Stored beside `hosting`, which stays `none`, never as a provider of its own: Stacki 1.4.21 throws on a provider it
+   * Stored beside `hosting`, which stays `none`, never as a provider of its own: Webstudio 1.4.21 throws on a provider it
    * does not know, but ignores a key it does not know, so a teammate on it sees "GitHub only" and deploys nowhere.
    */
   readonly customHosting?: CustomHosting;
@@ -141,7 +141,7 @@ export function parseCustomHosting(input: unknown): CustomHosting {
   const allowed = ['deploy', 'hostName', 'siteUrl', ...(deploy === 'script' ? ['script'] : [])];
   if (Object.keys(value).some((key) => !allowed.includes(key))) {
     // The key is not echoed: a pasted link could be the key itself.
-    throw new Error('Custom hosting has a setting Stacki does not know. A deploy link is never saved in this file.');
+    throw new Error('Custom hosting has a setting Webstudio does not know. A deploy link is never saved in this file.');
   }
   const details = {
     ...(value['hostName'] === undefined ? {} : { hostName: parseHostName(value['hostName']) }),
@@ -174,7 +174,7 @@ function parseCustomSiteURL(input: unknown): string {
 }
 
 /** Whether publishing has anything to do after GitHub: a connected provider, a deploy script or a deploy link. */
-export function deploysFromStacki(config: Pick<PublishConfig, 'hosting' | 'customHosting'>): boolean {
+export function deploysFromWebstudio(config: Pick<PublishConfig, 'hosting' | 'customHosting'>): boolean {
   if (config.hosting.provider !== 'none') {
     return true;
   }

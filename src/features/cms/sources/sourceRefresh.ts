@@ -1,6 +1,6 @@
 // The registry's refresh hook: what Refresh does for each source kind. Local kinds keep their rows in the project's
 // files, so there is nothing to fetch. The three web kinds (sheet link, API, feed) refresh the same way: only where
-// this window can fetch (Desktop; Studio answers that it works in Stacki Desktop), through the kind's own call, and
+// this window can fetch (Desktop; Studio answers that it works in Webstudio Desktop), through the kind's own call, and
 // the host's answer becomes one outcome shape whatever the kind. The host limits each source to one fetch per 30 s
 // (electron/content/sources/webRefresh.ts) and says so in the failure's reason.
 import { assert } from '../../../../shared/core/assert';

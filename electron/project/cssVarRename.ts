@@ -142,7 +142,7 @@ export function renameVariables(
     writes.push([abs, next]);
   }
 
-  // The component canvas's backgrounds may read a variable too (`.stacki` is skipped above, being a dotted folder).
+  // The component canvas's backgrounds may read a variable too (`.webstudio` is skipped above, being a dotted folder).
   const canvas = renamedCanvasSettings(projectPath, by);
   if (canvas !== undefined) {
     occurrences += 1;
@@ -159,7 +159,7 @@ export function renameVariables(
   return { ok: true, files: writes.length, occurrences, paths: writes.map(([abs]) => abs) };
 }
 
-// `.stacki/component-canvas.json` with the renamed variables in its backgrounds, read and written through its own
+// `.webstudio/component-canvas.json` with the renamed variables in its backgrounds, read and written through its own
 // parser; undefined when it does not exist, cannot be read or names none of them (a broken file is left to its parser).
 function renamedCanvasSettings(projectPath: string, by: ReadonlyMap<string, string>): [string, string] | undefined {
   const abs = path.join(projectPath, ...COMPONENT_CANVAS_FILE.split('/'));

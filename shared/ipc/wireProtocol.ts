@@ -66,7 +66,7 @@ export const REST_QUERY = 'rest';
  * The id of the data block the server writes into the page before any script: what the page must know before its
  * first render and cannot ask for, since asking takes a turn of the socket.
  */
-export const BOOT_ELEMENT_ID = 'stacki-boot';
+export const BOOT_ELEMENT_ID = 'webstudio-boot';
 
 /** What the data block holds. */
 export interface BootBlock {

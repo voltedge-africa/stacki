@@ -1,10 +1,10 @@
 // The line the server's log gets each time it starts an agent's program (Claude's or Codex's adapter, `agy acp`,
 // `opencode acp`): which agent, and the program's process id.
 //
-// Why a line in the log: an agent's program and what it starts are the person's own tools, whose memory is not Stacki's
+// Why a line in the log: an agent's program and what it starts are the person's own tools, whose memory is not Webstudio's
 // to change, so a measurement counts them apart from the app (docs/plans/thin-client.md, "Agent programs"), and it has
 // to know which processes they are. The site's dev server is told apart by a variable in its environment; an agent's
-// environment must hold no variable of Stacki's (agentHost.ts, `adapterEnvironment`), so the server says it here.
+// environment must hold no variable of Webstudio's (agentHost.ts, `adapterEnvironment`), so the server says it here.
 // scripts/reports/resource/appProcesses.mts reads the same line with its own pattern; a suite holds the two equal.
 
 const LINE = /^\[ai\] agent program started: agent=([a-z]+) pid=(\d+)$/;

@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'Ustawienia edytora',
   'roles.feature.settingsFolders': 'Foldery',
   'roles.feature.settingsCms': 'Połączenia CMS i multimediów',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'Ukryte instrukcje',
   'roles.feature.settingsAudits': 'Kontrole audytu',
   'roles.delete.noMembers': 'Nie ma członków.',
@@ -95,9 +95,9 @@ export const messages = {
   'roles.studio.role': 'Rola',
   'roles.studio.submit': 'Zaproś',
   'roles.studio.cancel': 'Anuluj',
-  'roles.studio.noEmail': 'Stacki nie wysyła e-maili. Skopiuj link i wyślij go samodzielnie.',
+  'roles.studio.noEmail': 'Webstudio nie wysyła e-maili. Skopiuj link i wyślij go samodzielnie.',
   'roles.studio.signIn': 'Ta osoba loguje się pod adresem {link} tym kontem {provider}.',
-  'roles.studio.accessReminder': 'Dopuść tę osobę także w polityce Cloudflare Zero Trust Access. Stacki nie może jej edytować.',
+  'roles.studio.accessReminder': 'Dopuść tę osobę także w polityce Cloudflare Zero Trust Access. Webstudio nie może jej edytować.',
   'roles.studio.passkeyLink': 'Jednorazowy link zaproszenia, ważny do {date}. Jest pokazywany tylko teraz.',
   'roles.studio.copy': 'Kopiuj link',
   'roles.studio.copied': 'Skopiowano',

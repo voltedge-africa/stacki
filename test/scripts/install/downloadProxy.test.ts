@@ -15,7 +15,7 @@ const proxyClient = `
   const library = createRequire(builder.resolve('app-builder-lib/package.json'));
   const download = library('@electron/get');
   download.initializeProxy();
-  const request = require('node:http').get('http://stacki-proxy.invalid/artifact', response => {
+  const request = require('node:http').get('http://webstudio-proxy.invalid/artifact', response => {
     response.setEncoding('utf8');
     response.on('data', chunk => process.stdout.write(chunk));
   });
@@ -27,7 +27,7 @@ test('Electron builder downloader initializes the overridden proxy agent', { tim
   let requestedURL: string | undefined;
   const proxy = createServer((request, response) => {
     requestedURL = request.url;
-    response.end('stacki-proxy-ok');
+    response.end('webstudio-proxy-ok');
   });
   proxy.maxConnections = 1;
   proxy.listen(0, '127.0.0.1');
@@ -50,8 +50,8 @@ test('Electron builder downloader initializes the overridden proxy agent', { tim
       timeout: 5000,
       maxBuffer: 4096,
     });
-    assert.equal(result.stdout, 'stacki-proxy-ok');
-    assert.equal(requestedURL, 'http://stacki-proxy.invalid/artifact');
+    assert.equal(result.stdout, 'webstudio-proxy-ok');
+    assert.equal(requestedURL, 'http://webstudio-proxy.invalid/artifact');
   } finally {
     proxy.close();
     proxy.closeAllConnections();

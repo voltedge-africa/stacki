@@ -1,8 +1,8 @@
 # CMS source: a blog or news feed (RSS or Atom)
 
-A feed's posts as a read-only content collection. Stacki writes the loader into the site, so the built site
-reads the feed with no Stacki and no dependency but Astro. Stage S5 of the CMS sources plan; the owner's
-decisions apply: read-only, a hand-written bounded parser shared by Stacki and the site, post HTML kept as plain
+A feed's posts as a read-only content collection. Webstudio writes the loader into the site, so the built site
+reads the feed with no Webstudio and no dependency but Astro. Stage S5 of the CMS sources plan; the owner's
+decisions apply: read-only, a hand-written bounded parser shared by Webstudio and the site, post HTML kept as plain
 text only (v1), keep the last good data, no `localhost` or `http` feeds.
 
 ## What the person does
@@ -12,7 +12,7 @@ text only (v1), keep the last good data, no `localhost` or `http` feeds.
 | Add source… → **Blog or news feed (RSS)** (Desktop only) | One field: "Feed or website address" and **Find feed**. A bare `example.com` is fine (https is added) |
 | A website's address | Its `<link rel="alternate">` feeds in a Dropdown (title, address, RSS/Atom) |
 | A feed | The first posts as plain text with their page addresses; **Page addresses from** (Post link, Post ID, Post title; the one that gives every post its own address is marked Suggested); **Posts to keep** (10, 25, 50, 100, 200; default 50); **Save a copy in the site** (on); the collection name from the feed's title |
-| Review changes | `src/content.config.ts`, `src/loaders/stacki-feed.ts`, and with the copy on `src/data/<name>.snapshot.json`, as highlighted code |
+| Review changes | `src/content.config.ts`, `src/loaders/webstudio-feed.ts`, and with the copy on `src/data/<name>.snapshot.json`, as highlighted code |
 | The table | Read-only, Refresh (tooltip: when posts were last fetched; stale state after a failure), and the menu every web kind shares (`docs/contracts.md`, "what every web kind shares"): Open feed in browser, Replace link…, Remove source…. A post opens to be read with every field locked |
 
 Every refusal is a toast (no link in it); every explanation is a tooltip.
@@ -51,10 +51,10 @@ One table shape for every format: `id` (page address), `guid`, `title`, `link`, 
 
 ## The generated loader
 
-`feedLoader()` names itself `stacki-feed` (so `/__avb/refresh` with `{ loaders: ['stacki-feed'] }` reloads only
+`feedLoader()` names itself `webstudio-feed` (so `/__avb/refresh` with `{ loaders: ['webstudio-feed'] }` reloads only
 feeds) and carries its plain `source` descriptor. In `load()`:
 
-1. https only; redirects followed by hand, at most 3, each on the feed's own host (Stacki saves the address the
+1. https only; redirects followed by hand, at most 3, each on the feed's own host (Webstudio saves the address the
    preview ended on, so a moved feed builds); 15 s; 5 MB streamed; media type must be XML, `+xml` or text.
 2. A conditional GET (`If-None-Match`, `If-Modified-Since` from `meta`) when posts are cached; 304 keeps them.
 3. Success: the store is replaced with the first `itemsMax` posts, each through the schema.
@@ -70,10 +70,10 @@ default.
 The limit, the "Not updated" state and the saved-copy fallback are shared by every web source: `docs/cms-sources.md`.
 
 - Refresh (Desktop): safeFetch, the rows file rewritten (snapshot when kept, else the preview cache), the dev
-  server asked to reload the `stacki-feed` loader. At most once per 30 s per source; a failure keeps the rows, marks
+  server asked to reload the `webstudio-feed` loader. At most once per 30 s per source; a failure keeps the rows, marks
   them stale (a note beside the rows file) and toasts the reason.
 - Studio: the same handlers with no network. It lists the posts its snapshot holds; the feed step, Refresh and
-  Replace link are off, and a direct request is refused with "Works in Stacki Desktop" (`cmsSources.web.desktopOnly`,
+  Replace link are off, and a direct request is refused with "Works in Webstudio Desktop" (`cmsSources.web.desktopOnly`,
   the sentence every web source uses).
 
 ## Decisions taken here
@@ -83,7 +83,7 @@ The limit, the "Not updated" state and the saved-copy fallback are shared by eve
 - Review changes shows a snapshot's first 120 lines; the whole file is what is written (the revision covers it).
 - The preview loads no image from the feed's site (no third-party request from the renderer).
 - safeFetch's feed rule now accepts `text/plain` (static hosts serve `.rss` that way); the sniff still needs markup.
-- The feed's loader file is `src/loaders/stacki-feed.ts` (the registry said `feed.ts`).
+- The feed's loader file is `src/loaders/webstudio-feed.ts` (the registry said `feed.ts`).
 
 ## Tests
 
@@ -94,7 +94,7 @@ The limit, the "Not updated" state and the saved-copy fallback are shared by eve
 | `…/feed/feedDiscovery.test.ts`, `test/shared/properties/cmsSources/feedSourceContract.test.ts` | Autodiscovery; every contract parser and the descriptor |
 | `test/electron/content/sources/feed/feedSourceService.test.ts` | Local HTTPS server through safeFetch's seams: preview, discovery, redirect, oversize, slow, wrong type, private addresses, add/list/refresh/replace/remove with undo, Studio without network |
 | `…/feed/feedConfigPatch.test.ts` | Golden config texts and refusals |
-| `…/feed/feedSourceBuild.test.ts` | Real `astro build` on 7 (and 5/6 via `STACKI_ASTRO_NODE_MODULES`): posts match the table, 304, warm cache, snapshot, failure |
+| `…/feed/feedSourceBuild.test.ts` | Real `astro build` on 7 (and 5/6 via `WEBSTUDIO_ASTRO_NODE_MODULES`): posts match the table, 304, warm cache, snapshot, failure |
 
 ## Not built (v1)
 

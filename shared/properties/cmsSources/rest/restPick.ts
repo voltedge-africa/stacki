@@ -1,4 +1,4 @@
-// The reading half of a REST source: how a reply's text becomes the rows the site builds. Stacki runs this for the
+// The reading half of a REST source: how a reply's text becomes the rows the site builds. Webstudio runs this for the
 // preview, the table and Refresh; the generated loader (restLoaderSource.ts) carries a second, dependency-free copy
 // of the same rules, and restLoaderParity.test.ts runs both on one corpus and on seeded random replies and requires
 // the same rows, ids and counts. Rules:
@@ -79,7 +79,7 @@ export function jsonDepthOf(text: string): number {
   return deepest;
 }
 
-/** The dotted list path's segments, or undefined when one is not a key Stacki reads. Empty text is the reply itself. */
+/** The dotted list path's segments, or undefined when one is not a key Webstudio reads. Empty text is the reply itself. */
 export function pathSegments(itemsPath: string): readonly string[] | undefined {
   if (itemsPath === '') {
     return [];
@@ -88,7 +88,7 @@ export function pathSegments(itemsPath: string): readonly string[] | undefined {
   return segments.every(isReadableKey) ? segments : undefined;
 }
 
-/** A key Stacki reads from a reply: plain characters, never one that could reach a prototype. */
+/** A key Webstudio reads from a reply: plain characters, never one that could reach a prototype. */
 export function isReadableKey(key: string): boolean {
   return /^[A-Za-z_$][\w$-]*$/.test(key) && !isUnsafeKey(key);
 }

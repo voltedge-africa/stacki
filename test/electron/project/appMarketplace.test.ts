@@ -23,14 +23,14 @@ import { MARKETPLACE_INDEX_URL } from '#dist/shared/properties/appMarketplace.js
 import { carriedAutoUpdate, createAppService } from '#dist/electron/project/appService.js';
 import { MARKETPLACE_INDEX_URL_VARIABLE, fetchMarketplaceIndex, marketplaceIndexURL } from '#dist/electron/project/appMarketplace.js';
 import { readAppsLock } from '#dist/electron/project/appStore.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 const encoder = new TextEncoder();
 const INDEX_URL = 'https://index.test/apps.json';
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-marketplace-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-marketplace-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
@@ -39,7 +39,7 @@ function appZip(version: string, extra = '', hosts: readonly string[] = []): Uin
   const network = hosts.map((host) => ({ host, purpose: 'Data for the map' }));
   const manifest = { manifestVersion: 1, id: 'heat-map', name: 'Heat map', version, entry: 'index.html', ...(network.length > 0 ? { network } : {}) };
   return writeStoredZip([
-    { path: 'stacki-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
+    { path: 'webstudio-app.json', bytes: encoder.encode(JSON.stringify(manifest)) },
     { path: 'index.html', bytes: encoder.encode(`<p>v${version}${extra}</p>`) },
   ]);
 }
@@ -108,7 +108,7 @@ function fetcher(state: World) {
 
 function service(state: World) {
   return createAppService({
-    stackiVersion: STACKI_VERSION,
+    webstudioVersion: WEBSTUDIO_VERSION,
     fetch: fetcher(state),
     now: () => Date.parse('2026-11-10T00:00:00Z'),
     marketplaceIndexURL: INDEX_URL,
@@ -129,7 +129,7 @@ test('a marketplace install writes the approved bytes and records its source; a 
   state.releases.set('v1.0.0', appZip('1.0.0', ' swapped'));
   const refused = await apps.installMarketplace(root, 'heat-map', '1.0.0');
   assert.match(refused.ok ? '' : refused.message, /does not match the SHA-256 the marketplace approved; nothing was installed/);
-  assert.equal(fs.existsSync(path.join(root, '.stacki/apps')), false);
+  assert.equal(fs.existsSync(path.join(root, '.webstudio/apps')), false);
 
   state.releases.set('v1.0.0', bytes);
   const unapproved = await apps.installMarketplace(root, 'heat-map', '9.0.0');
@@ -172,7 +172,7 @@ test('auto-update off: a check records the approved update and installs nothing'
   const entry = readAppsLock(root).apps[0];
   assert.equal(entry?.version, '1.0.0', 'nothing new was installed');
   assert.deepEqual(entry?.update, { version: '1.1.0', tag: 'v1.1.0', sha256: sha256(second), additions: [] });
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/apps/heat-map/index.html'), 'utf8'), '<p>v1.0.0</p>');
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/apps/heat-map/index.html'), 'utf8'), '<p>v1.0.0</p>');
 
   // Update installs it, a person's choice.
   const updated = await apps.applyUpdate(root, 'heat-map');
@@ -340,7 +340,7 @@ test('GitHub apps: auto-update on holds a release that adds a host, and installs
   const held = await apps.checkUpdates(root, true);
   assert.deepEqual(held.ok ? held.value : held.message, [{ kind: 'needs-approval', id: 'heat-map', version: '1.1.0', additions: ['reaches api.example.com'] }]);
   assert.equal(readAppsLock(root).apps[0]?.version, '1.0.0');
-  assert.equal(fs.readFileSync(path.join(root, '.stacki/apps/heat-map/index.html'), 'utf8'), '<p>v1.0.0</p>');
+  assert.equal(fs.readFileSync(path.join(root, '.webstudio/apps/heat-map/index.html'), 'utf8'), '<p>v1.0.0</p>');
 
   const updated = await apps.applyUpdate(root, 'heat-map');
   assert.ok(updated.ok, updated.ok ? '' : updated.message);

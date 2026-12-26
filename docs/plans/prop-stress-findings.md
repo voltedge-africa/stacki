@@ -1,7 +1,7 @@
 # Prop stress test: findings
 
 What a no-code designer gets for every prop shape Astro can express, measured by
-running a zoo of 80 components (194 props) through Stacki's real prop code paths.
+running a zoo of 80 components (194 props) through Webstudio's real prop code paths.
 
 - Fixture: `test/fixtures/propZoo/` — a real Astro 5 project (`npm install && npm run dev`).
   One component per prop family in `src/components/`, every one used on
@@ -54,7 +54,7 @@ stubs the bridge with methods that reject, which the field handles.
 ## Severity key
 
 - **blocker** — the designer can write a value that breaks the page or build, or
-  Stacki changes the source in a way that loses work or fails type-checking.
+  Webstudio changes the source in a way that loses work or fails type-checking.
 - **confusing** — the field is wrong or missing, so the designer cannot do what the
   component allows without code, or sees a misleading value.
 - **cosmetic** — works, but reads or diffs worse than it should.

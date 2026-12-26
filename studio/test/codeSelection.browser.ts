@@ -2,9 +2,9 @@ import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { record, string } from '../src/shared/validation';
-import { parsePageModel } from '../vendor/stacki/shared/page/pageNode';
+import { parsePageModel } from '../vendor/webstudio/shared/page/pageNode';
 import { parsePage } from '../src/features/source/source';
-import { sourceLineLabel, sourceNodeAtOffset, sourceRangeForSelection } from '../vendor/stacki/src/features/code/codePanelModel';
+import { sourceLineLabel, sourceNodeAtOffset, sourceRangeForSelection } from '../vendor/webstudio/src/features/code/codePanelModel';
 
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -76,5 +76,5 @@ async function assertHeadingVisible(page: Page) {
     const viewport = scroller.getBoundingClientRect();
     return box.top >= viewport.top && box.bottom <= viewport.bottom && !token.closest('.cm-code-muted');
   });
-  assert.ok((await page.locator('.cm-code-muted').count()) > 0, 'Surrounding code uses Stacki’s dimming treatment');
+  assert.ok((await page.locator('.cm-code-muted').count()) > 0, 'Surrounding code uses Webstudio’s dimming treatment');
 }

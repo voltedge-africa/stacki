@@ -25,7 +25,7 @@ const FOLDERS_COUNT = 200;
 const BLOCKING_CALLS = ['opendirSync', 'readdirSync', 'statSync', 'lstatSync'] as const;
 
 function temporaryFolder(context: { readonly onTestFinished: (fn: () => void) => void }): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-directory-entries-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-directory-entries-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }

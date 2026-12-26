@@ -7,7 +7,7 @@
 // or the server's, which is sent whole windows one call at a time with the state the call before left.
 // Method: the real hosts from the page's source over stand-ins the suite holds: two recording hosts for the choice,
 // and a stand-in `fetch` for the server's routes. The clock is the suite's.
-/* eslint-disable stacki/no-null -- the browser answers null for no graphics adapter and for an absent storage entry, and its stand-ins here must too. */
+/* eslint-disable webstudio/no-null -- the browser answers null for no graphics adapter and for an absent storage entry, and its stand-ins here must too. */
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { err, ok, type Result } from '#dist/shared/core/result.js';
@@ -304,7 +304,7 @@ test('measures are kept in the browser’s own storage, and a browser that keeps
   assert.deepEqual(measures.read(), {});
   measures.write({ server: { loadMs: 1_000, realTimeFactor: 0.4 } });
   assert.deepEqual(storedMeasures(() => storage).read(), { server: { loadMs: 1_000, realTimeFactor: 0.4 } });
-  kept.set('stacki.dictation.recogniser', 'not json');
+  kept.set('webstudio.dictation.recogniser', 'not json');
   assert.deepEqual(measures.read(), {});
   const none = storedMeasures(() => {
     throw new DOMException('no storage here', 'SecurityError');

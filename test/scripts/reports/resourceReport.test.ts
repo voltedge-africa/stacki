@@ -33,7 +33,7 @@ import {
 import { repoPath } from '../../helpers/sources.ts';
 
 const MARK = '0123456789abcdef0123456789abcdef';
-const DATA_FOLDER = '/home/person/.config/Stacki';
+const DATA_FOLDER = '/home/person/.config/Webstudio';
 
 interface FakeProcess {
   readonly pid: number;
@@ -49,7 +49,7 @@ interface FakeProcess {
 }
 
 function temporaryFolder(): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-resource-report-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-resource-report-'));
   onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }
@@ -88,7 +88,7 @@ const APP: AppIdentity = { serverPid: 200, shellPid: 100, mark: MARK, dataFolder
 
 const PROCESSES: readonly FakeProcess[] = [
   // The window: Neutralino and the webview's own processes, in the shell's group.
-  { pid: 100, parent: 1, group: 100, name: 'stacki', pssKilobytes: 60_000 },
+  { pid: 100, parent: 1, group: 100, name: 'webstudio', pssKilobytes: 60_000 },
   { pid: 101, parent: 100, group: 100, name: 'WebKitWebProces', pssKilobytes: 90_000 },
   { pid: 102, parent: 100, group: 100, name: 'WebKitNetworkPr', pssKilobytes: 16_000 },
   // The server and a helper it forked, in the server's group.
@@ -109,10 +109,10 @@ const PROCESSES: readonly FakeProcess[] = [
     parent: 1,
     group: 600,
     name: 'xargs',
-    args: ['node', 'launcher.mjs', '--app-folder=/opt/stacki', `--data-folder=${DATA_FOLDER}`, '--after-server'],
+    args: ['node', 'launcher.mjs', '--app-folder=/opt/webstudio', `--data-folder=${DATA_FOLDER}`, '--after-server'],
     pssKilobytes: 200,
   },
-  // Nobody's: a program of the same names, another Stacki's guard and server, and one whose memory cannot be read.
+  // Nobody's: a program of the same names, another Webstudio's guard and server, and one whose memory cannot be read.
   { pid: 700, parent: 1, group: 700, name: 'node', args: ['astro.mjs', 'dev'], pssKilobytes: 500_000 },
   { pid: 701, parent: 1, group: 701, name: 'WebKitWebProces', pssKilobytes: 400_000 },
   {
@@ -120,7 +120,7 @@ const PROCESSES: readonly FakeProcess[] = [
     parent: 1,
     group: 702,
     name: 'xargs',
-    args: ['node', 'launcher.mjs', '--data-folder=/home/other/.config/Stacki', '--after-server'],
+    args: ['node', 'launcher.mjs', '--data-folder=/home/other/.config/Webstudio', '--after-server'],
     pssKilobytes: 200,
   },
   { pid: 703, parent: 1, group: 703, name: 'node', environment: [`${SERVER_MARK_VARIABLE}=ffffffffffffffffffffffffffffffff`], pssKilobytes: 70_000 },
@@ -172,11 +172,11 @@ test("an agent's program and what it starts are named and left out, by the line 
   assert.match(started, AGENT_PROGRAM_LINE, "the report reads the server's own line");
   assert.deepEqual(parseAgentProgramLine(started), { agent: 'opencode', pid: 800 });
   assert.equal(parseAgentProgramLine('[ai] prewarm skipped: not-started'), undefined);
-  const log = ['Server listening', started, '', `${formatAgentProgramLine({ agent: 'codex', pid: 900 })}\r`, '{"type":"stacki-first-frame"}'].join('\n');
+  const log = ['Server listening', started, '', `${formatAgentProgramLine({ agent: 'codex', pid: 900 })}\r`, '{"type":"webstudio-first-frame"}'].join('\n');
   assert.deepEqual(agentProgramPids(log), [800, 900]);
   assert.deepEqual(agentProgramPids(''), []);
 
-  // An agent's environment holds no variable of Stacki's, so only the log says whose these are.
+  // An agent's environment holds no variable of Webstudio's, so only the log says whose these are.
   const root = fakeProc([
     ...PROCESSES,
     { pid: 800, parent: 200, group: 800, name: 'opencode', args: ['acp'], pssKilobytes: 90_000 },
@@ -251,7 +251,7 @@ test('the sites the report opens are the same on every run, and the large one ho
   fs.mkdirSync(path.join(sources.modulesFolder, 'astro'), { recursive: true });
   fs.writeFileSync(path.join(sources.modulesFolder, 'astro', 'package.json'), '{"name":"astro"}');
   fs.mkdirSync(sources.appFolder);
-  fs.writeFileSync(path.join(sources.appFolder, 'stacki-app.json'), '{}');
+  fs.writeFileSync(path.join(sources.appFolder, 'webstudio-app.json'), '{}');
   const first = writeSite(path.join(temporaryFolder(), 'large'), LARGE_SITE, sources);
   const second = writeSite(path.join(temporaryFolder(), 'large'), LARGE_SITE, sources);
   assert.deepEqual([first.files, first.bytes], [second.files, second.bytes]);
@@ -262,10 +262,10 @@ test('the sites the report opens are the same on every run, and the large one ho
   assert.equal(fs.readdirSync(path.join(first.folder, 'src', 'pages')).length, LARGE_SITE.pageCount + 1);
   assert.equal((read(first.folder, 'src/pages/long.astro').match(/ section \d+"/g) ?? []).length, LARGE_SITE.longPageSections);
   assert.match(read(first.folder, 'src/pages/index.astro'), /<h1 class="report-headline">Home<\/h1>/);
-  assert.ok(fs.existsSync(path.join(first.folder, '.stacki', 'apps', 'selection-outline', 'stacki-app.json')));
+  assert.ok(fs.existsSync(path.join(first.folder, '.webstudio', 'apps', 'selection-outline', 'webstudio-app.json')));
   assert.ok(fs.lstatSync(path.join(first.folder, 'node_modules', 'astro')).isSymbolicLink(), 'Astro is linked, and the site keeps its own caches');
   const reference = writeSite(path.join(temporaryFolder(), 'reference'), REFERENCE_SITE, sources);
-  assert.equal(fs.existsSync(path.join(reference.folder, '.stacki')), false);
+  assert.equal(fs.existsSync(path.join(reference.folder, '.webstudio')), false);
   assert.throws(() => writeSite(path.join(temporaryFolder(), 'none'), REFERENCE_SITE, { ...sources, modulesFolder: temporaryFolder() }), /holds no Astro/);
 });
 

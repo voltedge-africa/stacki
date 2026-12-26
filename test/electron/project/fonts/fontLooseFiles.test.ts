@@ -20,7 +20,7 @@ const ALL = { fonts: true, code: true, assets: true };
 const LINK = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" />';
 
 function project(extra: Readonly<Record<string, string | Buffer>> = {}): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-loose-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-loose-')));
   const files: Readonly<Record<string, string | Buffer>> = {
     'package.json': '{}\n',
     'node_modules/astro/package.json': '{ "version": "7.4.13" }\n',
@@ -98,7 +98,7 @@ test('"Set up" inspects the project files themselves and the setup reuses them',
 });
 
 test('a missing file, a path out of the project, a link out and a damaged file are refused, nothing staged', async () => {
-  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-font-outside-')));
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-font-outside-')));
   fs.writeFileSync(path.join(outside, 'evil.woff2'), woff2({ family: 'Evil' }));
   const root = project({ 'src/assets/fonts/broken.woff2': Buffer.from('wOF2 this is not a font at all, only bytes') });
   fs.symlinkSync(path.join(outside, 'evil.woff2'), path.join(root, 'src/assets/fonts/linked.woff2'));

@@ -90,7 +90,7 @@ export default function AppsPanel(props: AppsPanelProps) {
   // The kept list (installedAppsCache.ts) draws in the first frame; reload refreshes it in place.
   const [kept] = useState(() => keptInstalledApps(projectPath));
   const [load, setLoad] = useState<Load>(() => (kept === undefined ? { kind: 'loading' } : { kind: 'ready', apps: kept.list.apps }));
-  // Folders in .stacki/apps that do not read as an app: rows of the same Installed list (AppFolderRows.tsx).
+  // Folders in .webstudio/apps that do not read as an app: rows of the same Installed list (AppFolderRows.tsx).
   const [brokenFolders, setBrokenFolders] = useState<readonly AppFolderBroken[]>(() => kept?.brokenFolders ?? []);
   // Apps the host listed that this editor cannot read: broken rows too, so one bad app never hides the rest.
   const [unreadable, setUnreadable] = useState<readonly AppFolderBroken[]>(() => kept?.list.broken ?? []);

@@ -4,7 +4,7 @@
 // Windows, the Secret Service on Linux), and nothing is saved when that is not
 // available — a key on disk in the clear is not something to fall back to.
 //
-// Not in the project: `.stacki/` is committed to Git, and a key there would be
+// Not in the project: `.webstudio/` is committed to Git, and a key there would be
 // published with the site. The public half of a connection (which CMS, which
 // project and dataset) is not secret, but it sits with its key so the two
 // cannot drift apart.
@@ -52,7 +52,7 @@ export class CmsConnectionStore {
   save(projectRoot: string, draft: CmsConnectionDraft): CmsConnection {
     if (!this.crypt.available()) {
       throw new Error(
-        'This computer cannot encrypt keys for Stacki, so none are saved. ' + 'On Linux, install and unlock a keyring (GNOME Keyring or KWallet).',
+        'This computer cannot encrypt keys for Webstudio, so none are saved. ' + 'On Linux, install and unlock a keyring (GNOME Keyring or KWallet).',
       );
     }
     const { secret, ...fields } = draft;

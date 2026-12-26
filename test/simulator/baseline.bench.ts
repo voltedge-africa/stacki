@@ -27,7 +27,7 @@ const WARMUP = 2;
 main();
 
 function main(): void {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-baseline-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-baseline-'));
   const rows: string[] = [];
   try {
     for (const name of NAMES) {

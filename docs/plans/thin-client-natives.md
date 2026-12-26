@@ -53,7 +53,7 @@ it is. `move` is for new code. A failure is `missing`, `no-bin`, `refused` or `o
   recycle bin or the item is too large for it, so the script refuses network and removable drives, a bin that
   is turned off, and an item larger than the bin.
 
-**Risks.** The first Finder call makes macOS ask whether Stacki may control Finder; Electron never asked.
+**Risks.** The first Finder call makes macOS ask whether Webstudio may control Finder; Electron never asked.
 Refusing is harmless, since the other call follows, but "Put Back" may then be missing. If the question is
 unwanted, use `NSFileManager` alone. On Windows each item starts a PowerShell, about half a second, so binning
 many files one by one is slow. The recycle bin's size is read from the registry, whose layout is not documented.
@@ -64,7 +64,7 @@ many files one by one is slow. The recycle bin's size is read from the registry,
 
 **Interface.** `openSecretSealer(userData): Promise<{ protection, crypt({ keyFile }), textSeal }>`. `crypt()` is the
 stores' `{ available, encrypt, decrypt }`, `textSeal` is app settings' `{ refusal, seal, open }`. `protection` is
-`keyring`, `file-permissions` or `unavailable`, for the interface to show. `sealedFormat(value)` says `stacki`,
+`keyring`, `file-permissions` or `unavailable`, for the interface to show. `sealedFormat(value)` says `webstudio`,
 `electron` or `unknown`. `startOverWithNewKey(userData)` gives up a key that is lost.
 
 **Behaviour.** One random 256-bit key per person seals every value with AES-256-GCM. The key is in the system's
@@ -142,7 +142,7 @@ was run unchanged over a `HeadlessPage` dressed as its window, and gave a comple
 before the page's first script.
 
 **Behaviour.** Chrome, Chromium, Edge or Brave, in the usual places of each system, snaps and Flatpaks included;
-`STACKI_BROWSER` names one by its path and is then the only one tried. The browser is driven over pipes
+`WEBSTUDIO_BROWSER` names one by its path and is then the only one tried. The browser is driven over pipes
 (`--remote-debugging-pipe`) and not a port: no other program can reach it, and it ends itself when they close.
 One browser runs at a time, started for each piece of work, which adds about half a second. On error, timeout,
 exit and SIGTERM it is asked to close and then killed with everything it started, and its temporary profile is
@@ -203,8 +203,8 @@ The task calls it `runtimePaths`; that file name is taken in `electron/lib/`, an
 
 **Interface.** `appFolders()` gives `{ userData, cache, logs }`; `appVersion()` reads package.json.
 
-**Behaviour.** Electron's rules for an app named "Stacki": `~/.config/Stacki` (or `$XDG_CONFIG_HOME`),
-`~/Library/Application Support/Stacki`, `%APPDATA%\Stacki`. Existing settings and project lists are found where they are.
+**Behaviour.** Electron's rules for an app named "Webstudio": `~/.config/Webstudio` (or `$XDG_CONFIG_HOME`),
+`~/Library/Application Support/Webstudio`, `%APPDATA%\Webstudio`. Existing settings and project lists are found where they are.
 `cache` is new, in each system's own place.
 
 **Risks.** `app.getPath('documents')`, where new projects are made (`main.ts`, `projectsRoot`), has no replacement here: it

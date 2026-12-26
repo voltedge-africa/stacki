@@ -99,8 +99,8 @@ export function createLaunchAccess(port: number, options: LaunchAccessOptions = 
   let session = derive(`session:${String(port)}`).toString('hex');
   let appKey = derive('app-links');
   const handOffToken = secret();
-  const cookieName = `stacki-session-${String(port)}`;
-  const clientCookieName = `stacki-client-${String(port)}`;
+  const cookieName = `webstudio-session-${String(port)}`;
+  const clientCookieName = `webstudio-client-${String(port)}`;
   let link = secret();
   const signApp = (appId: string): string => createHmac('sha256', appKey).update(appId).digest('base64url').slice(0, SIGNATURE_CHARS);
   return {

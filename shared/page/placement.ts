@@ -13,7 +13,7 @@
 //     the document, under compiler-rs), or the browser parses it into a different tree
 //     (`<div>` in `<p>`, `<td>` in `<div>`, a second `<form>` in a form), or the content
 //     model forbids it outright (a child of a void tag, a `<tr>` among list items).
-//   - warned: allowed, because Stacki cannot see enough to be sure. A component's
+//   - warned: allowed, because Webstudio cannot see enough to be sure. A component's
 //     rendered tag is often unknown, so a `<li>` inside `<List>` may well be right; `<meta>`
 //     in a `<div>` is legal only with attributes the model cannot see. Conservative means a
 //     wrong refusal is worse than a wrong warning: unknown stays allowed.
@@ -334,7 +334,7 @@ const bodyRule: Rule = (query, facts) => {
 };
 
 // `<head>` and `<body>` belong directly in `<html>`; at the top of a page that has no `<html>` of its own they are
-// the document's, and inside a component the layout owns the shell, which Stacki cannot read.
+// the document's, and inside a component the layout owns the shell, which Webstudio cannot read.
 function documentPartHost(tag: 'head' | 'body', facts: Facts): PlacementVerdict | undefined {
   const host = facts.host;
   if (host === undefined || host.kind === 'fragment') {

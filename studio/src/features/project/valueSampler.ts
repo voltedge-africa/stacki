@@ -9,7 +9,7 @@
 
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 // What crosses the wire is a sample, not the data, bounded as the desktop
 // app's: long strings clipped, long lists cut short, deep nesting stopped.
@@ -87,14 +87,14 @@ function sample(value: unknown, depth = 0): unknown {
     return undefined;
   }
   if (value instanceof Date) {
-    return { __stacki: 'date', value: isNaN(value.getTime()) ? null : value.toISOString() };
+    return { __webstudio: 'date', value: isNaN(value.getTime()) ? null : value.toISOString() };
   }
   if (depth === DEPTH_MAX) {
-    return { __stacki: 'deep' };
+    return { __webstudio: 'deep' };
   }
   if (Array.isArray(value)) {
     const items: unknown[] = value.slice(0, ITEMS_MAX).map((item) => sample(item, depth + 1) ?? null);
-    return value.length > ITEMS_MAX ? [...items, { __stacki: 'more', count: value.length - ITEMS_MAX }] : items;
+    return value.length > ITEMS_MAX ? [...items, { __webstudio: 'more', count: value.length - ITEMS_MAX }] : items;
   }
   const fields: [string, unknown][] = [];
   // Every field is listed, so any of them can be bound.

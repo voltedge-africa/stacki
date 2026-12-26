@@ -54,9 +54,9 @@ export interface DictationStore {
   readonly setWords: (words: DictationWords) => void;
 }
 
-const MODEL_KEY = 'stacki.dictation.model';
-const LANGUAGE_KEY = 'stacki.dictation.language';
-const WORDS_KEY = 'stacki.dictation.words';
+const MODEL_KEY = 'webstudio.dictation.model';
+const LANGUAGE_KEY = 'webstudio.dictation.language';
+const WORDS_KEY = 'webstudio.dictation.words';
 
 export function createDictationStore(channels: DictationChannels): DictationStore {
   const listeners = new Set<() => void>();

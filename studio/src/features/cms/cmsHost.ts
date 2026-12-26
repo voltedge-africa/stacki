@@ -1,10 +1,10 @@
 import { writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { IpcChannel, IpcPayloads } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
-import { parseIpcPayload } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
-import type { IpcResults } from '../../../vendor/stacki/shared/ipc/ipcResults';
-import { registerCmsHandlers } from '../../../vendor/stacki/electron/handlers/cmsHandlers';
-import { registerContentHandlers } from '../../../vendor/stacki/electron/handlers/contentHandlers';
+import type { IpcChannel, IpcPayloads } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
+import { parseIpcPayload } from '../../../vendor/webstudio/shared/ipc/ipcPayloads';
+import type { IpcResults } from '../../../vendor/webstudio/shared/ipc/ipcResults';
+import { registerCmsHandlers } from '../../../vendor/webstudio/electron/handlers/cmsHandlers';
+import { registerContentHandlers } from '../../../vendor/webstudio/electron/handlers/contentHandlers';
 import { savedSource } from '../../shared/dataFileRefusal';
 
 export interface MainHost {

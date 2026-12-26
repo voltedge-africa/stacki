@@ -1,8 +1,8 @@
-// The content config's text for CSV sources: a new collection declared with Stacki's tableFile() loader, the schema's
+// The content config's text for CSV sources: a new collection declared with Webstudio's tableFile() loader, the schema's
 // fields as columns come and go, and a collection taken out again. Built on the content config engine
 // (astroSchemaSyntax.ts, astroSchemaEdit.ts): the config is read as TypeScript and never run, every edit is a span the
 // parser found, and the rest of the file comes back byte for byte. A config written in a way that engine cannot
-// follow (no plain `collections` object, a name Stacki needs already bound to something else, a syntax error) is
+// follow (no plain `collections` object, a name Webstudio needs already bound to something else, a syntax error) is
 // refused as `config-code`, never guessed at: the panel then shows it as "Set in code" with the file to open.
 import path from 'node:path';
 import ts from 'typescript';
@@ -33,11 +33,11 @@ export interface CsvSchemaField {
   readonly optional: boolean;
 }
 
-/** Why the config cannot take the change: written in code Stacki will not change, or the name is in use. */
+/** Why the config cannot take the change: written in code Webstudio will not change, or the name is in use. */
 export type ConfigRefusal = 'config-code' | 'name-taken' | 'not-a-source';
 
 /**
- * The generated loader a declaration calls: Stacki's tableFile() over a CSV file, or another generated kind's loader
+ * The generated loader a declaration calls: Webstudio's tableFile() over a CSV file, or another generated kind's loader
  * (the sheet link's sheetLoader()). The schema helpers (csvNumber, csvBoolean, csvImage) always come from the CSV
  * loader file, which every kind with spreadsheet columns writes (sourceKinds.ts recipes).
  */
@@ -57,9 +57,9 @@ export interface LoaderDeclaration {
 }
 
 const CSV_LOADER_FILE = SOURCE_LOADER_FILES['csv-file'];
-// Every loader file Stacki writes; an import from one of them is Stacki's to tidy when a collection goes.
+// Every loader file Webstudio writes; an import from one of them is Webstudio's to tidy when a collection goes.
 const GENERATED_LOADER_FILES: readonly string[] = Object.values(SOURCE_LOADER_FILES);
-// The modules a binding Stacki needs may already come from, written by a person or an older template.
+// The modules a binding Webstudio needs may already come from, written by a person or an older template.
 const MODULES = {
   defineCollection: ['astro:content'],
   z: ['astro/zod', 'astro:content', 'zod'],
@@ -130,7 +130,7 @@ export function addLoaderCollection(source: string, declaration: LoaderDeclarati
     propertyList(collections, file, [...listed, entry]),
   ];
   const text = applyEdits(source, edits);
-  // The result must read back with the collection listed and declared by Stacki's loader.
+  // The result must read back with the collection listed and declared by Webstudio's loader.
   const back = locate(text, declaration.collection);
   assert(back.ok, 'An added collection is listed in the config it was added to');
   assert(!syntaxErrorsIn(text, 'content.config.ts'), 'An added collection leaves the config valid');
@@ -260,7 +260,7 @@ export function tableFileOf(source: string, collection: string): string | undefi
 
 // --- the declaration ---------------------------------------------------------------------------
 
-// A CSV collection's declaration as a call of Stacki's tableFile(file, { delimiter, idColumn, header? }).
+// A CSV collection's declaration as a call of Webstudio's tableFile(file, { delimiter, idColumn, header? }).
 function csvLoaderDeclaration(declaration: CsvDeclaration): LoaderDeclaration {
   return {
     collection: declaration.collection,
@@ -324,7 +324,7 @@ function quoteStyle(file: ts.SourceFile): '"' | "'" {
 /**
  * The import edits that bind defineCollection, z, the loader call (tableFile when `call` is undefined) and the
  * helpers, reusing what the config already imports from a module that provides them. A name bound to anything else
- * is a refusal: Stacki's code would mean another thing.
+ * is a refusal: Webstudio's code would mean another thing.
  */
 function importEdits(
   file: ts.SourceFile,
@@ -513,7 +513,7 @@ export function syntaxErrorsIn(text: string, fileName: string): boolean {
   return (compiled.diagnostics ?? []).length > 0;
 }
 
-/** Whether a declared collection's schema is a plain object Stacki can add columns to. */
+/** Whether a declared collection's schema is a plain object Webstudio can add columns to. */
 export function hasPlainSchema(source: string, collection: string): boolean {
   const located = locate(source, collection);
   return located.ok && schemaObject(defineCall(located.value.entry, located.value.file)) !== undefined;

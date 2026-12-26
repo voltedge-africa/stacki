@@ -21,7 +21,7 @@ const YOUNG_GENERATION_MEGABYTES = 2;
 
 export function intelligenceProcess(utility: Utility): IntelChild {
   const child = utility.fork(path.join(__dirname, 'serviceProcess.js'), [], {
-    serviceName: 'Stacki code intelligence',
+    serviceName: 'Webstudio code intelligence',
     // A utility process ignores the flag given bare (its limit stays at V8's 4 GB); through `--js-flags` V8 takes it.
     // The small young generation is what the process is left holding after an answer: with V8's own size it held 55 MB
     // more, for first answers no quicker (docs/plans/thin-client.md).

@@ -7,8 +7,8 @@ import path from 'node:path';
 import { writeStudioConfig, exists } from './workspace';
 import { copyProject } from './copyProject';
 import { parseLocalAccess } from '../src/server/localAccess';
-import { prepareStudioLocal } from '../vendor/stacki/electron/previewServer/studioLocalMove';
-import { withStudioTelemetryDisabled } from '../vendor/stacki/shared/properties/studioTelemetry';
+import { prepareStudioLocal } from '../vendor/webstudio/electron/previewServer/studioLocalMove';
+import { withStudioTelemetryDisabled } from '../vendor/webstudio/shared/properties/studioTelemetry';
 
 export async function startDraft(packageRoot: string, source: string, port: number) {
   // Read first: a wrong setting stops here, before a draft is made.
@@ -16,10 +16,10 @@ export async function startDraft(packageRoot: string, source: string, port: numb
   const requested = path.resolve(process.env['STUDIO_WORKSPACE'] ?? '.studio/workspace');
   await mkdir(requested, { recursive: true });
   const workspace = await realpath(requested);
-  // A draft from an older Studio keeps its state: it moves into `.stacki/studio/`
+  // A draft from an older Studio keeps its state: it moves into `.webstudio/studio/`
   // before anything here reads or creates the new folder.
   prepareStudioLocal(workspace);
-  const identity = path.join(workspace, '.stacki/studio/state/project.json');
+  const identity = path.join(workspace, '.webstudio/studio/state/project.json');
   if (await exists(identity)) {
     const previous: unknown = JSON.parse(await readFile(identity, 'utf8'));
     if (previous !== source) {
@@ -34,9 +34,9 @@ export async function startDraft(packageRoot: string, source: string, port: numb
       await run('npm', ['ci'], workspace);
     }
   }
-  await mkdir(path.join(workspace, '.stacki/studio/state'), { recursive: true });
+  await mkdir(path.join(workspace, '.webstudio/studio/state'), { recursive: true });
   await writeFile(identity, JSON.stringify(source));
-  const baseline = path.join(workspace, '.stacki/studio/state/github-base.json');
+  const baseline = path.join(workspace, '.webstudio/studio/state/github-base.json');
   if (!(await exists(baseline))) {
     try {
       const result = await promisify(execFile)('git', ['rev-parse', 'HEAD'], {

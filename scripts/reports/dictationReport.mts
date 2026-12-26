@@ -143,7 +143,7 @@ interface Held {
 /** The recogniser's process among the server's children, by the title the server gives it (or its script, where a system keeps no title). */
 function recogniserPid(serverPid: number): number | undefined {
   return readProcessTable().find(
-    (row) => row.parentPid === serverPid && /Stacki Dictation|dictationRecogniserChild/.test(`${row.name} ${row.commandLine.join(' ')}`),
+    (row) => row.parentPid === serverPid && /Webstudio Dictation|dictationRecogniserChild/.test(`${row.name} ${row.commandLine.join(' ')}`),
   )?.pid;
 }
 
@@ -250,7 +250,7 @@ async function run(options: Options): Promise<number> {
   if (!fs.existsSync(path.join(options.models, options.model))) {
     throw new Error(`${options.models} holds no ${options.model} model`);
   }
-  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-dictation-'));
+  const workFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-dictation-'));
   const ownDisplay = options.display === 'private' ? await startPrivateDisplay() : undefined;
   const display = ownDisplay?.display ?? options.display;
   let running: RunningApp | undefined = undefined;
@@ -262,7 +262,7 @@ async function run(options: Options): Promise<number> {
       appFolder: path.join(ROOT, 'test', 'fixtures', 'apps', 'selection-outline'),
     });
     // The model, where the server looks for it: a link, so nothing is copied and nothing of the person's is written.
-    const dataFolder = path.join(workFolder, 'config', 'Stacki');
+    const dataFolder = path.join(workFolder, 'config', 'Webstudio');
     fs.mkdirSync(path.join(dataFolder, 'models'), { recursive: true });
     fs.symlinkSync(options.models, path.join(dataFolder, 'models', 'whisper'));
     const recorder = path.join(workFolder, 'recorder');
@@ -275,7 +275,7 @@ async function run(options: Options): Promise<number> {
     await page.until('the start screen', `document.readyState === 'complete' && typeof window.avb === 'object'`);
     // The model this run asks for, kept where the person's own choice is kept, before anything of dictation is loaded.
     await page.evaluate(
-      `(localStorage.setItem('stacki.dictation.model', ${JSON.stringify(options.model)}), localStorage.removeItem('stacki.dictation.recogniser'), true)`,
+      `(localStorage.setItem('webstudio.dictation.model', ${JSON.stringify(options.model)}), localStorage.removeItem('webstudio.dictation.recogniser'), true)`,
     );
     launched.launchAgain(site.folder);
     await page.until('the project open', `document.querySelector('.structure-node .label') !== null`);
@@ -297,7 +297,7 @@ async function run(options: Options): Promise<number> {
     const wordsAtMs = await page.until('the sentence in the message box', `${SENTENCE.toString()}.test(${BOX})`, 60_000);
     const wordsSeconds = (wordsAtMs - pressedAtMs) / 1000;
     const during = held(launched);
-    const measures: unknown = await page.evaluate(`localStorage.getItem('stacki.dictation.recogniser')`);
+    const measures: unknown = await page.evaluate(`localStorage.getItem('webstudio.dictation.recogniser')`);
     const way = typeof measures === 'string' && measures.includes('"server"') ? 'server' : 'page';
     const written = String(await page.evaluate(BOX));
 

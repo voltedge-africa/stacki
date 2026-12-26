@@ -67,7 +67,7 @@ export interface SocketTransport extends BridgeTransport {
 }
 
 /** What a call fails with once the server is gone: the sentence a toast shows. */
-const CONNECTION_LOST = 'Stacki lost its connection to this page. Try again in a moment; if it stays this way, start Stacki again.'; // i18n-ignore: an error's own text, as every channel failure's is; the catalogue is not reachable without the server.
+const CONNECTION_LOST = 'Webstudio lost its connection to this page. Try again in a moment; if it stays this way, start Webstudio again.'; // i18n-ignore: an error's own text, as every channel failure's is; the catalogue is not reachable without the server.
 
 type Link = 'opening' | 'open' | 'lost';
 

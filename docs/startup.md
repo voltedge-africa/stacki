@@ -21,7 +21,7 @@ browser keep the whole file at two bytes per character.
 | Boot snapshot read (sync, tiny file) and boot channels registered before the window | `electron/boot/*`, `app.whenReady` in `electron/main.ts` | no suite |
 | For a project the window will open: its root is allowed and its Astro dev server starts now, before the renderer loads | `startProjectPreview` (`electron/handlers/devServers.ts`), `earlyProject` in `main.ts` | joined by the renderer's own `dev:start` (one start per project) |
 | Window created hidden at its last bounds (`electron/app/windowState.ts`), `backgroundColor` is `--bg-panel` | `createWindow` | review (bounds, hidden, color) |
-| Preload reads the seed synchronously (`boot:read`) and exposes `window.stackiBoot` | `electron/preload/preloadBridge.ts` | review |
+| Preload reads the seed synchronously (`boot:read`) and exposes `window.webstudioBoot` | `electron/preload/preloadBridge.ts` | review |
 | `index.html` is only the surface color and `#root`; the app script starts at once | `index.html` | review |
 | The built `index.html` carries the window's Content Security Policy: scripts only from the app's files, each inline script by its SHA-256 (computed at build, so editing one needs nothing else); styles, images and frames open. Not in `bun run dev` | `scripts/build/rendererCsp.mts`, `vite.config.mts` | no suite |
 | A window opening a project awaits the shell chunk, then renders: first commit is the real shell with the snapshot's page list, the last open page's panel and the branch chip | `src/main.tsx`, `src/lib/bootSeed.ts`, `src/app/shell/lazyShell.ts` | no suite |
@@ -61,7 +61,7 @@ folder, the bundled renderer loaded from disk), which was deleted on 2026-12-24 
 ## Measuring
 
 - Main: `[startup] appReady=… windowCreated=… windowShown=… rendererLoaded=…` (debug line).
-- Renderer: marks `stacki:html-parsed`, `stacki:shell-painted`, `stacki:interactive`, `stacki:project-ready`.
+- Renderer: marks `webstudio:html-parsed`, `webstudio:shell-painted`, `webstudio:interactive`, `webstudio:project-ready`.
 
 - What the interface makes the browser evaluate: `node scripts/reports/clientWeight.mts` builds the renderer in memory and lists the chunks and
   modules of the start screen and of a freshly opened project; it fails when the start screen is over the budget written in the file.

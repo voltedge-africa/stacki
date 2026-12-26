@@ -58,7 +58,7 @@ export const messages = {
   'frontmatter.query.collection': '全部 {collection}',
   'frontmatter.query.entry': '{entry} {collection}', // same
   'frontmatter.query.openInCms': '在 CMS 中打开',
-  'frontmatter.query.tip': 'Stacki 会为页面上的某个属性读取它，并在没有任何地方使用时将其移除，因此不在这里编辑。',
+  'frontmatter.query.tip': 'Webstudio 会为页面上的某个属性读取它，并在没有任何地方使用时将其移除，因此不在这里编辑。',
   'frontmatter.remove': '删除',
   'frontmatter.rename': '重命名变量',
   'frontmatter.renameLabel': '{name} 的新名称',

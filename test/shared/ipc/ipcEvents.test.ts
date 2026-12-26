@@ -46,7 +46,7 @@ const SENT: Readonly<Partial<Record<IpcEventChannel, readonly unknown[]>>> = {
   ],
   'instructions:changed': [{ files: ['AGENTS.md'] }, { files: [] }],
   'page:maybe-changed': [{ external: true }],
-  'preferences:changed': [{ changes: [{ key: 'stacki.settings.tab', value: 'apps' }, { key: 'stacki.rail.order' }] }],
+  'preferences:changed': [{ changes: [{ key: 'webstudio.settings.tab', value: 'apps' }, { key: 'webstudio.rail.order' }] }],
   progress: [{ message: 'Installing dependencies' }, { message: undefined }],
   'project:folderOpened': [
     { kind: 'astro', projectPath: '/site' },

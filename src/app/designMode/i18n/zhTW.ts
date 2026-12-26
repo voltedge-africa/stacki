@@ -53,7 +53,7 @@ export const designModeZhTW: DesignCatalog = {
   'unlink.busy': '頁面仍在更新中。請稍後再試著取消連結。',
   'unlink.notInstance': '只有放置在此頁面上的元件才能取消連結。',
   'unlink.inList': '此元件由清單重複產生，因此無法單獨取消連結。',
-  'unlink.unreadable': 'Stacki 無法讀取此元件的檔案，因此未取消連結。',
+  'unlink.unreadable': 'Webstudio 無法讀取此元件的檔案，因此未取消連結。',
   'unlink.notSame': '取消連結會改變此元件的外觀，因此維持原狀。',
   'unlink.notRendered': '此元件在這個頁面上沒有顯示任何內容，因此沒有可取消連結的項目。',
   'unlink.script': '此元件會執行自己的指令碼，改成一般元素後指令碼會遺失，因此無法取消連結。',

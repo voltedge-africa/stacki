@@ -1,5 +1,5 @@
 // The Adobe Fonts web project a font comes from: its ID, typed as the person finds it on fonts.adobe.com (Web
-// Projects), checked as they type. Stacki reads only the project's public description (the families it holds), never
+// Projects), checked as they type. Webstudio reads only the project's public description (the families it holds), never
 // asks for an Adobe password or key, and writes the ID into astro.config as Astro's provider takes it: the ID names a
 // public stylesheet that every page using the project already shows, so it is not a secret.
 import { isAdobeProjectId } from '../../../../shared/properties/fonts/fontProviderRegistry';

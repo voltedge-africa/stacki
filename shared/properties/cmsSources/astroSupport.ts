@@ -13,7 +13,7 @@ export interface AstroVersion {
 }
 
 export const ASTRO_SUPPORT = {
-  /** The first major with the content layer Stacki's sources are built on. */
+  /** The first major with the content layer Webstudio's sources are built on. */
   sourcesMajorMin: 5,
   /** The first major whose getCollection() sorts by id instead of keeping the loader's order. */
   sortedByIdMajorMin: 6,

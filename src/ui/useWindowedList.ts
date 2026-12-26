@@ -1,4 +1,4 @@
-/* eslint-disable stacki/no-null -- React hands a ref callback null when its element unmounts, and the DOM and the virtualizer answer null for an absent element. */
+/* eslint-disable webstudio/no-null -- React hands a ref callback null when its element unmounts, and the DOM and the virtualizer answer null for an absent element. */
 // The one way a long list of user content is windowed: only the rows in view are drawn, a few either side of them, and
 // the rows asked to stay (`pinned`: the focused row, an open rename box, a drag's source). The list keeps its whole
 // height, so the scroll bar is the whole list's, and every row can be reached: nothing here caps a list (AGENTS.md rule

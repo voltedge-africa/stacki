@@ -541,7 +541,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'ערך בשימוש (המקור לא מופיע)',
   'style.provenanceList.usedValueIn': 'ערך בשימוש מ־{condition} (המקור לא מופיע)',
   'style.provenanceList.usedValueTip':
-    'הדף משתמש בערך הזה, אך אף כלל שמופיע כאן לא מפיק אותו. ייתכן שהוא מגיע מהדפדפן, מסקריפט, משאילתה אחרת או מכלל ש־Stacki לא הצליח לקרוא.',
+    'הדף משתמש בערך הזה, אך אף כלל שמופיע כאן לא מפיק אותו. ייתכן שהוא מגיע מהדפדפן, מסקריפט, משאילתה אחרת או מכלל ש־Webstudio לא הצליח לקרוא.',
   'style.radiusControl.borderRadius': 'רדיוס פינות',
   'style.radiusControl.bottomLeft': 'שמאל למטה',
   'style.radiusControl.bottomRight': 'ימין למטה',

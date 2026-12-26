@@ -1,11 +1,11 @@
 // When the preview's dev server is restarted after a change it never loads by itself (docs/preview-restart.md).
 //
 // Main reports what changed (`dev:projectChange`): a trigger (an Astro or TypeScript config, or the packages), an
-// install of Stacki's own beginning or ending, or install activity in node_modules. This decides when, by these rules:
+// install of Webstudio's own beginning or ending, or install activity in node_modules. This decides when, by these rules:
 //
 //   1. Debounce. A restart waits `debounceMs` after the last trigger or install activity, so a burst of changes (an
 //      agent writing the config three times, an install's lockfile and marker) is one restart.
-//   2. Installs. While an install of Stacki's own runs, nothing restarts; an outside install holds it back through its
+//   2. Installs. While an install of Webstudio's own runs, nothing restarts; an outside install holds it back through its
 //      activity (rule 1), and its finishing files are the trigger.
 //   3. Holds. The app says what must not be interrupted (`hold`): typing in a field or in canvas text (a reload would
 //      take the caret and the words not yet saved), an AI turn (it may be reading the preview, and it changes files in
@@ -35,7 +35,7 @@ export const RESTART_SCHEDULE_LIMITS = {
   /** Restarts made without being asked, per window. */
   autoRestartsMax: 3,
   autoRestartWindowMs: 60_000,
-  /** Installs of Stacki's own at once (installActivity.ts holds the same bound in main). */
+  /** Installs of Webstudio's own at once (installActivity.ts holds the same bound in main). */
   installsRunningMax: 8,
 } as const satisfies Record<string, number>;
 
@@ -46,7 +46,7 @@ export type RestartHold = 'install' | 'typing' | 'ai-turn' | 'starting' | 'busy'
 export type RestartGate = RestartHold | 'no-preview' | undefined;
 
 /**
- * How a restart went. `current`: the server had already loaded the change; `refused`: not one Stacki can restart;
+ * How a restart went. `current`: the server had already loaded the change; `refused`: not one Webstudio can restart;
  * `config-invalid`: the Astro config does not load, so the running server was kept and nothing restarted. That one is
  * not counted against the cap (no restart happened), and the next change to the config asks again.
  */

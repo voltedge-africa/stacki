@@ -9,7 +9,7 @@ bun run release:ship --confirm    # every next step until live, or a stop with t
 That is the whole process. `release:ship` reads and writes GitHub only, plus this clone's local
 gate markers. Stop it any time (Ctrl-C) and run it again; it resumes where the release is.
 Why it is built this way, with measurements: [release-speed.md](./release-speed.md).
-History: [releases.md](./releases.md). npm detail: [create-stacki.md](./create-stacki.md).
+History: [releases.md](./releases.md). npm detail: [create-webstudio.md](./create-webstudio.md).
 
 ## 1. What blocks a release
 
@@ -35,7 +35,7 @@ and its first error line. Fix it on `main` like any bug.
 | rerun | a job failed with a known infrastructure signature, first attempt | `gh run rerun --failed`, once | |
 | tag | Check **and** Candidate green on the exact SHA, local gate proven | Creates `vX.Y.Z` on that SHA | seconds |
 | promote | tag exists | release.yml proves the candidate, downloads its artifacts, checks them, uploads, publishes | 1 to 2 min |
-| post | public | Release post: npm `create-stacki`, the site, verify | about 20 min (users already have the app) |
+| post | public | Release post: npm `create-webstudio`, the site, verify | about 20 min (users already have the app) |
 
 Candidate builds start by themselves on every push to `main` while its version is unreleased, so
 bumping early makes the release moment short: **green Candidate to live in about 3 minutes; bump to
@@ -97,8 +97,8 @@ them was on `main`. Instead:
   observable state with `pollUntil`/`waitFor` (`test/helpers/waitFor.mts`), never a fixed sleep; no
   fonts, locale or timezone; pointer probes are macOS-only; no token-shaped literals.
 - Credentials: nobody pastes tokens into chat or code; `gh` must be signed in as `flowtricks`.
-- Release post failures: npm E404 is the trusted publisher (npmjs.com > create-stacki > Settings >
-  Trusted Publisher: `flowtricks` / `stacki` / `publish-create-stacki.yml`), then Actions > Release
+- Release post failures: npm E404 is the trusted publisher (npmjs.com > create-webstudio > Settings >
+  Trusted Publisher: `flowtricks` / `webstudio` / `publish-create-webstudio.yml`), then Actions > Release
   post > Run workflow with the Release run id. npm lag after 30 minutes: run Release post again
   later, never republish. A failed site deploy leaves the old site up.
 - An agent running a release must not sit on a permission prompt: `release:ship -- --confirm` needs

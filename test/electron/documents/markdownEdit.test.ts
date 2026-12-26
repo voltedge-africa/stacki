@@ -49,7 +49,7 @@ const POST = [
 ].join('\n');
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-markdown-edit-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-markdown-edit-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

@@ -305,7 +305,7 @@ function handleWrapKey(event: KeyboardEvent, keys: AppKeys, tag: WrapperTag): vo
 }
 
 // Why an undo or redo step did not land, and how loudly to say it. A step
-// that was declined (its element moved, the file changed outside Stacki, the
+// that was declined (its element moved, the file changed outside Webstudio, the
 // actor was busy) broke nothing: the file is as it was and the step waits, so
 // it is a warning. Only a write that failed, or may have, is an error.
 export interface UndoRefusal {
@@ -597,7 +597,7 @@ export interface MenuEdits {
 // which pastes only what the person chose to paste, so no app reads the clipboard.
 function appFrameEditRoute(shortcut: 'Mod+C' | 'Mod+V'): AppShortcutRoute {
   const route = appShortcutRoute(shortcut, document.activeElement ?? undefined);
-  assert(route === 'stacki' || route === 'native' || route === 'app', 'appFrameEditRoute: a route is one of the three');
+  assert(route === 'webstudio' || route === 'native' || route === 'app', 'appFrameEditRoute: a route is one of the three');
   return route;
 }
 

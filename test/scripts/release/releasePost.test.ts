@@ -1,5 +1,5 @@
 // Goal: the post-release chain acts only on a finished Release run for a vX.Y.Z tag push whose tag
-// on origin names the run's commit; it publishes create-stacki once (reusing a run already going,
+// on origin names the run's commit; it publishes create-webstudio once (reusing a run already going,
 // or nothing when npm has the version), treats a missing site token as a warning, and on failure
 // applies the rerun policy: at most one rerun, then hands the green run back to itself.
 // Methodology: classifyRun is pure; publishNpm, deploySite and applyRerunPolicy run against a
@@ -94,10 +94,10 @@ test('publishing dispatches once, finds its run, and waits for it', async () => 
       }
       if (first === 'run' && second === 'list') {
         listed += 1;
-        return ok(listed === 1 ? '[]' : JSON.stringify([workflowRun({ workflowName: 'Publish create-stacki', event: 'workflow_dispatch', status: 'queued', conclusion: '' })]));
+        return ok(listed === 1 ? '[]' : JSON.stringify([workflowRun({ workflowName: 'Publish create-webstudio', event: 'workflow_dispatch', status: 'queued', conclusion: '' })]));
       }
       if (first === 'run' && second === 'view') {
-        return ok(JSON.stringify(workflowRun({ workflowName: 'Publish create-stacki', event: 'workflow_dispatch' })));
+        return ok(JSON.stringify(workflowRun({ workflowName: 'Publish create-webstudio', event: 'workflow_dispatch' })));
       }
       return fail('command-failed', 'unscripted');
     },
@@ -105,7 +105,7 @@ test('publishing dispatches once, finds its run, and waits for it', async () => 
   const result = await publishNpm('1.4.4', SHA, dependencies(script));
   assert.ok(result.ok, result.ok ? '' : result.error.message);
   assert.equal(script.writes.length, 1);
-  assert.deepEqual(script.writes[0]?.argumentsList, ['workflow', 'run', 'publish-create-stacki.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4']);
+  assert.deepEqual(script.writes[0]?.argumentsList, ['workflow', 'run', 'publish-create-webstudio.yml', '--repo', 'flowtricks/stacki', '--ref', 'v1.4.4']);
 });
 
 test('publishing is idempotent: npm already has it, or a run is already going', async () => {
@@ -204,7 +204,7 @@ test('the summary names every stage and the links; arguments are strict', () => 
   const summary = renderFinalSummary('1.4.4', new Map([['publish-npm', 'success'], ['verify', 'failure']]));
   assert.match(summary, /Release 1\.4\.4: NOT complete/);
   assert.match(summary, /releases\/tag\/v1\.4\.4/);
-  assert.match(summary, /create-stacki\/v\/1\.4\.4/);
+  assert.match(summary, /create-webstudio\/v\/1\.4\.4/);
   assert.ok(parsePostArguments(['--stage=resolve', '--run-id=5']).ok);
   assert.ok(!parsePostArguments(['--stage=ship']).ok);
   assert.ok(!parsePostArguments(['stage']).ok);

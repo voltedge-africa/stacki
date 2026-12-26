@@ -1,6 +1,6 @@
 // The panel's calls on a REST API source's channel (shared/properties/cmsSources/rest/restSourceContract.ts): each
 // request is checked before it leaves, each answer parsed before use. Where there is no channel (Studio, or a window
-// whose preload predates it) every call answers "works in Stacki Desktop" in the person's language.
+// whose preload predates it) every call answers "works in Webstudio Desktop" in the person's language.
 import { parseIpcPayload } from '../../../../../shared/ipc/ipcPayloads';
 import { parseRemoteResult, type RemoteResult } from '../../../../../shared/properties/cmsRemote';
 import type { SecretsIgnore } from '../../../../../shared/properties/secrets';

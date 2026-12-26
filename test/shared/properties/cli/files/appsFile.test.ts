@@ -1,12 +1,12 @@
-// Goal: the apps lock registry (`.stacki/apps/apps.json`) accepts what the app's own lock parser accepts and refuses what it should not.
+// Goal: the apps lock registry (`.webstudio/apps/apps.json`) accepts what the app's own lock parser accepts and refuses what it should not.
 // Method: a known-good lock of one app per install source passes the registry check, the app's parser through `refusalOfSource`, and
 // the canonical writer; then each known-bad shape (unknown key, wrong type, out-of-bounds value, missing key) is refused by the registry,
 // and the parser-level rules the registry cannot state (a duplicate id, a marketplace id that is not the entry id) by `refusalOfSource`.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import { APPS_FILE } from '#dist/shared/properties/cli/files/appsFile.js';
-import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/webstudioFiles.js';
+import { checkValue } from '#dist/shared/properties/cli/webstudioSchema.js';
 
 const SHA = 'a'.repeat(64);
 const entry = (id: string, source: Record<string, unknown>): Record<string, unknown> => ({

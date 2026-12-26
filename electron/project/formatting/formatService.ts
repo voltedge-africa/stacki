@@ -113,12 +113,12 @@ const CLI_FAILURES: Readonly<Record<FormatErrorCode, string>> = {
   'not-installed': 'The formatter is not installed in this project.',
   unsupported: 'The formatter does not format this kind of file.',
   timeout: `The formatter took longer than ${Math.round(FORMAT_LIMITS.timeoutMs / 1000)} seconds and was stopped.`,
-  'output-too-large': 'The formatter answered with more text than Stacki accepts.',
+  'output-too-large': 'The formatter answered with more text than Webstudio accepts.',
   'output-invalid': 'The formatter answered with something that is not code.',
   failed: 'The formatter could not format this file.',
   busy: 'Another format is still running.',
   'node-missing': 'Node.js was not found, so the formatter could not run.',
-  unavailable: 'Formatting runs in the Stacki app.',
+  unavailable: 'Formatting runs in the Webstudio app.',
 };
 
 function otherFormatterName(name: OtherFormatter): string {

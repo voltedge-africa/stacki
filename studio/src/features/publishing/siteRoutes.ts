@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { publishedProjectSiteURL } from '../../../vendor/stacki/electron/project/publishSite';
-import { parsePublishSource, type Hosting } from '../../../vendor/stacki/shared/properties/publishConfig';
-import { parsePublishedSiteURL } from '../../../vendor/stacki/shared/properties/publishSite';
+import { publishedProjectSiteURL } from '../../../vendor/webstudio/electron/project/publishSite';
+import { parsePublishSource, type Hosting } from '../../../vendor/webstudio/shared/properties/publishConfig';
+import { parsePublishedSiteURL } from '../../../vendor/webstudio/shared/properties/publishSite';
 import { readMetadataSource } from '../settings/projectMetadata';
 import { managedHostingFromEnvironment } from './managedHosting';
 import { Effect } from 'effect';

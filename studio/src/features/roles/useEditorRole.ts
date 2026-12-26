@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { getEditorRole, getStudioRole, subscribeRole } from './roleStore';
 export function useEditorRole() {
   return useSyncExternalStore(subscribeRole, getEditorRole, () => 'admin' as const);

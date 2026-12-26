@@ -1,4 +1,4 @@
-// `.stacki/breakpoints.json`: Desktop's frame width and the breakpoints the preview bar jumps to.
+// `.webstudio/breakpoints.json`: Desktop's frame width and the breakpoints the preview bar jumps to.
 //
 //   { "version": 4,
 //     "desktop": { "value": 90, "unit": "rem" },
@@ -25,7 +25,7 @@
 // stable (the sync record and the preview device are named by it); `name` is optional, and absent for a built-in one it reads as the
 // translated Laptop, Tablet or Phone.
 //
-// It is a tracked project file in the same family as `.stacki/guide.json`, shared by Desktop and Studio and committed with the
+// It is a tracked project file in the same family as `.webstudio/guide.json`, shared by Desktop and Studio and committed with the
 // project. The file is created by the first edit, never by reading, and never written with the defaults unless the person edited.
 // Versions 1 (whole pixel widths), 2 (laptop, tablet and phone as `{ value, unit }`) and 3 (a list with a stored `direction`) are read
 // as version 4 and rewritten only by an edit: Desktop is 90rem when absent, a stored direction is ignored and recomputed from the
@@ -39,7 +39,7 @@
 import { assert } from '../core/assert';
 import { err, ok, type AppError, type Result } from '../core/result';
 
-export const BREAKPOINTS_FILE = '.stacki/breakpoints.json';
+export const BREAKPOINTS_FILE = '.webstudio/breakpoints.json';
 
 export const BREAKPOINT_LIMITS = {
   /** The narrowest boundary: the canvas cannot draw below 280px, so a boundary must leave a 280px width under it. */
@@ -304,7 +304,7 @@ export function isBreakpointName(name: string): boolean {
 export function checkedConfig(config: BreakpointConfig): Result<BreakpointConfig> {
   const desktop = checkedSetting(config.desktop);
   if (!desktop.ok) {
-    return failure(desktop.error.code.replace('breakpoints-', ''), `desktop: ${desktop.error.message.replace('.stacki/breakpoints.json: ', '')}`);
+    return failure(desktop.error.code.replace('breakpoints-', ''), `desktop: ${desktop.error.message.replace('.webstudio/breakpoints.json: ', '')}`);
   }
   const ids = new Set<string>();
   const names = new Set<string>();
@@ -398,7 +398,7 @@ function parseListed(fields: ReadonlyMap<string, unknown>, version: 3 | 4): Resu
     }
     const setting = checkedSetting({ value: inner.get('value'), unit: inner.get('unit') });
     if (!setting.ok) {
-      return failure(setting.error.code.replace('breakpoints-', ''), `desktop: ${setting.error.message.replace('.stacki/breakpoints.json: ', '')}`);
+      return failure(setting.error.code.replace('breakpoints-', ''), `desktop: ${setting.error.message.replace('.webstudio/breakpoints.json: ', '')}`);
     }
     desktop = setting.value;
   }
@@ -485,7 +485,7 @@ function parseLegacy(fields: ReadonlyMap<string, unknown>, version: 1 | 2): Resu
     }
     const setting = checkedSetting({ value: inner.get('value'), unit: inner.get('unit') });
     if (!setting.ok) {
-      return failure(setting.error.code.replace('breakpoints-', ''), `${id}: ${setting.error.message.replace('.stacki/breakpoints.json: ', '')}`);
+      return failure(setting.error.code.replace('breakpoints-', ''), `${id}: ${setting.error.message.replace('.webstudio/breakpoints.json: ', '')}`);
     }
     settings.push(setting.value);
   }
@@ -612,7 +612,7 @@ export function uniqueBreakpointName(list: BreakpointList, name: string, label: 
 function failure(code: string, detail: string): Result<never, AppError> {
   assert(code.length > 0, 'failure: a code names the problem');
   assert(detail.length > 0, 'failure: a detail says what to fix');
-  return err({ code: `breakpoints-${code}`, message: `.stacki/breakpoints.json: ${detail}` });
+  return err({ code: `breakpoints-${code}`, message: `.webstudio/breakpoints.json: ${detail}` });
 }
 
 /** One breakpoint's number replaced WITHOUT deriving directions: the card keeps its place, to be checked against its neighbours with `conflictAt`. */

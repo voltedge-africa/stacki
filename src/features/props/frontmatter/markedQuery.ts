@@ -1,7 +1,7 @@
-// A frontmatter line Stacki wrote and keeps for itself: `const clinicsEastAustin = await getEntry('clinics',
-// 'east-austin'); // stacki:query`, written when a prop typed `CollectionEntry<"clinics">` was given an entry
+// A frontmatter line Webstudio wrote and keeps for itself: `const clinicsEastAustin = await getEntry('clinics',
+// 'east-austin'); // webstudio:query`, written when a prop typed `CollectionEntry<"clinics">` was given an entry
 // (entryQuery.ts), or a `getCollection` query a list reads (frontmatterAdditions.ts). The Variables section shows it
-// as what it is, "East Austin clinic", read-only: Stacki writes it and takes it back when nothing uses it, so renaming
+// as what it is, "East Austin clinic", read-only: Webstudio writes it and takes it back when nothing uses it, so renaming
 // or deleting it by hand would only fight that. Shown at all so the person sees why `getEntry` is imported.
 import { assert } from '../../../../shared/core/assert';
 import { QUERY_MARK } from '../../../editor/dataScope';
@@ -16,7 +16,7 @@ export type MarkedQuery =
 const COLLECTION_CALL = /^(?:await\s+)?getCollection\s*\(\s*(['"])([A-Za-z0-9_$-]+)\1\s*\)\s*;?$/;
 const MARK = new RegExp(`//\\s*${QUERY_MARK}\\s*$`, 'm');
 
-/** The query `statement` holds when it carries Stacki's mark and reads one entry or one collection; else undefined. */
+/** The query `statement` holds when it carries Webstudio's mark and reads one entry or one collection; else undefined. */
 export function markedQueryOf(statement: string, expression: string | undefined): MarkedQuery | undefined {
   if (expression === undefined || !MARK.test(statement)) {
     return undefined;

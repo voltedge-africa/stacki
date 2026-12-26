@@ -37,7 +37,7 @@ export const messages = {
     'Una integración configurada en este archivo crea robots.txt a partir de sus opciones, así que se muestra de solo lectura. Abre el código para cambiarlas.',
   'seo.file.readOnly.other': 'El código crea este robots.txt, así que se muestra de solo lectura. Abre el código para cambiarlo.',
   'seo.file.readOnly.route':
-    'Este código crea robots.txt de una forma que Stacki no puede cambiar con seguridad, así que se muestra de solo lectura. Abre el código para cambiarlo.',
+    'Este código crea robots.txt de una forma que Webstudio no puede cambiar con seguridad, así que se muestra de solo lectura. Abre el código para cambiarlo.',
   'seo.file.writes': 'Los cambios se escriben en este archivo.',
   'seo.generated.approximate': 'Aproximado',
   'seo.generated.approximateHelp': 'La vista previa puede variar: el código personalizado lo cambia.',
@@ -248,7 +248,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Avanzado',
   'seo.sitemap.block.code':
     'El propio código de tu sitio decide qué páginas se listan, así que esto no se puede cambiar aquí. Ábrelo como código para cambiarlo.',
-  'seo.sitemap.block.entryUnwritable': '{name} en {file} escribe esta página de una forma que Stacki no toca. Abre {file} para quitarla.',
+  'seo.sitemap.block.entryUnwritable': '{name} en {file} escribe esta página de una forma que Webstudio no toca. Abre {file} para quitarla.',
   'seo.sitemap.block.groupRoot': 'Estas páginas están en la raíz del sitio, así que ocultarlas juntas ocultaría todas las páginas. Ocúltalas una por una.',
   'seo.sitemap.block.groupShared':
     'Otras páginas comparten esta carpeta, así que ocultar el grupo también las ocultaría. Oculta la carpeta en su lugar, o las páginas una por una.',

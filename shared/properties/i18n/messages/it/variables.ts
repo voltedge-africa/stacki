@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'Questa intestazione è un prefisso di nome, non un commento CSS.',
   'variables.error.rename': 'Impossibile rinominarlo.',
   'variables.error.renamedTwice': '{name} viene rinominato due volte in una sola operazione.',
-  'variables.error.restart': 'Stacki deve essere riavviato prima di poter usare questa funzione.',
+  'variables.error.restart': 'Webstudio deve essere riavviato prima di poter usare questa funzione.',
   'variables.error.restoreRename': 'Impossibile ripristinare la ridenominazione.',
   'variables.error.restoreStylesheet': 'Impossibile ripristinare quel foglio di stile.',
   'variables.error.ruleGone': '{selector} non è più in {file}.',

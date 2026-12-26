@@ -80,10 +80,10 @@ export const messages = {
     'Astro is niet gevonden in node_modules. Bij het starten van de server worden ze automatisch geïnstalleerd. Blijft dat mislukken, gebruik dan Diagnostiek tonen voor details.',
   'preview.offline.noDeps.title': 'De afhankelijkheden van dit project zijn niet geïnstalleerd.',
   'preview.offline.noNode.detail':
-    'Astro heeft Node.js nodig om te draaien. Stacki zoekt in het systeempad, het pad van je loginshell en de gebruikelijke locaties van Homebrew, nvm, fnm, volta, asdf en mise, en vond niets. Installeer Node en start de server opnieuw.',
+    'Astro heeft Node.js nodig om te draaien. Webstudio zoekt in het systeempad, het pad van je loginshell en de gebruikelijke locaties van Homebrew, nvm, fnm, volta, asdf en mise, en vond niets. Installeer Node en start de server opnieuw.',
   'preview.offline.noNode.title': 'Node.js is niet geïnstalleerd, of staat niet waar deze app het kan zien.',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} heeft Node {requires} nodig. Installeer een nieuwere Node. Als je een versiebeheerder gebruikt, is de versie die hij in de map van dit project kiest degene die Stacki gebruikt.',
+    'astro {astroVersion} heeft Node {requires} nodig. Installeer een nieuwere Node. Als je een versiebeheerder gebruikt, is de versie die hij in de map van dit project kiest degene die Webstudio gebruikt.',
   'preview.offline.nodeOld.title': 'Node {version} is te oud voor dit project.',
   'preview.offline.start': 'Dev-server starten',
   'preview.offline.title': 'Preview is offline.', // same
@@ -99,7 +99,7 @@ export const messages = {
   'preview.phone.copy': 'Adres kopiëren',
   'preview.phone.error.busy': 'Het voorbeeld wordt al opnieuw gestart. Probeer het zo nog eens.',
   'preview.phone.error.copy': 'Kan het adres niet kopiëren.',
-  'preview.phone.error.external': 'Dit voorbeeld draait in je eigen terminal, dus Stacki kan het niet op het netwerk openen. Start het daar met --host.',
+  'preview.phone.error.external': 'Dit voorbeeld draait in je eigen terminal, dus Webstudio kan het niet op het netwerk openen. Start het daar met --host.',
   'preview.phone.error.failed': 'Kan niet wijzigen hoe het voorbeeld wordt aangeboden: {message}',
   'preview.phone.error.noAddress':
     'Deze computer zit niet op een netwerk dat een telefoon kan bereiken. Maak verbinding met een wifinetwerk en probeer het opnieuw.',
@@ -121,7 +121,7 @@ export const messages = {
   'preview.server.busy': 'Het voorbeeld wordt al opnieuw gestart.',
   'preview.server.configInvalid': 'De Astro-configuratie bevat een fout, dus het voorbeeld toont nog de laatste versie die werkte. {message}',
   'preview.server.dotLabel': '{status}. Voorbeeldopties',
-  'preview.server.external': 'Dit voorbeeld draait buiten Stacki, dus Stacki kan het niet opnieuw starten.',
+  'preview.server.external': 'Dit voorbeeld draait buiten Webstudio, dus Webstudio kan het niet opnieuw starten.',
   'preview.server.menu': 'Voorbeeld',
   'preview.server.noOutput': 'Het voorbeeld heeft nog niets geschreven.',
   'preview.server.output': 'Serveruitvoer tonen',

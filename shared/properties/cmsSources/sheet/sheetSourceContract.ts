@@ -74,7 +74,7 @@ export interface SheetPreview {
 
 /**
  * A source's lasting state, for the table's Refresh tooltip and stale tag. `refresh`: `here` when this host fetches
- * (Desktop), `desktop` when only Stacki Desktop can (Studio has no fetch for sources, plan decision 7).
+ * (Desktop), `desktop` when only Webstudio Desktop can (Studio has no fetch for sources, plan decision 7).
  */
 export interface SheetStatus {
   readonly link: SheetLinkSummary;

@@ -1,7 +1,7 @@
 // Signed links that let a hosted app frame load its own files (issue #80).
 //
 // The problem: app frames are sandboxed without `allow-same-origin`, so their origin is
-// opaque and their subresource requests (app.css, stacki-sdk.js, __stacki/ui.js) carry
+// opaque and their subresource requests (app.css, webstudio-sdk.js, __webstudio/ui.js) carry
 // no cookies. Every `/studio/api/*` request needs the `__Host-studio` session cookie, so
 // only the entry document, which the editor's own navigation loads, ever arrived.
 //
@@ -38,7 +38,7 @@
 // Why not make bundle files public instead: a bundle is not guaranteed to be free of
 // secrets (a configuration file, a key an author forgot), and a public route would
 // serve every installed app's files to anyone, forever, without a session.
-import { parseAppId } from '../../vendor/stacki/shared/properties/apps';
+import { parseAppId } from '../../vendor/webstudio/shared/properties/apps';
 import { APP_FILES_PREFIX_PATH } from '../features/apps/appsPaths';
 
 export const APP_FILE_LINK_LIMITS = {
@@ -51,7 +51,7 @@ export const APP_FILE_LINK_LIMITS = {
 } as const satisfies Record<string, number>;
 
 /** Domain separation: a MAC for this purpose and version can never verify as any other. */
-const LINK_PURPOSE = 'stacki-app-file-link-v1';
+const LINK_PURPOSE = 'webstudio-app-file-link-v1';
 const SIGNATURE_BYTES = 32;
 
 /** A path under the app files prefix, as the Worker routes it. */

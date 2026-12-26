@@ -1,6 +1,6 @@
 # Desktop browser runtime
 
-Stacki pins Electron 44.11.6, including Chromium 152. This enables modern CSS
+Webstudio pins Electron 44.11.6, including Chromium 152. This enables modern CSS
 such as `text-box`, `text-box-trim`, and `text-box-edge` inside the preview.
 A suite verified both computed values and actual line-box trimming in Electron until
 2026-12-24; no suite holds it now, so check it by hand when Electron is upgraded.
@@ -28,10 +28,10 @@ flips the fuses and stores `app.asar`'s hash as it packages:
 
 - **On:** loading the app only from `app.asar`, and checking that archive against the stored hash
   (macOS and Windows; Electron does not check it on Linux).
-- **Off:** `--inspect` and its kin for the app's own process. A script run on Stacki's binary as Node
+- **Off:** `--inspect` and its kin for the app's own process. A script run on Webstudio's binary as Node
   still accepts them.
 - **Kept on:** `RunAsNode`, which runs the AI adapters, content configs and app commands, and
-  `NODE_OPTIONS`. Turning the latter off also removes `NODE_EXTRA_CA_CERTS` from Stacki and every
+  `NODE_OPTIONS`. Turning the latter off also removes `NODE_EXTRA_CA_CERTS` from Webstudio and every
   program it starts, which cuts off an AI CLI behind a company's TLS proxy.
 
 `dist:mac:unsigned` makes the ad hoc signature again after the fuses, because an Apple silicon Mac

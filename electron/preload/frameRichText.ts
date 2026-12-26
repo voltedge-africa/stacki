@@ -576,7 +576,7 @@ function tidied(copy: Element): string {
 }
 
 // A copy without the preview's bookkeeping: its marker comments, the `data-avb-*` and `data-astro-*` attributes, the
-// canvas's own classes (`stacki-opened`, ownClasses) and the `astro-*` classes Astro's scoped styles put on rendered
+// canvas's own classes (`webstudio-opened`, ownClasses) and the `astro-*` classes Astro's scoped styles put on rendered
 // elements. A canvas class saved into the page would mark the block as opened in every later preview.
 function cleanElement(element: Element): Element {
   const copy = element.cloneNode(true);

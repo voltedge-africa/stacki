@@ -10,7 +10,7 @@ export interface GitHubCLIVersion {
 /**
  * The first gh that can hold a second account on github.com. Why this exact version: the v2.40.0 release notes say
  * "multi-account support is introduced to gh for GitHub.com and GitHub Enterprise" (several accounts on one host, and
- * `gh auth switch`). An older gh stops at "already logged in, re-authenticate?", a question Stacki's disabled prompts
+ * `gh auth switch`). An older gh stops at "already logged in, re-authenticate?", a question Webstudio's disabled prompts
  * cannot answer, so the sign-in would wait for input that never comes.
  */
 export const GITHUB_CLI_MULTI_ACCOUNT_VERSION: GitHubCLIVersion = { major: 2, minor: 40, patch: 0 };
@@ -22,7 +22,7 @@ const VERSION_LINE = /^gh version (\d{1,4})\.(\d{1,4})\.(\d{1,4})(?![\d.])/;
 
 /**
  * Reads the version from what `gh --version` printed. An answer that cannot be read is `undefined` (unknown), never
- * "old": a gh whose output Stacki does not recognize is let through rather than blocked on a guess.
+ * "old": a gh whose output Webstudio does not recognize is let through rather than blocked on a guess.
  */
 export function parseGitHubCLIVersion(output: string): GitHubCLIVersion | undefined {
   if (output.length > VERSION_OUTPUT_CHARS_MAX) {

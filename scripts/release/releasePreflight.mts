@@ -19,7 +19,7 @@
 //      printed; whether it stops the release is RESOURCE_BUDGET_MODE below;
 //   5. ends with one line: `PREFLIGHT GREEN` and the next command, or `PREFLIGHT RED` and why.
 //
-// It writes nothing outside .git/stacki-gate (the gate's markers), dist/, release/ and the gate's own output.
+// It writes nothing outside .git/webstudio-gate (the gate's markers), dist/, release/ and the gate's own output.
 
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';

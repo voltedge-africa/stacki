@@ -3,10 +3,10 @@
 // dates, markup/plain text, unsafe links, and boundary limits. Browser tests cover the DOM.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarValue, replaceCalendarDay } from '../vendor/stacki/src/ui/dateFieldModel';
-import { containsHTML, safeHTMLLink } from '../vendor/stacki/src/ui/htmlFieldModel';
-import { BOUNDARY_LIMITS } from '../vendor/stacki/shared/core/boundary';
-import { PLATFORM_LIMITS } from '../vendor/stacki/shared/core/limits';
+import { calendarValue, replaceCalendarDay } from '../vendor/webstudio/src/ui/dateFieldModel';
+import { containsHTML, safeHTMLLink } from '../vendor/webstudio/src/ui/htmlFieldModel';
+import { BOUNDARY_LIMITS } from '../vendor/webstudio/shared/core/boundary';
+import { PLATFORM_LIMITS } from '../vendor/webstudio/shared/core/limits';
 
 test('calendar editing keeps the written day, time, precision and timezone', () => {
   for (const suffix of ['', 'T00:00:00.000Z', 'T23:12:34.123456+05:30', ' 08:15:00-06:00']) {

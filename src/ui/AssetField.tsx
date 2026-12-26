@@ -239,7 +239,7 @@ function useAssetField({
     }
   };
 
-  // Alt-click skips any app that answers picks: Stacki's own picker opens.
+  // Alt-click skips any app that answers picks: Webstudio's own picker opens.
   const choose = (event: React.MouseEvent): void => {
     void chooseAsset(pickRequest(), { bypass: event.altKey, target: pickTarget });
   };

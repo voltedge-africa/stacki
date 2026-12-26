@@ -1,6 +1,6 @@
 // safeFetch with test seams: a resolver that answers without the network, a dial map that sends a checked public
 // address to a local test server, and a test-only certificate authority. Only test suites import this file; the
-// creator refuses to run unless STACKI_SAFE_FETCH_TEST_SEAMS=1 and outside Electron, and a test holds that no
+// creator refuses to run unless WEBSTUDIO_SAFE_FETCH_TEST_SEAMS=1 and outside Electron, and a test holds that no
 // source file imports it (docs/safe-fetch.md, "Test seams").
 import { SAFE_FETCH_LIMITS } from './safeFetchLimits';
 import { createSafeFetcher, type SafeFetch, type SafeFetchSeams } from './safeFetcher';

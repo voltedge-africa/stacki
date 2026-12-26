@@ -1,5 +1,5 @@
 /* "Open earlier session" (EarlierSessionsDialog.tsx): a small dialog with one row per session, laid out like the
-   agent choice dialog. Backgrounds, never borders, as everywhere in Stacki. */
+   agent choice dialog. Backgrounds, never borders, as everywhere in Webstudio. */
 .ai-external-sessions {
   width: min(460px, calc(100vw - 32px));
 }

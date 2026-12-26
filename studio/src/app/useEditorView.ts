@@ -1,19 +1,19 @@
 import { isMobileEditor } from './mobileEditor';
-import { ASTRO_CONTENT_ID, ASTRO_CONTENT_SOURCE } from '../../vendor/stacki/shared/properties/astroContent';
+import { ASTRO_CONTENT_ID, ASTRO_CONTENT_SOURCE } from '../../vendor/webstudio/shared/properties/astroContent';
 import { listCmsConnections } from '../features/cms/cmsConnectionsClient';
 import type { CmsSelection } from '../features/cms/CmsWorkspace';
 import type { CmsLocation, EditorLocation } from '../features/project/editorLocation';
 import type { HistoryWrite, StudioLocation } from '../features/project/studioRouter';
 import { useStudioRole } from '../features/roles/useEditorRole';
 import { canStudioPanel } from '../features/roles/roleStore';
-import { can } from '../../vendor/stacki/shared/properties/projectRoles';
+import { can } from '../../vendor/webstudio/shared/properties/projectRoles';
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
-import { onAssetRequest, type AssetRequest } from '../../vendor/stacki/src/ui/assetPick';
-import { followComponentPicks } from '../../vendor/stacki/src/ui/componentPick';
-import type { PreviewDevice } from '../../vendor/stacki/src/features/preview/PreviewToolbar';
+import { onAssetRequest, type AssetRequest } from '../../vendor/webstudio/src/ui/assetPick';
+import { followComponentPicks } from '../../vendor/webstudio/src/ui/componentPick';
+import type { PreviewDevice } from '../../vendor/webstudio/src/features/preview/PreviewToolbar';
 import type { Panel } from './EditorRail';
-import { usePreviewDimensions } from '../../vendor/stacki/src/features/preview/usePreviewSizing';
-import type { VariableSelection } from '../../vendor/stacki/src/ipc/variablesBridge';
+import { usePreviewDimensions } from '../../vendor/webstudio/src/features/preview/usePreviewSizing';
+import type { VariableSelection } from '../../vendor/webstudio/src/ipc/variablesBridge';
 
 // Editor chrome belongs to the app; source document connections switch independently.
 export function useEditorView(place: StudioLocation) {

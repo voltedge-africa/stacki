@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { chromium, type Page } from 'playwright';
 import { mkdir } from 'node:fs/promises';
-import { parseMetadataFile } from '../vendor/stacki/shared/properties/projectMetadata';
-import { parseDefaultsSource } from '../vendor/stacki/shared/properties/componentDefaults';
+import { parseMetadataFile } from '../vendor/webstudio/shared/properties/projectMetadata';
+import { parseDefaultsSource } from '../vendor/webstudio/shared/properties/componentDefaults';
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
@@ -18,7 +18,7 @@ const errors: string[] = [];
 for (const page of [first, second]) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error' && message.text().includes('[stacki] could not patch')) {
+    if (message.type() === 'error' && message.text().includes('[webstudio] could not patch')) {
       errors.push(message.text());
     }
   });
@@ -61,10 +61,10 @@ async function readDefaults(page: Page) {
 try {
   await first.goto(base, { waitUntil: 'domcontentloaded' });
   await first.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
-  await first.getByLabel('Stacki account menu', { exact: true }).click();
+  await first.getByLabel('Webstudio account menu', { exact: true }).click();
   assert.equal(await first.getByRole('button', { name: 'Project settings', exact: true }).count(), 0);
-  await first.getByLabel('Stacki account menu', { exact: true }).click();
-  await first.locator('[data-popup][aria-label="Stacki account"]').waitFor({ state: 'hidden' });
+  await first.getByLabel('Webstudio account menu', { exact: true }).click();
+  await first.locator('[data-popup][aria-label="Webstudio account"]').waitFor({ state: 'hidden' });
   const previewFrame = first.frames().find((frame) => frame.url().includes('#avb-design'));
   assert.ok(previewFrame);
   const lifetime = await previewFrame.evaluate(() => performance.timeOrigin);
@@ -120,14 +120,14 @@ try {
   assert.equal(stored.components[heading]?.props?.['maxWidth'], 37);
   assert.equal(stored.components[heading]?.props?.['render'], true);
   assert.equal(stored.components[heading]?.props?.['tag'], 'h2');
-  await first.frameLocator('iframe').getByRole('heading', { name: 'A shared Stacki editor', exact: true }).waitFor();
+  await first.frameLocator('iframe').getByRole('heading', { name: 'A shared Webstudio editor', exact: true }).waitFor();
   // Reset removes authored slot content; this fixture's Astro fallback is empty.
   const contentLabel = first.locator('.prop-label').filter({ hasText: /^Content$/ });
   assert.equal(await contentLabel.getAttribute('class'), 'prop-label set');
   await contentLabel.click({ modifiers: ['Alt'] });
-  await first.frameLocator('iframe').getByRole('heading', { name: 'A shared Stacki editor', exact: true }).waitFor({ state: 'hidden' });
+  await first.frameLocator('iframe').getByRole('heading', { name: 'A shared Webstudio editor', exact: true }).waitFor({ state: 'hidden' });
   assert.equal(await contentLabel.getAttribute('class'), 'prop-label');
-  await first.locator('.rich-content').fill('A shared Stacki editor');
+  await first.locator('.rich-content').fill('A shared Webstudio editor');
   await first.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
   await edit(first, 'Heading');
   assert.equal(await first.locator('.rich-content').innerText(), 'Contextual default heading');
@@ -181,7 +181,7 @@ try {
   const children = (await readDefaults(first)).components[wrapper]?.children;
   assert.ok(children?.[0] && 'component' in children[0]);
   assert.equal(children[0].component, `src/components/typography/${remaining}.astro`);
-  await first.getByLabel('Stacki account menu', { exact: true }).click();
+  await first.getByLabel('Webstudio account menu', { exact: true }).click();
   await first.getByRole('menuitemradio', { name: 'Client', exact: true }).click();
   await expand(first);
   await row(first, 'Heading').click({ button: 'right' });

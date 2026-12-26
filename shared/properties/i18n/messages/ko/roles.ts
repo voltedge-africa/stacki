@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': '에디터 설정',
   'roles.feature.settingsFolders': '폴더',
   'roles.feature.settingsCms': 'CMS 및 미디어 연결',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': '숨긴 지침',
   'roles.feature.settingsAudits': '검사 항목',
   'roles.delete.noMembers': '구성원이 없습니다.',
@@ -90,9 +90,9 @@ export const messages = {
   'roles.studio.role': '역할',
   'roles.studio.submit': '초대',
   'roles.studio.cancel': '취소',
-  'roles.studio.noEmail': 'Stacki는 이메일을 보내지 않습니다. 링크를 복사해 직접 보내세요.',
+  'roles.studio.noEmail': 'Webstudio는 이메일을 보내지 않습니다. 링크를 복사해 직접 보내세요.',
   'roles.studio.signIn': '{link}에서 해당 {provider} 계정으로 로그인합니다.',
-  'roles.studio.accessReminder': 'Cloudflare Zero Trust Access 정책에서도 이 사용자를 허용하세요. Stacki는 이 정책을 편집할 수 없습니다.',
+  'roles.studio.accessReminder': 'Cloudflare Zero Trust Access 정책에서도 이 사용자를 허용하세요. Webstudio는 이 정책을 편집할 수 없습니다.',
   'roles.studio.passkeyLink': '{date}까지 유효한 일회용 초대 링크입니다. 지금 한 번만 표시됩니다.',
   'roles.studio.copy': '링크 복사',
   'roles.studio.copied': '복사됨',

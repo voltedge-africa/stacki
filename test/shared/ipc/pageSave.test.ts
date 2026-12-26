@@ -46,7 +46,7 @@ const page = {
 };
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-save-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-save-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');
@@ -145,7 +145,7 @@ test('edit refusals parse per code; unknown or malformed ones throw', () => {
   for (const [error, message] of bad) {
     assert.throws(() => parsePageEditResult({ ok: false, error }), message);
   }
-  // A message is bounded only by the string (attrCharsMax): a longer one cannot be built, and Stacki has no product size limit.
+  // A message is bounded only by the string (attrCharsMax): a longer one cannot be built, and Webstudio has no product size limit.
   assert.equal(LIMITS.attrCharsMax, PLATFORM_LIMITS.stringUnitsMax);
   const long = 'm'.repeat(1024 * 1024);
   assert.deepEqual(parsePageEditResult({ ok: false, error: { code: 'missing', message: long } }), {
@@ -204,7 +204,7 @@ test('a write race crosses IPC as an uncertain save, not an unsupported gesture'
 test('an outside edit between read and write is refused and left on disk', async (context) => {
   const harness = fixture();
   context.onTestFinished(harness.dispose);
-  // A Markdown gesture on the heading someone rewrote outside Stacki.
+  // A Markdown gesture on the heading someone rewrote outside Webstudio.
   const notes = path.join(harness.root, 'src/pages/notes.md');
   fs.writeFileSync(notes, '# Before\n');
   const before = parsePageDiskRead(await harness.invoke('page:read', notes));
@@ -320,14 +320,14 @@ test('a byte-order mark does not hide the frontmatter', async (context) => {
 test('project scans hide save staging while retaining authored empty folders', async () => {
   const harness = fixture();
   try {
-    for (const folder of ['.stacki-io', '.stacki/io', 'blog', 'blog/.stacki-io']) {
+    for (const folder of ['.webstudio-io', '.webstudio/io', 'blog', 'blog/.webstudio-io']) {
       fs.mkdirSync(path.join(harness.root, 'src/pages', folder), { recursive: true });
     }
     fs.mkdirSync(path.join(harness.root, '.git/info'), { recursive: true });
     const scan = parseScanResult(await harness.invoke('project:scan', harness.root));
     assert.deepEqual(scan.pageFolders, ['blog']);
     const exclusions = fs.readFileSync(path.join(harness.root, '.git/info/exclude'), 'utf8');
-    assert.ok(exclusions.split('\n').includes('.stacki/io/'));
+    assert.ok(exclusions.split('\n').includes('.webstudio/io/'));
   } finally {
     harness.dispose();
   }

@@ -1,11 +1,11 @@
 // The Audits panel's "Silenced" view (docs/audits.md, "Silencing"): everything the project keeps quiet, in one place,
 // so a hidden warning is never a surprise and each one can be restored.
-//   - Stacki's own checks, as `.stacki/audits.json` keeps them: findings silenced one by one, and whole files, grouped
+//   - Webstudio's own checks, as `.webstudio/audits.json` keeps them: findings silenced one by one, and whole files, grouped
 //     by file (an entry the audit no longer reports is still listed, so it can be removed). "Restore all" asks first.
 //   - Comments in the code: every disable comment the project's ESLint, Oxlint and Stylelint read, whoever wrote it
-//     (Stacki, a person or an AI), grouped by file: the rule, how far it reaches, the reason. A click goes to the
+//     (Webstudio, a person or an AI), grouped by file: the rule, how far it reaches, the reason. A click goes to the
 //     place as a finding's does; Restore takes exactly that rule out of its comment.
-//   - Off everywhere: rules turned off in a config the project or Stacki wrote, and Stacki's checks turned off.
+//   - Off everywhere: rules turned off in a config the project or Webstudio wrote, and Webstudio's checks turned off.
 //     Restore turns them back on.
 import { useState } from 'react';
 import type { AuditCheckId, AuditFinding } from '../../../shared/page/auditFindings';
@@ -39,7 +39,7 @@ export interface SilencedListProps {
 const SILENCED_FILES_BATCH = 50;
 const SILENCED_ROWS_BATCH = 100;
 
-/** How many things are silenced: Stacki's entries, the rules comments silence, the rules and checks off everywhere. */
+/** How many things are silenced: Webstudio's entries, the rules comments silence, the rules and checks off everywhere. */
 export function silencedCount(input: Pick<SilencedListProps, 'ignores' | 'silences' | 'tools' | 'checksOff'>): number {
   const rules = input.tools.reduce((sum, tool) => sum + silencedRules(tool.audits).length, 0);
   return ignoredEntryCount(input.ignores) + input.silences.length + rules + input.checksOff.length;
@@ -104,9 +104,9 @@ function BuiltinSection(props: { readonly groups: ReturnType<typeof ignoredGroup
   const [confirming, setConfirming] = useState(false);
   const total = ignoredEntryCount(props.ignores);
   return (
-    <section className="audits-silenced-section" aria-label={translate('auditsUi.silenced.stacki')}>
+    <section className="audits-silenced-section" aria-label={translate('auditsUi.silenced.webstudio')}>
       <div className="audits-silenced-heading">
-        <span>{translate('auditsUi.silenced.stacki')}</span>
+        <span>{translate('auditsUi.silenced.webstudio')}</span>
         <button className="audits-link" disabled={props.actions.busy} onClick={() => setConfirming(true)}>
           {translate('auditsUi.silenced.restoreAll')}
         </button>
@@ -128,7 +128,7 @@ function BuiltinSection(props: { readonly groups: ReturnType<typeof ignoredGroup
           </button>
         </div>
       )}
-      <GrowingRows listKey="stacki" items={props.groups} batch={SILENCED_FILES_BATCH}>
+      <GrowingRows listKey="webstudio" items={props.groups} batch={SILENCED_FILES_BATCH}>
         {(group) => (
           <div key={group.file} className="audits-ignored-group" aria-label={group.file}>
             <div className="list-item audits-row audits-group-row">
@@ -166,7 +166,7 @@ function BuiltinSection(props: { readonly groups: ReturnType<typeof ignoredGroup
   );
 }
 
-/** One of Stacki's own entries: what it hides over its reason and whether the audit still reports it, and Restore. */
+/** One of Webstudio's own entries: what it hides over its reason and whether the audit still reports it, and Restore. */
 function BuiltinRow(props: { readonly title: string; readonly note: string | undefined; readonly busy: boolean; readonly onRestore: () => void }) {
   const translate = useTranslate();
   return (
@@ -275,7 +275,7 @@ function OffCheckRow(props: { readonly check: AuditCheckId; readonly busy: boole
         </span>
         <span className="audits-note-line">{translate('auditsUi.silenced.checkOff')}</span>
       </span>
-      <span className="lint-source-tag">{translate('auditsUi.silenced.stackiTag')}</span>
+      <span className="lint-source-tag">{translate('auditsUi.silenced.webstudioTag')}</span>
       <button className="audits-link" disabled={props.busy} onClick={() => props.onTurnOn(props.check)}>
         {translate('auditsUi.silence.restore')}
       </button>

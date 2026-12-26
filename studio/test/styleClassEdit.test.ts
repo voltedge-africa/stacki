@@ -1,6 +1,6 @@
 // Goal: adding and removing a class preserve authored expressions and surrounding source.
 // Method: real source edits across static and computed attributes (class:list included),
-// plus invalid names and computed classes Stacki refuses to rewrite.
+// plus invalid names and computed classes Webstudio refuses to rewrite.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addStyleClass, removeStyleClass } from '../src/features/settings/styleClassEdit';

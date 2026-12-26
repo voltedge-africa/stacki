@@ -1,8 +1,8 @@
 // The editor on a small site, for the suites that prove what a browser's tab can do: a site with a real Astro (Studio's
-// install), and the looks and presses those suites share, over the page launchStacki opens (stacki.ts).
+// install), and the looks and presses those suites share, over the page launchWebstudio opens (webstudio.ts).
 import fs from 'node:fs';
 import path from 'node:path';
-import type { BrowserDocument, BrowserPage, Stacki } from './stacki.ts';
+import type { BrowserDocument, BrowserPage, Webstudio } from './webstudio.ts';
 import { linkStudioModules } from './linkedStudioModules.ts';
 import { waitFor } from './waitFor.mts';
 
@@ -42,7 +42,7 @@ export function makeSite(root: string, { folder = 'site', page = PAGE }: { reado
 export const EDITOR_VIEWPORT = { width: 1500, height: 900 } as const;
 
 /** Looks at the state waited for, 50 ms apart: a minute, which covers a cold Astro. Fewer while a suite is being written. */
-const POLLS_MAX = Number(process.env['STACKI_SUITE_POLLS'] ?? 1_200);
+const POLLS_MAX = Number(process.env['WEBSTUDIO_SUITE_POLLS'] ?? 1_200);
 
 /** The canvas's frame, as an expression in the page. */
 export const CANVAS = `document.querySelector('iframe[title="Site preview"]')`;
@@ -98,13 +98,13 @@ function clickOf(selector: string): string {
  * Clicks an element on the canvas until the Navigator says what `selected` asks for. More than once, since the site may
  * be drawn before the canvas takes clicks, and selecting what is selected changes nothing. Answers the canvas's document.
  */
-export async function selectOnCanvas(stacki: Stacki, selector: string, selected: string): Promise<BrowserDocument> {
-  const canvas = await stacki.frame();
+export async function selectOnCanvas(webstudio: Webstudio, selector: string, selected: string): Promise<BrowserDocument> {
+  const canvas = await webstudio.frame();
   await waitFor({
     what: `${selector} is selected on the canvas`,
     read: async () => {
       await canvas.evaluate(clickOf(selector)).catch(() => undefined);
-      return stacki.page.evaluate(selected).catch(() => undefined);
+      return webstudio.page.evaluate(selected).catch(() => undefined);
     },
     until: (value) => value === true,
     pollCountMax: POLLS_MAX,

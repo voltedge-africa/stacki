@@ -60,7 +60,7 @@ const HISTORICAL = new Set([
   '.git-blame-ignore-revs',
   '.ripwire_notes',
   'docs/editor-core-tracker.md',
-  'docs/stacki-editor-core-plan.md',
+  'docs/webstudio-editor-core-plan.md',
   'bun.lock',
   MANIFEST,
 ]);

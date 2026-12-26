@@ -70,7 +70,7 @@ export interface ShellBridge {
   readonly writeClipboardText: (text: string) => Promise<ShellResult<undefined>>;
   readonly window: ShellWindow;
   /**
-   * Ends the page's process and loads `url` in a new one, which gives back what the old one held. Only Stacki's own
+   * Ends the page's process and loads `url` in a new one, which gives back what the old one held. Only Webstudio's own
    * Linux shell can (desktop/README.md, "Our own Linux shell"); any other answers `unsupported`.
    */
   readonly freshPage: (url: string) => Promise<ShellResult<undefined>>;

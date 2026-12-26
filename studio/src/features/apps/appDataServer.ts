@@ -1,6 +1,6 @@
 // App storage and the person on the Studio server (docs/apps.md, "Storage" and
 // "The person"): the same store and person as Desktop's main process
-// (vendor/stacki/electron/project/appStorageStore.ts and appPerson.ts), over
+// (vendor/webstudio/electron/project/appStorageStore.ts and appPerson.ts), over
 // HTTP for appDataClient.ts.
 //
 // Who the person is: behind the Cloudflare worker, the GitHub login it verified
@@ -9,8 +9,8 @@
 // in a local Studio: a hosted container's Git identity is the deployment's,
 // not the person's, so a hosted Studio answers the GitHub account alone.
 //
-// Where values live: project values in the project's `.stacki/app-data/`, as on
-// Desktop; local values in the user's home folder, `~/.stacki/studio-app-storage/`,
+// Where values live: project values in the project's `.webstudio/app-data/`, as on
+// Desktop; local values in the user's home folder, `~/.webstudio/studio-app-storage/`,
 // beside Studio's app secrets (appSettingsVault.ts), one folder per project and
 // person. A hosted container's disk does not outlive a deployment, so there
 // local values last until the next one (docs/apps.md says so).
@@ -22,19 +22,19 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { errorMessage } from '../../../vendor/stacki/shared/core/errorText';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { errorMessage } from '../../../vendor/webstudio/shared/core/errorText';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import {
   GITHUB_PROVIDER_ID,
   identityKey,
   identityProvider,
   identitySubject,
   parseQualifiedIdentity,
-} from '../../../vendor/stacki/shared/properties/memberIdentity';
+} from '../../../vendor/webstudio/shared/properties/memberIdentity';
 import { requestPerson } from '../auth/requestPerson';
-import { appAccessFeature } from '../../../vendor/stacki/shared/properties/appsRpc';
-import { parseAppId } from '../../../vendor/stacki/shared/properties/apps';
+import { appAccessFeature } from '../../../vendor/webstudio/shared/properties/appsRpc';
+import { parseAppId } from '../../../vendor/webstudio/shared/properties/apps';
 import {
   parseAppStorageKey,
   parseAppStorageScope,
@@ -42,12 +42,12 @@ import {
   parseAppStorageWriter,
   type AppStorageChange,
   type AppStorageScope,
-} from '../../../vendor/stacki/shared/properties/appStorage';
-import { createAppStorageStore, localAppStorageDirectory, type AppStorageTarget } from '../../../vendor/stacki/electron/project/appStorageStore';
-import { appPerson, appProjectKey, readGitAuthors, readGitPerson } from '../../../vendor/stacki/electron/project/appPerson';
-import { appMembers, type AppMember } from '../../../vendor/stacki/shared/properties/appsRpc';
-import { githubLoginAvatar } from '../../../vendor/stacki/shared/ipc/commitAvatars';
-import { parseProjectRolesSource } from '../../../vendor/stacki/shared/properties/projectRoles';
+} from '../../../vendor/webstudio/shared/properties/appStorage';
+import { createAppStorageStore, localAppStorageDirectory, type AppStorageTarget } from '../../../vendor/webstudio/electron/project/appStorageStore';
+import { appPerson, appProjectKey, readGitAuthors, readGitPerson } from '../../../vendor/webstudio/electron/project/appPerson';
+import { appMembers, type AppMember } from '../../../vendor/webstudio/shared/properties/appsRpc';
+import { githubLoginAvatar } from '../../../vendor/webstudio/shared/ipc/commitAvatars';
+import { parseProjectRolesSource } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { readMetadataSource } from '../settings/projectMetadata';
 import { requestRole } from '../roles/serverAccess';
 import { record } from '../../shared/validation';
@@ -81,7 +81,7 @@ export function studioPersonKey(request: Pick<IncomingMessage, 'headers'>): stri
 
 /** This person's local app values for the project, in the user's home folder. */
 export function studioLocalStorageDirectory(root: string, person: string, home: string = os.homedir()): string {
-  return localAppStorageDirectory(path.join(home, '.stacki', 'studio-app-storage'), path.resolve(root), person);
+  return localAppStorageDirectory(path.join(home, '.webstudio', 'studio-app-storage'), path.resolve(root), person);
 }
 
 export function studioAppData(root: string) {

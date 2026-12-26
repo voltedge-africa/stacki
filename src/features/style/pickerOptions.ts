@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 
 /** The localStorage key for "Group variables". */
-export const GROUPED_STORAGE_KEY = 'stacki.variablePicker.grouped';
+export const GROUPED_STORAGE_KEY = 'webstudio.variablePicker.grouped';
 
 /** Grouped by default: the panel's own structure is what people know. */
 export const GROUPED_DEFAULT = true;

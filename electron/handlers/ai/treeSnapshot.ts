@@ -46,7 +46,7 @@ async function snapshotTree(root: string): Promise<string | undefined> {
   } catch {
     return undefined; // Not a repository.
   }
-  const index = path.join(os.tmpdir(), `stacki-ai-index-${randomBytes(8).toString('hex')}`);
+  const index = path.join(os.tmpdir(), `webstudio-ai-index-${randomBytes(8).toString('hex')}`);
   try {
     const projectIndex = path.join(gitDirectory, 'index');
     if (fs.existsSync(projectIndex)) {

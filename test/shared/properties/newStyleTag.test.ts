@@ -1,5 +1,5 @@
 // Goal: the new-style-tag template (shared/properties/newStyleTag.ts) places rules the way the
-// documented rules say, reads and writes `.stacki/styles.json` backward-compatibly, and refuses
+// documented rules say, reads and writes `.webstudio/styles.json` backward-compatibly, and refuses
 // every shape it must not hold.
 // Method: tables of templates with the wrapper chain and skeleton each must give (placeholder at
 // top level, in a layer, nested, absent with a trailing wrapper, absent with a rule block, empty),

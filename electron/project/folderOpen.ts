@@ -1,4 +1,4 @@
-// Folders handed to Stacki from outside the app: dropped on its icon (macOS `open-file`, which a Dock drop
+// Folders handed to Webstudio from outside the app: dropped on its icon (macOS `open-file`, which a Dock drop
 // sends once Info.plist declares folders, package.json build.mac.extendInfo), named on the command line at
 // launch, or named by a second launch on Windows and Linux (`second-instance`). Also the window drop's own
 // check of a path the renderer names (shared/ipc/folderOpen.ts).
@@ -220,7 +220,7 @@ export function createFolderOpenQueue(deliver: (folder: string) => void): Folder
   };
 }
 
-// A launcher's file URL as a path; any other URL is not a folder Stacki was handed.
+// A launcher's file URL as a path; any other URL is not a folder Webstudio was handed.
 function localPath(argument: string): string | undefined {
   if (argument.startsWith('file://')) {
     try {

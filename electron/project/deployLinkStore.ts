@@ -1,5 +1,5 @@
 // Where a custom host's deploy link lives: one file in the app's data folder (`deploy-links.json`), never in a
-// project, because `.stacki/` is committed to Git. The link is held only sealed by the operating system's own
+// project, because `.webstudio/` is committed to Git. The link is held only sealed by the operating system's own
 // encryption (Electron safeStorage), as CMS and media keys are, and nothing is saved when that is unavailable.
 //
 // A link is bound to the project folder, the GitHub repository and the destination (production, or one added

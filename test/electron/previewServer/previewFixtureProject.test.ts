@@ -4,7 +4,7 @@
 // to the component, a component it imports, or the project's styles, and nothing is ever written to the project.
 // Method: write a small project to a temporary folder, load each component's preview module through the real
 // Vite plugin (the route's own code), read the attempts back as the page would, and compare the whole tree of
-// files before and after. A recipe in .stacki/components.json is drawn first; without one the component draws itself
+// files before and after. A recipe in .webstudio/components.json is drawn first; without one the component draws itself
 // from its own defaults, with sample values only for the required props nothing gives.
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
@@ -41,7 +41,7 @@ const { data } = Astro.props;
 };
 
 function project(context: { readonly onTestFinished: (hook: () => void) => void }): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-preview-fixture-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-preview-fixture-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(FILES)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -88,7 +88,7 @@ function parseAttempt(value: unknown): Attempt {
 
 function load(root: string, name: string): { readonly key: string; readonly attempts: readonly Attempt[]; readonly missing: readonly string[] } {
   const plugin = componentPreviewPlugin([root]);
-  const code = plugin.load.call({}, path.join(root, 'src/components', name + '.astro') + '?raw&stacki-preview-props');
+  const code = plugin.load.call({}, path.join(root, 'src/components', name + '.astro') + '?raw&webstudio-preview-props');
   assert.ok(code !== undefined, name);
   assert.ok(code.startsWith('export default '), name);
   const parsed: unknown = JSON.parse(code.slice('export default '.length, -1));
@@ -177,7 +177,7 @@ test('the key follows the component, what it imports, and the project styles, an
 /** The whole first attempt of a component's module, nested slot included, as JSON text. */
 function firstAttemptText(root: string, name: string): string {
   const plugin = componentPreviewPlugin([root]);
-  const code = plugin.load.call({}, path.join(root, 'src/components', name + '.astro') + '?raw&stacki-preview-props');
+  const code = plugin.load.call({}, path.join(root, 'src/components', name + '.astro') + '?raw&webstudio-preview-props');
   assert.ok(code !== undefined && code.startsWith('export default '), name);
   const parsed: unknown = JSON.parse(code.slice('export default '.length, -1));
   assert.ok(typeof parsed === 'object' && parsed !== null);
@@ -227,9 +227,9 @@ test('a recipe that leaves out a required prop still draws first, with the gap s
     path.join(root, 'src/components/Cta.astro'),
     '---\ninterface Props { href: string }\nconst { href } = Astro.props;\n---\n<a href={href}><slot /></a>',
   );
-  fs.mkdirSync(path.join(root, '.stacki'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.webstudio'), { recursive: true });
   fs.writeFileSync(
-    path.join(root, '.stacki/components.json'),
+    path.join(root, '.webstudio/components.json'),
     JSON.stringify({ version: 1, components: { 'src/components/Cta.astro': { text: 'BUTTON TEXT' } } }),
   );
   const first = load(root, 'Cta').attempts[0];
@@ -270,12 +270,12 @@ test('with no recipe, the first use on a page comes before the defaults, and a r
   }
 });
 
-test('a recipe in .stacki/components.json is drawn first: its props and its nested children, then the defaults', (context) => {
+test('a recipe in .webstudio/components.json is drawn first: its props and its nested children, then the defaults', (context) => {
   const root = project(context);
   fs.writeFileSync(path.join(root, 'src/components/Defaulted.astro'), DEFAULTED);
-  fs.mkdirSync(path.join(root, '.stacki'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.webstudio'), { recursive: true });
   fs.writeFileSync(
-    path.join(root, '.stacki/components.json'),
+    path.join(root, '.webstudio/components.json'),
     JSON.stringify({
       version: 1,
       components: {

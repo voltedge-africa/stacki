@@ -65,7 +65,7 @@ function bounded(max: number, name: string) {
   };
 }
 
-/** An agent's own session id, as `session/list` named it: opaque to Stacki, never empty. */
+/** An agent's own session id, as `session/list` named it: opaque to Webstudio, never empty. */
 function sessionId(input: unknown): string {
   const value = bounded(AI_LIMITS.idCharsMax, 'sessionId')(input);
   if (value.length === 0) {
@@ -430,7 +430,7 @@ export const AI_PAYLOADS = {
   'ai:mentions': object({ projectPath, query: parseMentionQuery, kinds: parseMentionKinds }),
   'ai:cancel': object({ projectPath, chat }),
   'ai:elicitation': object({ projectPath, chat, request: (input: unknown) => toElicitationId(text(input)), answer: parseElicitationAnswer }),
-  /** Brings a shown chat up to date with its session as it was continued outside Stacki; what it adds arrives as `ai:events`, and the answer comes once it is over. */
+  /** Brings a shown chat up to date with its session as it was continued outside Webstudio; what it adds arrives as `ai:events`, and the answer comes once it is over. */
   'ai:chatCatchUp': object({ projectPath, chat }),
   'ai:permission': object({ projectPath, chat, request: (input: unknown) => toPermissionRequestId(text(input)), answer: permissionAnswer }),
   'ai:setOption': object({ projectPath, chat, option: bounded(AI_LIMITS.idCharsMax, 'option'), value: bounded(AI_LIMITS.idCharsMax, 'value') }),
@@ -487,7 +487,7 @@ export interface AiFailure {
     /** The agent does not offer this (steering, fork, compaction); the control should not have been shown. */
     | 'unsupported'
     /**
-     * The agent took the message but its answer could not be read (or it began a turn Stacki cannot follow).
+     * The agent took the message but its answer could not be read (or it began a turn Webstudio cannot follow).
      * The message is in the transcript and must never be sent again: the renderer neither queues nor retries it.
      */
     | 'delivered'
@@ -979,7 +979,7 @@ export function parsePromptTurn(input: unknown): { readonly turn: TurnId } {
 
 // ---------------------------------------------------------------------------
 // Guided setup: install an agent's CLI and sign in to it, by buttons
-// (electron/handlers/ai/agentSetup.ts). The CLI does the work; Stacki drives it.
+// (electron/handlers/ai/agentSetup.ts). The CLI does the work; Webstudio drives it.
 // ---------------------------------------------------------------------------
 
 export type SetupAction =

@@ -1,7 +1,7 @@
 // Goal: a push cannot pass on compilation alone or run stale tests.
 // Method: execute the real push wrapper against temporary compiler and gate
 // programs, checking order, failure propagation, isolation from hook environment variables, and that the full gate
-// requires its browser (STACKI_REQUIRE_BROWSER=1).
+// requires its browser (WEBSTUDIO_REQUIRE_BROWSER=1).
 // The ref cases feed lines in git's pre-push format, so a change to which field is read fails here.
 // The skip cases inject the evidence (a gate marker, a tag on green main) so no test reads git or
 // GitHub, and pin that one unproven ref, or nothing pushed, still runs the full gate.
@@ -19,7 +19,7 @@ const TRACE_GATE = 'compile\nfull gate\n';
 const TRACE_PREFLIGHT = 'compile\nfull gate\nlinux preflight\n';
 
 function pushFixture(options: { readonly compilerStatus: number; readonly gateStatus: number; readonly preflightStatus?: number }): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'stacki-push-checks-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'webstudio-push-checks-'));
   const compiler = path.join(root, 'node_modules/typescript/bin');
   const gate = path.join(root, 'dist/scripts/gate');
   const release = path.join(root, 'dist/scripts/release');
@@ -40,7 +40,7 @@ assert.equal(process.env.GIT_DIR, undefined);
 assert.equal(process.env.GIT_WORK_TREE, undefined);
 assert.equal(process.env.GIT_INDEX_FILE, undefined);
 // The browser suites run or fail before a push; they are never skipped (test/helpers/browserPage.ts).
-assert.equal(process.env.STACKI_REQUIRE_BROWSER, '1');
+assert.equal(process.env.WEBSTUDIO_REQUIRE_BROWSER, '1');
 assert.deepEqual(process.argv.slice(2), []);
 require('node:fs').appendFileSync('trace', 'full gate\\n');
 process.exit(${options.gateStatus});`,
@@ -67,7 +67,7 @@ function pushTrace(pushedRefs: string): string {
 }
 
 function readFromFile(content: string): string | undefined {
-  const root = mkdtempSync(path.join(tmpdir(), 'stacki-pushed-refs-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'webstudio-pushed-refs-'));
   const file = path.join(root, 'refs');
   writeFileSync(file, content);
   const descriptor = openSync(file, 'r');

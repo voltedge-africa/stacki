@@ -1,5 +1,5 @@
 // Writes the feed loader's generated module (shared/properties/generated/feedLoaderSource.ts) from the feed reader's
-// core files, so the text Stacki writes into a site is the code Stacki itself reads feeds with
+// core files, so the text Webstudio writes into a site is the code Webstudio itself reads feeds with
 // (scripts/build/feedLoaderSource.mts). test/shared/properties/dataSources/feed/feedLoaderParity.test.ts fails when the
 // module is stale, so the two cannot drift.
 // Usage:

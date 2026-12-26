@@ -13,7 +13,7 @@ import { test } from 'vite-plus/test';
 import { classifyListing, classifySiteFolder, listSiteFiles } from '#dist/electron/project/plainSiteScan.js';
 
 function folder(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-plain-site-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-plain-site-')));
   for (const [relative, content] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });

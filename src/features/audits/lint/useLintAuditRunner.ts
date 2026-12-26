@@ -1,11 +1,11 @@
-// Keeps the project's own lint audits current, on the same triggers as Stacki's static audits (useAuditRunner.ts): when
+// Keeps the project's own lint audits current, on the same triggers as Webstudio's static audits (useAuditRunner.ts): when
 // the project, the scope (Site / This page), the open file, its saved checksum or files on disk change, and on Re-audit.
 // ESLint, Oxlint and Stylelint run debounced, each tool never twice at once (main stops a tool's older run when a newer one
 // starts, and this side drops any answer that is not the newest), over the whole project or only the open file.
 // Lighthouse CI measures built pages and takes a while, so it runs by itself only the first time the panel is opened on a
 // project (useFirstLighthouseRun); after that only when the person asks: Run or Rescan on its row (runLighthouse), or the
 // panel's "Audit again" (rerunLighthouse). The tools' setup is read
-// once per project, again on Re-audit and when a config file changes on disk; a change made from Stacki brings its own.
+// once per project, again on Re-audit and when a config file changes on disk; a change made from Webstudio brings its own.
 import { useEffect, useRef } from 'react';
 import { LINT_TOOLS, type LintRunScope, type LintTool } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { isLintConfigFile } from '../../../../shared/properties/lintAudits/lintConfigFiles';
@@ -95,7 +95,7 @@ export function useLintAuditRunner(input: LintAuditRunnerInput): void {
     };
     schedule();
     const off = onFilesChanged((event) => {
-      // A config, Stacki's include or package.json changed on disk (the watcher announces them): the setup may have changed.
+      // A config, Webstudio's include or package.json changed on disk (the watcher announces them): the setup may have changed.
       if (event.files.some(isLintConfigFile)) {
         void refreshLintStatus(latest.current.projectPath, latest.current.translate);
         return; // The new status starts the runs again (its revision is a trigger).

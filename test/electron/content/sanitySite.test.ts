@@ -16,7 +16,7 @@ import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
 import { parseSanitySite, type SanitySite, type SanitySiteType } from '#dist/shared/properties/sanitySite.js';
 
 function site(files: Readonly<Record<string, string>>): string {
-  const root = longTemporaryFolder('stacki-sanity-site-');
+  const root = longTemporaryFolder('webstudio-sanity-site-');
   for (const [relative, text] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });

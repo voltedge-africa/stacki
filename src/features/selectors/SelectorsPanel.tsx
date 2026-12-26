@@ -2,7 +2,7 @@
 // stylesheets, which ones nothing can match any more, and a clean-up that
 // removes exactly those. A selector the check cannot prove unused is listed
 // under "Can't tell" with its reason and is never removed; the lock adds its
-// names to `.stacki/styles.json` so no later clean-up touches them. A lock on
+// names to `.webstudio/styles.json` so no later clean-up touches them. A lock on
 // a stylesheet's heading, or a folder's, keeps that whole library the same way
 // (`lockedStylesheets` in the same file).
 //

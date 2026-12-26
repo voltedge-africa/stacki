@@ -54,7 +54,7 @@ export function createFrameProducer({ document: hostDocument, resolve, slot, lat
     }
     return await new Promise<ProduceOutcome>((done) => {
       const frame = hostDocument().createElement('iframe');
-      // eslint-disable-next-line stacki/no-native-title -- names an iframe, never shown on hover
+      // eslint-disable-next-line webstudio/no-native-title -- names an iframe, never shown on hover
       frame.title = `${source.name} preview`;
       frame.tabIndex = -1;
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');

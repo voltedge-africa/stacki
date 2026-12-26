@@ -11,7 +11,7 @@ import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js
 import { STUDIO_TELEMETRY_DISABLED } from '#dist/shared/properties/studioTelemetry.js';
 
 test('hooks preserve order and stop on failure', async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-hooks-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-hooks-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await writeFile(
     path.join(root, 'package.json'),
@@ -19,9 +19,9 @@ test('hooks preserve order and stop on failure', async (context) => {
       scripts: { first: 'node hook.cjs', fail: 'node fail.cjs', last: 'node hook.cjs' },
     }),
   );
-  await writeFile(path.join(root, 'hook.cjs'), "require('node:fs').appendFileSync('order.txt', process.env.STACKI_PUBLISH_TARGET + '\\n');");
+  await writeFile(path.join(root, 'hook.cjs'), "require('node:fs').appendFileSync('order.txt', process.env.WEBSTUDIO_PUBLISH_TARGET + '\\n');");
   await writeFile(path.join(root, 'fail.cjs'), 'process.exit(7);');
-  await assert.rejects(runPublishScripts(root, ['first', 'fail', 'last'], { STACKI_PUBLISH_TARGET: 'hosting' }), /npm failed/);
+  await assert.rejects(runPublishScripts(root, ['first', 'fail', 'last'], { WEBSTUDIO_PUBLISH_TARGET: 'hosting' }), /npm failed/);
   assert.equal(await readFile(path.join(root, 'order.txt'), 'utf8'), 'hosting\n');
   await assert.rejects(deployHosting(root, DEFAULT_PUBLISH_CONFIG), /Choose a hosting provider/);
 });
@@ -29,7 +29,7 @@ test('hooks preserve order and stop on failure', async (context) => {
 test("a Desktop publish adds none of Studio's telemetry opt-outs", { skip: process.platform === 'win32' }, async (context) => {
   const names = Object.keys(STUDIO_TELEMETRY_DISABLED);
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-telemetry-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-telemetry-'));
   context.onTestFinished(async () => {
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) {

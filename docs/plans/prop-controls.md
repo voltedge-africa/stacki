@@ -4,9 +4,9 @@ Status: in progress. Phase 1 (one prop model, `shared/properties/propModel.ts`) 
 phases are plans. Where this plan says fast-check, read a seeded random run: the repository has no
 fast-check (AGENTS.md, Testing expectations).
 
-The goal, in the user's words: Stacki must give a no-code designer a visual control for any prop an
+The goal, in the user's words: Webstudio must give a no-code designer a visual control for any prop an
 AI agent can write in an Astro component, using only what Astro and TypeScript express natively. No
-Stacki markup. Stacki may add *smart types* that switch on by themselves when code is written a
+Webstudio markup. Webstudio may add *smart types* that switch on by themselves when code is written a
 certain way, as the existing Filter, Sort and Selected items do.
 
 This document covers what exists today, one prop model that every panel shares, a taxonomy of prop
@@ -17,7 +17,7 @@ decisions.
 Sources: the repository as of `3515d09a` (plus the uncommitted work in `src/editor/propDeclaration.ts`,
 `propDocumentation.ts`, `attributesBinding.ts`, `htmlAttributes.ts` and
 `src/features/props/newPropModel.ts`), and `astro@7.1.4`'s `types.d.ts`, read from an installed copy in
-`~/Documents/Projects/stacki-marketing-site`. Claims about Astro that I took from memory and did not check
+`~/Documents/Projects/webstudio-marketing-site`. Claims about Astro that I took from memory and did not check
 against installed source are marked **(unverified)**.
 
 ---
@@ -25,8 +25,8 @@ against installed source are marked **(unverified)**.
 ## 0. Principles (the rules every section below follows)
 
 1. **The code is the schema.** A prop's control comes from its declared type, its default, its name
-   and how the template uses it, in that order of trust. Stacki writes no sidecar schema and no
-   Stacki-only attributes. (`.stacki/components.json` holds insertion recipes only. It never says
+   and how the template uses it, in that order of trust. Webstudio writes no sidecar schema and no
+   Webstudio-only attributes. (`.webstudio/components.json` holds insertion recipes only. It never says
    what a prop *is*.)
 2. **Zero JSDoc must still work.** With no comments at all, a component gets correct, usable
    controls. JSDoc tags only *refine* a control (bounds, labels, a tooltip). They are standard
@@ -45,7 +45,7 @@ against installed source are marked **(unverified)**.
 
 ---
 
-## 1. What Stacki has today
+## 1. What Webstudio has today
 
 ### 1.1 Three readers of one thing
 
@@ -54,7 +54,7 @@ biggest structural risk for this work:
 
 | Reader | Where | Technique | Feeds |
 |---|---|---|---|
-| Prop schema | `electron/parse/astroPropSchema.ts`, `astroPropFields.ts`, `astroPropTypes.ts` | Regex/brace scanning of `interface Props` / `type Props`, alias expansion, JSDoc prose (`statedDefault`, `numberRules` with `@min @max @step @int`), and `importedTypes` (`electron/properties/propDefaults.ts`) pastes imported declarations into a prelude | `PropField` (`shared/properties/propSchema.ts`): the instance Settings panel (`src/features/props/PropField.tsx`) and Studio (`studio/vendor/stacki/...`, `studio/src/features/settings/Property.tsx`) |
+| Prop schema | `electron/parse/astroPropSchema.ts`, `astroPropFields.ts`, `astroPropTypes.ts` | Regex/brace scanning of `interface Props` / `type Props`, alias expansion, JSDoc prose (`statedDefault`, `numberRules` with `@min @max @step @int`), and `importedTypes` (`electron/properties/propDefaults.ts`) pastes imported declarations into a prelude | `PropField` (`shared/properties/propSchema.ts`): the instance Settings panel (`src/features/props/PropField.tsx`) and Studio (`studio/vendor/webstudio/...`, `studio/src/features/settings/Property.tsx`) |
 | Component properties | `electron/properties/propertyDefinitions.ts`, `propertyContracts.ts`, `propertyTypes.ts`, `propertySyntax.ts` | TypeScript compiler AST (`ts.createSourceFile`), so it handles contracts, unions, HTMLAttributes inheritance and local alias resolution | `ComponentProperty` (`shared/properties/propertyEditing.ts`): the Properties panel (`src/features/componentProperties/`) |
 | Loop/bind-dot props | `src/editor/loopProps.ts`, `propDeclaration.ts`, `propDocumentation.ts`, `optionsBinding.ts`, `listProps.ts` | Lezer TS parser in the renderer | Binding picker "New … property", Filter/Sort/Selected-items props |
 
@@ -216,7 +216,7 @@ The renderer's `loopProps.ts`/`propDeclaration.ts` stay as the **writers** of fr
 - Instance Settings panel (`src/features/props/PropField.tsx`): dispatch on `control.kind` instead of
   the cascade of name and type checks in §1.2.
 - Binding picker (`newPropModel.ts` `propFits`): fit by `control.kind`.
-- Studio: `studio/vendor/stacki/` vendors `shared/properties/propSchema.ts`. The new model must be
+- Studio: `studio/vendor/webstudio/` vendors `shared/properties/propSchema.ts`. The new model must be
   added to the vendor list, and `studio/src/features/settings/Property.tsx` moved onto it, or Studio
   drifts.
 
@@ -226,7 +226,7 @@ The renderer's `loopProps.ts`/`propDeclaration.ts` stay as the **writers** of fr
 
 Legend. **Detect** = exact syntactic pattern (after alias/import resolution). **Name/icon** =
 designer-facing. **Instance** = control on a component instance. **Settings** = form fields in the
-Properties panel when creating or editing the prop. **Default** = what Stacki writes. **Validate** =
+Properties panel when creating or editing the prop. **Default** = what Webstudio writes. **Validate** =
 what the instance control enforces.
 
 ### 3.1 Summary table
@@ -351,8 +351,8 @@ const { size = "md", tone = "neutral", cols = 3 } = Astro.props;
   - `(typeof X)[number]` where `X` is a `const` array literal `as const` (local or imported).
   - `keyof typeof X` where `X` is a `const` object literal (the "enum object" idiom). Options are the keys.
   - `(typeof X)[keyof typeof X]`: options are the values.
-  - A TS `enum` declared by the agent (AGENTS.md bans enums in *Stacki's* code, not in users'
-    projects): options are the member *names*, and Stacki writes `Enum.Member` as an expression.
+  - A TS `enum` declared by the agent (AGENTS.md bans enums in *Webstudio's* code, not in users'
+    projects): options are the member *names*, and Webstudio writes `Enum.Member` as an expression.
   - Mixed literals (`"auto" | 1 | 2`): Choice with each literal written in its own form.
 - Option labels: the literal itself, humanized (`"primary-outline"` shows "Primary outline"). The
   written value is always the literal. Per-option labels via a JSDoc on the const object
@@ -615,10 +615,10 @@ const { post, related = [] } = Astro.props;
 
 - Detect: `CollectionEntry<"name">` (single) or its array (many). Also `CollectionEntry<"a" | "b">`
   (multi-collection picker). The collection name is the literal. The schema comes from the content
-  config Stacki already reads (`shared/properties/collectionSettings.ts`, `collectionReader.ts`).
+  config Webstudio already reads (`shared/properties/collectionSettings.ts`, `collectionReader.ts`).
 - Instance: these props are almost always **bound**, not literal. A designer on a page picks
   "Collection item" and either (a) binds to the loop item in scope (`post={post}` inside a
-  `posts.map`, which the data picker offers first), or (b) picks one entry, and Stacki writes
+  `posts.map`, which the data picker offers first), or (b) picks one entry, and Webstudio writes
   `post={await getEntry("blog", "hello-world")}`. That is valid Astro in page frontmatter **(verify:
   top-level await in an attribute expression. The safer write adds `const post1 = await getEntry(…)` to
   the frontmatter and passes `post={post1}`. Recommend the latter.)** Multi-pick writes
@@ -678,7 +678,7 @@ with "Why can't I edit this visually?" giving the reason from `CodeReason`.
 
 #### 3.3.1 Optional vs required
 
-| Code | Meaning in Stacki |
+| Code | Meaning in Webstudio |
 |---|---|
 | `title: string` and no default | **Required**: instance shows a red "Required" dot until set or bound; insertion recipes must provide it |
 | `title?: string` | Optional; unset shows the default as placeholder |
@@ -782,7 +782,7 @@ read-only, with binding to a collection.
   - *Weak (name/default shape):* switches only where today's behaviour already does (href names,
     media names, class names), for continuity. Otherwise it only *suggests* in the Properties panel
     ("This looks like a color. Use the Color control?"). Accepting writes nothing to code, because the
-    control is a display choice. If the designer wants it to stick across machines, Stacki writes the
+    control is a display choice. If the designer wants it to stick across machines, Webstudio writes the
     native override tag (below).
 - **Data flow is local and bounded:** follow the prop through the destructure local, renames,
   `const x = prop`, `const x = prop ?? "…"`, template literals, ternaries with literal branches, and
@@ -792,7 +792,7 @@ read-only, with binding to a collection.
   `href` and `set:html`) give the declared type's plain control (Text), with both usages listed.
 - **Override, natively:** `@format <kind>` in the member's JSDoc (`@format color`, `@format uri`,
   `@format date`, `@format html`, `@format image`). `@format` is the JSON Schema keyword that TS
-  schema generators read, so an AI agent writes it unprompted, and it is meaningful outside Stacki.
+  schema generators read, so an AI agent writes it unprompted, and it is meaningful outside Webstudio.
   `@format text` forces the plain control.
 - **Never type-changing:** a recognizer changes the *control*, never the declared type, unless the
   designer explicitly picks a different kind in the settings form.
@@ -828,11 +828,11 @@ read-only, with binding to a collection.
 
 JSDoc tags are **ordinary TypeScript comments**. TypeScript keeps them, Astro's editor tooling shows
 them on hover, and AI agents write them by default. They don't change runtime output or types, and a
-non-Stacki developer reads them as documentation. They are therefore *not* "proprietary markup that
-requires Stacki", **as long as two rules hold**:
+non-Webstudio developer reads them as documentation. They are therefore *not* "proprietary markup that
+requires Webstudio", **as long as two rules hold**:
 
 1. **Nothing depends on them.** Every prop works without them (§0.2).
-2. **Prefer existing vocabularies over Stacki inventions** (§5.2), so the tags mean something to
+2. **Prefer existing vocabularies over Webstudio inventions** (§5.2), so the tags mean something to
    other tools and to the agent.
 
 Recommendation: adopt this as policy and document it in `docs/component-properties.md`.
@@ -855,12 +855,12 @@ Recommendation: adopt this as policy and document it in `docs/component-properti
 | Example / placeholder | `@example` (standard TSDoc) | Use `@example` for placeholder text. No new tag |
 | Min / max (number) | none | `@min`/`@max` (in progress). Also read `@minimum`/`@maximum`/`@exclusiveMinimum`/`@exclusiveMaximum` |
 | Decimals | none (`` `${number}` `` doesn't help) | `@decimals` (in progress). Also read `@step`, `@int`, `@integer`, `@multipleOf` |
-| On/off labels | none | `@onLabel`/`@offLabel` (in progress; Stacki-specific but harmless). Write only when changed from On/Off |
+| On/off labels | none | `@onLabel`/`@offLabel` (in progress; Webstudio-specific but harmless). Write only when changed from On/Off |
 | Text length | none | read/write `@maxLength`, read `@minLength` |
 | Pattern | template literal types partially | `@pattern` (read) |
-| Multi-line | none | `@multiline` (Stacki-specific), but **infer first** (§3.2.1) so most props never need it |
+| Multi-line | none | `@multiline` (Webstudio-specific), but **infer first** (§3.2.1) so most props never need it |
 | Format / smart-type override | none | `@format` (JSON Schema keyword) |
-| Group / section in the panel | none | `@group Layout` (a TypeDoc tag, so not Stacki-only). Fallback: no groups, declaration order |
+| Group / section in the panel | none | `@group Layout` (a TypeDoc tag, so not Webstudio-only). Fallback: no groups, declaration order |
 | Field order | member order | Member order (drag-to-reorder exists) |
 | Display label | prop name | Humanize the name (`showAuthor` shows "Show author"). `@title` (JSON Schema) only when the designer types a label that isn't the humanized name |
 | Option labels | none | Humanized literals. For const-object enums, the member JSDoc. No per-option tags |
@@ -877,7 +877,7 @@ Read all of these. **Write only the bold ones**, and only when a setting is non-
   current versions)**: `@minimum`, `@maximum`, `@exclusiveMinimum`, `@exclusiveMaximum`, `@multipleOf`,
   **`@maxLength`**, `@minLength`, `@pattern`, **`@format`**, **`@minItems`**, **`@maxItems`**, **`@title`**.
 - TypeDoc: **`@group`**.
-- Stacki (in progress, keep): **`@min`**, **`@max`**, **`@decimals`**, **`@onLabel`**, **`@offLabel`**, **`@attributes`**, plus **`@multiline`**.
+- Webstudio (in progress, keep): **`@min`**, **`@max`**, **`@decimals`**, **`@onLabel`**, **`@offLabel`**, **`@attributes`**, plus **`@multiline`**.
 - Legacy read-only: `@step`, `@int`, `@integer`.
 
 One parser (`propDocumentation.ts` grown into the main-process reader, mirrored by a renderer copy
@@ -944,10 +944,10 @@ Behaviour:
   components with the in-progress new-prop form so there is one form per kind, used both for "New
   property" and "Edit property".
 - **Advanced disclosure** at the bottom of every form: "Code type", showing the exact TS expression
-  (editable, with today's `PropertyType` input), and the tags Stacki will write. This replaces the
+  (editable, with today's `PropertyType` input), and the tags Webstudio will write. This replaces the
   braces toggle as the escape hatch.
 
-### 6.3 Types Stacki can't model
+### 6.3 Types Webstudio can't model
 
 The row in the props list shows the kind icon `CodeIcon` and the label "Code". The settings form
 shows:
@@ -1153,7 +1153,7 @@ Scope:
 - Properties panel nested field editor (edit an item interface in place, create a named interface).
 - Per-member bindings inside groups.
 
-Tests: fast-check property tests on `arrayText(arrayItems(x)) === x` for every literal Stacki
+Tests: fast-check property tests on `arrayText(arrayItems(x)) === x` for every literal Webstudio
 writes. Variant switching state machine (stash/restore) as a property test, per AGENTS.md's
 state-machine note. Bounds tests at nesting depth max and items max.
 
@@ -1193,7 +1193,7 @@ tier. A comparison test: where both tiers answer, they agree.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
-| D1 | Are JSDoc tags acceptable "native" settings? | (a) yes, freely; (b) yes, refinement only and standard vocabularies first; (c) no tags at all | **(b).** Tags are standard comments that tools already show, but nothing may depend on them, and standard tags (`@deprecated`, `@example`, `@format`, `@maxLength`, `@group`) come before Stacki ones (§4.3, §5.2) |
+| D1 | Are JSDoc tags acceptable "native" settings? | (a) yes, freely; (b) yes, refinement only and standard vocabularies first; (c) no tags at all | **(b).** Tags are standard comments that tools already show, but nothing may depend on them, and standard tags (`@deprecated`, `@example`, `@format`, `@maxLength`, `@group`) come before Webstudio ones (§4.3, §5.2) |
 | D2 | Do weak (name-based) signals switch controls automatically? | auto / suggest only | **Keep today's three auto cases (href, media, class names) for continuity; every new weak signal suggests only.** Strong usage signals switch automatically |
 | D3 | When a designer picks a smart kind (Color) on a plain `string` prop, write `@format color`? | always / only when no usage signal / never | **Only when no strong usage signal already gives it**, so code stays clean when the template already proves it |
 | D4 | Group of fields: inline type literal or named interface? | inline / named / threshold | **Inline below 3 fields, named interface (`CtaProps`) from 3**, which is how agents write it |

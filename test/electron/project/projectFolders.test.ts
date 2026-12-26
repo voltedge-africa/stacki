@@ -1,4 +1,4 @@
-// Goal: every Desktop scanner reads its folders from `.stacki/folders.json`
+// Goal: every Desktop scanner reads its folders from `.webstudio/folders.json`
 // and, with no file, reads exactly what it read before; the asset write
 // protections hold under custom folders (a folder outside the list is not
 // written, and code under src/ is never replaced or renamed as an asset); the
@@ -25,7 +25,7 @@ import { EMPTY_KEEP_LIST } from '#dist/shared/properties/styleKeepList.js';
 import { toRecord, toArray } from '#dist/shared/core/record.js';
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folders-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-folders-')));
   for (const [relative, text] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -52,12 +52,12 @@ const SITE = {
 };
 
 const writeFolders = (root: string, folders: unknown) => {
-  fs.mkdirSync(path.join(root, '.stacki'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.stacki/folders.json'), JSON.stringify({ version: 1, folders }));
+  fs.mkdirSync(path.join(root, '.webstudio'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.webstudio/folders.json'), JSON.stringify({ version: 1, folders }));
 };
 
 function harnessFor(root: string) {
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folders-user-'));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-folders-user-'));
   const harness = serverHarness(userData);
   return {
     ...harness,
@@ -85,12 +85,12 @@ test('the settings file reads absent, ready or invalid, and never follows a link
     writeFolders(root, { components: ['src/ui'] });
     const ready = readProjectFolders(root);
     assert.equal(ready.kind, 'ready');
-    fs.writeFileSync(path.join(root, '.stacki/folders.json'), '{"version":1,"folders":{"assets":["../outside"]}}');
+    fs.writeFileSync(path.join(root, '.webstudio/folders.json'), '{"version":1,"folders":{"assets":["../outside"]}}');
     const invalid = readProjectFolders(root);
     assert.equal(invalid.kind, 'invalid');
-    fs.rmSync(path.join(root, '.stacki/folders.json'));
+    fs.rmSync(path.join(root, '.webstudio/folders.json'));
     fs.writeFileSync(path.join(root, 'elsewhere.json'), '{"version":1}');
-    fs.symlinkSync(path.join(root, 'elsewhere.json'), path.join(root, '.stacki/folders.json'));
+    fs.symlinkSync(path.join(root, 'elsewhere.json'), path.join(root, '.webstudio/folders.json'));
     assert.deepEqual(readProjectFolders(root), { kind: 'invalid', message: 'Folder settings cannot be a symbolic link' });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -223,7 +223,7 @@ test('a new component goes in the first component folder, and the preview route 
     const customGlobs = ['ui', 'blocks', 'shells'].map((folder) => "'" + ['', 'src', folder, '**', '*.astro'].join('/') + "'").join(', ');
     assert.ok(custom.includes('import.meta.glob([' + customGlobs + ']'));
     const none = renderComponentPreviewPage(parseProjectFolders({ version: 1, folders: { components: [], layouts: [] } }));
-    assert.match(none, /__stacki_no_components__/, 'no folders previews nothing instead of failing to compile');
+    assert.match(none, /__webstudio_no_components__/, 'no folders previews nothing instead of failing to compile');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -231,7 +231,7 @@ test('a new component goes in the first component folder, and the preview route 
 
 test('the folder picker answers only folders inside the project', () => {
   const root = project(SITE);
-  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-folders-outside-')));
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-folders-outside-')));
   try {
     assert.deepEqual(projectFolderOf(root, path.join(root, 'src/ui')), { kind: 'picked', path: 'src/ui' });
     assert.deepEqual(projectFolderOf(root, root), { kind: 'outside', message: 'Choose something inside the project, not the project itself.' });
@@ -266,7 +266,7 @@ test('the CMS panel detects its data files by default, and lists exactly the cho
     ].sort();
   assert.deepEqual(await listed(), ['consts.ts', 'data/team.json'], 'default: unchanged automatic detection');
   writeFolders(root, {});
-  fs.writeFileSync(path.join(root, '.stacki/folders.json'), JSON.stringify({ version: 1, cms: { files: ['src/consts.ts', 'src/lib/settings.ts'] } }));
+  fs.writeFileSync(path.join(root, '.webstudio/folders.json'), JSON.stringify({ version: 1, cms: { files: ['src/consts.ts', 'src/lib/settings.ts'] } }));
   assert.deepEqual(await listed(), ['consts.ts', 'lib/settings.ts'], 'an added file is present, a removed one absent');
   // Astro files are sources whatever the list says (a page's, a layout's and a component's
   // frontmatter data), and one the list names is read once.
@@ -275,7 +275,7 @@ test('the CMS panel detects its data files by default, and lists exactly the cho
   fs.writeFileSync(path.join(root, 'src/pages/example-components.astro'), "---\nconst items = [{ name: 'A' }];\n---\n<div />\n");
   assert.deepEqual(await listed(), ['components/Hero.astro', 'consts.ts', 'lib/settings.ts', 'pages/example-components.astro']);
   fs.writeFileSync(
-    path.join(root, '.stacki/folders.json'),
+    path.join(root, '.webstudio/folders.json'),
     JSON.stringify({ version: 1, cms: { files: ['src/components/Hero.astro', 'src/lib/settings.ts'] } }),
   );
   const rels = (toArray(toRecord(await harness.invoke('cms:list', root))?.['files']) ?? []).map((file) => String(toRecord(file)?.['rel']));

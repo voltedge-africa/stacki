@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 // A frame's later addresses replace its history entry instead of adding one. Frames
 // share the tab's history, so an iframe whose `src` changes pushes an entry each time:

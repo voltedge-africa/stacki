@@ -28,9 +28,9 @@ test('a write command is a dry run by default and writes nothing', async () => {
   assert.ok(plan.ok);
   assert.equal(plan.mode, 'plan');
   assert.equal(plan.applied, false);
-  assert.equal(plan.files[0]?.file, '.stacki/guide.json');
+  assert.equal(plan.files[0]?.file, '.webstudio/guide.json');
   assert.equal(plan.files[0]?.action, 'create');
-  assert.equal(readText(root, '.stacki/guide.json'), undefined, 'a plan leaves the disk alone');
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined, 'a plan leaves the disk alone');
 });
 
 test('apply writes the file the app would write, and undo puts it back', async () => {
@@ -39,13 +39,13 @@ test('apply writes the file the app would write, and undo puts it back', async (
   assert.ok(applied.ok);
   assert.equal(applied.mode, 'apply');
   assert.ok(applied.undoId !== undefined);
-  const written = parseJson(readText(root, '.stacki/guide.json'));
+  const written = parseJson(readText(root, '.webstudio/guide.json'));
   assert.equal(dig(written, 'settings', 'visible'), true);
   assert.equal(dig(written, 'settings', 'columns', 'count'), 4);
   assert.equal(dig(written, 'settings', 'margin', 'length', 'unit'), 'rem');
   const undone = await runCommand(request(root, ['undo'], { id: applied.undoId }, 'apply'));
   assert.ok(undone.ok);
-  assert.equal(readText(root, '.stacki/guide.json'), undefined, 'undo removes a file the command created');
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined, 'undo removes a file the command created');
 });
 
 test('config refuses a key the app would silently ignore, and a value outside its bounds', async () => {
@@ -56,17 +56,17 @@ test('config refuses a key the app would silently ignore, and a value outside it
   const bounds = await runCommand(request(root, ['config', 'set'], { file: 'guide', path: 'settings.opacity', value: 0.9 }, 'apply'));
   assert.ok(!bounds.ok);
   assert.equal(bounds.error.code, 'invalid-value');
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
 });
 
 test('config set, add, remove and unset work on a list and a nested key through the registry', async () => {
-  const root = makeProject({ '.stacki/styles.json': '{ "version": 1, "keep": ["is-*"] }\n' });
+  const root = makeProject({ '.webstudio/styles.json': '{ "version": 1, "keep": ["is-*"] }\n' });
   const added = await runCommand(request(root, ['config', 'add'], { file: 'styles', path: 'keep', value: 'w-*' }, 'apply'));
   assert.ok(added.ok);
-  assert.deepEqual(dig(parseJson(readText(root, '.stacki/styles.json')), 'keep'), ['is-*', 'w-*']);
+  assert.deepEqual(dig(parseJson(readText(root, '.webstudio/styles.json')), 'keep'), ['is-*', 'w-*']);
   const removed = await runCommand(request(root, ['config', 'remove'], { file: 'styles', path: 'keep', value: 'is-*' }, 'apply', 'yes'));
   assert.ok(removed.ok);
-  assert.deepEqual(dig(parseJson(readText(root, '.stacki/styles.json')), 'keep'), ['w-*']);
+  assert.deepEqual(dig(parseJson(readText(root, '.webstudio/styles.json')), 'keep'), ['w-*']);
   const blocked = await runCommand(request(root, ['config', 'unset'], { file: 'styles', path: 'version' }, 'apply'));
   assert.ok(!blocked.ok);
   assert.equal(blocked.error.code, 'required');
@@ -91,20 +91,20 @@ test('breakpoints and folders use the app rules', async () => {
   assert.ok(!wrong.ok, 'tablet may not pass laptop');
   const folder = await runCommand(request(root, ['folders', 'add'], { kind: 'components', folder: 'src/ui' }, 'apply'));
   assert.ok(folder.ok);
-  assert.deepEqual(dig(parseJson(readText(root, '.stacki/folders.json')), 'folders', 'components'), ['src/components', 'src/ui']);
+  assert.deepEqual(dig(parseJson(readText(root, '.webstudio/folders.json')), 'folders', 'components'), ['src/components', 'src/ui']);
   const escape = await runCommand(request(root, ['folders', 'add'], { kind: 'components', folder: '../outside' }, 'apply'));
   assert.ok(!escape.ok);
 });
 
 test('a settings file the app refuses is never overwritten', async () => {
-  const root = makeProject({ '.stacki/guide.json': '{ "version": 9 }\n' });
+  const root = makeProject({ '.webstudio/guide.json': '{ "version": 9 }\n' });
   const result = await runCommand(request(root, ['guides', 'set'], { visible: true }, 'apply'));
   assert.ok(!result.ok);
-  assert.equal(readText(root, '.stacki/guide.json'), '{ "version": 9 }\n');
+  assert.equal(readText(root, '.webstudio/guide.json'), '{ "version": 9 }\n');
 });
 
 test('list, schema and doctor read without writing', async () => {
-  const root = makeProject({ '.stacki/styles.json': '{ "version": 1, "keep": [], "typo": 1 }\n' });
+  const root = makeProject({ '.webstudio/styles.json': '{ "version": 1, "keep": [], "typo": 1 }\n' });
   const schema = await runCommand(request(root, ['schema'], { file: 'guide' }));
   assert.ok(schema.ok && schema.mode === 'read');
   const doctor = await runCommand(request(root, ['doctor'], {}));

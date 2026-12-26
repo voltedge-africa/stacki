@@ -7,7 +7,7 @@ import { takeRestRecord } from '../../ipc/pageRestBridge';
 import { setRestReturn } from '../../lib/restState';
 
 /** Where the resting page leaves a press made on it (electron/http/restRoute.ts). */
-const REST_PRESS_KEY = 'stacki.rest.press';
+const REST_PRESS_KEY = 'webstudio.rest.press';
 
 export async function takeRestReturn(): Promise<void> {
   const address = new URL(window.location.href);

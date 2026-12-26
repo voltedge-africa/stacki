@@ -1,5 +1,5 @@
 // Which components a role may ADD to a page: the per-role visibility rules kept in
-// `.stacki/roles.json` (shared/properties/projectRoles.ts holds the file; this module
+// `.webstudio/roles.json` (shared/properties/projectRoles.ts holds the file; this module
 // is the pure rules inside it). Desktop's palette, Studio's palette and Studio's server
 // all ask the same questions here, so they cannot disagree.
 //

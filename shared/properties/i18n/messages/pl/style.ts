@@ -546,7 +546,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'Użyta wartość (źródło nie jest wymienione)',
   'style.provenanceList.usedValueIn': 'Użyta wartość z {condition} (źródło nie jest wymienione)',
   'style.provenanceList.usedValueTip':
-    'Strona używa tej wartości, ale żadna wymieniona tu reguła jej nie tworzy. Może pochodzić z przeglądarki, skryptu, innego zapytania lub reguły, której Stacki nie mógł odczytać.',
+    'Strona używa tej wartości, ale żadna wymieniona tu reguła jej nie tworzy. Może pochodzić z przeglądarki, skryptu, innego zapytania lub reguły, której Webstudio nie mógł odczytać.',
   'style.radiusControl.borderRadius': 'Promień obramowania',
   'style.radiusControl.bottomLeft': 'Dół po lewej',
   'style.radiusControl.bottomRight': 'Dół po prawej',

@@ -1,6 +1,6 @@
 // The family lists of Bunny Fonts, Fontshare and an Adobe Fonts web project, parsed into the one `CatalogFamily` the
 // screen browses (fontCatalog.ts parses Fontsource's). Each reply is `unknown` until it passes here; each list is
-// bounded before it is read; a family with any odd field Stacki uses is skipped, and a reply with too many odd
+// bounded before it is read; a family with any odd field Webstudio uses is skipped, and a reply with too many odd
 // families is refused whole. The shapes were checked live on 2026-12-03 and recorded in test/fixtures/fonts/:
 // - Bunny Fonts, `GET https://fonts.bunny.net/list`: an object keyed by family id, each
 //   `{ familyName, variants: { <subset>: n }, defSubset, styles, weights, isVariable, category }`.
@@ -49,7 +49,7 @@ function isObject(input: unknown): input is object {
   return typeof input === 'object' && input !== null && !Array.isArray(input);
 }
 
-/** The hundreds a family offers: Stacki's weight choices are 100 to 900 in hundreds, as Astro's providers take them. */
+/** The hundreds a family offers: Webstudio's weight choices are 100 to 900 in hundreds, as Astro's providers take them. */
 function hundreds(weights: readonly number[]): readonly number[] {
   return [...new Set(weights.filter((weight) => weight >= 100 && weight <= 900 && weight % 100 === 0))].sort((first, second) => first - second);
 }

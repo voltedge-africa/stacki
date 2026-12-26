@@ -284,7 +284,7 @@ export function parseLintOperation(input: unknown): LintOperation {
       if (gate !== 'on' && gate !== 'off') {
         throw new Error('Lint audits: the build step is turned on or off');
       }
-      // Oxlint has no build step of Stacki's (LINT_GATE_TOOLS says why).
+      // Oxlint has no build step of Webstudio's (LINT_GATE_TOOLS says why).
       const gated = LINT_GATE_TOOLS.find((candidate) => candidate === tool);
       if (gated === undefined) {
         throw new Error('Lint audits: this tool has no build step');

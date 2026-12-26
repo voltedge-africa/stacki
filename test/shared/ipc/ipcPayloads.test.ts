@@ -164,7 +164,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'host:answer': { id: 'q1', answer: { kind: 'paths', paths: ['/sites/one'] } },
   'host:command': { command: 'minimize' },
   'host:copy': { text: 'copied' },
-  'preferences:keep': { changes: [{ key: 'stacki.settings.tab', value: 'apps' }] },
+  'preferences:keep': { changes: [{ key: 'webstudio.settings.tab', value: 'apps' }] },
   // Start from GitHub (shared/ipc/githubStart.ts).
   'github:startInspect': { source: { owner: 'agency', name: 'template', branch: undefined } },
   'github:startCreate': {
@@ -443,10 +443,10 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
     id: 'abc',
     revision: 'tx-123',
   },
-  // A `stacki://` link: Open or Cancel for the offer main made, and the open project's own link (shared/ipc/deepLinkChannel.ts).
+  // A `webstudio://` link: Open or Cancel for the offer main made, and the open project's own link (shared/ipc/deepLinkChannel.ts).
   'deepLink:answer': { id: '0123456789abcdef0123456789abcdef', answer: 'open' },
   'deepLink:projectLink': { page: '/about' },
-  // Stacki Apps: install from a file or a GitHub release, then commit; update and remove by id.
+  // Webstudio Apps: install from a file or a GitHub release, then commit; update and remove by id.
   'apps:list': { projectPath: '/site' },
   'apps:pickFile': { projectPath: '/site' },
   'apps:stageGitHub': { projectPath: '/site', source: { owner: 'octocat', repository: 'heat-map', asset: 'heat-map.zip', account: 'octocat' }, tag: 'v1.0.0' },
@@ -572,7 +572,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'project:createDefaultsCanvas': {
     projectPath: '/site',
     canvas: {
-      file: '.stacki/canvas/00000000-0000-4000-8000-000000000000.astro',
+      file: '.webstudio/canvas/00000000-0000-4000-8000-000000000000.astro',
       source: '<h1>Hello</h1>',
     },
   },
@@ -580,7 +580,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'page:editBatch': { pagePath: fields.pagePath, authoredChecksum: fields.authoredChecksum, edits: [fields.edit, fields.edit] },
   'project:removeDefaultsCanvas': {
     projectPath: '/site',
-    file: '.stacki/canvas/00000000-0000-4000-8000-000000000000.astro',
+    file: '.webstudio/canvas/00000000-0000-4000-8000-000000000000.astro',
   },
   // Settings > Agents: a paired agent's fields, and a definition or a pair to move to the Trash.
   'agents:list': { projectPath: '/site' },
@@ -828,7 +828,7 @@ test('CSS group and row moves preserve both supported payload variants', () => {
 test('IPC collection, string, integer, depth, and path bounds fail explicitly', () => {
   assert.throws(() => parseIpcPayload('project:scan', 'x'.repeat(BOUNDARY_LIMITS.pathLengthMax + 1)), /Path exceeds limit/);
   assert.throws(() => parseIpcPayload('project:scan', '/site\0suffix'), /NUL/);
-  // Text and item counts are bounded only by the platform: a longer string or array cannot be built, and Stacki has no product size limit.
+  // Text and item counts are bounded only by the platform: a longer string or array cannot be built, and Webstudio has no product size limit.
   assert.equal(BOUNDARY_LIMITS.textLengthMax, PLATFORM_LIMITS.stringUnitsMax);
   assert.equal(BOUNDARY_LIMITS.itemsMax, PLATFORM_LIMITS.arrayLengthMax);
   const large = 'x'.repeat(4 * 1024 * 1024);

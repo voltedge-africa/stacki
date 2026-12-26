@@ -5,7 +5,7 @@
 // It writes nothing. `applyBreakpointSync` writes the places the person kept checked: every file is checked against the digest
 // the scan read, every replacement against the token it expects, the result is read back (bounds counted, the CSS parsed) before
 // it is written, the files go through the same witnessed document writer the Style panel uses, and any failure puts back the files
-// already written. What was unchecked is remembered in `.stacki/breakpoint-sync.json` (shared/properties/breakpointSyncRecord.ts).
+// already written. What was unchecked is remembered in `.webstudio/breakpoint-sync.json` (shared/properties/breakpointSyncRecord.ts).
 // `restoreBreakpointSync` is that apply's Undo and Redo, from a bounded in-memory journal.
 import type { ProjectCache } from '../lib/projectCache';
 import { createHash } from 'node:crypto';
@@ -68,7 +68,7 @@ export const SYNC_SCAN_LIMITS = {
 const STYLESHEETS = /\.(css|scss|sass|less|pcss|postcss)$/i;
 const MARKUP = /\.(astro|html|htm)$/i;
 // Dependencies, build output, caches and version control are not the project's own text; every dotted folder is skipped too.
-const SKIPPED = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', 'vendor', '.astro', '.git', '.stacki', '.vercel', '.netlify', '.cache']);
+const SKIPPED = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', 'vendor', '.astro', '.git', '.webstudio', '.vercel', '.netlify', '.cache']);
 
 interface IgnoreRules {
   readonly folders: ReadonlySet<string>;
@@ -196,7 +196,7 @@ export interface PlannedSyncTexts {
 /**
  * The texts an apply would write, without writing: each file checked against the digest its scan read, each replacement against the token it
  * expects, and the result read back (bounds counted, the CSS parsed). Settings > Breakpoints writes these through `applyBreakpointSync`; the CLI
- * (`stacki breakpoints sync`) turns them into a plan, so both write the same text.
+ * (`webstudio breakpoints sync`) turns them into a plan, so both write the same text.
  */
 export function planBreakpointSyncTexts(projectPath: string, request: Pick<BreakpointSyncApply, 'files'>): PlannedSyncTexts {
   assert(path.isAbsolute(projectPath), 'planBreakpointSyncTexts: the project path is absolute');
@@ -337,7 +337,7 @@ function verified(rel: string, before: string, after: string, edits: BreakpointS
   return true;
 }
 
-// Where the `.stacki/breakpoint-sync.json` record changes: unchecked places are remembered, checked ones become linked, and the
+// Where the `.webstudio/breakpoint-sync.json` record changes: unchecked places are remembered, checked ones become linked, and the
 // previous record goes in the journal. Nothing is written when the record would not change.
 function saveRecord(
   projectPath: string,
@@ -361,7 +361,7 @@ function saveRecord(
 }
 
 /**
- * The text `.stacki/breakpoint-sync.json` holds after a sync that wrote `written`: unchecked places are remembered as "Not synced", written ones
+ * The text `.webstudio/breakpoint-sync.json` holds after a sync that wrote `written`: unchecked places are remembered as "Not synced", written ones
  * become linked. Undefined when the record would not change, or when the current text cannot be read (a file that cannot be read is never written
  * over). Pure, so Settings and the CLI remember the same choices.
  */

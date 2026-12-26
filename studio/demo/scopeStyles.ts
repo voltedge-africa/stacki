@@ -2,7 +2,7 @@
 // page. There is no compiler here, so this mirrors its output: every compound
 // selector gains `[data-astro-cid-…]`. The bake's parity test runs this over real
 // blocks and compares it with what Astro produced, so a drift fails loudly.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import postcss, { type ChildNode, type Container, type Rule } from 'postcss';
 import selectorParser, { type Node as SelectorNode, type Root, type Selector } from 'postcss-selector-parser';
 

@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Tempat Anda memublikasikan',
-  'siteHosting.adapterOther': 'Adaptor ini bukan salah satu yang dipasang Stacki, jadi dibiarkan seperti yang ditulis. Ubah lewat kode.',
+  'siteHosting.adapterOther': 'Adaptor ini bukan salah satu yang dipasang Webstudio, jadi dibiarkan seperti yang ditulis. Ubah lewat kode.',
   'siteHosting.done.adapter': 'Adaptor hosting diatur ke {adapter}.',
   'siteHosting.done.adapterServer': '{adapter} ditambahkan. Halaman kini dibuat pada setiap kunjungan kecuali ditentukan lain.',
   'siteHosting.done.mode': 'Mode hosting diatur ke {mode}.',
   'siteHosting.done.noAdapter': 'Adaptor hosting dihapus.',
-  'siteHosting.error.adapterOther': 'Adaptor situs ini bukan salah satu yang dipasang Stacki. Ubah lewat kode.',
+  'siteHosting.error.adapterOther': 'Adaptor situs ini bukan salah satu yang dipasang Webstudio. Ubah lewat kode.',
   'siteHosting.error.changed': 'astro.config berubah sejak peninjauan ini. Pilih lagi untuk melihat yang terbaru.',
-  'siteHosting.error.configCode': '{file} ditulis dengan cara yang tidak bisa diubah Stacki dengan aman. Ubah hosting lewat kode.',
+  'siteHosting.error.configCode': '{file} ditulis dengan cara yang tidak bisa diubah Webstudio dengan aman. Ubah hosting lewat kode.',
   'siteHosting.error.install': 'Paket {package} tidak bisa dipasang, jadi tidak ada yang diubah.',
   'siteHosting.error.noConfig': 'Situs ini tidak punya file astro.config untuk diubah.',
   'siteHosting.error.remove': 'Paket {package} tidak bisa dihapus, jadi masih terpasang. Hapus di Paket.',
@@ -30,7 +30,7 @@ export const messages = {
   'siteHosting.review.undo': 'Urungkan mengembalikan astro.config.',
   'siteHosting.review.undoInstalled': 'Urungkan mengembalikan astro.config. Paketnya tetap terpasang.',
   'siteHosting.review.undoRemoved': 'Urungkan mengembalikan astro.config, tetapi tidak paket yang dihapus: tambahkan lagi di Paket.',
-  'siteHosting.unavailable': 'Hosting diubah di Stacki Desktop.',
+  'siteHosting.unavailable': 'Hosting diubah di Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Ubah adaptor hosting',
   'siteHosting.undo.mode': 'Ubah mode hosting',
 } as const satisfies CatalogOf<MessageKey>;

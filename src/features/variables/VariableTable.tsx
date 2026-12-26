@@ -94,7 +94,7 @@ const SHEET_FALLBACK_VIEW_PX = 800;
 // The sheet's handlers report a refused edit themselves (a toast, then a
 // reload); what reaches here is an edit that could not be attempted at all.
 function reportEditFailure(error: unknown): void {
-  console.error('[stacki] variable edit failed:', error);
+  console.error('[webstudio] variable edit failed:', error);
   reportFailureToast(error);
 }
 const LABEL_TRACKS = 'calc(var(--vars-inset) + 18px) var(--vars-name-col)';

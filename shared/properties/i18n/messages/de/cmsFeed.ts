@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} ist keine Feed-Quelle.',
   'cmsFeed.pageWithoutFeed': 'Diese Seite nennt keinen Feed. Füge stattdessen die Adresse des Feeds selbst ein.',
   'cmsFeed.problem.badCharacter': 'Dieser Feed enthält ein Zeichen, das in einem Feed nicht erlaubt ist (Zeile {line}, Spalte {column}).',
-  'cmsFeed.problem.declarations': 'Dieser Feed legt eigene Entitäten fest. Stacki liest sie aus Sicherheitsgründen nicht.',
+  'cmsFeed.problem.declarations': 'Dieser Feed legt eigene Entitäten fest. Webstudio liest sie aus Sicherheitsgründen nicht.',
   'cmsFeed.problem.malformed': 'Dieser Feed hat einen Fehler im Markup (Zeile {line}, Spalte {column}).',
   'cmsFeed.problem.notFeed': 'Dieser Link öffnet eine Datei, aber keinen RSS- oder Atom-Feed.',
   'cmsFeed.problem.notUtf8': 'Dieser Feed ist kein gültiger UTF-8-Text.',

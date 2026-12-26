@@ -1,4 +1,4 @@
-// Goal: a project with very many ignored files still switches branches. Stacki
+// Goal: a project with very many ignored files still switches branches. Webstudio
 // never caps user content, so neither their number nor the size of the local
 // exclude file they produce may stop a switch.
 // Method: a real temporary repository whose feature branch ignores more than
@@ -20,7 +20,7 @@ setToolPathHome(os.homedir());
 const IGNORED_COUNT = 5000;
 
 function fixture(context: TestContext): string {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-many-ignored-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-many-ignored-'));
   context.onTestFinished(() => fs.rmSync(directory, { recursive: true, force: true }));
   const run = (...args: string[]) => execFileSync('git', args, { cwd: directory, stdio: 'pipe' });
   run('init', '--initial-branch=main');

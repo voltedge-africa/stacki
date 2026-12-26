@@ -113,7 +113,7 @@ function initialRendering(): string | undefined {
 }
 let previousDocument: Document | undefined = undefined;
 const ready =
-  host === 'stacki'
+  host === 'webstudio'
     ? fetchDocument(initialRendering()).then(
         (fetched) => {
           previousDocument = fetched.clean;
@@ -226,7 +226,7 @@ document.dispatchEvent(new window.Event('studio:render-listening'));
 
 // It calls itself only once the last patch has settled (see the end), so the
 // stack never grows: that is event re-entry, bounded by `busy`, not recursion.
-// eslint-disable-next-line stacki/bounded-recursion -- Event re-entry after settling.
+// eslint-disable-next-line webstudio/bounded-recursion -- Event re-entry after settling.
 async function update(): Promise<void> {
   if (busy) {
     again = true;
@@ -267,7 +267,7 @@ async function update(): Promise<void> {
       // The original called console.warn, which no browser implements — the
       // throw it caused skipped the reload line below, which is the whole point
       // of the catch. Log and reload.
-      console.error('[stacki] could not patch the page, reloading:', error);
+      console.error('[webstudio] could not patch the page, reloading:', error);
       reloadFor('patch-failed', error instanceof Error ? error.message : String(error));
       return;
     }
@@ -344,12 +344,12 @@ function applyRendering(next: FetchedDocument): void {
 if (import.meta.hot) {
   import.meta.hot.on('avb:page-changed', () => {
     variantPreview.forget();
-    if (host === 'stacki') {
+    if (host === 'webstudio') {
       // update() reports its own failures and reloads; nothing is left to catch.
       requestUpdate();
     } else {
       // The dev plugin turns Astro's broadcast full reload into this event for every
-      // client. A normal browser wants Astro's normal behavior, not Stacki's DOM patch.
+      // client. A normal browser wants Astro's normal behavior, not Webstudio's DOM patch.
       location.reload();
     }
   });

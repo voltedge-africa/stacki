@@ -5,10 +5,10 @@
 // can only name a structured change, a setup step, an undo step the server recorded, or (with code
 // permission) one of the files the server itself listed.
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { SeoService } from '../../../vendor/stacki/electron/project/seo/seoService';
-import { readGenerated } from '../../../vendor/stacki/electron/project/seo/generatedResult';
-import { readSiteModel } from '../../../vendor/stacki/electron/project/seo/siteModel';
-import { parseGeneratedRequest } from '../../../vendor/stacki/shared/properties/seo/seoGenerated';
+import { SeoService } from '../../../vendor/webstudio/electron/project/seo/seoService';
+import { readGenerated } from '../../../vendor/webstudio/electron/project/seo/generatedResult';
+import { readSiteModel } from '../../../vendor/webstudio/electron/project/seo/siteModel';
+import { parseGeneratedRequest } from '../../../vendor/webstudio/shared/properties/seo/seoGenerated';
 import {
   parseSeoChangeRequest,
   parseSeoReadRequest,
@@ -16,8 +16,8 @@ import {
   parseSeoSaveRequest,
   parseSeoSetupRequest,
   parseSeoSourceRequest,
-} from '../../../vendor/stacki/shared/properties/seo/seoContract';
-import { can, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+} from '../../../vendor/webstudio/shared/properties/seo/seoContract';
+import { can, type RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import type { createRooms } from '../collaboration/rooms';
 import { requestRole } from '../roles/serverAccess';
 import { roleRefusal } from '../roles/documentAccess';

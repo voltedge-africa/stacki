@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEditorRole } from '../roles/useEditorRole';
-import StructurePanel from '../../../vendor/stacki/src/features/structure/StructurePanel';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import type { DropLocation } from '../../../vendor/stacki/src/features/structure/structureModel';
+import StructurePanel from '../../../vendor/webstudio/src/features/structure/StructurePanel';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import type { DropLocation } from '../../../vendor/webstudio/src/features/structure/structureModel';
 import { dropTarget } from './dropTarget';
-import { movedTree, planCanvasMove, type CanvasMove } from '../../../vendor/stacki/shared/page/canvasMove';
+import { movedTree, planCanvasMove, type CanvasMove } from '../../../vendor/webstudio/shared/page/canvasMove';
 import { pathFor } from '../project/previewSelection';
 import { flatten, parsePage, type TreeAction } from '../source/source';
 import type { SharedDocument } from '../collaboration/useDocument';

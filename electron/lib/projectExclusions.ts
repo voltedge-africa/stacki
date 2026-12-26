@@ -1,7 +1,7 @@
 // Git's local exclude is repository bookkeeping, never website source.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-const EXCLUDE_LINES = ['.stacki/preview/', '.stacki/canvas/', '.stacki/io/'];
+const EXCLUDE_LINES = ['.webstudio/preview/', '.webstudio/canvas/', '.webstudio/io/'];
 // How far above the project a repository may start.
 const PARENT_FOLDERS_MAX = 64;
 
@@ -56,7 +56,7 @@ export function ensureExcluded(projectPath: string, options: { readonly ignoredP
     // Retire the old blanket exclusion so shared project settings reach Git and Studio.
     const current = previous
       .split('\n')
-      .filter((line) => line.trim() !== '.stacki/')
+      .filter((line) => line.trim() !== '.webstudio/')
       .join('\n');
     const existing = new Set(current.split('\n'));
     const missing = [...new Set([...generated, ...inherited])].filter((entry) => !existing.has(entry));
@@ -64,7 +64,7 @@ export function ensureExcluded(projectPath: string, options: { readonly ignoredP
       return true;
     }
     const sep = current && !current.endsWith('\n') ? '\n' : '';
-    const next = missing.length === 0 ? current : current + sep + '# Stacki local generated files.\n' + missing.join('\n') + '\n';
+    const next = missing.length === 0 ? current : current + sep + '# Webstudio local generated files.\n' + missing.join('\n') + '\n';
     fs.writeFileSync(file, next);
     return true;
   } catch {

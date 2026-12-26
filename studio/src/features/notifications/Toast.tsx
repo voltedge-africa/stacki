@@ -1,4 +1,4 @@
-import { ToastStack } from '../../../vendor/stacki/src/features/notifications/ToastStack';
+import { ToastStack } from '../../../vendor/webstudio/src/features/notifications/ToastStack';
 import { Avatar } from '../auth/Avatar';
 import type { StudioNotice } from './useNotifications';
 import './toast.css';

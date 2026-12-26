@@ -36,7 +36,7 @@ const GESTURE_ID = `g${'1'.repeat(32)}`;
 const REF = { path: [0], kind: 'element', span: { start: 0, end: 4 } };
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-edit-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-edit-'));
   fs.mkdirSync(path.join(root, 'src/pages'), { recursive: true });
   fs.mkdirSync(path.join(root, 'user'));
   fs.writeFileSync(path.join(root, 'package.json'), '{"dependencies":{"astro":"*"}}');

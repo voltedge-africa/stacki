@@ -6,7 +6,7 @@
 // The checks, each with its failure code: client data (`type`, `challenge`, exact `origin`, no `crossOrigin`), the
 // authenticator data (`rpIdHash`, user-present flag, the attested credential and its COSE key on registration), the signature
 // over `authenticatorData || SHA-256(clientDataJSON)`, and a signature counter that never goes back.
-import { err, ok, type Result } from '../../../../vendor/stacki/shared/core/result';
+import { err, ok, type Result } from '../../../../vendor/webstudio/shared/core/result';
 import { decodeBase64url, encodeBase64url, sameText, sha256, utf8Bytes } from './base64url';
 import { decodeCbor, type CborValue } from './cbor';
 

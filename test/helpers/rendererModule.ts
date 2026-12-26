@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 // `file` is a repository path: loadRenderer('src/editor/pageEdits.ts'). The module's exports are unknown here: the
 // suite narrows what it uses.
 export default function loadRenderer(file: string): unknown {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-renderer-module-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-renderer-module-'));
   const output = path.join(directory, 'module.cjs');
   try {
     buildSync({

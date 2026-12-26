@@ -17,7 +17,7 @@ import { BOUNDARY_LIMITS } from '../../../shared/core/boundary';
 import { assert } from '../../../shared/core/assert';
 import { parseCommitTypeName, type CommitTypeName } from './commitType';
 
-const COMMIT_TYPES_KEY = 'stacki.git.commitTypes';
+const COMMIT_TYPES_KEY = 'webstudio.git.commitTypes';
 
 // The projects remembered at once. The oldest choice is forgotten first; a
 // forgotten project only falls back to "no type", which is the default anyway.

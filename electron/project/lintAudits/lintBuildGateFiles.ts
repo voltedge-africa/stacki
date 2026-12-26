@@ -1,5 +1,5 @@
 // The files behind "Run when the site builds" (docs/lint-audits.md, "When the site builds"): package.json's scripts,
-// read in file order, and Stacki's record of the scripts it added (`.stacki/build-gate.json`). The decisions are pure
+// read in file order, and Webstudio's record of the scripts it added (`.webstudio/build-gate.json`). The decisions are pure
 // (shared/properties/lintAudits/lintBuildGate.ts); this reads the two files and turns a plan's edits into the text
 // changes the service writes as one step. package.json is edited key by key through the app's JSON span editor, so
 // key order, indentation, the trailing newline and every other key stay byte for byte.
@@ -39,7 +39,7 @@ function jsonOf(source: string): unknown {
   }
 }
 
-/** package.json's scripts in file order; undefined when there is no package.json Stacki can read. A non-string script is skipped. */
+/** package.json's scripts in file order; undefined when there is no package.json Webstudio can read. A non-string script is skipped. */
 export function scriptsOf(packageText: string | undefined): ReadonlyMap<string, string> | undefined {
   if (packageText === undefined) {
     return undefined;
@@ -61,7 +61,7 @@ export function scriptsOf(packageText: string | undefined): ReadonlyMap<string, 
   return scripts;
 }
 
-/** Stacki's record; a record that does not parse names nothing, so nothing is taken out on its word. */
+/** Webstudio's record; a record that does not parse names nothing, so nothing is taken out on its word. */
 export function recordOf(recordText: string | undefined): ReadonlyMap<string, string> {
   if (recordText === undefined) {
     return new Map();

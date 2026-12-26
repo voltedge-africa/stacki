@@ -2,7 +2,7 @@
 // generates for one real element, so only a node that IS one HTML element can
 // own it: a loop, an if, a Fragment, a slot, text and expressions put no element
 // of their own on the page, and a component instance's root is whatever its file
-// renders, which Stacki does not know from the page. The canvas, asked about such
+// renders, which Webstudio does not know from the page. The canvas, asked about such
 // a node's path, measures the first element between its markers (a loop's first
 // `<li>`), and read that element's ::before as the loop's: the bug this table
 // closes. Replaced and void elements (`img`, `input`, `br`, `video`) draw no

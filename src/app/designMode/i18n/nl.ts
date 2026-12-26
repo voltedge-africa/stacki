@@ -54,7 +54,7 @@ export const designModeNl: DesignCatalog = {
   'unlink.busy': 'De pagina wordt nog bijgewerkt. Probeer het zo opnieuw te ontkoppelen.',
   'unlink.notInstance': 'Alleen een component dat op deze pagina is geplaatst, kan worden ontkoppeld.',
   'unlink.inList': 'Dit component wordt door een lijst herhaald, dus het kan niet los worden ontkoppeld.',
-  'unlink.unreadable': 'Stacki kon het bestand van dit component niet lezen, dus het is niet ontkoppeld.',
+  'unlink.unreadable': 'Webstudio kon het bestand van dit component niet lezen, dus het is niet ontkoppeld.',
   'unlink.notSame': 'Ontkoppelen zou veranderen hoe dit component eruitziet, dus het is gelaten zoals het was.',
   'unlink.notRendered': 'Dit component toont niets op deze pagina, dus er valt niets te ontkoppelen.',
   'unlink.script': 'Dit component voert een eigen script uit, dat bij gewone elementen verloren zou gaan, dus het kan niet worden ontkoppeld.',

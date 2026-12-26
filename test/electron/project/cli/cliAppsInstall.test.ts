@@ -1,4 +1,4 @@
-// Goal: `stacki apps add` installs a local app folder or .zip as a plan (files and lock entry, no network), `stacki apps remove` takes it out with its
+// Goal: `webstudio apps add` installs a local app folder or .zip as a plan (files and lock entry, no network), `webstudio apps remove` takes it out with its
 // trust record and settings, undo restores every byte, and an app with a `cli` section is callable after add and enable.
 // Method: generated source folders and a generated .zip outside a fixture project; whole-tree comparisons around add/remove/undo; URLs and bad folders are
 // refused by code; a failure injected into the effect applier leaves the project as it was; the notes fixture app is added, enabled (admin) and then its
@@ -34,7 +34,7 @@ afterEach(() => {
 
 /** An app folder outside any project, with the notes `cli` section and a module. */
 function sourceFolder(id: string, extra: Readonly<Record<string, unknown>> = {}): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-src-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-src-'));
   scratch.push(folder);
   const manifest = {
     manifestVersion: 1,
@@ -46,7 +46,7 @@ function sourceFolder(id: string, extra: Readonly<Record<string, unknown>> = {})
     cli: notesCli(),
     ...extra,
   };
-  fs.writeFileSync(path.join(folder, 'stacki-app.json'), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(folder, 'webstudio-app.json'), JSON.stringify(manifest));
   fs.writeFileSync(path.join(folder, 'index.html'), '<!doctype html><title>x</title>\n');
   fs.writeFileSync(path.join(folder, 'handler.mjs'), NOTES_MODULE);
   fs.mkdirSync(path.join(folder, 'img'));
@@ -70,8 +70,8 @@ test('add plans the files and the lock entry, and writes nothing without apply',
   const plan = await runCommand(request(root, ['apps', 'add'], { source: sourceFolder('notes') }));
   assert.ok(plan.ok, JSON.stringify(plan));
   assert.equal(plan.mode, 'plan');
-  assert.ok(plan.files.some((file) => file.file === '.stacki/apps/notes/stacki-app.json' && file.action === 'create'));
-  assert.ok(plan.files.some((file) => file.file === '.stacki/apps/apps.json'));
+  assert.ok(plan.files.some((file) => file.file === '.webstudio/apps/notes/webstudio-app.json' && file.action === 'create'));
+  assert.ok(plan.files.some((file) => file.file === '.webstudio/apps/apps.json'));
   assert.deepEqual(snapshotTree(root), before);
 });
 
@@ -80,22 +80,22 @@ test('add then remove then undo: bytes of binary files and every other file are 
   const empty = snapshotTree(root);
   const added = await runCommand(request(root, ['apps', 'add'], { source: sourceFolder('notes') }, 'apply'));
   assert.ok(added.ok, JSON.stringify(added));
-  assert.deepEqual([...fs.readFileSync(path.join(root, '.stacki/apps/notes/img/dot.png'))], [137, 80, 78, 71, 0, 255, 1, 2]);
-  assert.match(readText(root, '.stacki/apps/apps.json') ?? '', /"id": "notes"/);
+  assert.deepEqual([...fs.readFileSync(path.join(root, '.webstudio/apps/notes/img/dot.png'))], [137, 80, 78, 71, 0, 255, 1, 2]);
+  assert.match(readText(root, '.webstudio/apps/apps.json') ?? '', /"id": "notes"/);
   const installed = snapshotTree(root);
   const unconfirmed = await runCommand(request(root, ['apps', 'remove'], { app: 'notes' }, 'apply'));
   assert.ok(!unconfirmed.ok && unconfirmed.error.code === 'confirmation-required');
   const removed = await runCommand(request(root, ['apps', 'remove'], { app: 'notes' }, 'apply', 'yes'));
   assert.ok(removed.ok, JSON.stringify(removed));
-  assert.ok(!fs.existsSync(path.join(root, '.stacki/apps/notes')));
-  assert.ok(!(readText(root, '.stacki/apps/apps.json') ?? '').includes('"notes"'));
+  assert.ok(!fs.existsSync(path.join(root, '.webstudio/apps/notes')));
+  assert.ok(!(readText(root, '.webstudio/apps/apps.json') ?? '').includes('"notes"'));
   const restored = await runCommand(request(root, ['undo'], { id: removed.undoId }, 'apply'));
   assert.ok(restored.ok, JSON.stringify(restored));
   assert.deepEqual(snapshotTree(root), installed, 'undo of the removal restores every byte');
   const gone = await runCommand(request(root, ['undo'], { id: added.undoId }, 'apply'));
   assert.ok(gone.ok, JSON.stringify(gone));
   assert.deepEqual(
-    Object.keys(snapshotTree(root)).filter((name) => name.startsWith('.stacki/apps/notes')),
+    Object.keys(snapshotTree(root)).filter((name) => name.startsWith('.webstudio/apps/notes')),
     [],
     'undo of the add removes the folder',
   );
@@ -106,16 +106,16 @@ test('a .zip installs like a folder', async () => {
   const root = makeProject();
   const manifest = { manifestVersion: 1, id: 'zipped', name: 'Zipped', version: '2.0.0', entry: 'index.html' };
   const archive = writeStoredZip([
-    { path: 'stacki-app.json', bytes: new TextEncoder().encode(JSON.stringify(manifest)) },
+    { path: 'webstudio-app.json', bytes: new TextEncoder().encode(JSON.stringify(manifest)) },
     { path: 'index.html', bytes: new TextEncoder().encode('<!doctype html><title>z</title>') },
   ]);
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-zip-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-zip-'));
   scratch.push(folder);
   const file = path.join(folder, 'zipped.zip');
   fs.writeFileSync(file, archive);
   const added = await runCommand(request(root, ['apps', 'add'], { source: file }, 'apply'));
   assert.ok(added.ok, JSON.stringify(added));
-  assert.ok(fs.existsSync(path.join(root, '.stacki/apps/zipped/index.html')));
+  assert.ok(fs.existsSync(path.join(root, '.webstudio/apps/zipped/index.html')));
 });
 
 test('add refuses downloads, a bad folder, a duplicate and a link, naming the way to install', async () => {
@@ -126,7 +126,7 @@ test('add refuses downloads, a bad folder, a duplicate and a link, naming the wa
     assert.ok(!result.ok, source);
     assert.match(result.error.message, /Apps panel/);
   }
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-empty-'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-empty-'));
   scratch.push(empty);
   assert.ok(!(await runCommand(request(root, ['apps', 'add'], { source: empty }, 'apply'))).ok);
   assert.deepEqual(snapshotTree(root), before);
@@ -155,8 +155,8 @@ test('remove forgets the app trust record and its non-secret settings', async ()
   assert.ok((await runCommand(request(root, ['apps', 'settings', 'set'], { app: 'notes', setting: 'color', value: 'red' }, 'apply'))).ok);
   const removed = await runCommand(request(root, ['apps', 'remove'], { app: 'notes' }, 'apply', 'yes'));
   assert.ok(removed.ok, JSON.stringify(removed));
-  assert.ok(!(readText(root, '.stacki/cli.json') ?? '').includes('"notes"'));
-  assert.ok(!(readText(root, '.stacki/apps/settings.json') ?? '').includes('"notes"'));
+  assert.ok(!(readText(root, '.webstudio/cli.json') ?? '').includes('"notes"'));
+  assert.ok(!(readText(root, '.webstudio/apps/settings.json') ?? '').includes('"notes"'));
   const missing = await runCommand(request(root, ['apps', 'remove'], { app: 'notes' }, 'apply', 'yes'));
   assert.ok(!missing.ok && missing.error.code === 'missing');
 });
@@ -166,14 +166,14 @@ test('an added app with a cli section becomes callable after enable, in the shel
   assert.ok((await runCommand(request(root, ['apps', 'add'], { source: sourceFolder('notes') }, 'apply'))).ok);
   const session = new McpSession({ project: root });
   const names = async (): Promise<string> => JSON.stringify(await session.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
-  assert.ok(!(await names()).includes('stacki_notes_set-title'), 'an app that is not enabled adds no tool');
+  assert.ok(!(await names()).includes('webstudio_notes_set-title'), 'an app that is not enabled adds no tool');
   const refused = await runCommand(request(root, ['notes', 'set-title'], { title: 'Hi' }, 'apply'));
   assert.ok(!refused.ok);
   assert.ok((await runCommand(request(root, ['apps', 'enable'], { app: 'notes' }, 'apply'))).ok);
-  assert.ok((await names()).includes('stacki_notes_set-title'), 'enabling adds the tool on the next call');
+  assert.ok((await names()).includes('webstudio_notes_set-title'), 'enabling adds the tool on the next call');
   const ran = await runCommand(request(root, ['notes', 'set-title'], { title: 'Hello' }, 'apply'));
   assert.ok(ran.ok, JSON.stringify(ran));
-  assert.match(readText(root, '.stacki/apps/notes/settings.json') ?? '', /Hello/);
+  assert.match(readText(root, '.webstudio/apps/notes/settings.json') ?? '', /Hello/);
   assert.ok((await runCommand(request(root, ['apps', 'remove'], { app: 'notes' }, 'apply', 'yes'))).ok);
-  assert.ok(!(await names()).includes('stacki_notes_set-title'), 'removing drops the tool');
+  assert.ok(!(await names()).includes('webstudio_notes_set-title'), 'removing drops the tool');
 });

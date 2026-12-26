@@ -1,10 +1,10 @@
 // What a new component instance holds when it is inserted, read the way the server
 // reads it (src/features/settings/loadDefaults.ts), from the bake's scan and the
-// project's `.stacki/components.json` as the room holds it now. The bake rendered each
+// project's `.webstudio/components.json` as the room holds it now. The bake rendered each
 // recipe from the same reading, so an insertion lands on a template it already has.
-import { parseDefaultsSource, type DefaultComponent } from '../vendor/stacki/shared/properties/componentDefaults';
-import { starterDefaults } from '../vendor/stacki/shared/properties/componentStarterDefaults';
-import { METADATA_FILES } from '../vendor/stacki/shared/properties/projectMetadata';
+import { parseDefaultsSource, type DefaultComponent } from '../vendor/webstudio/shared/properties/componentDefaults';
+import { starterDefaults } from '../vendor/webstudio/shared/properties/componentStarterDefaults';
+import { METADATA_FILES } from '../vendor/webstudio/shared/properties/projectMetadata';
 import type { InsertionDefaults } from '../src/features/source/instanceDefaults';
 import type { BakeSnapshot } from '../src/features/bake/bakeSnapshot';
 
@@ -43,7 +43,7 @@ export function defaultCatalog(project: BakeSnapshot['project']): readonly Defau
   return catalog;
 }
 
-/** The insertion settings for the current `.stacki/components.json`, or the starter
+/** The insertion settings for the current `.webstudio/components.json`, or the starter
  * recipes when there is none, exactly as the server falls back. A file that does not
  * parse throws, as the server's insertion does. */
 export function insertionDefaults(project: BakeSnapshot['project'], read: (file: string) => string | undefined): InsertionDefaults {

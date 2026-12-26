@@ -515,7 +515,7 @@ export function useCreateComponent(
     [commitEdit, extractionFor, rescan, showToast, pageStateRef, projectRef, pseudoPickRef, selectedIdRef, setSelectedId, translate],
   );
   // A move of styles writes several files in a set order: the window waits under the busy cover (BusyOverlay) until
-  // it is whole or taken back, so nothing done in Stacki meanwhile (an edit, an undo, another page) can come between.
+  // it is whole or taken back, so nothing done in Webstudio meanwhile (an edit, an undo, another page) can come between.
   const createComponentFromSelection = useCallback(
     async (name: string, options: ComponentCreateOptions) => {
       if (options.moveStyles.length === 0) {

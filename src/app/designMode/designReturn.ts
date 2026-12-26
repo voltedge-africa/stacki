@@ -21,7 +21,7 @@ export interface DesignReturn {
   readonly device: string;
 }
 
-const RETURN_KEY = 'stacki-design-mode-return';
+const RETURN_KEY = 'webstudio-design-mode-return';
 const TEXT_CHARS_MAX = 2_000;
 /** Past this the page could not be opened, and the editor is left where it is. */
 const RETURN_WAIT_MS_MAX = 30_000;
@@ -32,7 +32,7 @@ const RETURN_WAIT_MS_MAX = 30_000;
  */
 export function currentReturn(app: Pick<ShellView, 'project' | 'currentPage' | 'editStack' | 'pageUrlPath' | 'device'>): DesignReturn | undefined {
   const page = app.editStack[0] ?? app.currentPage;
-  if (page === undefined || page.kind !== 'page' || page.path.includes('/.stacki/')) {
+  if (page === undefined || page.kind !== 'page' || page.path.includes('/.webstudio/')) {
     return undefined;
   }
   const file = projectRelativePath(app.project.path, page.path, window.avb.platform);

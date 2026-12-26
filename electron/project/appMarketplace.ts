@@ -6,7 +6,7 @@
 // and is accepted only when its SHA-256 equals the one the index approved.
 //
 // The index address is a constant. A development build may point it elsewhere
-// with `STACKI_MARKETPLACE_INDEX_URL`, to test an index (a local Worker, say) before it is deployed; a
+// with `WEBSTUDIO_MARKETPLACE_INDEX_URL`, to test an index (a local Worker, say) before it is deployed; a
 // released build ignores the variable, so nobody can be steered to another index
 // by their environment. There is no setting for it in the UI.
 import { assert } from '../../shared/core/assert';
@@ -24,11 +24,11 @@ import {
 import { downloadPinnedAsset, downloadReleaseAsset, readBounded, releaseAsset, type DownloadedAsset, type GitHubFetch, type ReleaseAsset } from './appGitHub';
 
 /** The development-only variable that points the marketplace at another index. */
-export const MARKETPLACE_INDEX_URL_VARIABLE = 'STACKI_MARKETPLACE_INDEX_URL';
+export const MARKETPLACE_INDEX_URL_VARIABLE = 'WEBSTUDIO_MARKETPLACE_INDEX_URL';
 /** The development-only variable that posts submissions to another Worker (a local one, before it is deployed). */
-export const MARKETPLACE_SUBMISSIONS_URL_VARIABLE = 'STACKI_MARKETPLACE_SUBMISSIONS_URL';
+export const MARKETPLACE_SUBMISSIONS_URL_VARIABLE = 'WEBSTUDIO_MARKETPLACE_SUBMISSIONS_URL';
 /** The development-only variable that asks another Worker's check before Submit. */
-export const MARKETPLACE_CHECK_URL_VARIABLE = 'STACKI_MARKETPLACE_CHECK_URL';
+export const MARKETPLACE_CHECK_URL_VARIABLE = 'WEBSTUDIO_MARKETPLACE_CHECK_URL';
 
 export const APP_MARKETPLACE_LIMITS = {
   requestMsMax: 30_000,
@@ -75,7 +75,7 @@ export async function fetchMarketplaceIndex(fetcher: GitHubFetch, url: string): 
   assert(url.length > 0, 'The marketplace has an address');
   const response = await fetcher(url, {
     // i18n-ignore: HTTP header value or request path, protocol text.
-    headers: { Accept: 'application/json', 'User-Agent': 'Stacki' },
+    headers: { Accept: 'application/json', 'User-Agent': 'Webstudio' },
     redirect: 'error',
     signal: AbortSignal.timeout(APP_MARKETPLACE_LIMITS.requestMsMax),
   });

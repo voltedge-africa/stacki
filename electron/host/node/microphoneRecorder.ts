@@ -14,7 +14,7 @@ const RATE = String(DICTATION_LIMITS.sampleRateHz);
 
 /** Tried in order. PulseAudio's program is there with PipeWire too, and ALSA's where neither is. */
 const RECORDERS = [
-  { command: 'parecord', args: ['--raw', `--rate=${RATE}`, '--channels=1', '--format=s16le', '--latency-msec=100', '--client-name=Stacki'] },
+  { command: 'parecord', args: ['--raw', `--rate=${RATE}`, '--channels=1', '--format=s16le', '--latency-msec=100', '--client-name=Webstudio'] },
   { command: 'arecord', args: ['-q', '-t', 'raw', '-f', 'S16_LE', '-r', RATE, '-c', '1'] },
 ] as const;
 

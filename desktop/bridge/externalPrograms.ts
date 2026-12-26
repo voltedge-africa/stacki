@@ -1,4 +1,4 @@
-// Opening things outside Stacki: a web address in the browser, a file in the file manager.
+// Opening things outside Webstudio: a web address in the browser, a file in the file manager.
 //
 // Why not Neutralino's own `os.open`: it builds a shell command, `xdg-open "<url>"`, by joining strings. An address that
 // holds `$(…)` runs as a command, and the address can come from the site being edited. Here every program is started
@@ -81,7 +81,7 @@ export async function showInFileManager(file: string): Promise<ShellResult<undef
   return failure({ kind: 'program', message: 'no file manager' });
 }
 
-/** Starts a program that outlives Stacki (a browser), and settles once it has started. */
+/** Starts a program that outlives Webstudio (a browser), and settles once it has started. */
 function start(call: ProgramCall): Promise<ShellResult<undefined>> {
   return new Promise((resolve) => {
     const child = spawn(call.program, call.args, { detached: true, stdio: 'ignore', windowsHide: true });

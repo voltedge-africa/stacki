@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { startDraft } from '../scripts/dev';
 import { findTrackingFailures, NO_TRACKING_SOURCE, type NoTrackingInput, type TextFile } from '../scripts/noTracking';
 import { readNoTrackingInput } from '../scripts/noTrackingTree';
-import { runPublishCommand } from '../vendor/stacki/electron/project/publishCommands';
-import { STUDIO_TELEMETRY_DISABLED, withStudioTelemetryDisabled } from '../vendor/stacki/shared/properties/studioTelemetry';
+import { runPublishCommand } from '../vendor/webstudio/electron/project/publishCommands';
+import { STUDIO_TELEMETRY_DISABLED, withStudioTelemetryDisabled } from '../vendor/webstudio/shared/properties/studioTelemetry';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));
 const LAUNCH = 'spawn(tool, { env: withStudioTelemetryDisabled(process.env) });';
@@ -80,8 +80,8 @@ test('a malformed shared source list fails instead of passing empty', () => {
 });
 
 const FORBIDDEN_SOURCE: readonly (readonly [string, string])[] = [
-  ["fetch('https://stacki-usage-counts.example.workers.dev/daily');", "Stacki's usage counter URL"],
-  ['await sendUsageCount(fetch);', "Stacki's usage counter sender"],
+  ["fetch('https://stacki-usage-counts.example.workers.dev/daily');", "Webstudio's usage counter URL"],
+  ['await sendUsageCount(fetch);', "Webstudio's usage counter sender"],
   ['navigator.sendBeacon(url, body);', 'a sendBeacon call'],
   ["import { autoUpdater } from 'electron-updater';", 'electron-updater'],
   ["import posthog from 'posthog-js';", 'an analytics package'],
@@ -162,7 +162,7 @@ test('without a build the check skips only the build, and a required build must 
   assert.deepEqual(findTrackingFailures({ ...fixture(), distribution: undefined }), []);
   const empty = await mkdtemp(path.join(os.tmpdir(), 'studio-no-tracking-'));
   try {
-    for (const directory of ['adapters', 'scripts', 'src', 'templates', 'vendor/stacki/shared/properties']) {
+    for (const directory of ['adapters', 'scripts', 'src', 'templates', 'vendor/webstudio/shared/properties']) {
       await mkdir(path.join(empty, 'studio', directory), { recursive: true });
     }
     await mkdir(path.join(empty, 'electron/previewServer'), { recursive: true });
@@ -172,7 +172,7 @@ test('without a build the check skips only the build, and a required build must 
       'studio/scripts/container.ts',
       'studio/scripts/dev.ts',
       'studio/Dockerfile',
-      'studio/vendor/stacki/shared/properties/studioTelemetry.ts',
+      'studio/vendor/webstudio/shared/properties/studioTelemetry.ts',
       'electron/previewServer/studioLocal.ts',
     ]) {
       await writeFile(path.join(empty, file), '');

@@ -19,7 +19,7 @@ export const messages = {
   'configServer.islandBodySize': 'Самый большой запрос серверного острова',
   'configServer.islandBodySizeHelp': 'Наибольший объём данных, в байтах, который серверный остров может отправить в ответ. По умолчанию 1 MB.',
   'configServer.open': 'Открывать вкладку браузера',
-  'configServer.openHelp': 'Открывает браузер при запуске собственного сервера Astro. Предпросмотру Stacki это не нужно.',
+  'configServer.openHelp': 'Открывает браузер при запуске собственного сервера Astro. Предпросмотру Webstudio это не нужно.',
   'configServer.toolbarPlacement': 'Положение панели инструментов',
   'configServer.toolbarPlacement.center': 'Внизу по центру',
   'configServer.toolbarPlacement.left': 'Внизу слева',

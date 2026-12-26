@@ -1,6 +1,6 @@
 // The role the editor acts as right now, for every renderer module that adapts
 // to it (rail buttons, menus, shortcuts, the Apps platform). Two inputs set it:
-// the project's resolved role (`setActualRole`, from `.stacki/roles.json` and the
+// the project's resolved role (`setActualRole`, from `.webstudio/roles.json` and the
 // signed-in GitHub user), and an admin's "View as" choice (`setViewAs`), which
 // previews another role without changing the file or what main allows.
 //

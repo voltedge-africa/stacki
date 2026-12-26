@@ -3,7 +3,7 @@
 // declarations: the editor never parses `.d.ts` files at run time, and the
 // HTML attribute set changes slowly. The note is advice and never blocks a
 // save, because custom elements and frameworks use attributes no table lists;
-// Stacki has never refused an attribute name, and still does not.
+// Webstudio has never refused an attribute name, and still does not.
 //
 // Always valid on any tag: the global attributes, `data-*`, `aria-*`, `on*`
 // event handlers and `role`. A tag the table does not know (a custom element)

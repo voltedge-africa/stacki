@@ -9,7 +9,7 @@
 // which is getStaticPaths' order. That order is the picker's, as on Desktop.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { routeFor } from '../project/projectClient';
 import { isTemplateRoute, matchTemplateRoute, templateEntryLabel } from '../pages/templateRoutes';
 import { BAKE_LIMITS, type BakePage } from './bakeSnapshot';
@@ -155,7 +155,7 @@ export function documentRoute(document: string): string {
 }
 
 /** The element a template entry's props sample rides in, from the render to the bake. */
-const ENTRY_PROPS_ID = 'stacki-bake-entry-props';
+const ENTRY_PROPS_ID = 'webstudio-bake-entry-props';
 const ENTRY_PROPS_ELEMENT = new RegExp(`\\s*<script type="application/json" id="${ENTRY_PROPS_ID}">([\\s\\S]*?)</script>`);
 
 /**

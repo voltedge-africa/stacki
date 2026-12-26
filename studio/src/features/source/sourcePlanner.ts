@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { toDigest, toFilePath, toIntentId } from '../../../vendor/stacki/shared/core/brand';
-import { toByteString } from '../../../vendor/stacki/shared/core/span';
-import { toIntent, type Operation, type Placement } from '../../../vendor/stacki/shared/engine/intent';
-import { planIntent } from '../../../vendor/stacki/shared/engine/planner';
-import { insertedIndent, labelledSpan } from '../../../vendor/stacki/shared/engine/planTree';
-import { parsePageResult } from '../../../vendor/stacki/shared/page/pageNode';
-import { toAnchorRef } from '../../../vendor/stacki/shared/page/ref';
-import { createSnapshot } from '../../../vendor/stacki/shared/page/snapshot';
-import { projectPage } from '../../../vendor/stacki/shared/page/sourceProjection';
-import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
-import type { ParserNode } from '../../../vendor/stacki/electron/parse/astroParserTypes';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { toDigest, toFilePath, toIntentId } from '../../../vendor/webstudio/shared/core/brand';
+import { toByteString } from '../../../vendor/webstudio/shared/core/span';
+import { toIntent, type Operation, type Placement } from '../../../vendor/webstudio/shared/engine/intent';
+import { planIntent } from '../../../vendor/webstudio/shared/engine/planner';
+import { insertedIndent, labelledSpan } from '../../../vendor/webstudio/shared/engine/planTree';
+import { parsePageResult } from '../../../vendor/webstudio/shared/page/pageNode';
+import { toAnchorRef } from '../../../vendor/webstudio/shared/page/ref';
+import { createSnapshot } from '../../../vendor/webstudio/shared/page/snapshot';
+import { projectPage } from '../../../vendor/webstudio/shared/page/sourceProjection';
+import { parsePage } from '../../../vendor/webstudio/electron/parse/astroParser';
+import type { ParserNode } from '../../../vendor/webstudio/electron/parse/astroParserTypes';
 import type { Edit } from './source';
 
 // Use Desktop's source-preserving planner so moves, copies and removals share

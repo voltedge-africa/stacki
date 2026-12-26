@@ -1,6 +1,6 @@
 // Goal: what a project's disable comments silence is read exactly as ESLint, Oxlint and Stylelint read them, and taking
 // one rule back out removes exactly that rule (docs/lint-audits.md, "Silencing"). Comments written by hand count as much
-// as Stacki's: every form a person or an AI writes (`//`, `/* */`, `{/* */}`, `<!-- -->`), a list of rules, a reason
+// as Webstudio's: every form a person or an AI writes (`//`, `/* */`, `{/* */}`, `<!-- -->`), a list of rules, a reason
 // after ` -- `, a range closed by `-enable`, a whole file with one comment per block. The negative space: a line comment
 // `// eslint-disable` (which the tools pass over), a comment naming another tool, a removal whose comment is gone, and
 // the request and reply parsers refusing a reason that would end its comment, a comma in a rule, a line 0.
@@ -11,7 +11,7 @@ import { directiveText, lintDirectives, silenceReason, silencesIn, withoutSilenc
 import { parseLintOperation } from '#dist/shared/properties/lintAudits/lintAuditsRequests.js';
 import { parseLintRun, parseLintSilence } from '#dist/shared/properties/lintAudits/lintAuditsReplies.js';
 
-// A comment that names no rule, which the policy scan rightly refuses in Stacki's own code: built here, never written.
+// A comment that names no rule, which the policy scan rightly refuses in Webstudio's own code: built here, never written.
 const BLANKET = ['// eslint', 'disable-next-line'].join('-');
 
 const ASTRO = `---

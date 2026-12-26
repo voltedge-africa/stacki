@@ -18,7 +18,7 @@ export const messages = {
   'configServer.islandBodySize': 'Grootste server-island-verzoek',
   'configServer.islandBodySizeHelp': 'De meeste gegevens, in bytes, die een server island mag terugsturen. De standaard is 1 MB.',
   'configServer.open': 'Een browsertab openen',
-  'configServer.openHelp': 'Opent je browser als de eigen server van Astro start. Het voorbeeld van Stacki heeft dit niet nodig.',
+  'configServer.openHelp': 'Opent je browser als de eigen server van Astro start. Het voorbeeld van Webstudio heeft dit niet nodig.',
   'configServer.toolbarPlacement': 'Positie van de werkbalk',
   'configServer.toolbarPlacement.center': 'Onder in het midden',
   'configServer.toolbarPlacement.left': 'Linksonder',

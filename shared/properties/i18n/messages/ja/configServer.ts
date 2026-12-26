@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': 'サーバーアイランドの最大リクエスト',
   'configServer.islandBodySizeHelp': 'サーバーアイランドが返せるデータの最大量（バイト）です。既定は 1 MB です。',
   'configServer.open': 'ブラウザのタブを開く',
-  'configServer.openHelp': 'Astro 自身のサーバーが起動したときにブラウザを開きます。Stacki のプレビューでは不要です。',
+  'configServer.openHelp': 'Astro 自身のサーバーが起動したときにブラウザを開きます。Webstudio のプレビューでは不要です。',
   'configServer.toolbarPlacement': 'ツールバーの位置',
   'configServer.toolbarPlacement.center': '下中央',
   'configServer.toolbarPlacement.left': '左下',

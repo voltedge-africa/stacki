@@ -1,5 +1,5 @@
 // Goal: the main process lists every Markdown file a project keeps for agents
-// and people, and none it does not (dependencies, build output, Stacki's own
+// and people, and none it does not (dependencies, build output, Webstudio's own
 // folder, hidden paths, links); reads a skill's frontmatter, good and bad; and
 // writes only through the document actors, refusing a save whose base the disk
 // no longer holds, a create over an existing file, and any path that leads out
@@ -25,7 +25,7 @@ import {
 import { concerns, watchInstructions } from '#dist/electron/project/instructionsWatcher.js';
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-instructions-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-instructions-')));
   for (const [relative, text] of Object.entries(files)) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -52,8 +52,8 @@ test('the listing holds the project Markdown and leaves out what nobody writes',
     'packages/web/node_modules/pkg/README.md': 'nested dependency\n',
     'dist/README.md': 'build\n',
     '.git/HEAD.md': 'git\n',
-    '.stacki/apps/x/README.md': 'app\n',
-    '.stacki/instructions.json': '{"version":1,"hidden":["docs/archive"]}',
+    '.webstudio/apps/x/README.md': 'app\n',
+    '.webstudio/instructions.json': '{"version":1,"hidden":["docs/archive"]}',
     'src/pages/index.astro': '---\n---\n',
     'notes.txt': 'not markdown\n',
   });
@@ -81,7 +81,7 @@ test('the listing holds the project Markdown and leaves out what nobody writes',
 });
 
 test('an invalid settings file hides nothing rather than hiding the panel', (context) => {
-  const root = project({ 'package.json': '{}', 'docs/a.md': '# A\n', '.stacki/instructions.json': '{"version":9}' });
+  const root = project({ 'package.json': '{}', 'docs/a.md': '# A\n', '.webstudio/instructions.json': '{"version":9}' });
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   assert.deepEqual(
     listInstructions(root).files.map((file) => file.path),
@@ -195,7 +195,7 @@ test('the watcher announces Markdown and settings, and skips the app’s own wri
     listener = callback;
     return { close: () => {} };
   };
-  const root = path.resolve(os.tmpdir(), 'stacki-watch-root');
+  const root = path.resolve(os.tmpdir(), 'webstudio-watch-root');
   const watcher = watchInstructions({
     projectPath: root,
     send: (_channel: string, payload: unknown) => sent.push(payload),
@@ -210,9 +210,9 @@ test('the watcher announces Markdown and settings, and skips the app’s own wri
   listener('change', 'SELF.md');
   listener('change', path.join('node_modules', 'x', 'README.md'));
   listener('change', path.join('src', 'index.astro'));
-  listener('change', path.join('.stacki', 'instructions.json'));
+  listener('change', path.join('.webstudio', 'instructions.json'));
   await vi.advanceTimersByTimeAsync(250);
-  assert.deepEqual(sent, [{ files: ['AGENTS.md', 'docs/guide.md', '.stacki/instructions.json'] }]);
+  assert.deepEqual(sent, [{ files: ['AGENTS.md', 'docs/guide.md', '.webstudio/instructions.json'] }]);
   assert.equal(external.length, 3);
   listener('rename', undefined);
   await vi.advanceTimersByTimeAsync(250);

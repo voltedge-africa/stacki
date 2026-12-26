@@ -58,7 +58,7 @@ export const messages = {
   'frontmatter.query.collection': 'Tüm {collection}',
   'frontmatter.query.entry': '{entry} {collection}', // same
   'frontmatter.query.openInCms': 'CMS’de aç',
-  'frontmatter.query.tip': 'Stacki bunu sayfadaki bir prop için okur ve hiçbir şey kullanmadığında kaldırır, bu yüzden burada düzenlenmez.',
+  'frontmatter.query.tip': 'Webstudio bunu sayfadaki bir prop için okur ve hiçbir şey kullanmadığında kaldırır, bu yüzden burada düzenlenmez.',
   'frontmatter.remove': 'Sil',
   'frontmatter.rename': 'Değişkeni yeniden adlandır',
   'frontmatter.renameLabel': '{name} için yeni ad',

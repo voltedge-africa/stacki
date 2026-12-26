@@ -1,5 +1,5 @@
 // Goal: the `@` picker lists the right things in the right order and stays inside
-// its bounds: text files only, never dependencies or Stacki's preview, AGENTS.md
+// its bounds: text files only, never dependencies or Webstudio's preview, AGENTS.md
 // and CLAUDE.md first, Markdown before other files, skills from each agent's known
 // folders with the project's winning, and nothing that is not a valid candidate. The
 // `/` menu's skill list keeps each agent's copy of a name, stops at `skillListMax`,
@@ -36,8 +36,8 @@ function write(root: string, relative: string, text = 'x'): void {
 }
 
 function fixture() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mentions-project-')));
-  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mentions-home-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-mentions-project-')));
+  const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-mentions-home-')));
   return { root, home };
 }
 
@@ -51,7 +51,7 @@ test('only text files outside dependency, build and preview folders are mentiona
     '.git/config',
     'dist/index.html',
     '.astro/types.d.ts',
-    '.stacki/preview/index.html',
+    '.webstudio/preview/index.html',
     'logo.png',
     'archive.zip',
     'LICENSE',
@@ -165,15 +165,15 @@ test('outside git the walk skips dependency folders, links and the preview, and 
   write(root, 'src/a.ts');
   write(root, 'node_modules/dep/index.js');
   write(root, '.git/HEAD');
-  write(root, '.stacki/preview/p.html');
-  write(root, '.stacki/components.json');
+  write(root, '.webstudio/preview/p.html');
+  write(root, '.webstudio/components.json');
   fs.mkdirSync(path.join(root, 'linked'));
   try {
     fs.symlinkSync(root, path.join(root, 'linked', 'loop'));
   } catch {
     // A platform without symlinks has nothing to loop on.
   }
-  assert.deepEqual([...walkProject(root)].sort(), ['.stacki/components.json', 'src/a.ts']);
+  assert.deepEqual([...walkProject(root)].sort(), ['.webstudio/components.json', 'src/a.ts']);
 });
 
 test('skills: frontmatter forms, folder-name fallback, bad names and a missing SKILL.md', () => {
@@ -295,7 +295,7 @@ test('skills in a shared folder are read once for every agent that reads it; an 
 
 test('skills: a linked folder is read inside its base and skipped when it leads out; an oversize file is read only for its header', () => {
   const { root, home } = fixture();
-  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-mentions-outside-')));
+  const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-mentions-outside-')));
   write(outside, 'escape/SKILL.md', '---\nname: escape\n---\n');
   write(root, 'shared-skills/linked/SKILL.md', '---\nname: linked\n---\n');
   fs.mkdirSync(path.join(root, '.claude', 'skills'), { recursive: true });

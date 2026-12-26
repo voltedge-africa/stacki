@@ -1,4 +1,4 @@
-// Which formatter a project already uses, and which one Stacki runs for it (docs/formatting.md, "Detection order").
+// Which formatter a project already uses, and which one Webstudio runs for it (docs/formatting.md, "Detection order").
 // Pure: main gathers the facts (root names, package.json, small config files) within bounds; this decides.
 
 import { assert } from '../../core/assert';
@@ -49,7 +49,7 @@ export function factFileNames(): readonly string[] {
   return [...names];
 }
 
-/** The formatter the project uses, in the documented order: own config, a formatter Stacki does not run, the manifest. */
+/** The formatter the project uses, in the documented order: own config, a formatter Webstudio does not run, the manifest. */
 export function detectFormatter(facts: FormatterFacts): FormatterDetection {
   assert(facts.rootNames.length <= factFileNames().length, 'detectFormatter: the root listing names only fact files');
   const names = new Set(facts.rootNames);
@@ -82,7 +82,7 @@ export function detectFormatter(facts: FormatterFacts): FormatterDetection {
 }
 
 /**
- * The formatter Stacki runs: the person's choice, else the project's own, else Prettier when it is installed. A
+ * The formatter Webstudio runs: the person's choice, else the project's own, else Prettier when it is installed. A
  * formatter chosen or detected but not installed formats nothing, and says so.
  */
 export function resolveFormatter(choice: FormatterChoice, detection: FormatterDetection, installed: Readonly<Record<string, string>>): ResolvedFormatter {

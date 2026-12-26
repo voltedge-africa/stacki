@@ -64,9 +64,9 @@ function recorder(overrides: Partial<PublishTemporarySeams> & { readonly failure
 test('EBUSY that clears within the attempt limit is retried with a growing pause and then succeeds', async () => {
   const failures = [failure('EBUSY'), failure('EPERM'), failure('ENOTEMPTY')];
   const recording = recorder({ failures });
-  const result = await removePublishTemporary('/tmp/stacki-publish-abc123', recording.seams);
+  const result = await removePublishTemporary('/tmp/webstudio-publish-abc123', recording.seams);
   assert.deepEqual(result, { ok: true, value: undefined });
-  assert.deepEqual(recording.removed, ['/tmp/stacki-publish-abc123']);
+  assert.deepEqual(recording.removed, ['/tmp/webstudio-publish-abc123']);
   const delay = MAIN_LIMITS.publishCleanupRetryDelayMs;
   assert.deepEqual(recording.waits, [delay, delay * 2, delay * 3]);
 });
@@ -79,7 +79,7 @@ test('EBUSY that never clears stops at the attempt limit and returns a failure v
       throw failure('EBUSY');
     },
   });
-  const result = await removePublishTemporary('/tmp/stacki-publish-abc123', recording.seams);
+  const result = await removePublishTemporary('/tmp/webstudio-publish-abc123', recording.seams);
   assert.equal(result.ok, false);
   assert.equal(attempts, MAIN_LIMITS.publishCleanupAttemptsMax);
   // No pause follows the last attempt.
@@ -94,14 +94,14 @@ test('a code that is not a transient hold fails at once without retrying', async
       throw failure('EINVAL');
     },
   });
-  const result = await removePublishTemporary('/tmp/stacki-publish-abc123', recording.seams);
+  const result = await removePublishTemporary('/tmp/webstudio-publish-abc123', recording.seams);
   assert.equal(result.ok, false);
   assert.equal(attempts, 1);
   assert.deepEqual(recording.waits, []);
 });
 
 test('removal rejects a non-positive attempt count', async () => {
-  await assert.rejects(removePublishTemporary('/tmp/stacki-publish-abc123', recorder().seams, 0), /At least one removal attempt/);
+  await assert.rejects(removePublishTemporary('/tmp/webstudio-publish-abc123', recorder().seams, 0), /At least one removal attempt/);
 });
 
 test('release logs a stuck directory and never throws or returns a failure', async () => {
@@ -110,15 +110,15 @@ test('release logs a stuck directory and never throws or returns a failure', asy
       throw failure('EBUSY');
     },
   });
-  assert.equal(await releasePublishTemporary('/tmp/stacki-publish-abc123', recording.seams), undefined);
+  assert.equal(await releasePublishTemporary('/tmp/webstudio-publish-abc123', recording.seams), undefined);
   assert.equal(recording.logs.length, 1);
-  assert.match(recording.logs[0] ?? '', /stacki-publish-abc123/);
+  assert.match(recording.logs[0] ?? '', /webstudio-publish-abc123/);
   assert.match(recording.logs[0] ?? '', /EBUSY/);
 });
 
 test('release is silent when removal succeeds after retries', async () => {
   const recording = recorder({ failures: [failure('EBUSY')] });
-  await releasePublishTemporary('/tmp/stacki-publish-abc123', recording.seams);
+  await releasePublishTemporary('/tmp/webstudio-publish-abc123', recording.seams);
   assert.deepEqual(recording.logs, []);
   assert.equal(recording.removed.length, 1);
 });
@@ -127,20 +127,20 @@ test('sweep removes only stale directories that carry this feature’s exact nam
   const root = path.join(path.sep, 'tmp');
   const age = MAIN_LIMITS.publishSweepStaleAgeMs;
   const modifiedAt = new Map<string, number>([
-    [path.join(root, 'stacki-publish-old111'), 0],
-    [path.join(root, 'stacki-publish-new222'), 2 * age - 1],
-    [path.join(root, 'stacki-publish-test-xyz'), 0],
+    [path.join(root, 'webstudio-publish-old111'), 0],
+    [path.join(root, 'webstudio-publish-new222'), 2 * age - 1],
+    [path.join(root, 'webstudio-publish-test-xyz'), 0],
     [path.join(root, 'other-old333'), 0],
   ]);
   const recording = recorder({
     temporaryRoot: () => root,
-    list: async () => ['stacki-publish-old111', 'stacki-publish-new222', 'stacki-publish-test-xyz', 'other-old333', 'stacki-publish-gone44'],
+    list: async () => ['webstudio-publish-old111', 'webstudio-publish-new222', 'webstudio-publish-test-xyz', 'other-old333', 'webstudio-publish-gone44'],
     modified: async (entry) => modifiedAt.get(entry),
     now: () => 2 * age,
   });
   const count = await sweepPublishTemporaries(recording.seams);
   assert.equal(count, 1);
-  assert.deepEqual(recording.removed, [path.join(root, 'stacki-publish-old111')]);
+  assert.deepEqual(recording.removed, [path.join(root, 'webstudio-publish-old111')]);
 });
 
 test('sweep logs a directory that is still held, makes one attempt, and carries on', async () => {
@@ -148,7 +148,7 @@ test('sweep logs a directory that is still held, makes one attempt, and carries 
   let attempts = 0;
   const recording = recorder({
     temporaryRoot: () => root,
-    list: async () => ['stacki-publish-held11', 'stacki-publish-free22'],
+    list: async () => ['webstudio-publish-held11', 'webstudio-publish-free22'],
     modified: async () => 0,
     now: () => MAIN_LIMITS.publishSweepStaleAgeMs,
     remove: async (directory) => {
@@ -165,7 +165,7 @@ test('sweep logs a directory that is still held, makes one attempt, and carries 
 });
 
 test('sweep inspects at most the entry limit and survives an unreadable temp folder', async () => {
-  const names = Array.from({ length: MAIN_LIMITS.publishSweepEntriesMax + 10 }, (_, index) => `stacki-publish-${String(index).padStart(6, 'a')}`);
+  const names = Array.from({ length: MAIN_LIMITS.publishSweepEntriesMax + 10 }, (_, index) => `webstudio-publish-${String(index).padStart(6, 'a')}`);
   let inspected = 0;
   const bounded = recorder({
     list: async () => names,
@@ -185,7 +185,7 @@ test('sweep inspects at most the entry limit and survives an unreadable temp fol
 });
 
 test('the real seams remove a real directory that holds a lock file', async (context) => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'stacki-publish-seam-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-seam-'));
   context.onTestFinished(() => rm(directory, { recursive: true, force: true }));
   await writeFile(path.join(directory, 'index.lock'), '');
   assert.deepEqual(await removePublishTemporary(directory, PUBLISH_TEMPORARY_SEAMS), { ok: true, value: undefined });
@@ -194,7 +194,7 @@ test('the real seams remove a real directory that holds a lock file', async (con
 
 test('a snapshot capture failure is reported as itself, not replaced by a cleanup failure', async (context) => {
   // The root is not a Git repository, so capture fails; the real removal then runs and must not alter that answer.
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-nogit-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-nogit-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   const captured = await createPublishSource(root);
   assert.equal(captured.ok, false);
@@ -204,7 +204,7 @@ test('a snapshot capture failure is reported as itself, not replaced by a cleanu
 });
 
 test('reading a tree succeeds even though the directory removal is left to the sweep', async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publish-tree-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publish-tree-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'sub'));
   await git(root, ['init', '--initial-branch=main']);

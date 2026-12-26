@@ -24,7 +24,7 @@ export function macUpdateMetadata(source: string): string {
   for (const architecture of ['arm64', 'x64'] as const) {
     for (const extension of ['zip', 'dmg'] as const) {
       assert.ok(
-        names.includes(`Stacki-${version}-${architecture}.${extension}`),
+        names.includes(`Webstudio-${version}-${architecture}.${extension}`),
         `Update manifest needs the ${architecture} ${extension} artifact`,
       );
     }

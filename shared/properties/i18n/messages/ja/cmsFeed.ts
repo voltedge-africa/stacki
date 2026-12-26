@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection}はフィードのソースではありません。',
   'cmsFeed.pageWithoutFeed': 'このページにはフィードが指定されていません。代わりにフィード自体のアドレスを貼り付けてください。',
   'cmsFeed.problem.badCharacter': 'このフィードには、フィードで使えない文字が含まれています（{line}行目、{column}列目）。',
-  'cmsFeed.problem.declarations': 'このフィードは独自のエンティティを宣言しています。安全のため、Stackiは読み込みません。',
+  'cmsFeed.problem.declarations': 'このフィードは独自のエンティティを宣言しています。安全のため、Webstudioは読み込みません。',
   'cmsFeed.problem.malformed': 'このフィードのマークアップに誤りがあります（{line}行目、{column}列目）。',
   'cmsFeed.problem.notFeed': 'このリンクはファイルを開きますが、RSSやAtomのフィードではありません。',
   'cmsFeed.problem.notUtf8': 'このフィードは有効なUTF-8テキストではありません。',

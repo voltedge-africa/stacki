@@ -35,7 +35,7 @@ bun run worktree:create --branch <new-branch> [--base <ref>] [--target <folder>]
 5. builds Studio (`npm run build` in `<target>/studio`), unless `--install-only` is given.
 
 It runs no tests or gates. The default target sits beside the main checkout: for a checkout at
-`~/code/stacki` and the branch `agent/fix-menu`, it is `~/code/stacki-worktrees/agent-fix-menu`.
+`~/code/webstudio` and the branch `agent/fix-menu`, it is `~/code/webstudio-worktrees/agent-fix-menu`.
 
 If a step after `git worktree add` fails, the worktree and the branch are left as they are and the
 message names them, with the command to remove them by hand

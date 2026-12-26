@@ -85,7 +85,7 @@ const CAUGHT_SAMPLES = [
   "path.join(__dirname, '..', 'src', 'Sample.tsx')",
   "require('../dist/electron/main.js')",
   "path.join(__dirname, '../src/Sample.tsx')",
-  "'../node_modules/.stacki-test/sample.bundle.js'",
+  "'../node_modules/.webstudio-test/sample.bundle.js'",
   "require('#dist/electron/sample')",
   "path.join(__dirname, 'corpus')",
   'build.onLoad({ filter: /\\/src\\/panels\\/[^/]+$/ })',

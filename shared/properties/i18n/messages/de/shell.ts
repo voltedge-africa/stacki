@@ -23,7 +23,7 @@ export const messages = {
   'shell.canvas.tooLarge':
     'Diese Seite ist größer, als der Canvas ihren Dateien zuordnen kann, daher können Klicks nichts auswählen. Wähle Elemente stattdessen im Navigator aus.',
   'shell.canvas.unmarked':
-    'Der Canvas hat {file} ohne die Markierungen von Stacki gerendert, daher wählen Klicks die Seite statt ihrer Elemente aus. Möglicherweise lädt ein anderes Plugin im Projekt .astro-Dateien, bevor Stacki sie markiert. Lade den Canvas neu und nutze „Details kopieren“, falls es bleibt.',
+    'Der Canvas hat {file} ohne die Markierungen von Webstudio gerendert, daher wählen Klicks die Seite statt ihrer Elemente aus. Möglicherweise lädt ein anderes Plugin im Projekt .astro-Dateien, bevor Webstudio sie markiert. Lade den Canvas neu und nutze „Details kopieren“, falls es bleibt.',
   'shell.canvas.unreachable': 'Der Canvas antwortet nicht mehr, daher hat dieser Klick nichts ausgewählt. Lade den Canvas neu, um ihn neu zu starten.',
   'shell.canvasText.componentText': 'Komponententext · diese Instanz',
   'shell.canvasText.sharedContent': 'Geteilter CMS-Inhalt · ändert auch andere Verwendungen',
@@ -47,7 +47,7 @@ export const messages = {
   'shell.styleMove.title': 'Ein Verschieben von Styles wurde unterbrochen', // review
   'shell.styleMove.interrupted': 'Das Erstellen der Komponente {name} wurde mittendrin unterbrochen. Es ging kein Style verloren.', // review
   'shell.styleMove.changed':
-    'Das Erstellen der Komponente {name} wurde mittendrin unterbrochen, und einige ihrer Dateien haben sich seitdem geändert, daher kann Stacki es weder genau abschließen noch rückgängig machen. Es wird nichts überschrieben.', // review
+    'Das Erstellen der Komponente {name} wurde mittendrin unterbrochen, und einige ihrer Dateien haben sich seitdem geändert, daher kann Webstudio es weder genau abschließen noch rückgängig machen. Es wird nichts überschrieben.', // review
   'shell.styleMove.files': 'Dateien anzeigen', // review
   'shell.styleMove.left': 'Noch offen:', // review
   'shell.styleMove.done': 'Erledigt:', // review
@@ -149,7 +149,7 @@ export const messages = {
   'shell.publish.commitMessage': 'Commit-Nachricht',
   'shell.publish.commitPlaceholder': 'Beschreibe deine Änderungen',
   'shell.publish.commitTitle': 'Änderungen committen',
-  'shell.refusal.classAdd': 'Stacki konnte die Klasse „{name}“ nicht hinzufügen. Prüfe den Klassennamen und versuche es erneut.',
+  'shell.refusal.classAdd': 'Webstudio konnte die Klasse „{name}“ nicht hinzufügen. Prüfe den Klassennamen und versuche es erneut.',
   'shell.refusal.elementGone': 'Das Element ist nicht mehr vorhanden',
   'shell.refusal.noElement': 'Es ist kein Element ausgewählt',
   'shell.refusal.notQueued': 'Die Änderung konnte nicht eingereiht werden',
@@ -157,13 +157,13 @@ export const messages = {
   'shell.codeWindow.closingTag': 'Entferne {tag}, um zu speichern. Es beendet den Block zu früh, daher werden deine Änderungen erst danach gespeichert.',
   'shell.rejection.anchorAmbiguous': 'Die Datei hat sich geändert und mehrere Elemente passen jetzt zu dem bearbeiteten.',
   'shell.rejection.anchorMoved': 'Das bearbeitete Element befindet sich nicht mehr an seiner Stelle.',
-  'shell.rejection.couldntApply': 'Stacki konnte diese Änderung nicht anwenden. {reason}',
+  'shell.rejection.couldntApply': 'Webstudio konnte diese Änderung nicht anwenden. {reason}',
   'shell.rejection.invalidPlacement': 'Diese Änderung würde etwas an eine unmögliche Stelle setzen und die Seite beschädigen, daher wurde nichts geschrieben.',
   'shell.rejection.mergeConflict': 'Deine Code-Änderung überschneidet sich mit einer anderen Änderung an der Datei und wurde daher nicht zusammengeführt.',
-  'shell.rejection.regionExternallyModified': 'Dieser Teil der Datei wurde außerhalb von Stacki geändert.',
+  'shell.rejection.regionExternallyModified': 'Dieser Teil der Datei wurde außerhalb von Webstudio geändert.',
   'shell.rejection.resourceLimit': 'Die Änderung überschreitet ein Größenlimit.',
-  'shell.rejection.sourceInvalid': 'Die Seite enthält einen Syntaxfehler, der behoben sein muss, bevor Stacki diese Änderung speichern kann.',
-  'shell.rejection.unsupportedOperation': 'Beim Anwenden der Änderung ist in Stacki ein Editorfehler aufgetreten.',
+  'shell.rejection.sourceInvalid': 'Die Seite enthält einen Syntaxfehler, der behoben sein muss, bevor Webstudio diese Änderung speichern kann.',
+  'shell.rejection.unsupportedOperation': 'Beim Anwenden der Änderung ist in Webstudio ein Editorfehler aufgetreten.',
   'shell.rejection.writeFailed': 'Die Datei konnte nicht geschrieben werden.',
   'shell.rejection.writeRace': 'Ein anderes Programm hat die Datei im selben Moment geschrieben.',
   'shell.remove.alsoRemoved': {

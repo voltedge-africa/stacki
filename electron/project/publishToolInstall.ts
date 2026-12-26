@@ -1,4 +1,4 @@
-// Publishing tools (Cloudflare's Wrangler and the Netlify CLI), installed by Stacki into a folder Stacki owns, so a
+// Publishing tools (Cloudflare's Wrangler and the Netlify CLI), installed by Webstudio into a folder Webstudio owns, so a
 // person who has never opened a terminal can connect Cloudflare or Netlify with one click. Why an app-owned folder rather than the site or a global
 // install: a global install can need sudo and differs on every machine; installing into the site edits the person's
 // package.json behind their back. One pinned version under the app's own data folder serves every site.
@@ -21,7 +21,7 @@ import { toRecord } from '../../shared/core/record';
 import { err, ok, type Result } from '../../shared/core/result';
 import { toolPathHome } from '../lib/nodeTools';
 
-/** The Wrangler Stacki installs: the version Studio ships with, and the sha512 npm's registry publishes for its tarball. */
+/** The Wrangler Webstudio installs: the version Studio ships with, and the sha512 npm's registry publishes for its tarball. */
 export const WRANGLER_PIN = {
   name: 'wrangler',
   version: '4.151.1',
@@ -29,7 +29,7 @@ export const WRANGLER_PIN = {
 } as const;
 
 /**
- * The Netlify CLI Stacki installs (command `netlify`), pinned the same way. This version has `login --request` and
+ * The Netlify CLI Webstudio installs (command `netlify`), pinned the same way. This version has `login --request` and
  * `login --check`, the sign-in that works without a terminal. Like Wrangler it installs without install scripts: the
  * CLI's own postinstall only sets up shell completion and prints a welcome. It needs Node.js 22.13 or newer.
  */
@@ -68,12 +68,12 @@ export function appToolsDirectory(): string {
   return toolsDirectoryOverride ?? publishToolsDirectory(toolPathHome ?? homedir(), process.platform, process.env);
 }
 
-/** The folder Stacki keeps its own tools in: the app's data folder, worked out without Electron so Studio shares it. */
+/** The folder Webstudio keeps its own tools in: the app's data folder, worked out without Electron so Studio shares it. */
 export function publishToolsDirectory(home: string, platform: NodeJS.Platform, environment: Readonly<Record<string, string | undefined>>): string {
   // The target platform's own path rules, so Windows paths are worked out correctly wherever this runs.
   const paths = platform === 'win32' ? path.win32 : path.posix;
   assert(paths.isAbsolute(home), 'The tools folder starts from an absolute home');
-  const directory = paths.join(toolsBase(home, platform, environment, paths), 'Stacki', 'tools');
+  const directory = paths.join(toolsBase(home, platform, environment, paths), 'Webstudio', 'tools');
   assert(paths.isAbsolute(directory), 'The tools folder is absolute');
   return directory;
 }
@@ -194,7 +194,7 @@ export function prepareToolInstall(tools: string, pin: ToolPin, nonce: string = 
   try {
     sweepToolFolder(path.dirname(plan.target), plan.target);
     mkdirSync(plan.staging, { recursive: true });
-    const manifest = { name: 'stacki-publish-tools', private: true, dependencies: { [pin.name]: pin.version } };
+    const manifest = { name: 'webstudio-publish-tools', private: true, dependencies: { [pin.name]: pin.version } };
     writeFileSync(path.join(plan.staging, 'package.json'), `${JSON.stringify(manifest, undefined, 2)}\n`, { flag: 'wx' });
   } catch {
     discardWranglerInstall(plan);

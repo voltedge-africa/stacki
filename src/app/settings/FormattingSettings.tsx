@@ -1,5 +1,5 @@
 // Settings > Editor > Code, for the open project: Formatter (docs/formatting.md), beside the app preference Format on
-// save. This is the choice's only home, kept in `.stacki/formatting.json` (metadata kind `formatting`), written as it is
+// save. This is the choice's only home, kept in `.webstudio/formatting.json` (metadata kind `formatting`), written as it is
 // made and witnessed by the bytes it was read from; a failure is a toast, the row stays as it was.
 import { useState } from 'react';
 import { FORMATTERS, OFFERED_FORMATTERS, type FormatterId } from '../../../shared/properties/formatting/formatterRegistry';
@@ -58,7 +58,7 @@ export function FormattingSettings(props: { readonly projectPath: string | undef
           onChange={(formatter) => void save({ ...setting, formatter })}
         />
       </SettingsRow>
-      {/* A hand-edited file Stacki cannot read is said once, as a toast; the next change here replaces it. */}
+      {/* A hand-edited file Webstudio cannot read is said once, as a toast; the next change here replaces it. */}
       <NoticeToast message={info !== undefined && !info.settingReadable ? translate('formatting.settings.unreadable') : undefined} kind="warning" />
     </>
   );
@@ -107,7 +107,7 @@ function installedIn(info: FormatInfo | undefined, id: FormatterId): boolean {
 
 async function writeFormattingSetting(projectPath: string, next: FormattingSetting): Promise<void> {
   const stored = await readMetadata(projectPath, 'formatting');
-  // A file Stacki cannot read is replaced by this change, which is what the notice said would happen.
+  // A file Webstudio cannot read is replaced by this change, which is what the notice said would happen.
   const current = parseFormattingSource(stored.source);
   const source = serializeFormattingSetting(next);
   if (current.ok && stored.source !== undefined && stored.source === source) {

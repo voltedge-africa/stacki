@@ -1,4 +1,4 @@
-// Goal: `.stacki/breakpoints.json` holds Desktop's frame width and an ordered list of breakpoints whose side of Desktop is DERIVED from
+// Goal: `.webstudio/breakpoints.json` holds Desktop's frame width and an ordered list of breakpoints whose side of Desktop is DERIVED from
 // their numbers (wider than Desktop is `up`, `width >= X`, canvas X; narrower is `down`, `width < X`, canvas X - 1; equal is refused);
 // the list is strictly decreasing in pixels, Desktop included; every other shape is an error value (never a throw); one resolver turns a
 // boundary into a canvas width; typed entries accept exactly `64rem`, `64 rem`, `62.5rem`, `1024px` and a bare number (px); Desktop

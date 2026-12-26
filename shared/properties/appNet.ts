@@ -1,4 +1,4 @@
-// `stacki.net.fetch` (docs/apps.md, "Calling services from Stacki"): a request
+// `webstudio.net.fetch` (docs/apps.md, "Calling services from Webstudio"): a request
 // the host makes for an app, for the services that send no CORS headers (an
 // app frame's own fetch to them always fails) and so the app need never hold a
 // token. This module is the contract: the request an app may make, every
@@ -9,7 +9,7 @@
 // A body of any size passes, either way, in chunks, and neither the host nor the editor's page holds more than a chunk
 // of it (AGENTS.md rule 11). A request body too large to send along is uploaded first, a chunk at a time, into a file
 // (`net.upload`); a response larger than a chunk answers with `next`, and the rest is asked for chunk by chunk
-// (`net.read`), so a slow app slows the download and fills nothing. The SDK does both inside `stacki.net`.
+// (`net.read`), so a slow app slows the download and fills nothing. The SDK does both inside `webstudio.net`.
 import { assert } from '../core/assert';
 import { record, text } from '../core/boundary';
 import { parseAuthProviderId } from './appAuth';
@@ -212,7 +212,7 @@ function parseHeaders(input: unknown, options: { readonly authBySigning: boolean
       throw new Error(`Apps cannot send the ${name} header`);
     }
     if (name === 'authorization' && options.authBySigning) {
-      throw new Error('With auth, Stacki sets the authorization header itself');
+      throw new Error('With auth, Webstudio sets the authorization header itself');
     }
     const headerValue = text(rawValue);
     if (headerValue.length > APP_NET_LIMITS.headerCharsMax || /[\r\n\0]/.test(headerValue)) {

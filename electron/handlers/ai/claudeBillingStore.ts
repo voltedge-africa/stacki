@@ -1,6 +1,6 @@
 // Where the person's opt-in to Claude API billing is kept, on this computer only (docs/contracts.md, "Claude billing").
 //
-// One file in the app's data folder (`claude-billing.json`), never in a project (`.stacki/` is committed to Git),
+// One file in the app's data folder (`claude-billing.json`), never in a project (`.webstudio/` is committed to Git),
 // never in the app's settings file, and never anywhere else. It holds one value sealed by the operating system's own
 // encryption (Electron safeStorage), as CMS keys and deploy links are: the key AND the choice of whether it is in use.
 // Sealing the choice with the key is the point: a plain file or a plain setting cannot switch billing on, because

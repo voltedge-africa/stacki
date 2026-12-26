@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { request, type Project } from '../project/projectClient';
 import { record, sourcePath } from '../../shared/validation';
-import { createPanelCache } from '../../../vendor/stacki/src/lib/usePanelData';
+import { createPanelCache } from '../../../vendor/webstudio/src/lib/usePanelData';
 
 // Keep the last successful counts across panel mounts, scoped to the draft identity.
 const cache = createPanelCache<ReadonlyMap<string, number>>();

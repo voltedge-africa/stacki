@@ -134,7 +134,7 @@
   background: var(--bg-hover);
 }
 /* The provider's logo sits straight on the row's fill, no tile, like the Studio mark above it; the box is 40px wide
-   so the provider name starts on the same line as "Stacki Studio" in the card. */
+   so the provider name starts on the same line as "Webstudio Studio" in the card. */
 .studio-auth-current-mark {
   display: grid;
   place-items: center;

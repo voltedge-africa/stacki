@@ -1,4 +1,4 @@
-// Stacki's source-preserving planner. Studio owns validation, commits and undo.
+// Webstudio's source-preserving planner. Studio owns validation, commits and undo.
 import { readPropertyConsumers } from './propertyConsumers';
 import path from 'node:path';
 import { assert } from '../../shared/core/assert';

@@ -28,7 +28,7 @@ test('a suite that drives a browser is in the browser lane; one that names nothi
     return laneOf(root, suite);
   };
   assert.equal(lane('test/electron/http/browserEditor.test.ts'), 'browser');
-  assert.equal(lane('test/electron/http/stackiLaunch.test.ts'), 'browser');
+  assert.equal(lane('test/electron/http/webstudioLaunch.test.ts'), 'browser');
   assert.equal(lane('test/renderer/cms/sheetSourceChromium.test.ts'), 'browser');
   assert.equal(lane('test/electron/host/node/headlessCapture.test.ts'), 'browser');
   assert.equal(lane('test/electron/handlers/projectScale.test.ts'), 'alone');
@@ -37,7 +37,7 @@ test('a suite that drives a browser is in the browser lane; one that names nothi
 });
 
 test('a selection with no Electron suite leaves the electron lane empty and the configuration whole', (context) => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lanes-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-lanes-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   writeSelection(folder, ['test/electron/http/browserEditor.test.ts', 'test/electron/http/editorServer.test.ts']);
   const projects: unknown = testConfig({ ...process.env, [TEST_RUN_FOLDER]: folder }).projects;
@@ -65,7 +65,7 @@ test('the browser cap defaults to a few, never more than the jobs, and refuses n
 });
 
 test('the pool runs at most its browser cap of browser commands at once, and other commands beside them', async (context) => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-browser-cap-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-browser-cap-'));
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   const log = path.join(folder, 'log');
   fs.writeFileSync(log, '');

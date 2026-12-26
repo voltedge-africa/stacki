@@ -1,4 +1,4 @@
-// The order in which `stacki://` links are asked about, as plain state: one link at a time, one waiting, and a short
+// The order in which `webstudio://` links are asked about, as plain state: one link at a time, one waiting, and a short
 // cooldown for a link the person just canceled. No timers, no I/O; the service (deepLinkService.ts) feeds it the time.
 //
 // Why each rule:

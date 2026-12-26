@@ -3,7 +3,7 @@
 // Load App From GitHub popup: one field with the account chip, a list under a
 // fixed header and footer, and proper empty and error states.
 //
-// The list has two sections. "Your GitHub apps" are the account's `stacki-app`
+// The list has two sections. "Your GitHub apps" are the account's `webstudio-app`
 // repositories, each with its Public or Private pill; a pasted repository works
 // as in Load. "Uploaded to this project" are apps installed from a file: choosing
 // one leads into Share app, which puts it on GitHub first.

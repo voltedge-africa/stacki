@@ -48,14 +48,14 @@ function roundTrip(value: unknown): unknown {
 }
 
 test('plain JSON values arrive unchanged, in a text frame', () => {
-  // eslint-disable-next-line stacki/no-null -- JSON null is data a content entry may hold, and must stay null.
+  // eslint-disable-next-line webstudio/no-null -- JSON null is data a content entry may hold, and must stay null.
   const value = { text: 'héllo ⁣ 😀', count: 3, on: true, off: false, nothing: null, list: [1, 'two', [3]], nested: { deep: { deeper: [] } } };
   assert.equal(typeof encodeWire(value), 'string');
   assert.deepStrictEqual(roundTrip(value), value);
   for (const scalar of ['', 'text', 0, 1.5, -7, true, false]) {
     assert.deepStrictEqual(roundTrip(scalar), scalar);
   }
-  // eslint-disable-next-line stacki/no-null -- as above.
+  // eslint-disable-next-line webstudio/no-null -- as above.
   assert.equal(roundTrip(null), null);
 });
 
@@ -65,7 +65,7 @@ test('undefined survives alone, in arrays, and as a property that exists', () =>
   const record = roundTrip({ present: undefined, other: 1, list: [undefined] });
   assert.deepStrictEqual(record, { present: undefined, other: 1, list: [undefined] });
   assert.ok(Object.hasOwn(recordOf(record), 'present'), 'a property holding undefined still exists');
-  // eslint-disable-next-line stacki/no-null -- the contract tells null from undefined: neither may become the other.
+  // eslint-disable-next-line webstudio/no-null -- the contract tells null from undefined: neither may become the other.
   assert.deepStrictEqual(roundTrip([null, undefined]), [null, undefined]);
   const deep = roundTrip({ a: { b: [{ c: undefined }] } });
   assert.deepStrictEqual(deep, { a: { b: [{ c: undefined }] } });

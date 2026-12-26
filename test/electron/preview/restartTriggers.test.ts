@@ -1,7 +1,7 @@
 // Goal: the files whose change restarts the preview are exactly the ones a running Astro dev server never loads
 // (docs/preview-restart.md, measured): the Astro config, tsconfig/jsconfig, the lockfiles, and the marker a package
 // manager writes into node_modules when an install ends. Everything Astro or Vite already reloads (.env, the content
-// config, package.json) is not one, and node_modules' caches (Stacki's own .avb, Vite's .vite) never are, or each
+// config, package.json) is not one, and node_modules' caches (Webstudio's own .avb, Vite's .vite) never are, or each
 // restart would cause the next. An event that changed nothing (same bytes) is not a change.
 // Method: the pure classifiers over tables, and the stamp comparison over each pair of stamp kinds.
 import assert from 'node:assert/strict';

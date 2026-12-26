@@ -3,7 +3,7 @@
 // this summary; the confirmation says it back. The deletion itself plans again from disk when it is applied, so a
 // file that changed in between is read afresh, and it writes nothing when the plan lists anything to review.
 //
-// Why a review refuses the whole deletion: each kind is a use Stacki cannot rewrite safely (a dynamic import, a
+// Why a review refuses the whole deletion: each kind is a use Webstudio cannot rewrite safely (a dynamic import, a
 // glob that matches the file, a re-export another file builds on, the component used as a value), and deleting the
 // file under it would leave the site broken, which is the error this feature exists to prevent.
 import { assert } from '../core/assert';
@@ -25,7 +25,7 @@ export interface ComponentRemovalFile {
 
 /**
  * A use the deletion cannot rewrite, by 1-based line. `dynamic-import`: `import()` or `require()` of the file.
- * `glob`: an `import.meta.glob` or `Astro.glob` pattern that matches it. `re-export`: a re-export chain Stacki does not
+ * `glob`: an `import.meta.glob` or `Astro.glob` pattern that matches it. `re-export`: a re-export chain Webstudio does not
  * follow (a barrel of a barrel, `export ... from` in an .astro file). `value`: the component used as a value (`{Div}`,
  * `components.Div`, `typeof Div`, a namespace tag). `expression`: an instance inside a `{...}` expression, where
  * taking the tag out would leave the code empty or broken. `content`: an instance in Markdown or MDX. `layout`: a
@@ -49,13 +49,13 @@ export interface ComponentRemovalPreview {
   readonly instances: readonly ComponentRemovalFile[];
   /** Files whose import (or re-export) of the component is taken out. */
   readonly imports: readonly ComponentRemovalFile[];
-  /** The `.stacki` settings files whose entries for it are cleaned. */
+  /** The `.webstudio` settings files whose entries for it are cleaned. */
   readonly settings: readonly string[];
   /** Uses that block the deletion until a person changes them. */
   readonly reviews: readonly ComponentRemovalReview[];
 }
 
-/** Whether the deletion is refused: something uses the component in a way Stacki cannot rewrite. */
+/** Whether the deletion is refused: something uses the component in a way Webstudio cannot rewrite. */
 export function componentRemovalBlocked(preview: ComponentRemovalPreview): boolean {
   return preview.reviews.length > 0;
 }

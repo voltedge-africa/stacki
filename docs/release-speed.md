@@ -166,7 +166,7 @@ npm run release:ship -- --confirm
   2. parallel  check.yml (full suite, 3 OS)  ||  candidate.yml (build, sign, notarize, smoke-test, keep artifacts)
   3. tag       only when both are green on that exact SHA
   4. promote   release.yml: prove, download that run's artifacts, check them, upload, publish
-  5. post      release-post.yml: npm create-stacki, site, verify (unchanged)
+  5. post      release-post.yml: npm create-webstudio, site, verify (unchanged)
 ```
 
 - Fix forward without burning: a red Check or Candidate leaves the version untagged. Fix on main;

@@ -89,7 +89,7 @@ export function assetOfImport(projectPath: string, abs: string, source: string) 
 // A field's type is inferred from its values, which can't tell a phone number
 // from a line of text — or anything at all from an empty field. Types the user
 // picked explicitly are remembered here, keyed by collection and field path.
-export const cmsMetaPath = (projectPath: string) => path.join(projectPath, '.stacki', 'cms.json');
+export const cmsMetaPath = (projectPath: string) => path.join(projectPath, '.webstudio', 'cms.json');
 
 export function readCmsMeta(projectPath: string) {
   try {

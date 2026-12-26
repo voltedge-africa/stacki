@@ -5,7 +5,7 @@
 // test/electron/project/htmlToAstro.test.ts):
 // - `{` and `}` in text start and end an expression, also inside <pre>, <title>, <textarea> and
 //   <noscript>. They become the character references `&#123;` and `&#125;`, which every browser shows as
-//   the same characters and which stay plain text for Stacki's text editing. Comments, CDATA, quoted
+//   the same characters and which stay plain text for Webstudio's text editing. Comments, CDATA, quoted
 //   attribute values and the raw-text elements (<script>, <style>, <xmp>, <iframe>, <noembed>,
 //   <noframes>, <plaintext>) are literal to Astro already and are left byte for byte.
 // - An unquoted attribute value holding a brace (`data-x={a}`) is an expression: it gets quotes.

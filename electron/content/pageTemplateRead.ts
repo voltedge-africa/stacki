@@ -1,6 +1,6 @@
 // Reading a page template back into the settings the "Create page template" dialog chose, and changing them. A
 // template is recognised only by writing its pieces again (pageTemplateSource.ts, contentTemplatePieces) and finding
-// them byte for byte in the page's frontmatter: Stacki never guesses at code it did not write. A page whose code was
+// them byte for byte in the page's frontmatter: Webstudio never guesses at code it did not write. A page whose code was
 // changed by hand — its own getStaticPaths, two collections, a filter — reads as `custom`, shown as code and never
 // rewritten. A change replaces exactly the two pieces (the paths function and the entry's type) and nothing else.
 import { assert } from '../../shared/core/assert';

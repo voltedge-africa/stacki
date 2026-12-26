@@ -101,9 +101,9 @@ test('issue 105: staging builds with build:staging and deploys env.staging to it
   assert.equal(await site.refs(), refs, 'A Workers staging publish never touches GitHub');
   assert.deepEqual(scriptsRun(site.calls()), ['build:staging']);
   assert.deepEqual(site.calls()[0]?.env, {
-    STACKI_PUBLISH_ENV: 'staging',
-    STACKI_PUBLISH_TARGET: 'staging',
-    STACKI_PUBLISH_DESTINATION: 'staging',
+    WEBSTUDIO_PUBLISH_ENV: 'staging',
+    WEBSTUDIO_PUBLISH_TARGET: 'staging',
+    WEBSTUDIO_PUBLISH_DESTINATION: 'staging',
     CLOUDFLARE_ENV: 'staging',
   });
   const [deploy, ...more] = deployCalls(site.calls());
@@ -111,7 +111,7 @@ test('issue 105: staging builds with build:staging and deploys env.staging to it
   const configAt = deploy?.argv.indexOf('--config') ?? -1;
   assert.deepEqual(deploy?.argv.slice(0, configAt), ['deploy', '--name', 'my-site-staging', '--env', 'staging']);
   assert.equal(deploy?.argv.length, configAt + 2);
-  assert.deepEqual(deploy?.env, { CLOUDFLARE_ACCOUNT_ID: 'account-1', STACKI_PUBLISH_ENV: 'staging', STACKI_PUBLISH_DESTINATION: 'staging' });
+  assert.deepEqual(deploy?.env, { CLOUDFLARE_ACCOUNT_ID: 'account-1', WEBSTUDIO_PUBLISH_ENV: 'staging', WEBSTUDIO_PUBLISH_DESTINATION: 'staging' });
   assert.equal(deploy?.config?.['account_id'], 'account-1');
   assert.deepEqual(deploy?.config?.['env'], {
     staging: {
@@ -353,9 +353,9 @@ test('a Vercel preview never passes --prod and tells Vercel’s own build it is 
     'deploy',
     '--yes',
     '--build-env',
-    'STACKI_PUBLISH_ENV=staging',
+    'WEBSTUDIO_PUBLISH_ENV=staging',
     '--build-env',
-    'STACKI_PUBLISH_DESTINATION=staging',
+    'WEBSTUDIO_PUBLISH_DESTINATION=staging',
   ]);
   assert.ok(!deploy?.argv.some((argument) => argument.startsWith('--prod')));
   assert.equal(deploy?.env['VERCEL_PROJECT_ID'], 'prj_1');
@@ -518,7 +518,7 @@ test('a staging script runs on a copy with staging’s own hooks, and GitHub is 
   assert.deepEqual(await publishStaging(site, publisherFor()), { kind: 'done', github: false, hosting: true, destination: STAGING, handoff: 'script' });
   assert.equal(await site.refs(), refs);
   assert.deepEqual(scriptsRun(site.calls()), ['staging-before', 'build:staging', 'deploy:staging']);
-  assert.ok(site.calls().every((call) => call.env['STACKI_PUBLISH_ENV'] === 'staging' && call.env['CLOUDFLARE_ENV'] === undefined));
+  assert.ok(site.calls().every((call) => call.env['WEBSTUDIO_PUBLISH_ENV'] === 'staging' && call.env['CLOUDFLARE_ENV'] === undefined));
 });
 
 test('a staging script that deploys production by name, or is production’s script, is refused', async (context) => {
@@ -547,7 +547,7 @@ test('a project that publishes through review sends nothing out to staging', asy
 test('with no staging saved, a staging publish does nothing at all', async (context) => {
   const site = await publishSite(context, { publish: production(WORKERS) });
   await refusedAs(site, publisherFor(), 'publish.destination.error.notSetUp');
-  assert.equal(fs.existsSync(path.join(site.root, '.stacki/publish-destinations.json')), false);
+  assert.equal(fs.existsSync(path.join(site.root, '.webstudio/publish-destinations.json')), false);
 });
 
 test('a staging publish that lacks Wrangler never offers production’s Worker setup', async (context) => {

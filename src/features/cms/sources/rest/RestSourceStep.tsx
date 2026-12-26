@@ -1,5 +1,5 @@
 // The Add source dialog's step for an API that returns JSON (REST), also drawn by Edit connection. The person gives
-// the address and, when it needs one, the key and where it goes; Get sample fetches once through Stacki's guarded
+// the address and, when it needs one, the key and where it goes; Get sample fetches once through Webstudio's guarded
 // fetch in Desktop's main process (the key travels there once, typed, or is read from `.env`), and the step shows the
 // lists found, the fields of the chosen one with their guessed types, the suggested page address field and the
 // first items. Nothing is written here: the step hands the shell a spec to plan and review. Refusals are toasts;

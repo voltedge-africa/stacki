@@ -1,9 +1,9 @@
 import { object, text } from '../core/boundary';
 import type { DefaultsSnapshot } from './componentDefaults';
 
-export const CANVAS_DIRECTORY = '.stacki/canvas/';
+export const CANVAS_DIRECTORY = '.webstudio/canvas/';
 export function isDefaultsCanvas(file: string): boolean {
-  return /^\.stacki\/canvas\/[a-f0-9-]{36}\.astro$/.test(file);
+  return /^\.webstudio\/canvas\/[a-f0-9-]{36}\.astro$/.test(file);
 }
 export function isCanvasPage(file: string): boolean {
   return file.startsWith('src/pages/') || isDefaultsCanvas(file);

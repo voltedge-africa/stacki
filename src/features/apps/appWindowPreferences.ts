@@ -22,7 +22,7 @@ export const APP_WINDOW_MINIMUM_SIZE: WindowSize = { width: APP_LIMITS.windowWid
 
 // Keys are per project and app; a project holds at most `APP_LIMITS.appsMax` apps,
 // and only apps the user opened write keys, three at most each.
-const KEY_PREFIX = 'stacki.app.window';
+const KEY_PREFIX = 'webstudio.app.window';
 const STORED_MODE_CHARS_MAX = 8;
 const STORED_WIDTH_CHARS_MAX = 4;
 

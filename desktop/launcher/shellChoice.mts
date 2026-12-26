@@ -1,4 +1,4 @@
-// Which of the Linux package's two shell programs a launch starts: Stacki's own (desktop/README.md, "Our own Linux
+// Which of the Linux package's two shell programs a launch starts: Webstudio's own (desktop/README.md, "Our own Linux
 // shell") where the system can load it, and otherwise the released Neutralino, so that nobody loses the app to ours.
 //
 // What ours needs is written beside it by packaging. The check reads that file, looks for one library and asks this
@@ -42,15 +42,15 @@ export function chooseShell(released: string, facts: ShellFacts): ShellChoice {
     return releasedBecause('this package has no other');
   }
   if (systemGlibc === undefined) {
-    return releasedBecause(`Stacki's own needs glibc ${own.glibc} and this system names none`);
+    return releasedBecause(`Webstudio's own needs glibc ${own.glibc} and this system names none`);
   }
   if (systemGlibc.localeCompare(own.glibc, 'en', { numeric: true }) < 0) {
-    return releasedBecause(`Stacki's own needs glibc ${own.glibc} and this system has ${systemGlibc}`);
+    return releasedBecause(`Webstudio's own needs glibc ${own.glibc} and this system has ${systemGlibc}`);
   }
   if (library === 'absent') {
-    return releasedBecause(`Stacki's own needs ${own.library}, which this system does not have`);
+    return releasedBecause(`Webstudio's own needs ${own.library}, which this system does not have`);
   }
-  return { program: path.join(path.dirname(released), own.program), line: `shell: Stacki's own (glibc ${systemGlibc}, ${own.library} found)` };
+  return { program: path.join(path.dirname(released), own.program), line: `shell: Webstudio's own (glibc ${systemGlibc}, ${own.library} found)` };
 }
 
 function parseOwnShell(input: unknown): OwnShell | undefined {

@@ -21,7 +21,7 @@ type Files = Readonly<Record<string, string>>;
 const PACKAGE = { 'node_modules/widget/index.js': "export const active = 'widget-is-open';\n" };
 
 function project(files: Files, options: { readonly packages?: boolean } = {}): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-selectors-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-selectors-'));
   const all = options.packages === false ? files : { ...PACKAGE, ...files };
   for (const [rel, text] of Object.entries(all)) {
     const file = path.join(root, rel);
@@ -260,7 +260,7 @@ test('build output, tool folders and stylesheets themselves are not mentions', a
     'src/styles/global.css': '.old { a: b }\n',
     'src/styles/other.css': '.old .x { a: b }\n',
     'dist/index.html': '<div class="old"></div>',
-    '.stacki/styles.json': '{"version":1,"keep":["old"]}',
+    '.webstudio/styles.json': '{"version":1,"keep":["old"]}',
   });
   assert.deepEqual(kinds(await report(root)), { '.old': 'unused', '.old .x': 'unused' });
 });
@@ -324,9 +324,9 @@ test('undo refuses to overwrite a file edited after the cleanup', async () => {
 
 test('an installed Studio and stylesheets outside the site folders are not the site’s selectors', async () => {
   const root = project({
-    'studio/package.json': '{"name":"@stacki/studio"}',
-    'studio/vendor/stacki/src/ui/window.css': '.window-resize-n { a: b }\n',
-    'studio/vendor/stacki/src/ui/uses.ts': "export const site = 'site-only';\n",
+    'studio/package.json': '{"name":"@webstudio/studio"}',
+    'studio/vendor/webstudio/src/ui/window.css': '.window-resize-n { a: b }\n',
+    'studio/vendor/webstudio/src/ui/uses.ts': "export const site = 'site-only';\n",
     'tools/report.css': '.report-row { a: b }\n',
     'src/styles/global.css': '.site-only { a: b }\n.gone { a: b }\n',
   });

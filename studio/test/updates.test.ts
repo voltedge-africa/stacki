@@ -15,17 +15,17 @@ function release() {
     format: 1,
     version: '1.2.3',
     files: [
-      { path: 'package.json', content: '{"name":"@stacki/studio","version":"1.2.3"}' },
+      { path: 'package.json', content: '{"name":"@webstudio/studio","version":"1.2.3"}' },
       { path: 'package-lock.json', content: '{}' },
       { path: 'Dockerfile', content: 'FROM node:22' },
       { path: 'scripts/build.ts', content: 'export const version = "1.2.3";' },
       { path: 'src/shared/release.json', content: '{"version":"1.2.3"}' },
-      { path: 'vendor/stacki/LICENSE', content: 'MIT' },
+      { path: 'vendor/webstudio/LICENSE', content: 'MIT' },
     ],
   });
 }
 async function project() {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-update-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-update-'));
   for (const file of ['src/pages/index.astro', 'studio/src/custom.ts', 'studio/.studio/draft.json', 'studio/cloudflare/wrangler.jsonc', 'studio/.env']) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), file);
@@ -45,8 +45,8 @@ test('an accepted update replaces customized Studio code and preserves project d
     for (const file of ['src/pages/index.astro', 'studio/.studio/draft.json', 'studio/cloudflare/wrangler.jsonc', 'studio/.env']) {
       assert.equal(await readFile(path.join(root, file), 'utf8'), file);
     }
-    // Update backups live under `.stacki/studio/`, which ignores its own contents.
-    assert.equal(await readFile(path.join(root, '.stacki/studio/.gitignore'), 'utf8'), '*\n');
+    // Update backups live under `.webstudio/studio/`, which ignores its own contents.
+    assert.equal(await readFile(path.join(root, '.webstudio/studio/.gitignore'), 'utf8'), '*\n');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -95,7 +95,7 @@ test('hosted updates create a replacement subtree and review branch without chan
     }
     return { sha: 'b'.repeat(40) };
   });
-  assert.match(result.branch, /^stacki\/studio-1\.2\.3-/);
+  assert.match(result.branch, /^webstudio\/studio-1\.2\.3-/);
   assert.equal(
     calls.some((call) => call.method === 'PATCH'),
     false,

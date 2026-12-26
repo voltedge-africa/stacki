@@ -3,7 +3,7 @@
    page's header is fixed; only the scroll area under it moves, and it fades an
    edge only while there is more to scroll past it, so a row is never cut in
    half against the chrome. The header is set off by a 1px line, like every
-   Stacki header; sections are separated by space, headings and fills.
+   Webstudio header; sections are separated by space, headings and fills.
 
    Spacing scale: 4, 8, 12, 16, 24, 32. Text: 13px labels, 12px muted
    descriptions, 11px section headings. */
@@ -525,7 +525,7 @@
   place-items: center;
   color: var(--text-faint);
 }
-/* "Open content config" and "Open astro.config" share this: a plain button like Change on the Stacki Studio page: the base button fills, hover,
+/* "Open content config" and "Open astro.config" share this: a plain button like Change on the Webstudio Studio page: the base button fills, hover,
    pressed and focus states apply; this only sizes the icon gap and keeps it from stretching across the card. */
 .app-folder-config-button {
   display: inline-flex;

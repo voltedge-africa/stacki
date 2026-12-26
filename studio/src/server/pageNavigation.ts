@@ -9,7 +9,7 @@
 // a page navigation that misses the slash is redirected to the spelling Astro
 // serves. Fetches, writes, files and Studio's own paths are never touched, and
 // 'never' needs nothing: Studio's routes never end in a slash.
-import { assert } from '../../vendor/stacki/shared/core/assert';
+import { assert } from '../../vendor/webstudio/shared/core/assert';
 
 /** What the redirect decision reads from a request: nothing else about it matters. */
 export interface PageNavigation {

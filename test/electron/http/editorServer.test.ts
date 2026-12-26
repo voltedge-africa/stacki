@@ -45,7 +45,7 @@ async function world(
   context: TestContext,
   extra: Pick<Parameters<typeof startEditorServer>[0], 'recogniser' | 'publicName' | 'https' | 'clientKey'> = {},
 ): Promise<World> {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-editor-server-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-editor-server-'));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const rendererRoot = path.join(root, 'renderer');
   const project = path.join(root, 'project');
@@ -79,7 +79,7 @@ async function world(
     preferredPort: 0,
     channels,
     bootSeed: () => ({ pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' }),
-    preferences: () => ({ 'stacki.panel.width.left': '300' }),
+    preferences: () => ({ 'webstudio.panel.width.left': '300' }),
     platform: 'linux',
     openProject: () => project,
     inOpenProject: (file) => file.startsWith(project + path.sep),
@@ -143,7 +143,7 @@ function ask(
 test('the launch link gives the session once, and the page is sent on without the token', async (context) => {
   const fresh = await world(context);
   assert.equal(fresh.linksUsed(), 1);
-  assert.match(fresh.cookie, /^stacki-session-\d+=[0-9a-f]{64}; stacki-client-\d+=tab$/);
+  assert.match(fresh.cookie, /^webstudio-session-\d+=[0-9a-f]{64}; webstudio-client-\d+=tab$/);
   // The link that was used: no cookie a second time, in this browser or any other.
   const again = await ask(fresh.server, `/?token=${'0'.repeat(64)}`, {});
   assert.equal(again.status, 303);
@@ -161,9 +161,9 @@ test('without the session nothing is served, and the page says what is missing',
     const answer = await ask(server, target, {});
     assert.equal(answer.status, 403, target);
   }
-  assert.match((await ask(server, '/', {})).body.toString('utf8'), /needs the link Stacki printed/);
+  assert.match((await ask(server, '/', {})).body.toString('utf8'), /needs the link Webstudio printed/);
   assert.equal(
-    (await ask(server, '/', { cookie: `stacki-session-${String(server.port)}=${'f'.repeat(64)}` })).status,
+    (await ask(server, '/', { cookie: `webstudio-session-${String(server.port)}=${'f'.repeat(64)}` })).status,
     403,
     "a cookie that is not this launch's",
   );
@@ -185,7 +185,7 @@ test('the interface is served to the session, with what the page must know befor
     seed: { pendingProject: project, snapshots: [], note: '</script><script>alert(1)</script>' },
     platform: 'linux',
     client: 'tab',
-    preferences: { 'stacki.panel.width.left': '300' },
+    preferences: { 'webstudio.panel.width.left': '300' },
   });
   const script = await ask(server, '/assets/index-abc.js', { cookie, 'sec-fetch-site': 'same-origin' });
   assert.equal(script.body.toString('utf8'), 'console.log("interface");');
@@ -288,7 +288,7 @@ test('a file the page sends is kept whole and answered with its path', async (co
   assert.equal((await ask(server, '/upload?name=a.txt', { origin: own }, { method: 'POST', body: 'x' })).status, 403, 'no session');
 });
 
-test('stacki connect is given a sign-in link for one more browser, and only with the hand-off token', async (context) => {
+test('webstudio connect is given a sign-in link for one more browser, and only with the hand-off token', async (context) => {
   const { server } = await world(context);
   assert.equal((await ask(server, '/shell/link', {}, { method: 'POST' })).status, 401);
   assert.equal((await ask(server, '/shell/link', { authorization: 'Bearer wrong' }, { method: 'POST' })).status, 401);
@@ -330,14 +330,14 @@ test('a later launch hands over a folder or a link with the hand-off token, and 
   const bearer = { authorization: `Bearer ${server.access.handOffToken}` };
   const post = (headers: Readonly<Record<string, string>>, body: string): Promise<Answer> => ask(server, '/shell/open', headers, { method: 'POST', body });
   assert.equal((await post(bearer, '{"kind":"folder","folder":"/home/me/site"}')).status, 204);
-  assert.equal((await post(bearer, '{"kind":"link","link":"stacki://open?x=1"}')).status, 204);
+  assert.equal((await post(bearer, '{"kind":"link","link":"webstudio://open?x=1"}')).status, 204);
   assert.equal((await post(bearer, '{"kind":"focus"}')).status, 204);
   assert.equal((await post(bearer, '{"kind":"folder"}')).status, 400);
   assert.equal((await post(bearer, 'not json')).status, 400);
   assert.equal((await post({}, '{"kind":"focus"}')).status, 401);
   assert.equal((await post({ cookie }, '{"kind":"focus"}')).status, 401, 'a page is not a launcher');
   assert.equal((await post({ authorization: `Bearer ${server.access.linkToken()}` }, '{"kind":"focus"}')).status, 401);
-  assert.deepStrictEqual(handOffs, [{ kind: 'folder', folder: '/home/me/site' }, { kind: 'link', link: 'stacki://open?x=1' }, { kind: 'focus' }]);
+  assert.deepStrictEqual(handOffs, [{ kind: 'folder', folder: '/home/me/site' }, { kind: 'link', link: 'webstudio://open?x=1' }, { kind: 'focus' }]);
   // The launcher is told the request arrived before anything is done with it; a stranger is told nothing of the kind.
   assert.deepEqual(await informed(server, bearer), [102]);
   assert.deepEqual(await informed(server, {}), []);
@@ -418,8 +418,8 @@ test('signing out takes the cookie back, ends the open sockets and every session
   const out = await ask(server, PAGE_ROUTES.signOut, { cookie, origin: own }, { method: 'POST' });
   assert.equal(out.status, 204);
   assert.deepEqual(out.headers['set-cookie'], [
-    `stacki-session-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
-    `stacki-client-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
+    `webstudio-session-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
+    `webstudio-client-${String(server.port)}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
   ]);
   await tab.closed;
   assert.equal((await ask(server, '/', { cookie })).status, 403, 'the old cookie is worth nothing');

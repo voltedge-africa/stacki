@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'أين تنشر',
-  'siteHosting.adapterOther': 'هذا المحوّل ليس من المحوّلات التي يثبّتها Stacki، لذا يبقى كما هو مكتوب. غيّره من الكود.',
+  'siteHosting.adapterOther': 'هذا المحوّل ليس من المحوّلات التي يثبّتها Webstudio، لذا يبقى كما هو مكتوب. غيّره من الكود.',
   'siteHosting.done.adapter': 'تم ضبط محوّل الاستضافة على {adapter}.',
   'siteHosting.done.adapterServer': 'تمت إضافة {adapter}. تُبنى الصفحات الآن عند كل زيارة ما لم تحدد غير ذلك.',
   'siteHosting.done.mode': 'تم ضبط وضع الاستضافة على {mode}.',
   'siteHosting.done.noAdapter': 'تمت إزالة محوّل الاستضافة.',
-  'siteHosting.error.adapterOther': 'محوّل هذا الموقع ليس من المحوّلات التي يثبّتها Stacki. غيّره من الكود.',
+  'siteHosting.error.adapterOther': 'محوّل هذا الموقع ليس من المحوّلات التي يثبّتها Webstudio. غيّره من الكود.',
   'siteHosting.error.changed': 'تغيّر astro.config منذ هذه المراجعة. اختر مرة أخرى لرؤية الأحدث.',
-  'siteHosting.error.configCode': 'الملف {file} مكتوب بطريقة لا يستطيع Stacki تغييرها بأمان. غيّر الاستضافة من الكود.',
+  'siteHosting.error.configCode': 'الملف {file} مكتوب بطريقة لا يستطيع Webstudio تغييرها بأمان. غيّر الاستضافة من الكود.',
   'siteHosting.error.install': 'تعذّر تثبيت الحزمة {package}، لذا لم يتغير شيء.',
   'siteHosting.error.noConfig': 'لا يحتوي هذا الموقع على ملف astro.config لتغييره.',
   'siteHosting.error.remove': 'تعذّرت إزالة الحزمة {package}، لذا ما زالت مثبّتة. أزلها من الحزم.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'التراجع يعيد astro.config.',
   'siteHosting.review.undoInstalled': 'التراجع يعيد astro.config. تبقى الحزمة مثبّتة.',
   'siteHosting.review.undoRemoved': 'التراجع يعيد astro.config، لكن ليس الحزمة التي أُزيلت: أضفها مرة أخرى من الحزم.',
-  'siteHosting.unavailable': 'تتم تغييرات الاستضافة في Stacki Desktop.',
+  'siteHosting.unavailable': 'تتم تغييرات الاستضافة في Webstudio Desktop.',
   'siteHosting.undo.adapter': 'تغيير محوّل الاستضافة',
   'siteHosting.undo.mode': 'تغيير وضع الاستضافة',
 } as const satisfies CatalogOf<MessageKey>;

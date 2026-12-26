@@ -1,9 +1,9 @@
 import { AssertionError } from 'node:assert';
 import { Cause, Data, Effect, Exit } from 'effect';
-import { err, type AppError, type Result } from '../../../vendor/stacki/shared/core/result';
-import { runOrThrow, runToResult } from '../../../vendor/stacki/electron/lib/processRunner';
-import { DescribedError, problemOf } from '../../../vendor/stacki/shared/properties/describedError';
-import { described, type Described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+import { err, type AppError, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { runOrThrow, runToResult } from '../../../vendor/webstudio/electron/lib/processRunner';
+import { DescribedError, problemOf } from '../../../vendor/webstudio/shared/properties/describedError';
+import { described, type Described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 
 /**
  * Expected I/O errors cross the legacy Publisher boundary without disguising assertions. The sentence travels twice, as English and

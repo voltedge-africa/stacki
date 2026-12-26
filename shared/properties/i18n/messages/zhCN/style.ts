@@ -530,7 +530,7 @@ export const messages = {
   'style.provenanceList.loss.other': '被 {selector} 覆盖：页面改为应用该声明',
   'style.provenanceList.usedValue': '使用值（来源未列出）',
   'style.provenanceList.usedValueIn': '来自 {condition} 的使用值（来源未列出）',
-  'style.provenanceList.usedValueTip': '页面使用了此值，但此处列出的规则都不会产生它。它可能来自浏览器、脚本、其他查询或 Stacki 无法读取的规则。',
+  'style.provenanceList.usedValueTip': '页面使用了此值，但此处列出的规则都不会产生它。它可能来自浏览器、脚本、其他查询或 Webstudio 无法读取的规则。',
   'style.radiusControl.borderRadius': '圆角',
   'style.radiusControl.bottomLeft': '左下',
   'style.radiusControl.bottomRight': '右下',

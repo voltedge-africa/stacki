@@ -20,10 +20,10 @@
 /** glibc's names. The trailing underscore is theirs. */
 const ALLOCATOR_SETTINGS = { MALLOC_ARENA_MAX: '2', MALLOC_MMAP_THRESHOLD_: '32768' } as const;
 /** Names the variables the launcher added, so the server knows which to forget and which were the person's. */
-export const ALLOCATOR_NOTE_VARIABLE = 'STACKI_SERVER_ALLOCATOR';
+export const ALLOCATOR_NOTE_VARIABLE = 'WEBSTUDIO_SERVER_ALLOCATOR';
 
 /**
- * The settings for a process of Stacki's own that is about to be started with `environment`: those the environment
+ * The settings for a process of Webstudio's own that is about to be started with `environment`: those the environment
  * does not set already, on Linux. Nothing elsewhere: the names are glibc's.
  */
 export function allocatorSettings(platform: NodeJS.Platform, environment: object): Readonly<Record<string, string>> {

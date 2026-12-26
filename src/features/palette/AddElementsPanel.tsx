@@ -1,4 +1,4 @@
-// The Add elements panel: Webflow's Add panel for Stacki. A search box, then collapsible groups of square tiles
+// The Add elements panel: Webflow's Add panel for Webstudio. A search box, then collapsible groups of square tiles
 // (an icon over a friendly name, three to a row): every HTML tag the editor inserts, and the Astro constructs it
 // writes (elementsCatalog.ts). A click, Enter or Space inserts the tile where the selection points, through the
 // host's insert (the same path as the insert palette's pick). A tile dragged onto the canvas or the Navigator is

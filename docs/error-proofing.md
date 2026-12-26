@@ -1,7 +1,7 @@
 # Error-proofing
 
-The product rule: **an edit made in Stacki never leaves a page Astro cannot render.** Stacki is for
-designers and clients, who do not read stack traces. When a gesture would break the page, Stacki
+The product rule: **an edit made in Webstudio never leaves a page Astro cannot render.** Webstudio is for
+designers and clients, who do not read stack traces. When a gesture would break the page, Webstudio
 repairs it on the spot, offers a one-click fix, or holds the change and says why in plain words.
 Typing stays live: the canvas updates as the person types, and nothing they type is ever blocked.
 
@@ -93,7 +93,7 @@ The checks alone (no parse) on a 400-section page are under 50 ms at p95
 (`test/shared/engine/preflight.test.ts`). A gate pass over 50 ms is logged (`preflight slow …`).
 
 **Corpus.** Every unmodified file of `test/corpus/` produces zero errors (in the gate). Swept
-read-only over 6578 `.astro` files of real sites (set `STACKI_PREFLIGHT_CORPUS`), the remaining
+read-only over 6578 `.astro` files of real sites (set `WEBSTUDIO_PREFLIGHT_CORPUS`), the remaining
 error findings are vite `define` globals (`ENV_CLIENT`), files that do not parse as Astro, and test
 fixtures that are wrong on purpose; none of them blocks an edit, because only added findings count.
 
@@ -101,14 +101,14 @@ fixtures that are wrong on purpose; none of them blocks an edit, because only ad
 and every `.astro`, `.md` and `.mdx` file, the gate refuses a write that would leave a page of 12 or
 more non-blank lines with a blank template, or with 3 non-blank lines or fewer. Undo and redo
 (`revert-splices`) and typed code (`apply-code-patch`) go ahead; for those, and for any write that
-removes at least half of such a page, the page as it was is kept in `.stacki/io/recovery/`
+removes at least half of such a page, the page as it was is kept in `.webstudio/io/recovery/`
 (`electron/documents/pageRecovery.ts`: 5 copies per page, 100 in all, ignored by the watcher and by
 git). Why: preview 26 wrote a 74-line home page down to its fence and one import, the bytes of
 deleting the page's one root node plus the delete's prune of what nothing reads.
 
 ### The CLI
 
-`stacki` plans write only `.stacki/*.json` today (`electron/project/cli/cliPlan.ts` `stage`), never an
+`webstudio` plans write only `.webstudio/*.json` today (`electron/project/cli/cliPlan.ts` `stage`), never an
 `.astro` file, so no plan has anything for pre-flight to read. The first command that stages an
 `.astro` edit runs `preflightVerdict` in `stage` with the same table, lists findings and remedies in
 the plan output, and `--apply` refuses a plan with errors unless `--force-preflight` is given

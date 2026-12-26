@@ -1,4 +1,4 @@
-// Sanity rich text (Portable Text) to and from the HTML Stacki's rich text field
+// Sanity rich text (Portable Text) to and from the HTML Webstudio's rich text field
 // edits, so a CMS's rich text uses the same editor as a project's.
 //
 //   Blocks   a paragraph, heading or quote is one block with its style (a quote of

@@ -4,7 +4,7 @@
 > its first bullets are the record of earlier days). Kept as history; paths may have moved since.
 > The `.js` suites it once cited were deleted on 2026-12-24, so those citations are gone.
 
-Living status document for `docs/stacki-editor-core-plan.md`, the adopted,
+Living status document for `docs/webstudio-editor-core-plan.md`, the adopted,
 consolidated plan. It supersedes `docs/diff-mapping-editor-core.md`, which is
 removed from the tree; nothing in the old file that contradicts the new one
 survives. Run the full gate (`npm test`) after every step, then update the
@@ -244,7 +244,7 @@ test commands, 200.0 s, exit 0 (static gates: tsc, eslint 0 errors, `ratchet-che
   burst), invariants 1–8 checked from outside after every event, invariant 9
   by running each seed twice. Gate: 24 seeds × 400 steps; the seeds must reach
   12 outcome classes or the suite fails. Long run:
-  `STACKI_SIMULATOR_SEEDS=400` — 400 seeds, 27.6 s, green.
+  `WEBSTUDIO_SIMULATOR_SEEDS=400` — 400 seeds, 27.6 s, green.
 - Ratchet: `scripts/adapter-surface.ts` in the gate's static checks, method in
   its header, unit-tested in `test/contracts/adapter-surface.test.ts`.
 - Lint: `serializePage` / `serializeNodes` / `serializeMarkdownPage` may be
@@ -809,7 +809,7 @@ actors as a batch, acquired in sorted canonical-path order.
 Gate `env -u ELECTRON_RUN_AS_NODE npm test`: 155/155
 test commands, 213.6 s, exit 0 (154 + the new `test:platform`; static checks
 tsc, eslint 0 errors, `ratchet-check` 0, `adapter-surface` at baseline). Simulator long run
-(`STACKI_SIMULATOR_SEEDS=2000`, `wrongSite: 'fail'`): 2 000 seeds × 400
+(`WEBSTUDIO_SIMULATOR_SEEDS=2000`, `wrongSite: 'fail'`): 2 000 seeds × 400
 steps, every seed twice, 0 wrong-site plans, 702 s — W still holds with the
 shipped actor and the new lock and replace-failure events. Where each
 deliverable lives:
@@ -864,7 +864,7 @@ deliverable lives:
   writing a page outside the actor is the two-writer hole of §3.3.
   `test/contracts/single-writer.test.ts` inventories every file-writing call
   in `electron/` against an allowlist with a reason per entry (userData state,
-  `.stacki` metadata, the generated preview harness, new-project scaffolding,
+  `.webstudio` metadata, the generated preview harness, new-project scaffolding,
   moves) and pins one owner each for the write primitives, the disk and the
   host. Every `applied` outcome returns the checksum the renderer's saver
   already adopts as its next baseline (`src/App.tsx` `pageWriteOutcome`).
@@ -984,7 +984,7 @@ Left open, carried to step 6 and later:
 - The save path reparses for its reply (the legacy `PageModel`), as before.
 - SHA-256 passes per save grew (guard, refresh, lock re-read, verify,
   candidate); measured cheap above; dedupe carried.
-- A crash before the rename leaves an inert `.stacki-write-*.tmp` (ignored by
+- A crash before the rename leaves an inert `.webstudio-write-*.tmp` (ignored by
   the watcher); nothing sweeps it.
 - The platform suite ran on Linux (ext4) and NTFS via WSL; macOS and native
   Windows are unrun here. macOS `fsync` does not reach the drive cache
@@ -1241,7 +1241,7 @@ accepts visual intents (`shared/capability.ts`). Placing nodes beside it or
 removing it stays refused: the list it sits in is the loop body's code, and a
 second root there does not build. Moving it out works as in step 6.
 - New guard, found by the simulator's oracle for "the footer moved into a loop
-  outside Stacki": the same bytes then mean one source node rendered many
+  outside Webstudio": the same bytes then mean one source node rendered many
   times, and an edit authored against one element would change every copy.
   `resolveTarget` refuses a stale intent whose node's capability changed since
   it was authored, `region-externally-modified` (`shared/planSupport.ts`).
@@ -1505,7 +1505,7 @@ Deviations, with reasons:
 - The renderer computes the diff (it holds the baseline text), and main checks
   every hunk's witness; the renderer still sends no bytes beyond the patch.
 - "Astro's own error output" is the dev server's log beside the parse error,
-  and Astro's error page on the canvas; Stacki does not parse Astro's errors.
+  and Astro's error page on the canvas; Webstudio does not parse Astro's errors.
 
 Left open, carried:
 - A visual gesture made after typed code whose save came back holding an
@@ -1888,7 +1888,7 @@ Reasons, in full:
    - U2: the same file's keystroke section. It runs the 300 ms batch as a
      real timer, then the fresh patch pipeline, with 20 samples per fixture,
      as in step 3.
-   - W: `STACKI_SIMULATOR_SEEDS=2000 node --test
+   - W: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
      test/simulator/simulator.test.ts`, with `wrongSite: 'fail'`.
 4. **Which run counts.** The first complete run counts. A run is void only
    if the bench's printed load average (1 minute, taken at start) is above
@@ -2213,7 +2213,7 @@ everything the corpus cannot cover.
 
 **In place since step 5** (`electron/documentTelemetry.ts`): one JSON line on
 main's stdout per terminal outcome, backpressured submission, save-guard
-conflict and leaked lock — `{"event":"stacki.document","file":<16 hex of
+conflict and leaked lock — `{"event":"webstudio.document","file":<16 hex of
 SHA-256(path)>,"intent":…,"outcome":…,"reason":…,"count":…}`, where `count`
 is the running total for that outcome or reason. Pinned: no path, no bytes.
 
@@ -2305,7 +2305,7 @@ update on every step):
     appeared; the file kept the outside bytes (sha256 unchanged after more
     typing, local text never written); "Reload from disk" showed the outside
     version and cleared the notice; the next edit saved normally; no
-    `.stacki-write-*` file remained. Screenshot evidence was inspected, not
+    `.webstudio-write-*` file remained. Screenshot evidence was inspected, not
     committed.
 - 2026-09-28, gate runner (not an editor-core step): test commands now run in
   a bounded parallel pool and the static checks side by side
@@ -2326,7 +2326,7 @@ update on every step):
     plus `attrSpans` and `__proto__` cases in `page-node`.
   - `npm run test:simulator` — oracle suite 9/9; seeded suite 24 seeds × 400
     steps, each run twice with identical trace digests, 2.6 s.
-    `STACKI_SIMULATOR_SEEDS=400` — green in 27.6 s.
+    `WEBSTUDIO_SIMULATOR_SEEDS=400` — green in 27.6 s.
   - Lint fences probed with throwaway files (a `serializePage` import in `src/`;
     `setTimeout`, `Date`, `Math.random`, `await`, `Promise`, `node:fs` under
     `test/simulator/`): every one reported, probes deleted.
@@ -2339,7 +2339,7 @@ update on every step):
     `adapter-surface` 70 / 9 / 28 / 4 at baseline).
   - `npm run test:contracts` — **206/206** (incl. the 6 new type-level checks).
   - `npm run test:simulator` — **34/34** (11 before + `diff` 6, `map-span` 9,
-    `planner` 8). `STACKI_SIMULATOR_SEEDS=400 npm run test:simulator` — green
+    `planner` 8). `WEBSTUDIO_SIMULATOR_SEEDS=400 npm run test:simulator` — green
     in 31 s.
   - Diff timing by hand (see Step 2): 1 MB ≈ 12 ms, 10 MB ≈ 90–115 ms per
     stale-intent diff.
@@ -2382,9 +2382,9 @@ update on every step):
     idle host), and two tests pinned the watcher's text before the new hint.
   - `npm run test:contracts` **211/211**, `npm run test:simulator` **64/64**,
     `npm run test:platform` **12/12, 0 skipped** (ext4 and NTFS via WSL
-    interop). `STACKI_SIMULATOR_SEEDS=2000 node --test
+    interop). `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 702 s, `wrongSite: 'fail'`.
-  - Parallel run: `STACKI_LEGACY_DIST=<worktree at a881aee>/dist node
+  - Parallel run: `WEBSTUDIO_LEGACY_DIST=<worktree at a881aee>/dist node
     test/legacy-parity.bench.js` — 213 of 213 gestures identical. The legacy
     build: `git worktree add --detach <dir> a881aee`, `node_modules`
     symlinked, `tsc -p shared/tsconfig.json` and `tsc -p
@@ -2413,7 +2413,7 @@ update on every step):
     through main's handlers); `test:roundtrip` 470/470 (with the
     page-edit and gesture-parity suites: 3 933 gestures, all the
     same page, 2 078 byte-identical).
-  - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
+  - Long run: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 14 min 49 s, `wrongSite:
     'fail'`, every seed twice. A first long run failed at seed 38: the undo
     judge flagged a revert whose bytes had been rewritten, identical, by a later
@@ -2445,7 +2445,7 @@ update on every step):
     `preview-token-frame`, and `gesture-parity`: 4 207 gestures, all the same
     page, 2 083 byte-identical); `test:morph` 61 checks (the caps, stamp sync,
     the moved node).
-  - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
+  - Long run: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 14 min 51 s, 2/2 tests,
     exit 0.
   - Formatting: new modules through Prettier (`--print-width 100
@@ -2469,7 +2469,7 @@ update on every step):
   - Suites at `720928e`: `test:contracts` 250/250 (with `code-patch.test.ts`
     9 and `code-editor.test.ts` 9); `test:simulator` 83/83; `test:roundtrip`
     490 passed, 1 skipped, of 491 (with the code-edit suite, 8).
-  - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
+  - Long run: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 14 min 8 s, 2/2, exit 0,
     `wrongSite: 'fail'`. Two earlier long runs failed and are recorded in Step
     8: seed 139 (an actor assertion outside bytes could reach; now a refusal)
@@ -2496,7 +2496,7 @@ update on every step):
     contract); `test:simulator` 91/91; `test:roundtrip` 497 passed, 1
     skipped, of 498 (with `node-handles`, `page-sender`, `coalesced-run`,
     `step9-gestures`).
-  - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
+  - Long run: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` — green in 17 min 19 s, 2/2, exit 0.
   - Formatting: every line step 9 added is ≤ 100 columns (checked by
     character count over the diff from `e089902`).
@@ -2526,7 +2526,7 @@ update on every step):
     `markdown-gestures`). Byte-exact round trips: every Markdown and MDX
     fixture parses and prints back to its bytes (`markdown-spans`, and the
     round-trip suites).
-  - Long run: `STACKI_SIMULATOR_SEEDS=2000 node --test
+  - Long run: `WEBSTUDIO_SIMULATOR_SEEDS=2000 node --test
     test/simulator/simulator.test.ts` at `d2b0ac1` — green in 13 min 8 s,
     2/2, exit 0, `wrongSite: 'fail'`.
   - Wide sweep at `32f8e31`: seeds 1–4 000, 400 steps each, `wrongSite:

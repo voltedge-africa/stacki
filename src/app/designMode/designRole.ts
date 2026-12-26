@@ -2,7 +2,7 @@
 //
 // Every panel that works on the project's files stays: they edit the sandbox copy. What cannot work on a copy is
 // taken out of reach through the app's own "View as" preview (src/lib/currentRole.ts), the mechanism the editor
-// already uses to show a role without some features: history and git, publishing, Stacki apps and their
+// already uses to show a role without some features: history and git, publishing, Webstudio apps and their
 // marketplace, the project's secrets and MCP settings, roles and the command line. Main refuses all of those
 // anyway (electron/lib/designMode/designFence.ts); hiding them saves the person a refusal.
 import { ACCESS_FEATURES, type AccessFeature, type RoleView } from '../../../shared/properties/projectRoles';
@@ -10,7 +10,7 @@ import { actualRole, setViewAs, viewingAs } from '../../lib/currentRole';
 
 export const DESIGN_ROLE_ID = 'design-mode';
 
-/** Features a sandbox copy cannot give: they reach git, the network as the person, or Stacki's own settings. */
+/** Features a sandbox copy cannot give: they reach git, the network as the person, or Webstudio's own settings. */
 const OUT_OF_REACH: ReadonlySet<AccessFeature> = new Set([
   'panel:history',
   'panel:apps',

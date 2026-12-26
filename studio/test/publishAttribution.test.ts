@@ -9,7 +9,7 @@ test('non-GitHub editors are named in one footer line; GitHub editors and absent
   assert.equal(publishCommitMessage(undefined), PUBLISH_COMMIT_SUBJECT);
   assert.equal(publishCommitMessage('github:octocat'), PUBLISH_COMMIT_SUBJECT);
   for (const identity of ['google:a@b.com', 'oidc:a@b.com', 'access:a@b.com', 'passkey:client-acme']) {
-    assert.equal(publishCommitMessage(identity), `${PUBLISH_COMMIT_SUBJECT}\n\nEdited by ${identity} via Stacki Studio`);
+    assert.equal(publishCommitMessage(identity), `${PUBLISH_COMMIT_SUBJECT}\n\nEdited by ${identity} via Webstudio Studio`);
   }
 });
 

@@ -158,13 +158,13 @@ test('candidate.yml: the plan gates every build; nothing is published or reteste
   const linux = steps(candidate['build-linux'])
     .map((step) => String(step['run'] ?? ''))
     .join('\n');
-  assert.match(linux, /linuxSmoke\.js \/opt\/Stacki\/stacki/, 'the deb install smoke test stays');
+  assert.match(linux, /linuxSmoke\.js \/opt\/Webstudio\/webstudio/, 'the deb install smoke test stays');
   assert.match(linux, /squashfs-root\/AppRun/, 'the AppImage smoke test stays');
   const install = steps(candidate['build-linux']).find((step) => asNode(step['with'] ?? {}, 'with')['name'] === 'linux-install-smoke');
   assert.match(String(asNode(install?.['with'], 'with')['path']), /dist\/scripts\/release\/packagedSmoke\.js/, 'the install job gets the module linuxSmoke.js loads');
   // macOS and Windows start the real packaged app after it is signed (and notarized), before it is kept.
   const mac = steps(candidate['build-mac']);
-  const macSmoke = mac.findIndex((step) => /^node dist\/scripts\/release\/packagedSmoke\.js "release\/mac-arm64\/Stacki\.app\/Contents\/MacOS\/Stacki"$/.test(String(step['run'] ?? '')));
+  const macSmoke = mac.findIndex((step) => /^node dist\/scripts\/release\/packagedSmoke\.js "release\/mac-arm64\/Webstudio\.app\/Contents\/MacOS\/Webstudio"$/.test(String(step['run'] ?? '')));
   assert.ok(macSmoke > mac.findIndex((step) => String(step['run'] ?? '').startsWith('npx electron-builder --mac')), 'the macOS smoke test runs on the signed app');
   assert.ok(macSmoke < mac.findIndex((step) => String(step['uses']).startsWith('actions/upload-artifact@')), 'and before the files are kept');
   const windowsSmoke = windows.findIndex((step) => /packagedSmoke\.js/.test(String(step['run'] ?? '')));
@@ -208,8 +208,8 @@ test('release.yml: proves the candidate first, rebuilds and retests nothing, and
   assert.match(target, /if \[ "\$EVENT" = push \]/, 'only a tag push is a real promotion');
 });
 
-test('publish-create-stacki: the plan switches only the suite; build, pack and publish always run', () => {
-  const file = jobs(workflow('publish-create-stacki.yml'));
+test('publish-create-webstudio: the plan switches only the suite; build, pack and publish always run', () => {
+  const file = jobs(workflow('publish-create-webstudio.yml'));
   const build = steps(file['build']);
   const publish = steps(file['publish']);
   const planIndex = build.findIndex((step) => step['id'] === 'plan');
@@ -218,7 +218,7 @@ test('publish-create-stacki: the plan switches only the suite; build, pack and p
   assert.ok(planIndex < testIndex);
   assert.equal(build[testIndex]?.['if'], "steps.plan.outputs.run_tests == 'true'");
   for (const step of [
-    build.find((candidate) => candidate['run'] === 'bun run create-stacki:build'),
+    build.find((candidate) => candidate['run'] === 'bun run create-webstudio:build'),
     build.find((candidate) => candidate['id'] === 'pack'),
     publish.find((candidate) => String(candidate['run'] ?? '').startsWith('npm publish "./package/${TARBALL}" --access public')),
   ]) {
@@ -227,8 +227,8 @@ test('publish-create-stacki: the plan switches only the suite; build, pack and p
   }
 });
 
-test('publish-create-stacki: only jobs that run no dependency code can publish', () => {
-  const file = workflow('publish-create-stacki.yml');
+test('publish-create-webstudio: only jobs that run no dependency code can publish', () => {
+  const file = workflow('publish-create-webstudio.yml');
   assert.deepEqual(file['permissions'], { contents: 'read' }, 'no job inherits the publish permission');
   const build = asNode(jobs(file)['build'], 'build');
   assert.deepEqual(build['permissions'], { contents: 'read', actions: 'read' });

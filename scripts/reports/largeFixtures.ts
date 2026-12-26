@@ -55,7 +55,7 @@ export type NodeCounter = (text: string) => number | undefined;
 export const PERCENTS = [25, 50, 100] as const;
 /** Filler paragraphs a bytes fixture interleaves; keeps nodes far below the bound. */
 const BYTE_UNITS = 400;
-const FILLER_WORDS = ['stacki', 'café', 'naïve', 'source', '🎉', 'bytes', 'Zoë', 'splice'] as const;
+const FILLER_WORDS = ['webstudio', 'café', 'naïve', 'source', '🎉', 'bytes', 'Zoë', 'splice'] as const;
 const PIECES_MAX = 1_000;
 
 const HEADER = '---\nconst title = "Large fixture";\n---\n';

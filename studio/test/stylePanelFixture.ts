@@ -12,7 +12,7 @@ import { writeStudioConfig } from '../scripts/workspace';
 const execute = promisify(execFile);
 // The first compile of a route shares this: seconds on an idle machine, far longer beside a test run.
 const WATCHER_MS_MAX = 60_000;
-const FIXTURE_FOLDERS = ['src/pages', 'src/components', 'src/styles', 'public', '.stacki/studio/state'];
+const FIXTURE_FOLDERS = ['src/pages', 'src/components', 'src/styles', 'public', '.webstudio/studio/state'];
 
 export async function startStyleFixture(
   sources: {
@@ -88,7 +88,7 @@ async function startBackground(root: string, astro: string, port: number) {
 async function waitForWatcher(root: string, port: number) {
   // HTTP readiness and watcher "ready" can both precede working route discovery.
   // Probe actual route updates so tests cannot create pages in that startup gap.
-  const file = path.join(root, 'src/pages/stacki-fixture-ready.astro');
+  const file = path.join(root, 'src/pages/webstudio-fixture-ready.astro');
   const deadline = performance.now() + WATCHER_MS_MAX;
   try {
     for (let attempt = 0; attempt < WATCHER_MS_MAX / 50; attempt++) {
@@ -96,7 +96,7 @@ async function waitForWatcher(root: string, port: number) {
         break;
       }
       await writeFile(file, '<h1>Fixture watcher ready</h1>');
-      const response = await fetch(`http://127.0.0.1:${port}/stacki-fixture-ready`, {
+      const response = await fetch(`http://127.0.0.1:${port}/webstudio-fixture-ready`, {
         // First-route compilation shares this deadline; a one-second request
         // limit fails healthy fixtures when the regression suite is using CPU.
         signal: AbortSignal.timeout(Math.max(1, Math.ceil(deadline - performance.now()))),

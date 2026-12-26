@@ -4,9 +4,9 @@
 // here exactly as on Desktop; the drop sends the same `move` action the Navigator
 // sends, and the server holds it to the role (rooms.ts).
 import { useCallback, useEffect, useRef } from 'react';
-import { parsePreviewMessage } from '../../../vendor/stacki/src/features/preview/previewMessages';
-import type { CanvasDragMessage } from '../../../vendor/stacki/src/features/preview/canvasDragMessages';
-import { publishCanvasDrag, type CanvasDragView } from '../../../vendor/stacki/src/editor/canvasDragSession';
+import { parsePreviewMessage } from '../../../vendor/webstudio/src/features/preview/previewMessages';
+import type { CanvasDragMessage } from '../../../vendor/webstudio/src/features/preview/canvasDragMessages';
+import { publishCanvasDrag, type CanvasDragView } from '../../../vendor/webstudio/src/editor/canvasDragSession';
 import {
   dropActionOf,
   dropView,
@@ -16,11 +16,11 @@ import {
   subjectOf,
   type DropSession,
   type ShownDrop,
-} from '../../../vendor/stacki/src/editor/canvasDropView';
-import { documentOfPath } from '../../../vendor/stacki/src/editor/placementCheck';
-import { planCanvasMove, type CanvasMove } from '../../../vendor/stacki/shared/page/canvasMove';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
+} from '../../../vendor/webstudio/src/editor/canvasDropView';
+import { documentOfPath } from '../../../vendor/webstudio/src/editor/placementCheck';
+import { planCanvasMove, type CanvasMove } from '../../../vendor/webstudio/shared/page/canvasMove';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { dropTarget } from '../navigator/dropTarget';
 import { pathFor } from '../project/previewSelection';
 import { flatten, parsePage, type ParserNode, type TreeAction } from '../source/source';

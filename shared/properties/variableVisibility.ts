@@ -1,8 +1,8 @@
-// `.stacki/variables.json`: which custom properties the variable suggestion dropdowns leave out.
+// `.webstudio/variables.json`: which custom properties the variable suggestion dropdowns leave out.
 //
 //   { "version": 1, "hiddenFromSuggestions": ["--light-100", "--tint-100"] }
 //
-// It is a tracked project file in the same family as `.stacki/components.json` and `.stacki/guide.json`, shared by
+// It is a tracked project file in the same family as `.webstudio/components.json` and `.webstudio/guide.json`, shared by
 // Desktop and Studio and committed with the project, so a team curates one list of suggestions. Names are the custom
 // property's own, leading `--` included, written sorted and without duplicates so a diff shows only what changed.
 //
@@ -18,7 +18,7 @@
 import { assert } from '../core/assert';
 import { err, ok, type AppError, type Result } from '../core/result';
 
-export const VARIABLE_VISIBILITY_FILE = '.stacki/variables.json';
+export const VARIABLE_VISIBILITY_FILE = '.webstudio/variables.json';
 
 export interface VariableVisibility {
   readonly version: 1;
@@ -143,5 +143,5 @@ function sortedNames(names: ReadonlySet<string>): readonly string[] {
 }
 
 function failure(code: string, detail: string): Result<never, AppError> {
-  return err({ code: `variables-visibility-${code}`, message: `.stacki/variables.json: ${detail}` });
+  return err({ code: `variables-visibility-${code}`, message: `.webstudio/variables.json: ${detail}` });
 }

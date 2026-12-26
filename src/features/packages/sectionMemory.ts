@@ -4,7 +4,7 @@
 import type { SectionId } from './packageSections';
 import { SECTION_IDS } from './packageSections';
 
-const KEY = 'stacki.packages.sections';
+const KEY = 'webstudio.packages.sections';
 /** A project path longer than this is not remembered: keys stay small. */
 const PROJECT_CHARS_MAX = 1024;
 

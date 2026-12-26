@@ -14,12 +14,12 @@ import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js
 setToolPathHome(homedir());
 
 test('failed build leaves Git untouched and duplicate starts share the job', async (context) => {
-  const root = await mkdtemp(path.join(tmpdir(), 'stacki-publisher-test-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'webstudio-publisher-test-'));
   context.onTestFinished(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'node_modules'));
-  await mkdir(path.join(root, '.stacki'));
+  await mkdir(path.join(root, '.webstudio'));
   await writeFile(
-    path.join(root, '.stacki/publish.json'),
+    path.join(root, '.webstudio/publish.json'),
     JSON.stringify({
       ...DEFAULT_PUBLISH_CONFIG,
       hosting: { provider: 'cloudflare-workers', accountId: 'account', project: 'site' },

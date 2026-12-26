@@ -1,5 +1,5 @@
 // The disable comments a run's files hold for its tool (docs/lint-audits.md, "Silencing"), read beside each ESLint,
-// Oxlint and Stylelint run so the panel's Silenced list follows the files as they are: comments Stacki wrote and
+// Oxlint and Stylelint run so the panel's Silenced list follows the files as they are: comments Webstudio wrote and
 // comments a person or an AI wrote by hand alike. A project run reads every file of the tool's kinds in the project,
 // skipping the generated folders the tools skip (lintGenerated.ts) and hidden folders; a file run reads that file.
 // The walk visits each folder once (symbolic links are not followed), so its bound is the project's own size.

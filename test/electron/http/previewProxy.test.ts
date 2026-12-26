@@ -13,11 +13,11 @@ import { test, type TestContext } from 'vite-plus/test';
 import { createPreviewProxy, type PreviewProxy } from '#dist/electron/http/previewProxy.js';
 import type { SiteAddresses } from '#dist/shared/ipc/wireProtocol.js';
 
-const FRAME_SCRIPT = 'window.__stackiFrame = true;';
+const FRAME_SCRIPT = 'window.__webstudioFrame = true;';
 const SCRIPT_DIGEST = `sha256-${createHash('sha256').update(FRAME_SCRIPT).digest('base64')}`;
 /** The element a framed document starts with: the frame script by its address on the proxy. */
-const SCRIPT_ELEMENT = new RegExp(`<script src="(/\\.stacki/frame-[0-9a-f]{32}\\.js)" integrity="${SCRIPT_DIGEST.replaceAll('+', '\\+')}"></script>`);
-const SESSION_COOKIE = 'stacki-session-47610';
+const SCRIPT_ELEMENT = new RegExp(`<script src="(/\\.webstudio/frame-[0-9a-f]{32}\\.js)" integrity="${SCRIPT_DIGEST.replaceAll('+', '\\+')}"></script>`);
+const SESSION_COOKIE = 'webstudio-session-47610';
 const PAGE = '<!DOCTYPE html>\n<html><head><title>Site</title></head><body><h1>Site</h1></body></html>';
 
 interface Site {
@@ -141,13 +141,13 @@ test('the frame script is served once, by a name of its own that a browser may k
 test('a public picture is read for a script of the framed page, and for nobody else', async (context) => {
   const plain = await site(context, {});
   const { origin } = await proxyFor(context, plain.origin);
-  const path = `/.stacki/file?address=${encodeURIComponent('https://cdn.example/a.png')}`;
+  const path = `/.webstudio/file?address=${encodeURIComponent('https://cdn.example/a.png')}`;
   const own = await ask(origin, path, { 'sec-fetch-site': 'same-origin' });
   assert.deepEqual([own.status, own.headers['content-type'], own.body], [200, 'image/png', 'png']);
   assert.match(String(own.headers['content-security-policy']), /sandbox/);
   assert.equal((await ask(origin, path, { 'sec-fetch-site': 'cross-site' })).status, 403);
   assert.equal((await ask(origin, path, {})).status, 403);
-  assert.equal((await ask(origin, '/.stacki/file?address=x', { 'sec-fetch-site': 'same-origin' })).status, 404);
+  assert.equal((await ask(origin, '/.webstudio/file?address=x', { 'sec-fetch-site': 'same-origin' })).status, 404);
   assert.equal(plain.seen.length, 0, 'the site’s own server is never asked');
 });
 

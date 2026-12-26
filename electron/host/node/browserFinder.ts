@@ -5,7 +5,7 @@ import path from 'node:path';
 import { err, ok, type Result } from '../../../shared/core/result';
 
 /** Names the browser to use, by its absolute path. When it is set, nothing else is looked for. */
-const BROWSER_VARIABLE = 'STACKI_BROWSER';
+const BROWSER_VARIABLE = 'WEBSTUDIO_BROWSER';
 
 export interface FoundBrowser {
   readonly program: string;

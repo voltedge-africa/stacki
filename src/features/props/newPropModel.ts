@@ -8,7 +8,7 @@
 // text prop and a number prop fit it; a number field cannot show words, so a
 // text prop does not fit there. A switch fits only an either/or, and an
 // attributes prop (Astro's rest props) only an element's attribute list.
-// A prop whose type Stacki cannot read is offered everywhere but an attribute
+// A prop whose type Webstudio cannot read is offered everywhere but an attribute
 // list: hiding a prop that would have worked is worse than offering one that
 // might not.
 //

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { withoutRawTextElements } from '../vendor/stacki/shared/core/markupStrip';
+import { withoutRawTextElements } from '../vendor/webstudio/shared/core/markupStrip';
 import { loginPage } from '../src/features/auth/githubLogin';
 import { formatLoginWait } from '../src/features/auth/loginCountdown';
 

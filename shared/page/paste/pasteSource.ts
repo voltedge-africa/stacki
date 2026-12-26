@@ -145,7 +145,7 @@ function markdownBlocks(text: string, readers: PasteReaders): readonly PasteBloc
   const inline: string[] = [];
   const held = body.replace(/\]\(\s*(data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+)/g, (_, address: string) => {
     inline.push(address);
-    return `](/__stacki-paste-data/${inline.length - 1}`;
+    return `](/__webstudio-paste-data/${inline.length - 1}`;
   });
   const read = readPastedHTML({ html: readers.markdownHTML(held), rtf: '' }, readers.parser);
   const blocks = inline.length === 0 ? read : read.map((block) => withInlineData(block, inline, 0));
@@ -160,7 +160,7 @@ function withInlineData(block: PasteBlock, inline: readonly string[], depth: num
       if (part.kind !== 'image' || part.image.source.kind !== 'address') {
         return part;
       }
-      const index = /^\/__stacki-paste-data\/(\d+)$/.exec(part.image.source.address)?.[1];
+      const index = /^\/__webstudio-paste-data\/(\d+)$/.exec(part.image.source.address)?.[1];
       const source = index === undefined ? undefined : imageSource(inline[Number(index)] ?? '');
       return source === undefined ? part : { ...part, image: { ...part.image, source } };
     });

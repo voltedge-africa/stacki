@@ -1,4 +1,4 @@
-// The built-in chips: instructions Stacki bundles itself. A person puts one in a
+// The built-in chips: instructions Webstudio bundles itself. A person puts one in a
 // message (the `@` picker, or the Apps panel's "Build an app"), the message carries
 // the bundled text with it, and clicking the chip copies the same text, so someone
 // building outside the project can paste it into any agent.
@@ -37,7 +37,7 @@ export const BUILTIN_CHIPS: Readonly<Record<BuiltinChipId, BuiltinChipDefinition
     title: BUILTIN_CHIP_TITLES['app-builder'],
     titleKey: 'ai.mention.builtin.appBuilder.title',
     descriptionKey: 'ai.mention.builtin.appBuilder.description',
-    keywords: ['app', 'build', 'builder', 'stacki', 'sdk', 'manifest'],
+    keywords: ['app', 'build', 'builder', 'webstudio', 'sdk', 'manifest'],
     text: () => builtinInstructionsText('app-builder'),
   },
 };

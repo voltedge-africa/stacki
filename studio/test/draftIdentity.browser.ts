@@ -24,7 +24,7 @@ const SCREENSHOTS = path.resolve('test-results/draft-identity');
 // A walk over the fixture's own state folder; ten times above anything it holds, only so a broken folder cannot loop.
 const STATE_ENTRIES_MAX = 10_000;
 const fixture = await startStyleFixture({ page: '<main><h1>First version</h1></main>' });
-const profile = await mkdtemp(path.join(tmpdir(), 'stacki-draft-identity-'));
+const profile = await mkdtemp(path.join(tmpdir(), 'webstudio-draft-identity-'));
 await mkdir(SCREENSHOTS, { recursive: true });
 const context = await chromium.launchPersistentContext(profile, { executablePath: browserPath(), headless: true, viewport: { width: 1440, height: 1000 } });
 // While true, the browser's edits never reach the server: they stay unsaved, held only in IndexedDB.
@@ -161,7 +161,7 @@ async function replaceServerDraft(serverSource: string) {
 
 /** Deletes every stored draft (`*.bin`) under the server's state folder, so it starts the page with a new identity. */
 async function deleteServerDrafts(root: string) {
-  const entries = await readdir(path.join(root, '.stacki/studio/state'), { recursive: true, withFileTypes: true });
+  const entries = await readdir(path.join(root, '.webstudio/studio/state'), { recursive: true, withFileTypes: true });
   assert.ok(entries.length < STATE_ENTRIES_MAX);
   for (const entry of entries) {
     if (entry.isFile() && entry.name.endsWith('.bin')) {

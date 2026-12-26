@@ -1,7 +1,7 @@
 // Desktop's side of the Page settings dialog's Rendering section: the mode and the adapter written by main as one
 // planned step with one undo token (page:setRendering, page:addAdapter), recorded on the same history Cmd+Z reads,
 // then the scan read again so the Pages panel's mark and the dialog follow. The adapter review draws each file with
-// the AI panel's diff, as every other change Stacki shows before writing.
+// the AI panel's diff, as every other change Webstudio shows before writing.
 import { storedRevert } from '../../../shared/ipc/storedStep';
 import { useMemo } from 'react';
 import { ok, type Result } from '../../../shared/core/result';

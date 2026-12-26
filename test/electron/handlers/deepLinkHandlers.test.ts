@@ -11,14 +11,14 @@ import * as path from 'node:path';
 import { test } from 'vite-plus/test';
 import { projectOpenLink } from '#dist/electron/handlers/deepLinkHandlers.js';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
-import { parseStackiLink } from '#dist/shared/ipc/deepLink.js';
+import { parseWebstudioLink } from '#dist/shared/ipc/deepLink.js';
 
 setToolPathHome(os.homedir());
 
 const readGit = (projectPath: string, args: readonly string[]) => git(projectPath, args);
 
 function repository(context: { readonly onTestFinished: (fn: () => void) => void }, remote: string | undefined): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-open-link-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-open-link-')));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   execFileSync('git', ['-c', 'init.defaultBranch=main', 'init', '--quiet'], { cwd: root });
   execFileSync('git', ['checkout', '--quiet', '-b', 'feature/home'], { cwd: root });
@@ -36,7 +36,7 @@ test('the link names the remote without its token, the branch, the folder and th
   assert.equal(result.kind, 'link');
   assert.ok(result.kind === 'link');
   assert.ok(!result.link.includes('ghp_secret'), 'no credential in the link');
-  const parsed = parseStackiLink(result.link);
+  const parsed = parseWebstudioLink(result.link);
   assert.ok(parsed.ok);
   assert.deepEqual(parsed.value, {
     kind: 'repo',
@@ -51,7 +51,7 @@ test('a page a link cannot name is left out; an ssh remote stays ssh', async (co
   const root = repository(context, 'git@gitlab.com:team/site.git');
   const result = await projectOpenLink(root, '../secret', readGit);
   assert.ok(result.kind === 'link');
-  const parsed = parseStackiLink(result.link);
+  const parsed = parseWebstudioLink(result.link);
   assert.ok(parsed.ok);
   assert.deepEqual(parsed.value, { kind: 'repo', remote: { transport: 'ssh', host: 'gitlab.com', repositoryPath: 'team/site' }, branch: 'feature/home' });
 });

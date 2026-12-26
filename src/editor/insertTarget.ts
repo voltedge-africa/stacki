@@ -147,7 +147,7 @@ export interface AnchoredInsert {
 }
 
 /**
- * The place an anchored insert names (Stacki Apps' `node.insert`), checked as the
+ * The place an anchored insert names (Webstudio Apps' `node.insert`), checked as the
  * palette's rule checks a selection: the parent must be able to hold the new node's
  * tag. Unlike the palette, nothing is climbed out of: the caller named the place, so a
  * place that cannot take the node is refused with the reason, never moved.

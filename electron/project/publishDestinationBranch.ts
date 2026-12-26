@@ -4,7 +4,7 @@
 //
 // The branch it pushes can never be production's: not the checked-out branch, not the repository's default branch
 // (asked of GitHub at the moment of pushing, and refused when it cannot be told), and not a conventional production
-// name. A branch holding someone's own commits is refused as diverged. Commits Stacki made for a destination carry a
+// name. A branch holding someone's own commits is refused as diverged. Commits Webstudio made for a destination carry a
 // trailer, so its next publish (from any computer) may build on them; their history stays in the branch.
 import * as Data from 'effect/Data';
 import * as Effect from 'effect/Effect';
@@ -17,7 +17,7 @@ import type { PublishRun } from './publishRun';
 import type { PublishSource } from './publishSnapshot';
 
 /** The name is the preview build's, kept so branches it published to stay publishable. */
-const DESTINATION_TRAILER = 'Stacki-Staging: true';
+const DESTINATION_TRAILER = 'Webstudio-Staging: true';
 type Problem = { readonly message: string; readonly messageRef?: Described['messageRef'] };
 
 export interface DestinationBranchTarget {
@@ -139,7 +139,7 @@ const destinationCommit = Effect.fnUntraced(function* (
   }
   // A commit of its own, so uncommitted work reaches the branch without being committed to the person's branch.
   const parents = [...(behind ? [] : [remoteHead]), source.head].flatMap((parent) => (parent === undefined ? [] : ['-p', parent]));
-  // i18n-ignore: the commit message is written to the repository history, not shown in Stacki.
+  // i18n-ignore: the commit message is written to the repository history, not shown in Webstudio.
   const created = yield* git(root, ['commit-tree', source.tree, ...parents, '-m', `Publish to ${label}`, '-m', DESTINATION_TRAILER]);
   const parsed = parsePublishObject(created.trim());
   if (!parsed.ok) {

@@ -1,12 +1,12 @@
 // Goal: "Run when the site builds" works on a real project folder as docs/lint-audits.md promises: the status names each
 // tool's state and the package manager read from the lockfile or the `packageManager` field; turning a tool on is a dry
 // run that writes nothing, then one step that changes only package.json's `scripts` (every other byte, the key order,
-// the indentation and the trailing newline stay) plus Stacki's record, undone and redone byte for byte; turning it off
+// the indentation and the trailing newline stay) plus Webstudio's record, undone and redone byte for byte; turning it off
 // restores the original `build` exactly; a plan made against another revision is refused; a step that would write
 // nothing is refused. And the chain itself: with the fake tools, a build stops when ESLint or Stylelint reports an Error
 // and passes with only Warnings, so the exit codes really propagate through `npm run build`.
 // Methodology: temporary projects only (never a real site, never a browser). ESLint and Stylelint are FAKES installed as
-// node_modules packages with a `bin`: asked by Stacki (`--print-config`, a JSON run) they answer the canned outputs in
+// node_modules packages with a `bin`: asked by Webstudio (`--print-config`, a JSON run) they answer the canned outputs in
 // test/fixtures/lintAudits/outputs; run by the build chain they read the project's files and exit 1 (ESLint) or 2
 // (Stylelint) when one holds `ERROR_HERE`, 0 with a printed warning when one holds only `WARN_HERE`. `astro` is a fake
 // that writes dist/index.html. The chain runs through the real npm CLI (it only runs scripts; nothing is installed).
@@ -24,7 +24,7 @@ import { err, ok } from '#dist/shared/core/result.js';
 const OUTPUTS = path.join(process.cwd(), 'test/fixtures/lintAudits/outputs');
 
 function project(files: Readonly<Record<string, string>>): string {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-build-gate-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-build-gate-')));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), text);
@@ -40,7 +40,7 @@ function read(root: string, file: string): string | undefined {
   }
 }
 
-// One fake for both tools: Stacki's questions get the canned answers; a plain run (the build chain) reads the files.
+// One fake for both tools: Webstudio's questions get the canned answers; a plain run (the build chain) reads the files.
 const FAKE_TOOL = (tool: 'eslint' | 'stylelint') => `#!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
@@ -136,7 +136,7 @@ function service() {
     silenceText: silencedText,
     installRun: () => Promise.reject(new Error('Nothing is installed here')),
     chromeInstalled: () => false,
-    homePath: path.join(os.tmpdir(), 'stacki-no-home'),
+    homePath: path.join(os.tmpdir(), 'webstudio-no-home'),
     now: Date.now,
   });
 }
@@ -214,11 +214,11 @@ test('on: a dry run writes nothing; the step changes only scripts, byte for byte
     planned.value.changes.map((change) => [change.file, change.created]),
     [
       ['package.json', false],
-      ['.stacki/build-gate.json', true],
+      ['.webstudio/build-gate.json', true],
     ],
   );
   assert.equal(read(root, 'package.json'), PACKAGE, 'a plan writes nothing');
-  assert.equal(read(root, '.stacki/build-gate.json'), undefined);
+  assert.equal(read(root, '.webstudio/build-gate.json'), undefined);
 
   const applied = await lint.apply(root, { revision: status.revision, operation, plan: planned.value.digest });
   assert.ok(applied.ok, JSON.stringify(applied));
@@ -227,14 +227,14 @@ test('on: a dry run writes nothing; the step changes only scripts, byte for byte
     '"preview": "astro preview",\n        "lint": "eslint ."\n',
   );
   assert.equal(read(root, 'package.json'), expected, 'only the two script lines differ; indentation, order and the missing final newline stay');
-  assert.equal(read(root, '.stacki/build-gate.json'), '{\n  "scripts": {\n    "lint": "eslint ."\n  }\n}\n');
+  assert.equal(read(root, '.webstudio/build-gate.json'), '{\n  "scripts": {\n    "lint": "eslint ."\n  }\n}\n');
   assert.deepEqual(applied.value.status.build.gates.eslint, { state: 'on', script: 'lint', removable: true });
 
   assert.ok(applied.value.undo !== undefined);
   const undone = await lint.revert(root, { token: applied.value.undo, direction: 'undo' });
   assert.ok(undone.ok);
   assert.equal(read(root, 'package.json'), PACKAGE);
-  assert.equal(read(root, '.stacki/build-gate.json'), undefined, 'undo takes the record away again');
+  assert.equal(read(root, '.webstudio/build-gate.json'), undefined, 'undo takes the record away again');
   const redone = await lint.revert(root, { token: applied.value.undo, direction: 'redo' });
   assert.ok(redone.ok);
   assert.equal(read(root, 'package.json'), expected);
@@ -245,7 +245,7 @@ test('on: a dry run writes nothing; the step changes only scripts, byte for byte
   const off = await turn(lint, root, 'stylelint', 'off');
   assert.deepEqual(off.planned.kept, undefined);
   assert.equal(read(root, 'package.json'), PACKAGE, 'both off: package.json is exactly what it was');
-  assert.equal(read(root, '.stacki/build-gate.json'), undefined);
+  assert.equal(read(root, '.webstudio/build-gate.json'), undefined);
 });
 
 test('a stale revision, a plan that writes nothing and a manual build are refused; the person’s edits are reported, not clobbered', async () => {
@@ -266,7 +266,7 @@ test('a stale revision, a plan that writes nothing and a manual build are refuse
   });
 
   await turn(lint, root, 'eslint', 'on');
-  // The person changes the script Stacki added; off takes the chain out and keeps their script.
+  // The person changes the script Webstudio added; off takes the chain out and keeps their script.
   const text = read(root, 'package.json') ?? '';
   fs.writeFileSync(path.join(root, 'package.json'), text.replace('"lint": "eslint ."', '"lint": "eslint src"'));
   const off = await turn(lint, root, 'eslint', 'off');

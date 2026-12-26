@@ -21,7 +21,7 @@ import { retargetStep } from '#dist/electron/handlers/pageSettingsHandlers.js';
 type Files = Readonly<Record<string, string>>;
 
 function project(files: Files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-page-settings-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-page-settings-'));
   for (const [file, text] of Object.entries(files)) {
     const full = path.join(root, ...file.split('/'));
     fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -37,7 +37,7 @@ function project(files: Files) {
       const folder = pending[index] ?? '';
       for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
         const file = folder ? folder + '/' + entry.name : entry.name;
-        if (file === '.stacki/io') {
+        if (file === '.webstudio/io') {
           continue;
         }
         if (entry.isDirectory()) {
@@ -80,7 +80,7 @@ function siteFiles(eol: '\n' | '\r\n'): Files {
     ),
     'src/pages/about.astro': lines(`---\nimport Base from '../layouts/Base.astro';\n---\n<Base title="About"><a href="/">Back home</a></Base>\n`),
     'src/pages/rss.xml.js': lines(`export const items = [{ link: '/' }, { link: '/about' }];\n`),
-    '.stacki/pages.json': lines(`{\n  "version": 1,\n  "entries": [\n    "index.astro",\n    "about.astro"\n  ]\n}\n`),
+    '.webstudio/pages.json': lines(`{\n  "version": 1,\n  "entries": [\n    "index.astro",\n    "about.astro"\n  ]\n}\n`),
   };
 }
 
@@ -132,8 +132,8 @@ for (const eol of ['\n', '\r\n'] as const) {
       assert.ok(plan.summary.reviews.some((review) => review.file === 'astro.config.mjs' && review.text === "'/old': '/',"));
       assert.ok(plan.summary.reviews.some((review) => review.file === 'src/pages/rss.xml.js'));
       // The page order keeps its rows: the homepage row is still first.
-      assert.match(site.read('.stacki/pages.json'), /"index\.astro",\s+"about\.astro"/);
-      assert.equal(site.read('.stacki/pages.json').includes('\r\n'), eol === '\r\n');
+      assert.match(site.read('.webstudio/pages.json'), /"index\.astro",\s+"about\.astro"/);
+      assert.equal(site.read('.webstudio/pages.json').includes('\r\n'), eol === '\r\n');
       assert.ok(plan.summary.links >= 9, String(plan.summary.links));
       // Line endings are the files' own.
       assert.equal(site.read('src/layouts/Base.astro').includes('\r\n'), eol === '\r\n');

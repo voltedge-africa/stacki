@@ -50,7 +50,7 @@ test('rootTag answers as it did on every one of those shapes', () => {
 });
 
 test('the project scan reads it from the file, and an unreadable file gives undefined', () => {
-  const directory = path.join(process.cwd(), 'node_modules', '.stacki-test', 'root-component');
+  const directory = path.join(process.cwd(), 'node_modules', '.webstudio-test', 'root-component');
   fs.mkdirSync(directory, { recursive: true });
   const file = path.join(directory, 'Hero.astro');
   fs.writeFileSync(file, withFrontmatter('import Section from "./Section.astro";', '<Section class="hero"><slot /></Section>'));

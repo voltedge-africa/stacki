@@ -23,9 +23,9 @@ const TOP_GAP_PX_MIN = 180;
 const STORED_HEIGHT_MAX = 10_000;
 const LABEL_CHARS_MAX = 22;
 
-const HEIGHT_KEY = 'stacki.terminal.height';
+const HEIGHT_KEY = 'webstudio.terminal.height';
 const MODE_KEY = TERMINAL_LAUNCH_MODE_KEY;
-const CUSTOM_KEY = 'stacki.terminal.autoLaunchCustom';
+const CUSTOM_KEY = 'webstudio.terminal.autoLaunchCustom';
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
 
 interface TerminalTab {

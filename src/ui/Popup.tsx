@@ -216,7 +216,7 @@ function surfaceProps(props: PopupProps, phase: PopupPhase) {
  */
 export function useSurface(): readonly [RefObject<HTMLDivElement>, RefCallback<HTMLDivElement>, RefObject<HTMLDivElement>] {
   const [element, setElement] = useState<HTMLDivElement | undefined>(undefined);
-  // eslint-disable-next-line stacki/no-null -- React's ref objects hold null while there is no element.
+  // eslint-disable-next-line webstudio/no-null -- React's ref objects hold null while there is no element.
   const surface = useMemo<RefObject<HTMLDivElement>>(() => ({ current: element ?? null }), [element]);
   const latest = useRef<Parameters<RefCallback<HTMLDivElement>>[0]>(null);
   const attach = useCallback<RefCallback<HTMLDivElement>>((next) => {

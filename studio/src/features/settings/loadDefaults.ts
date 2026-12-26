@@ -1,9 +1,9 @@
 import { stat } from 'node:fs/promises';
 import { listedPath, scanProject } from '../project/projectServer';
-import { defaultAssetUses } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
+import { defaultAssetUses } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
 import { readMetadataSource } from './projectMetadata';
-import { parseDefaultsSource, type ComponentDefaults } from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { starterDefaults } from '../../../vendor/stacki/shared/properties/componentStarterDefaults';
+import { parseDefaultsSource, type ComponentDefaults } from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { starterDefaults } from '../../../vendor/webstudio/shared/properties/componentStarterDefaults';
 
 /** The asset defaults whose file is not in the project. */
 async function missingAssetFiles(root: string, config: ComponentDefaults): Promise<readonly string[]> {

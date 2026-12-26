@@ -13,7 +13,7 @@ export const messages = {
   'sitemapPanel.empty.building': 'ビルドが終わると、ここにページが表示されます。',
   'sitemapPanel.empty.buildingTitle': 'サイトマップをビルド中',
   'sitemapPanel.empty.desktop': 'サイトマップは、サイトをビルドしたときに作られます。',
-  'sitemapPanel.empty.desktopNote': 'Stacki Desktop でビルド',
+  'sitemapPanel.empty.desktopNote': 'Webstudio Desktop でビルド',
   'sitemapPanel.empty.nothing': 'サイトマップは、サイトをビルドするか、プレビューを実行すると表示されます。',
   'sitemapPanel.empty.preview': 'このサイトマップは、あなた自身のコードが作っています。プレビューを開始すると表示されます。',
   'sitemapPanel.empty.title': 'サイトマップはまだありません',
@@ -21,7 +21,7 @@ export const messages = {
   'sitemapPanel.file.title': '{name} を表示',
   'sitemapPanel.help.current': '最新：このビルドは、現在のページと設定に一致しています。',
   'sitemapPanel.help.desktop':
-    'ビルドはお使いのコンピューターで実行されるため、Stacki Desktop で利用できます。そこでこのプロジェクトを開いてビルドし、サイトマップを確認してください。',
+    'ビルドはお使いのコンピューターで実行されるため、Webstudio Desktop で利用できます。そこでこのプロジェクトを開いてビルドし、サイトマップを確認してください。',
   'sitemapPanel.help.earlier':
     '以前のビルド：前回のビルドが残したサイトマップです。現在のページと一致しない場合があります。確実にするには再ビルドしてください。',
   'sitemapPanel.help.extra': '手動で追加したアドレス：このプロジェクトのどのページも作っていませんが、サイトマップに載っています。',

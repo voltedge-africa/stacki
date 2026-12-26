@@ -54,7 +54,7 @@ function frameViewOf(frame: Frame): DesignFrameView {
 
 /**
  * The frames kept for the project, read before a session begins: the canvas draws them at once, while the copy is
- * made. Reads Stacki's own data folder only. `frames` is empty when nothing is kept.
+ * made. Reads Webstudio's own data folder only. `frames` is empty when nothing is kept.
  */
 export async function keptFrames(appDataRoot: string, realRoot: string) {
   const kept = readDraft({ appDataRoot, realRoot, base: realRoot });

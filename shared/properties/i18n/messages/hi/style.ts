@@ -537,7 +537,7 @@ export const messages = {
   'style.provenanceList.usedValue': 'उपयोग किया गया मान (सोर्स सूचीबद्ध नहीं)',
   'style.provenanceList.usedValueIn': '{condition} से उपयोग किया गया मान (सोर्स सूचीबद्ध नहीं)',
   'style.provenanceList.usedValueTip':
-    'पेज इस मान का उपयोग करता है, पर यहाँ सूचीबद्ध कोई नियम इसे पैदा नहीं करता। यह ब्राउज़र, किसी स्क्रिप्ट, किसी दूसरी क्वेरी या ऐसे नियम से आ सकता है जिसे Stacki पढ़ नहीं सका।',
+    'पेज इस मान का उपयोग करता है, पर यहाँ सूचीबद्ध कोई नियम इसे पैदा नहीं करता। यह ब्राउज़र, किसी स्क्रिप्ट, किसी दूसरी क्वेरी या ऐसे नियम से आ सकता है जिसे Webstudio पढ़ नहीं सका।',
   'style.radiusControl.borderRadius': 'बॉर्डर त्रिज्या',
   'style.radiusControl.bottomLeft': 'नीचे बाएँ',
   'style.radiusControl.bottomRight': 'नीचे दाएँ',

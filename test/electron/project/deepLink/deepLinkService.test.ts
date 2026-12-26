@@ -1,4 +1,4 @@
-// Goal: the main process's handling of `stacki://` links (electron/project/deepLink/deepLinkService.ts) does what the
+// Goal: the main process's handling of `webstudio://` links (electron/project/deepLink/deepLinkService.ts) does what the
 // security model in docs/deep-links.md says, end to end: a link only ever produces the confirmation offer; Cancel
 // spawns nothing and creates nothing; Open downloads with git and nothing else, and opens the project in the state any
 // freshly downloaded project gets (no install, no script, no dev server from this path); a project the person
@@ -20,7 +20,7 @@ import { DEEP_LINK_GATE_LIMITS } from '#dist/electron/project/deepLink/deepLinkG
 import { PRODUCTION_TRANSPORT, cloneArguments, cloneEnvironment } from '#dist/electron/project/deepLink/deepLinkClone.js';
 import { folderOpenChoice } from '#dist/electron/project/folderOpen.js';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
-import { buildStackiLink } from '#dist/shared/ipc/deepLink.js';
+import { buildWebstudioLink } from '#dist/shared/ipc/deepLink.js';
 import type { DeepLinkMessage, DeepLinkOffer } from '#dist/shared/ipc/deepLinkChannel.js';
 import { longTemporaryFolder } from '../../../helpers/longTemporaryFolder.ts';
 
@@ -29,7 +29,7 @@ setToolPathHome(os.homedir());
 
 const remote = { transport: 'https', host: 'github.com', repositoryPath: 'owner/fernlow' } as const;
 const link = (extra: Record<string, unknown> = {}): string => {
-  const built = buildStackiLink({ kind: 'repo', remote, ...extra });
+  const built = buildWebstudioLink({ kind: 'repo', remote, ...extra });
   assert.ok(built !== undefined);
   return built;
 };
@@ -84,10 +84,10 @@ interface Harness {
 function harness(context: { readonly onTestFinished: (fn: () => void) => void }, stand: { readonly runGit?: DeepLinkSystem['runGit'] } = {}): Harness {
   // Named the way the service names what it opens (realpathSync.native): on Windows the plain real path keeps the
   // runner's 8.3 short temp name (RUNNER~1), which the opened project's long path never equals.
-  const root = longTemporaryFolder('stacki-deep-link-');
+  const root = longTemporaryFolder('webstudio-deep-link-');
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const { bare, marker } = bareRepository(root);
-  const projectsRoot = path.join(root, 'Documents', 'Stacki');
+  const projectsRoot = path.join(root, 'Documents', 'Webstudio');
   const sent: DeepLinkMessage[] = [];
   const gitCalls: Harness['gitCalls'] = [];
   const logs: string[] = [];
@@ -300,9 +300,9 @@ test('links queue one deep: a newer one replaces the waiting one, and it is aske
 
 test('refused links are toasts; while no page listens only the newest waits; nothing is logged but the reason', async (context) => {
   const run = harness(context);
-  run.service.receive('stacki://open?repo=file%3A%2F%2F%2Fetc');
-  run.service.receive('stacki://open?repo=https%3A%2F%2Ftoken%40github.com%2Fo%2Fn');
-  run.service.receive(buildStackiLink({ kind: 'repo', remote: { transport: 'https', host: 'git.example.com', repositoryPath: 'team/site' } }) ?? '');
+  run.service.receive('webstudio://open?repo=file%3A%2F%2F%2Fetc');
+  run.service.receive('webstudio://open?repo=https%3A%2F%2Ftoken%40github.com%2Fo%2Fn');
+  run.service.receive(buildWebstudioLink({ kind: 'repo', remote: { transport: 'https', host: 'git.example.com', repositoryPath: 'team/site' } }) ?? '');
   await run.service.settled();
   assert.deepEqual(run.service.take(), [{ kind: 'notice', notice: { kind: 'unknownHost', host: 'git.example.com' } }]);
   assert.ok(
@@ -320,7 +320,7 @@ test('a host the person already uses is allowed', async (context) => {
   setupGit(mine, 'remote', 'add', 'origin', 'https://git.example.com/team/other.git');
   run.recents.push(mine);
   run.service.take();
-  run.service.receive(buildStackiLink({ kind: 'repo', remote: { transport: 'https', host: 'git.example.com', repositoryPath: 'team/site' } }) ?? '');
+  run.service.receive(buildWebstudioLink({ kind: 'repo', remote: { transport: 'https', host: 'git.example.com', repositoryPath: 'team/site' } }) ?? '');
   await run.service.settled();
   assert.equal(offerOf(run.sent).kind, 'download');
 });
@@ -331,17 +331,17 @@ test('a folder link offers only an existing Astro project and never creates one'
   fs.mkdirSync(path.join(site, 'src', 'pages'), { recursive: true });
   fs.writeFileSync(path.join(site, 'astro.config.mjs'), 'export default {};\n');
   run.service.take();
-  run.service.receive(buildStackiLink({ kind: 'folder', folder: site }) ?? '');
+  run.service.receive(buildWebstudioLink({ kind: 'folder', folder: site }) ?? '');
   await run.service.settled();
   const offer = offerOf(run.sent);
   assert.deepEqual(offer, { kind: 'folder', id: offer.id, projectName: 'blog', projectPath: site });
   assert.deepEqual(await run.service.answer(offer.id, 'open'), { kind: 'opened', choice: { kind: 'astro', projectPath: site } });
   run.sent.length = 0;
   const missing = path.join(run.root, 'Sites', 'missing');
-  run.service.receive(buildStackiLink({ kind: 'folder', folder: missing }) ?? '');
+  run.service.receive(buildWebstudioLink({ kind: 'folder', folder: missing }) ?? '');
   const plain = path.join(run.root, 'Sites', 'plain');
   fs.mkdirSync(plain);
-  run.service.receive(buildStackiLink({ kind: 'folder', folder: plain }) ?? '');
+  run.service.receive(buildWebstudioLink({ kind: 'folder', folder: plain }) ?? '');
   await run.service.settled();
   // The second link arrived while the first was being looked into: it waited its turn.
   assert.deepEqual(run.sent, [

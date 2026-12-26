@@ -1,7 +1,7 @@
-// The renderer's side of `stacki://` links (shared/ipc/deepLinkChannel.ts): take what waited, answer an offer, and the
+// The renderer's side of `webstudio://` links (shared/ipc/deepLinkChannel.ts): take what waited, answer an offer, and the
 // open project's own link for "Copy open link". The service that holds the links is project/deepLink/deepLinkService.ts.
 import { assert } from '../../shared/core/assert';
-import { buildStackiLink, parsePage, remoteFromGitConfig, parseBranch, parseSubfolder } from '../../shared/ipc/deepLink';
+import { buildWebstudioLink, parsePage, remoteFromGitConfig, parseBranch, parseSubfolder } from '../../shared/ipc/deepLink';
 import type { ProjectOpenLink } from '../../shared/ipc/deepLinkChannel';
 import type { DeepLinkService } from '../project/deepLink/deepLinkService';
 import type { MainHost } from './mainHost';
@@ -40,7 +40,7 @@ export async function projectOpenLink(projectPath: string, page: string | undefi
     return { kind: 'none' };
   }
   const landing = page === undefined ? undefined : parsePage(page);
-  const link = buildStackiLink({
+  const link = buildWebstudioLink({
     kind: 'repo',
     remote,
     ...(branch.ok ? { branch: branch.value } : {}),
@@ -50,7 +50,7 @@ export async function projectOpenLink(projectPath: string, page: string | undefi
   if (link === undefined) {
     return { kind: 'none' };
   }
-  assert(link.startsWith('stacki://open?repo='), 'projectOpenLink: a repository link');
+  assert(link.startsWith('webstudio://open?repo='), 'projectOpenLink: a repository link');
   return { kind: 'link', link };
 }
 

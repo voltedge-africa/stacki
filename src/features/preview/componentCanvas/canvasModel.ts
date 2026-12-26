@@ -23,7 +23,7 @@ import {
 } from '../../../../shared/properties/componentCanvas';
 
 export interface CanvasComponent {
-  /** Project-relative, as `.stacki` keys components: `src/components/Button.astro`. */
+  /** Project-relative, as `.webstudio` keys components: `src/components/Button.astro`. */
   readonly file: string;
   readonly name: string;
   readonly schema: readonly PropField[];
@@ -174,7 +174,7 @@ function instanceProps(schema: readonly PropField[], parts: readonly FramePart[]
   // per frame keeps the page's ids unique; it is only a preview value, like every other.
   const id = schema.find((field) => field.name === 'id' && fieldControl(field)?.kind === 'text');
   if (id !== undefined && !held('id')) {
-    given.set('id', `stacki-canvas-${String(index + 1)}`);
+    given.set('id', `webstudio-canvas-${String(index + 1)}`);
   }
   for (const field of schema) {
     if (field.optional || held(field.name) || field.default !== undefined) {

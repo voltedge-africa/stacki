@@ -1,4 +1,4 @@
-// Goal: the Stacki Apps contract (shared/properties/apps.ts, appBundle.ts,
+// Goal: the Webstudio Apps contract (shared/properties/apps.ts, appBundle.ts,
 // appsRpc.ts) admits exactly the manifests, lockfiles, bundle paths, archives
 // and RPC messages Desktop and Studio agree on, and refuses every other shape at
 // the boundary: path traversal, unsafe file types, symbolic links, zip bombs,
@@ -29,10 +29,10 @@ import {
   parseRateLimitMessage,
   rateLimitMessage,
   serializeAppsLock,
-  parseStackiRange,
-  parseStackiVersionMin,
-  stackiVersionMessage,
-  stackiVersionProblem,
+  parseWebstudioRange,
+  parseWebstudioVersionMin,
+  webstudioVersionMessage,
+  webstudioVersionProblem,
 } from '#dist/shared/properties/apps.js';
 import { crc32, readAppBundle, writeStoredZip } from '#dist/shared/properties/appBundle.js';
 import { APP_METHOD_NAMES, parseAppRequest, parseOverlayItems, UnsupportedVersionError } from '#dist/shared/properties/appsRpc.js';
@@ -51,8 +51,8 @@ const MANIFEST = {
 };
 const file = (path: string, text: string) => ({ path, bytes: encoder.encode(text) });
 const bundleFiles = (manifest: object = MANIFEST) => [
-  file('stacki-app.json', JSON.stringify(manifest)),
-  file('index.html', '<!doctype html><script src="stacki-sdk.js"></script>'),
+  file('webstudio-app.json', JSON.stringify(manifest)),
+  file('index.html', '<!doctype html><script src="webstudio-sdk.js"></script>'),
   file('icon.svg', '<svg viewBox="0 0 20 20"/>'),
 ];
 
@@ -119,28 +119,28 @@ test('a manifest refuses each bad field', () => {
   }
 });
 
-test('a manifest names the oldest Stacki it runs on as ">=MAJOR.MINOR.PATCH", and nothing else', () => {
-  assert.equal(parseAppManifest(MANIFEST).stackiVersionMin, undefined);
-  const needs = parseAppManifest({ ...MANIFEST, stacki: '>=1.1.0' });
-  assert.equal(needs.stackiVersionMin, '1.1.0');
+test('a manifest names the oldest Webstudio it runs on as ">=MAJOR.MINOR.PATCH", and nothing else', () => {
+  assert.equal(parseAppManifest(MANIFEST).webstudioVersionMin, undefined);
+  const needs = parseAppManifest({ ...MANIFEST, webstudio: '>=1.1.0' });
+  assert.equal(needs.webstudioVersionMin, '1.1.0');
   // A parsed manifest reads back the same over IPC or HTTP.
   assert.deepEqual(parseAppManifest(JSON.parse(JSON.stringify(needs))), needs);
   for (const bad of ['1.1.0', '>1.1.0', '>=1.1', '>=1.1.0 <2.0.0', '^1.1.0', '>=1.1.0-beta', '>=01.1.0', '', 7, `>=${'1'.repeat(40)}.0.0`]) {
-    assert.throws(() => parseAppManifest({ ...MANIFEST, stacki: bad }), /stacki|version|Expected/, String(bad));
+    assert.throws(() => parseAppManifest({ ...MANIFEST, webstudio: bad }), /webstudio|version|Expected/, String(bad));
   }
-  assert.throws(() => parseAppManifest({ ...MANIFEST, stacki: '>=1.1.0', stackiVersionMin: '1.1.0' }), /not both/);
-  assert.throws(() => parseStackiRange('>=1.1.0-rc.1'), /must be/);
-  assert.throws(() => parseStackiVersionMin('1.1.0-rc.1'), /a release, not a prerelease/);
+  assert.throws(() => parseAppManifest({ ...MANIFEST, webstudio: '>=1.1.0', webstudioVersionMin: '1.1.0' }), /not both/);
+  assert.throws(() => parseWebstudioRange('>=1.1.0-rc.1'), /must be/);
+  assert.throws(() => parseWebstudioVersionMin('1.1.0-rc.1'), /a release, not a prerelease/);
 });
 
-test('a Stacki older than an app needs says so; the same or newer, or an unknown version, does not', () => {
-  assert.equal(stackiVersionProblem('1.1.0', '1.0.24'), 'Needs Stacki 1.1.0 or later. Update Stacki.');
-  assert.equal(stackiVersionProblem('1.1.0', '1.1.0-beta.1'), 'Needs Stacki 1.1.0 or later. Update Stacki.');
-  assert.equal(stackiVersionProblem('1.1.0', '1.1.0'), undefined);
-  assert.equal(stackiVersionProblem('1.1.0', '2.0.0'), undefined);
-  assert.equal(stackiVersionProblem(undefined, '0.0.1'), undefined);
-  assert.equal(stackiVersionProblem('1.1.0', 'unknown'), undefined);
-  assert.equal(stackiVersionMessage('1.1.0'), 'Needs Stacki 1.1.0 or later. Update Stacki.');
+test('a Webstudio older than an app needs says so; the same or newer, or an unknown version, does not', () => {
+  assert.equal(webstudioVersionProblem('1.1.0', '1.0.24'), 'Needs Webstudio 1.1.0 or later. Update Webstudio.');
+  assert.equal(webstudioVersionProblem('1.1.0', '1.1.0-beta.1'), 'Needs Webstudio 1.1.0 or later. Update Webstudio.');
+  assert.equal(webstudioVersionProblem('1.1.0', '1.1.0'), undefined);
+  assert.equal(webstudioVersionProblem('1.1.0', '2.0.0'), undefined);
+  assert.equal(webstudioVersionProblem(undefined, '0.0.1'), undefined);
+  assert.equal(webstudioVersionProblem('1.1.0', 'unknown'), undefined);
+  assert.equal(webstudioVersionMessage('1.1.0'), 'Needs Webstudio 1.1.0 or later. Update Webstudio.');
 });
 
 test('bundle paths refuse traversal, hidden files, odd separators and unknown types', () => {
@@ -316,7 +316,7 @@ test('a stored zip bundle reads, with its folder stripped', () => {
   assert.equal(bundle.manifest.id, 'heat-map');
   assert.deepEqual(
     bundle.files.map((entry) => entry.path),
-    ['icon.svg', 'index.html', 'stacki-app.json'],
+    ['icon.svg', 'index.html', 'webstudio-app.json'],
   );
   const nested = readAppBundle(writeStoredZip(bundleFiles().map((entry) => ({ ...entry, path: `heat-map/${entry.path}` }))), inflate);
   assert.equal(nested.manifest.id, 'heat-map');
@@ -327,8 +327,8 @@ test('a bundle is refused for each unsafe or broken archive', () => {
   const traversal = writeStoredZip([...bundleFiles(), file('../escape.js', 'x')]);
   assert.throws(() => readAppBundle(traversal, inflate), /unsafe segment/);
   assert.throws(() => readAppBundle(writeStoredZip([...bundleFiles(), file('tool.exe', 'MZ')]), inflate), /not a type/);
-  assert.throws(() => readAppBundle(writeStoredZip([...bundleFiles(), file('stacki-sdk.js', 'x')]), inflate), /served by Stacki/);
-  assert.throws(() => readAppBundle(writeStoredZip(bundleFiles().slice(1)), inflate), /no stacki-app.json/);
+  assert.throws(() => readAppBundle(writeStoredZip([...bundleFiles(), file('webstudio-sdk.js', 'x')]), inflate), /served by Webstudio/);
+  assert.throws(() => readAppBundle(writeStoredZip(bundleFiles().slice(1)), inflate), /no webstudio-app.json/);
   assert.throws(() => readAppBundle(writeStoredZip(bundleFiles().filter((entry) => entry.path !== 'index.html')), inflate), /entry file/);
   assert.throws(() => readAppBundle(new Uint8Array(0), inflate), /empty/);
   assert.throws(() => readAppBundle(encoder.encode('not a zip at all, just text'), inflate), /not a zip/);
@@ -364,10 +364,10 @@ test('crc32 matches the IEEE reference value', () => {
 test('RPC requests: app messages parse, others are ignored, bad ones throw', () => {
   assert.equal(parseAppRequest({ type: 'avb:rects' }), undefined);
   assert.equal(parseAppRequest('text'), undefined);
-  assert.deepEqual(parseAppRequest({ stacki: 'app', v: 1, id: 3, method: 'selection.get' }), { id: 3, method: 'selection.get', params: undefined });
-  assert.throws(() => parseAppRequest({ stacki: 'app', v: 1, id: 0, method: 'x' }), /positive/);
-  assert.throws(() => parseAppRequest({ stacki: 'app', v: 2, id: 1, method: 'x' }), UnsupportedVersionError);
-  assert.throws(() => parseAppRequest({ stacki: 'app', v: 1, id: 1, method: 'x'.repeat(65) }));
+  assert.deepEqual(parseAppRequest({ webstudio: 'app', v: 1, id: 3, method: 'selection.get' }), { id: 3, method: 'selection.get', params: undefined });
+  assert.throws(() => parseAppRequest({ webstudio: 'app', v: 1, id: 0, method: 'x' }), /positive/);
+  assert.throws(() => parseAppRequest({ webstudio: 'app', v: 2, id: 1, method: 'x' }), UnsupportedVersionError);
+  assert.throws(() => parseAppRequest({ webstudio: 'app', v: 1, id: 1, method: 'x'.repeat(65) }));
 });
 
 test('overlay descriptions are bounded and colors are hex only', () => {
@@ -391,18 +391,18 @@ test('the SDK has a helper for every method, and the policy sandboxes the app an
     assert.ok(sdk.includes(`"${group}"`), group);
     assert.ok(sdk.includes(`"${name}"`), name);
   }
-  const policy = appContentSecurityPolicy('stacki-app://heat-map', ['api.example.com']);
+  const policy = appContentSecurityPolicy('webstudio-app://heat-map', ['api.example.com']);
   assert.match(policy, /^sandbox allow-scripts/);
   assert.doesNotMatch(policy, /allow-same-origin/);
-  assert.match(policy, /connect-src stacki-app:\/\/heat-map https:\/\/api\.example\.com wss:\/\/api\.example\.com;/);
+  assert.match(policy, /connect-src webstudio-app:\/\/heat-map https:\/\/api\.example\.com wss:\/\/api\.example\.com;/);
   // Remote code is never allowed: scripts, styles and fonts load from the bundle only.
-  assert.match(policy, /script-src stacki-app:\/\/heat-map 'unsafe-inline' 'wasm-unsafe-eval';/);
-  assert.match(policy, /style-src stacki-app:\/\/heat-map 'unsafe-inline';/);
-  assert.match(policy, /font-src stacki-app:\/\/heat-map data:;/);
+  assert.match(policy, /script-src webstudio-app:\/\/heat-map 'unsafe-inline' 'wasm-unsafe-eval';/);
+  assert.match(policy, /style-src webstudio-app:\/\/heat-map 'unsafe-inline';/);
+  assert.match(policy, /font-src webstudio-app:\/\/heat-map data:;/);
   // An app that declares nothing connects to nothing but its own files.
-  assert.match(appContentSecurityPolicy('stacki-app://offline', []), /connect-src stacki-app:\/\/offline;/);
+  assert.match(appContentSecurityPolicy('webstudio-app://offline', []), /connect-src webstudio-app:\/\/offline;/);
   assert.throws(() => appContentSecurityPolicy('x; script-src *', []));
-  assert.throws(() => appContentSecurityPolicy('stacki-app://a', ['evil.com; script-src *']));
+  assert.throws(() => appContentSecurityPolicy('webstudio-app://a', ['evil.com; script-src *']));
 });
 
 function findCentral(bytes: Uint8Array): number {
@@ -426,7 +426,7 @@ test('app icons are square, size-capped PNG, SVG or WebP images', () => {
     return bytes;
   };
   const withIcon = (path: string, bytes: Uint8Array) =>
-    writeStoredZip([file('stacki-app.json', JSON.stringify({ ...MANIFEST, icon: path })), file('index.html', '<p>'), { path, bytes }]);
+    writeStoredZip([file('webstudio-app.json', JSON.stringify({ ...MANIFEST, icon: path })), file('index.html', '<p>'), { path, bytes }]);
   assert.equal(readAppBundle(withIcon('icon.png', png(256, 256)), inflate).manifest.icon, 'icon.png');
   assert.throws(() => readAppBundle(withIcon('icon.png', png(256, 128)), inflate), /square/);
   assert.throws(() => readAppBundle(withIcon('icon.png', png(1024, 1024)), inflate), /512/);
@@ -495,11 +495,11 @@ test('text that is not a GitHub repository is a search, not a reference', () => 
   assert.deepEqual(parseGitHubRepositoryReference(`${'a'.repeat(39)}/${'r'.repeat(100)}`), { owner: 'a'.repeat(39), repository: 'r'.repeat(100) });
 });
 
-test('a listed repository says whether it carries the stacki-app topic', () => {
-  const good = { owner: 'octocat', name: 'heat-map', private: false, updatedAt: '2026-11-01T00:00:00Z', stackiApp: true, organization: false };
+test('a listed repository says whether it carries the webstudio-app topic', () => {
+  const good = { owner: 'octocat', name: 'heat-map', private: false, updatedAt: '2026-11-01T00:00:00Z', webstudioApp: true, organization: false };
   assert.deepEqual(parseAppRepositories([good]), [good]);
-  assert.throws(() => parseAppRepositories([{ ...good, stackiApp: undefined }]), /stacki-app topic/);
-  assert.throws(() => parseAppRepositories([{ ...good, stackiApp: 'yes' }]), /stacki-app topic/);
+  assert.throws(() => parseAppRepositories([{ ...good, webstudioApp: undefined }]), /webstudio-app topic/);
+  assert.throws(() => parseAppRepositories([{ ...good, webstudioApp: 'yes' }]), /webstudio-app topic/);
   assert.throws(() => parseAppRepositories([{ ...good, private: undefined }]), /private/);
 });
 

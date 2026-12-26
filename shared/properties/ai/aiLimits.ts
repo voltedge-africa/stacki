@@ -8,16 +8,16 @@ export const AI_LIMITS = {
   /** One JSON-RPC line from an adapter. A diff of a large file arrives whole in one line. */
   lineBytesMax: 8 * 1024 * 1024,
   /**
-   * Requests Stacki has sent to one adapter and not yet heard back about. Each running reply is one. 128: every pin of
+   * Requests Webstudio has sent to one adapter and not yet heard back about. Each running reply is one. 128: every pin of
    * a full board (40) may run in a chat of its own beside the person's chats, with room for control requests.
    */
   pendingRequestsMax: 128,
   /** How long an adapter may take to answer a control request (initialize, session/new, set_mode). */
   requestMsMax: 60_000,
-  /** How long one prompt turn may run before Stacki cancels it. */
+  /** How long one prompt turn may run before Webstudio cancels it. */
   turnMsMax: 60 * 60 * 1000,
   /**
-   * How long opening a session from outside Stacki may take: `session/load` answers only after it has replayed the
+   * How long opening a session from outside Webstudio may take: `session/load` answers only after it has replayed the
    * whole conversation, and a long session from the terminal is thousands of messages.
    */
   sessionLoadMsMax: 5 * 60 * 1000,
@@ -32,7 +32,7 @@ export const AI_LIMITS = {
    * on the first page, and a thousand pages of 50 is far beyond any project's sessions.
    */
   sessionListPagesMax: 1_000,
-  /** Restarts of a crashed adapter before Stacki gives up until the person asks again. */
+  /** Restarts of a crashed adapter before Webstudio gives up until the person asks again. */
   restartsMax: 3,
   /** The first restart's delay; each later one doubles it. */
   restartDelayMsMin: 500,

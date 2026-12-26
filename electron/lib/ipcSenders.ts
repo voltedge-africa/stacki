@@ -33,7 +33,7 @@ export function guardIpcSenders(ipcMain: Pick<IpcMain, 'handle' | 'on'>, fromApp
     handle: (channel, listener) => {
       ipcMain.handle(channel, (event: IpcMainInvokeEvent, input: unknown) => {
         if (!fromAppWindow(event)) {
-          throw new Error(`Refused: ${channel} answers only Stacki’s own window`); // i18n-ignore: only a frame that should not be asking sees it.
+          throw new Error(`Refused: ${channel} answers only Webstudio’s own window`); // i18n-ignore: only a frame that should not be asking sees it.
         }
         return listener(event, input);
       });
@@ -43,7 +43,7 @@ export function guardIpcSenders(ipcMain: Pick<IpcMain, 'handle' | 'on'>, fromApp
         if (fromAppWindow(event)) {
           listener(event, input);
         } else {
-          console.warn(`[ipc] ${channel}: dropped a message from a frame that is not Stacki’s window`);
+          console.warn(`[ipc] ${channel}: dropped a message from a frame that is not Webstudio’s window`);
         }
       });
     },

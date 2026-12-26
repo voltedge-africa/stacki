@@ -144,7 +144,7 @@ export function pinWordsOf(segments: ComposerSegments): PinWords {
 }
 
 /**
- * Whether words or images hold something the person made: the crop is taken by Stacki and taken again on a new
+ * Whether words or images hold something the person made: the crop is taken by Webstudio and taken again on a new
  * pin, so a crop alone is not content (it neither enables Save nor asks before it goes).
  */
 export function hasPersonContent(edit: Pick<PinEdit, 'comment' | 'images'>): boolean {

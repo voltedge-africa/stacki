@@ -1,5 +1,5 @@
 // Goal: Design mode's fence stays shut. Its list of channels that may run on the sandbox names only real channels, and
-// none of those that act outside a copy of the project: git, publishing, the terminal, the AI agent, Stacki apps,
+// none of those that act outside a copy of the project: git, publishing, the terminal, the AI agent, Webstudio apps,
 // secrets, settings, recents, MCP writes, remote content writes.
 //
 // Method: the built IPC payload table and the built fence list are imported and compared. The deny patterns are also

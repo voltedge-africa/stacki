@@ -1,5 +1,5 @@
-import CodeWindow from '../../../vendor/stacki/src/features/code/CodeWindow';
-import { codeChipTextOf, useCodeChips } from '../../../vendor/stacki/src/features/style/codeChips/CodeChips';
+import CodeWindow from '../../../vendor/webstudio/src/features/code/CodeWindow';
+import { codeChipTextOf, useCodeChips } from '../../../vendor/webstudio/src/features/style/codeChips/CodeChips';
 import type { useCodeWindow } from './useCodeWindow';
 
 export function CodePopup({ editor }: { readonly editor: ReturnType<typeof useCodeWindow> }) {

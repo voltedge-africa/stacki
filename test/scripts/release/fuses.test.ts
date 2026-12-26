@@ -11,12 +11,12 @@ import { record } from '#dist/shared/core/boundary.js';
 test('the packaged app loads only its own checked archive and takes no inspector arguments', () => {
   const build = record(record(JSON.parse(fs.readFileSync('package.json', 'utf8')))['build']);
   assert.deepEqual(build['electronFuses'], {
-    // Stacki's own binary is the Node that runs the AI adapters, content configs and app commands.
+    // Webstudio's own binary is the Node that runs the AI adapters, content configs and app commands.
     runAsNode: true,
     enableNodeCliInspectArguments: false,
     enableEmbeddedAsarIntegrityValidation: true,
     onlyLoadAppFromAsar: true,
     // enableNodeOptionsEnvironmentVariable stays unset (on): turning it off also drops NODE_EXTRA_CA_CERTS, from
-    // Stacki and everything it starts, so an AI CLI behind a company's TLS proxy could no longer connect.
+    // Webstudio and everything it starts, so an AI CLI behind a company's TLS proxy could no longer connect.
   });
 });

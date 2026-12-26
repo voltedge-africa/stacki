@@ -1,5 +1,5 @@
 // One web kind's place in the CMS panel, registered the same way for a sheet link, an API and a feed: its Add source
-// step (off in Studio, and wherever this window cannot fetch, with a tooltip saying it works in Stacki Desktop) and
+// step (off in Studio, and wherever this window cannot fetch, with a tooltip saying it works in Webstudio Desktop) and
 // its read-only table's header (WebSourceTools.tsx). Called once per kind from addSource/registeredSteps.ts.
 import type { ComponentType } from 'react';
 import { assert } from '../../../../../shared/core/assert';

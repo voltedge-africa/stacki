@@ -1,8 +1,8 @@
 // Desktop's side of "Upgrade Studio" in Settings: find the newest published release, note which files the
 // project had changed, and replace the Studio folder with the same transactional updater `astro-studio update`
 // uses (studioInstall.ts: stage, install, check, build, then swap). The whole previous folder is kept under
-// `.stacki/studio/updates`, so a project's own changes never block the upgrade: they are backed up, counted, and
-// can be put back with one restore. `npm create stacki@latest` is not that updater: it leaves an installed Studio
+// `.webstudio/studio/updates`, so a project's own changes never block the upgrade: they are backed up, counted, and
+// can be put back with one restore. `npm create webstudio@latest` is not that updater: it leaves an installed Studio
 // alone, so the box never runs it. The pure rules live in shared/ipc/studioUpgrade.ts; this file reads the disk
 // and the release feed.
 import { createHash } from 'node:crypto';

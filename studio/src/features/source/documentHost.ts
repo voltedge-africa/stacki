@@ -10,18 +10,18 @@
 // The projector is Desktop's: the same parsers, the same single-splice shortcut,
 // and SHA-256 checksums, so a batch rebases through its own commits exactly as
 // main rebases them.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { toDigest, type Digest, type FilePath } from '../../../vendor/stacki/shared/core/brand';
-import { decodeUtf8, type ByteString } from '../../../vendor/stacki/shared/core/span';
-import type { Projector } from '../../../vendor/stacki/shared/engine/documentActor';
-import type { Intent } from '../../../vendor/stacki/shared/engine/intent';
-import type { Plan } from '../../../vendor/stacki/shared/engine/planner';
-import { projectValueSplice } from '../../../vendor/stacki/shared/engine/projectionPatch';
-import { parsePageResult } from '../../../vendor/stacki/shared/page/pageNode';
-import { createLazySnapshot, createSnapshot, type Snapshot } from '../../../vendor/stacki/shared/page/snapshot';
-import { projectOpaqueDocument, projectPage, type Projection } from '../../../vendor/stacki/shared/page/sourceProjection';
-import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
-import { parseMarkdownPage } from '../../../vendor/stacki/electron/parse/markdownParser';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { toDigest, type Digest, type FilePath } from '../../../vendor/webstudio/shared/core/brand';
+import { decodeUtf8, type ByteString } from '../../../vendor/webstudio/shared/core/span';
+import type { Projector } from '../../../vendor/webstudio/shared/engine/documentActor';
+import type { Intent } from '../../../vendor/webstudio/shared/engine/intent';
+import type { Plan } from '../../../vendor/webstudio/shared/engine/planner';
+import { projectValueSplice } from '../../../vendor/webstudio/shared/engine/projectionPatch';
+import { parsePageResult } from '../../../vendor/webstudio/shared/page/pageNode';
+import { createLazySnapshot, createSnapshot, type Snapshot } from '../../../vendor/webstudio/shared/page/snapshot';
+import { projectOpaqueDocument, projectPage, type Projection } from '../../../vendor/webstudio/shared/page/sourceProjection';
+import { parsePage } from '../../../vendor/webstudio/electron/parse/astroParser';
+import { parseMarkdownPage } from '../../../vendor/webstudio/electron/parse/markdownParser';
 import { sha256Bytes } from '../../shared/sha256';
 
 /** The anchor and operation of an intent, built against the snapshot it names. */

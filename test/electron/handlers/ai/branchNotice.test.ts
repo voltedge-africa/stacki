@@ -29,9 +29,9 @@ const plainFiles = {
 type Reader = ((root: string) => Promise<string | undefined>) | undefined;
 
 function hostWith(currentBranch: Reader) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-branch-project-')));
-  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-branch-user-'));
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-branch-bin-'));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-branch-project-')));
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-branch-user-'));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-branch-bin-'));
   fs.writeFileSync(path.join(bin, process.platform === 'win32' ? 'codex.cmd' : 'codex'), '#!/bin/sh\n', { mode: 0o755 });
   const store = new ChatStore(path.join(userData, 'ai'));
   const pushes: ChatEvent[] = [];

@@ -5,10 +5,10 @@ import type { MessageKey } from '../en/siteIntegrations';
 export const messages = {
   'siteIntegrations.addItem': 'Toevoegen aan {option}',
   'siteIntegrations.addItemPlaceholder': 'Toevoegen…',
-  'siteIntegrations.codeHelp': 'Door code berekend, dus Stacki toont het maar wijzigt het niet. Open het als code om het te bewerken.',
+  'siteIntegrations.codeHelp': 'Door code berekend, dus Webstudio toont het maar wijzigt het niet. Open het als code om het te bewerken.',
   'siteIntegrations.done.option': 'Add-on-optie opgeslagen.',
   'siteIntegrations.done.remove': 'Add-on uit astro.config gehaald.',
-  'siteIntegrations.error.code': 'Deze add-on is geschreven op een manier die Stacki niet veilig kan wijzigen. Wijzig hem als code.',
+  'siteIntegrations.error.code': 'Deze add-on is geschreven op een manier die Webstudio niet veilig kan wijzigen. Wijzig hem als code.',
   'siteIntegrations.error.undo': 'Die add-onwijziging kon niet ongedaan worden gemaakt. astro.config is sindsdien mogelijk veranderd.',
   'siteIntegrations.invalidNumber': '{option} verwacht een getal.',
   'siteIntegrations.notDirect':

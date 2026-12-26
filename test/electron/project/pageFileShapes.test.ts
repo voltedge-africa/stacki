@@ -1,4 +1,4 @@
-// Goal: Stacki reads and edits page files however they are encoded or protected. Line endings
+// Goal: Webstudio reads and edits page files however they are encoded or protected. Line endings
 // (CRLF) and a byte-order mark survive an edit byte for byte; an empty page, a binary page and a
 // dangling link read as a result and never as a crash; a read-only page refuses the edit with a
 // specific failure and leaves the file as it was; a page the process may not read is a failure
@@ -16,7 +16,7 @@ import { buildProject, removeProject, permissionsEnforced } from '../../helpers/
 import { parsePageDiskRead } from '#dist/shared/ipc/pageSave.js';
 import { toRecord } from '#dist/shared/core/record.js';
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-pageshapes-user-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-pageshapes-user-'));
 const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();

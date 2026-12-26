@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import { createAstroFileMonitor } from '../../../vendor/stacki/electron/project/astroFileMonitor';
+import { createAstroFileMonitor } from '../../../vendor/webstudio/electron/project/astroFileMonitor';
 import { MEDIA_EXT } from '../assets/assetStateTypes';
 
 // A dedicated event stream works without a canvas and keeps the site's Vite error overlay

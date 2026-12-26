@@ -9,7 +9,7 @@ import { test } from 'vite-plus/test';
 import { verifyLinuxNativeBinding } from '#dist/scripts/release/linuxNativeBinding.js';
 
 test('Linux package requires an x64 ELF binding in a runtime-loadable location', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'stacki-linux-binding-'));
+  const directory = mkdtempSync(join(tmpdir(), 'webstudio-linux-binding-'));
   const release = join(directory, 'build', 'Release');
   const binding = join(release, 'pty.node');
   const header = Buffer.alloc(20);

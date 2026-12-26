@@ -1,6 +1,6 @@
 // The robots.txt editor (Settings > Robots.txt). The header names the file the editor reads and writes
 // (public/robots.txt, src/pages/robots.txt.ts, astro.config.mjs), opened in the code window by a click. A plain
-// file, or a route in the shape Stacki can rewrite exactly (electron/project/seo/robotsRoute.ts), gets plain
+// file, or a route in the shape Webstudio can rewrite exactly (electron/project/seo/robotsRoute.ts), gets plain
 // controls and its source one `{}` away; a change to the route is reviewed first (the exact lines of that one
 // file) and needs code permission. Any other file made by code is shown as what it produces, every value plain
 // words (from the running preview, worked out from settings, a build, or the last build), its text one `{}` away

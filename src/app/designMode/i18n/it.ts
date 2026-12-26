@@ -54,7 +54,7 @@ export const designModeIt: DesignCatalog = {
   'unlink.busy': 'La pagina è ancora in fase di aggiornamento. Riprova a scollegare tra un momento.',
   'unlink.notInstance': 'Si può scollegare solo un componente inserito in questa pagina.',
   'unlink.inList': 'Questo componente è ripetuto da un elenco, quindi non si può scollegare da solo.',
-  'unlink.unreadable': 'Stacki non è riuscito a leggere il file di questo componente, quindi non è stato scollegato.',
+  'unlink.unreadable': 'Webstudio non è riuscito a leggere il file di questo componente, quindi non è stato scollegato.',
   'unlink.notSame': 'Scollegarlo cambierebbe l’aspetto di questo componente, quindi è rimasto com’era.',
   'unlink.notRendered': 'Questo componente non mostra nulla in questa pagina, quindi non c’è niente da scollegare.',
   'unlink.script': 'Questo componente esegue un proprio script, che con elementi semplici andrebbe perso, quindi non si può scollegare.',

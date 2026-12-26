@@ -14,12 +14,12 @@ import {
   type CanvasSheet,
 } from '../../shared/properties/canvasPageAssets';
 
-/** An element Stacki put on the page (its chrome, its context copies), never the page's own. */
-export function stackiOwned(element: Element): boolean {
-  if (element.id.startsWith('avb-') || element.id.startsWith('stacki-')) {
+/** An element Webstudio put on the page (its chrome, its context copies), never the page's own. */
+export function webstudioOwned(element: Element): boolean {
+  if (element.id.startsWith('avb-') || element.id.startsWith('webstudio-')) {
     return true;
   }
-  return Array.from(element.attributes).some((attribute) => attribute.name.startsWith('data-stacki'));
+  return Array.from(element.attributes).some((attribute) => attribute.name.startsWith('data-webstudio'));
 }
 
 /**
@@ -32,7 +32,7 @@ export function pageSheets(document: Document): readonly CanvasSheet[] {
     .filter((address) => address.startsWith('/') && !address.startsWith('//'));
   const sheets: CanvasSheet[] = [];
   for (const element of Array.from(document.querySelectorAll('style[data-vite-dev-id], link[rel~="stylesheet"][href]'))) {
-    if (stackiOwned(element)) {
+    if (webstudioOwned(element)) {
       continue;
     }
     const sheet = element.localName === 'style' ? moduleSheet(element, moduleAddresses) : linkSheet(element, document);
@@ -127,10 +127,10 @@ function cleanDefinition(element: Element): string | undefined {
   return canvasDefinitionSafe(markup) ? markup : undefined;
 }
 
-// Stacki's markers and Astro's scope ids are the page's bookkeeping; a handler or a link out is not a shape.
+// Webstudio's markers and Astro's scope ids are the page's bookkeeping; a handler or a link out is not a shape.
 function definitionAttributeKept(attribute: Attr): boolean {
   const name = attribute.name.toLowerCase();
-  if (name.startsWith('on') || name.startsWith('data-avb') || name.startsWith('data-stacki') || name.startsWith('data-astro')) {
+  if (name.startsWith('on') || name.startsWith('data-avb') || name.startsWith('data-webstudio') || name.startsWith('data-astro')) {
     return false;
   }
   if (name === 'href' || name === 'xlink:href') {
@@ -145,7 +145,7 @@ export function pageScripts(document: Document): readonly string[] {
   for (const script of Array.from(document.querySelectorAll('script[type="module"][src]'))) {
     const address = script.getAttribute('src') ?? '';
     // A style module's script only keeps its stylesheet current; the canvas loads the stylesheet itself (pageSheets).
-    if (stackiOwned(script) || /\btype=style\b|\.(css|scss|sass|less|styl|pcss)(\?|$)/.test(address)) {
+    if (webstudioOwned(script) || /\btype=style\b|\.(css|scss|sass|less|styl|pcss)(\?|$)/.test(address)) {
       continue;
     }
     if (canvasScriptAddress(address) && !scripts.includes(address)) {

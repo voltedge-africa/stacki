@@ -11,7 +11,7 @@ test('without the ask, the search starts where the caller says', async () => {
 });
 
 test('asked for port 0, the system chooses a free port', async () => {
-  const port = await devServerPortStart({ STACKI_DEV_SERVER_PORT: '0' }, () => assert.fail('the project’s port is not asked for'));
+  const port = await devServerPortStart({ WEBSTUDIO_DEV_SERVER_PORT: '0' }, () => assert.fail('the project’s port is not asked for'));
   assert.ok(port > 0);
   const server = net.createServer();
   await new Promise<void>((resolve, reject) => {

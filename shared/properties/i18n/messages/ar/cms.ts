@@ -115,7 +115,7 @@ export const messages = {
   'cms.fileFields.undoAdd': 'إضافة حقل',
   'cms.fileFields.undoRemove': 'حذف الحقل',
   'cms.fileFields.undoReorder': 'إعادة ترتيب الحقول',
-  'cms.fileFields.unavailable': 'أعد تشغيل Stacki لاستخدام إعدادات الملف.',
+  'cms.fileFields.unavailable': 'أعد تشغيل Webstudio لاستخدام إعدادات الملف.',
   'cms.fileFields.value': 'القيمة',
   'cms.fileFields.valueFalse': 'خطأ',
   'cms.fileFields.valueTrue': 'صواب',

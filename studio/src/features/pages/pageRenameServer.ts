@@ -1,12 +1,12 @@
-import { projectAliases } from '../../../vendor/stacki/electron/properties/importPaths';
+import { projectAliases } from '../../../vendor/webstudio/electron/properties/importPaths';
 import { studioRenameWriter } from './pageRenameWriter';
 import { randomUUID } from 'node:crypto';
-import { DescribedError } from '../../../vendor/stacki/shared/properties/describedError';
+import { DescribedError } from '../../../vendor/webstudio/shared/properties/describedError';
 import { ReferencedError } from '../../shared/referencedError';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parsePageRename } from '../../../vendor/stacki/shared/properties/pageRename';
-import { planPageRename, type PageRenamePlan } from '../../../vendor/stacki/electron/project/pageRenamePlan';
-import { applyPageRename, undoPageRename } from '../../../vendor/stacki/electron/project/pageRenameWrite';
+import { parsePageRename } from '../../../vendor/webstudio/shared/properties/pageRename';
+import { planPageRename, type PageRenamePlan } from '../../../vendor/webstudio/electron/project/pageRenamePlan';
+import { applyPageRename, undoPageRename } from '../../../vendor/webstudio/electron/project/pageRenameWrite';
 import type { createRooms } from '../collaboration/rooms';
 import { githubFromEnvironment } from '../publishing/publish';
 import { GitWorkspace, type GitWorkspaceState } from '../history/gitWorkspace';

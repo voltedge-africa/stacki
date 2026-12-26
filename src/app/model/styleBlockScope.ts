@@ -9,8 +9,8 @@
 // the class is used, and that is how styles are expected to behave here: a
 // block the person adds reaches every element its selectors match.
 //
-// Only blocks Stacki adds start global. An existing block keeps whatever
-// scope the person wrote; Stacki never rewrites a person's selectors or
+// Only blocks Webstudio adds start global. An existing block keeps whatever
+// scope the person wrote; Webstudio never rewrites a person's selectors or
 // scoping to keep styles applying.
 
 // The `<style>` attribute that makes a block global: written bare, as Astro

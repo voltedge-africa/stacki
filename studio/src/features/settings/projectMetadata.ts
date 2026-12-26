@@ -6,11 +6,11 @@ import {
   parseMetadataWrite,
   validateMetadata,
   type MetadataKind,
-} from '../../../vendor/stacki/shared/properties/projectMetadata';
+} from '../../../vendor/webstudio/shared/properties/projectMetadata';
 import { readSource, preparePath, safePath } from '../project/projectServer';
-import { parseDefaultsSource } from '../../../vendor/stacki/shared/properties/componentDefaults';
-import { relinkDefaultAssets } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
-import { parseComponentCanvasSource, relinkCanvasAssets, serializeComponentCanvas } from '../../../vendor/stacki/shared/properties/componentCanvas';
+import { parseDefaultsSource } from '../../../vendor/webstudio/shared/properties/componentDefaults';
+import { relinkDefaultAssets } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
+import { parseComponentCanvasSource, relinkCanvasAssets, serializeComponentCanvas } from '../../../vendor/webstudio/shared/properties/componentCanvas';
 import type { createRooms } from '../collaboration/rooms';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 

@@ -420,7 +420,7 @@ assert(CODE_INTEL_LIMITS.requestTimeoutMs <= CODE_INTEL_LIMITS.firstRequestTimeo
 
 // Formatting a file with the project's own Prettier: the Files editor's Format, and Format on save. One channel,
 // `code:format`, carries the editor's whole text and answers with the formatted text or why there is none. The
-// project's Prettier, its config, its plugins and its .prettierignore decide; Stacki ships no Prettier of its own, so
+// project's Prettier, its config, its plugins and its .prettierignore decide; Webstudio ships no Prettier of its own, so
 // the result is what the project's `prettier` command and an editor extension write.
 
 export const CODE_FORMAT_LIMITS = {
@@ -449,7 +449,7 @@ export type CodeFormatReply =
   | { readonly kind: 'syntax'; readonly message: string; readonly line: number | undefined }
   | { readonly kind: 'failed'; readonly message: string }
   // The project's own formatter choice (docs/formatting.md): formatting turned off for it, a chosen formatter that is not
-  // installed, a formatter Stacki does not run (dprint, deno fmt), or Prettier without its Astro plugin for an .astro file.
+  // installed, a formatter Webstudio does not run (dprint, deno fmt), or Prettier without its Astro plugin for an .astro file.
   | { readonly kind: 'off' }
   | { readonly kind: 'not-installed'; readonly formatter: string }
   | { readonly kind: 'other-formatter'; readonly formatter: string }

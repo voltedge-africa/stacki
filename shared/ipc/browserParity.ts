@@ -110,7 +110,7 @@ export const MENU_PARITY = {
   restartPreview: {},
   refreshSite: {},
   hardRefreshSite: {},
-  reloadStacki: {},
+  reloadWebstudio: {},
   toggleDevTools: {},
   resetZoom: {},
   zoomIn: {},
@@ -152,7 +152,7 @@ export const NATIVE_ONLY = [
     tab: 'The bytes are sent to the server. A dropped project folder is looked for on disk and opened where it lies, or copied, which the page says.',
   },
   {
-    what: 'Being the target of `stacki://` links and of “Open with” in the file manager',
+    what: 'Being the target of `webstudio://` links and of “Open with” in the file manager',
     why: 'The system hands these to an installed program, not to a tab.',
     tab: 'The installed launcher passes them to the running server, which shows them in the open tab.',
   },
@@ -775,6 +775,6 @@ export const APP_FEATURES = [
   { what: 'Command-line apps (`--permission`)', proof: '`cliApps.test.ts`, `cliAppsInstall.test.ts`, `cliAppModule.test.ts`; no window involved' },
   {
     what: 'Apps installed in the Electron app',
-    proof: 'they live in the project (`.stacki/apps`), and per-person values in the same data folder (`hostPaths.test.ts`)',
+    proof: 'they live in the project (`.webstudio/apps`), and per-person values in the same data folder (`hostPaths.test.ts`)',
   },
 ] as const;

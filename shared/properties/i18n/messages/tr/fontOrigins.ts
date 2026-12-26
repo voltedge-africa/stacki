@@ -7,9 +7,9 @@ export const messages = {
   'fontOrigins.adobe.notFound': 'Adobe Fonts’ta bu kimliğe sahip yayımlanmış bir web projesi yok. Kimliği kontrol et ve projeyi fonts.adobe.com’da yayımla.',
   'fontOrigins.adobe.project': 'Web projesi kimliği',
   'fontOrigins.adobe.projectHelp':
-    'fonts.adobe.com’da Adobe Fonts’um bölümünü, ardından Web Projeleri’ni aç. Kimlik, projenin yanında gösterilen kısa koddur. Bir parola değildir: projeyi kullanan her sayfa onu gösterir. Stacki Adobe parolanı asla sormaz.',
+    'fonts.adobe.com’da Adobe Fonts’um bölümünü, ardından Web Projeleri’ni aç. Kimlik, projenin yanında gösterilen kısa koddur. Bir parola değildir: projeyi kullanan her sayfa onu gösterir. Webstudio Adobe parolanı asla sormaz.',
   'fontOrigins.adobe.projectPlaceholder': 'abc1234', // same
-  'fontOrigins.custom': 'Stacki bu sağlayıcıyı okuyamıyor, bu yüzden onu yazıldığı gibi bırakıyor. Kodda değiştir.',
+  'fontOrigins.custom': 'Webstudio bu sağlayıcıyı okuyamıyor, bu yüzden onu yazıldığı gibi bırakıyor. Kodda değiştir.',
   'fontOrigins.draft.package': 'Yazı tipinin geldiği paketi seç.',
   'fontOrigins.draft.project': 'Adobe Fonts web projenin kimliğini yaz.',
   'fontOrigins.freeCommercial': 'Ticari kullanım için ücretsiz',

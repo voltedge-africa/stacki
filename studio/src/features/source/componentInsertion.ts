@@ -1,8 +1,8 @@
-import { indentUnitOf } from '../../../vendor/stacki/shared/core/indent';
-import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSerialize';
+import { indentUnitOf } from '../../../vendor/webstudio/shared/core/indent';
+import { serializeNodes } from '../../../vendor/webstudio/electron/parse/astroSerialize';
 import { defaultInstance, type InsertionDefaults } from './instanceDefaults';
 import { componentImport, relativeImport, resolveImport, type ComponentImport } from './imports';
-import { assetBindingName } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
+import { assetBindingName } from '../../../vendor/webstudio/shared/properties/componentDefaultValues';
 import { insertFragment } from './sourceOperations';
 import { parsePage, type Edit, type TreeAction } from './source';
 

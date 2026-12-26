@@ -3,8 +3,8 @@ import {
   parseCustomPublishResult,
   type CustomPublishRequest,
   type CustomPublishResult,
-} from '../../../vendor/stacki/shared/properties/publishDeployLink';
-import { described } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
+} from '../../../vendor/webstudio/shared/properties/publishDeployLink';
+import { described } from '../../../vendor/webstudio/shared/properties/i18n/messageRef';
 import { request as studioRequest } from '../project/projectClient';
 
 /** Added destinations publish from Desktop only, so the shared screens leave their controls out in Studio. */

@@ -9,13 +9,13 @@ import path from 'node:path';
 import { sourcePath, filePath } from '../../shared/validation';
 import { isDataFile, sourceBytesMax } from '../../shared/dataFileLimit';
 import { dataFileTooLarge } from '../../shared/dataFileRefusal';
-import { packageComponentFiles, readPackageSource, packageComponentImport } from '../../../vendor/stacki/electron/lib/componentSources';
-import { componentSpecifier } from '../../../vendor/stacki/electron/properties/componentImports';
-import { packageOf } from '../../../vendor/stacki/electron/lib/installedPackages';
-import { readLengthUnit } from '../../../vendor/stacki/electron/project/lengthUnitMarkers';
-import { readProjectFolders } from '../../../vendor/stacki/electron/lib/projectFolders';
+import { packageComponentFiles, readPackageSource, packageComponentImport } from '../../../vendor/webstudio/electron/lib/componentSources';
+import { componentSpecifier } from '../../../vendor/webstudio/electron/properties/componentImports';
+import { packageOf } from '../../../vendor/webstudio/electron/lib/installedPackages';
+import { readLengthUnit } from '../../../vendor/webstudio/electron/project/lengthUnitMarkers';
+import { readProjectFolders } from '../../../vendor/webstudio/electron/lib/projectFolders';
 import { withForwardedTypes } from './componentForwards';
-import { componentGroup, configOf, folderHolding, foldersFor, isCustomized } from '../../../vendor/stacki/shared/properties/projectFolders';
+import { componentGroup, configOf, folderHolding, foldersFor, isCustomized } from '../../../vendor/webstudio/shared/properties/projectFolders';
 
 export async function safePath(root: string, relative: string): Promise<string> {
   filePath(relative);
@@ -139,7 +139,7 @@ export async function scanProject(root: string, analysis = new ComponentAnalysis
   // A name Studio cannot open (`logo@2x.png`, `Card (old).astro`) is left out of the
   // lists: reading one throws, which would stop the whole project from opening.
   const files = [...(await walk(root, 'src')), ...(await walk(root, 'public'))].filter(supportedPath);
-  // Component and layout folders are the project's choice (.stacki/folders.json). Until it
+  // Component and layout folders are the project's choice (.webstudio/folders.json). Until it
   // makes one, Studio lists every .astro file outside src/pages, as it always has.
   const folders = configOf(readProjectFolders(root));
   const layoutFolders = foldersFor('layouts', folders);

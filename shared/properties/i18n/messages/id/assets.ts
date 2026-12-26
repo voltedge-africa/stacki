@@ -30,7 +30,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Hubungkan dengan Bunny',
   'assets.connect.bunny.choose': 'Storage zone', // same
   'assets.connect.bunny.explain':
-    'Tempel API key akun Anda: Stacki menemukan storage zone Anda dengannya, lalu hanya menyimpan password storage zone yang dipilih, terenkripsi. Key akun tidak disimpan.',
+    'Tempel API key akun Anda: Webstudio menemukan storage zone Anda dengannya, lalu hanya menyimpan password storage zone yang dipilih, terenkripsi. Key akun tidak disimpan.',
   'assets.connect.bunny.find': 'Temukan storage zone',
   'assets.connect.bunny.keyLabel': 'API key akun Bunny',
   'assets.connect.bunny.noZones': 'Akun ini belum memiliki storage zone.',
@@ -61,7 +61,7 @@ export const messages = {
   'assets.connect.r2.button': 'Hubungkan dengan Cloudflare',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare terbuka dengan token baca & tulis R2 yang sudah terisi. Buat tokennya, lalu tempel di sini: Stacki menemukan bucket Anda dengannya dan hanya menyimpan key bucket tersebut, terenkripsi.',
+    'Cloudflare terbuka dengan token baca & tulis R2 yang sudah terisi. Buat tokennya, lalu tempel di sini: Webstudio menemukan bucket Anda dengannya dan hanya menyimpan key bucket tersebut, terenkripsi.',
   'assets.connect.r2.find': 'Temukan bucket',
   'assets.connect.r2.keyLabel': 'Token API Cloudflare',
   'assets.connect.r2.noBuckets': 'Token ini tidak menjangkau bucket R2 mana pun. Buat bucket terlebih dahulu, atau periksa akun pada token.',
@@ -230,7 +230,7 @@ export const messages = {
   'assets.sort.type': 'Jenis',
   'assets.source.addConnector': 'Tambah konektor',
   'assets.source.project': 'Proyek',
-  'assets.source.removeBody': 'Stacki melupakan host ini dan key-nya. File di host tidak disentuh, dan tautan ke file tersebut tetap berfungsi.',
+  'assets.source.removeBody': 'Webstudio melupakan host ini dan key-nya. File di host tidak disentuh, dan tautan ke file tersebut tetap berfungsi.',
   'assets.source.removeTitle': 'Hapus {label}?',
   'assets.source.switch': 'Ganti sumber',
   'assets.tile.clickToEdit': '{path} — klik untuk mengedit',

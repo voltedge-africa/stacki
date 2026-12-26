@@ -29,7 +29,7 @@ import { digestOf } from '../documents/atomicWrite';
 import { createProjectText, writeProjectText } from '../documents/documentWrites';
 import { discardComponentFile } from '../documents/componentFile';
 
-// The app's logs folder, shared with whatever else Stacki records about its own work; each file's name says what it is.
+// The app's logs folder, shared with whatever else Webstudio records about its own work; each file's name says what it is.
 const LOGS_FOLDER = 'logs';
 const JOURNAL_SUFFIX = 'style-move.json';
 // Characters of the project's name kept in a file name: enough to recognise it, short of any path limit.

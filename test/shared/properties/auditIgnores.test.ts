@@ -1,4 +1,4 @@
-// Goal: `.stacki/audits.json` parses only into a bounded, unique list of
+// Goal: `.webstudio/audits.json` parses only into a bounded, unique list of
 // ignored finding ids, each with an optional reason (files from when a reason
 // was required read unchanged); every other shape is refused with a message
 // naming the field; what is written reads back, a plain ignore without a
@@ -124,7 +124,7 @@ test('version 2 settings: only choices are written, and a check back at its defa
 });
 
 // The retired fields (docs/audits.md): `tokens`, `placeholders` and `customAudits` belonged to checks that moved to the
-// project's own lint tools or no longer run. A file an older Stacki wrote still reads, in any shape and either version,
+// project's own lint tools or no longer run. A file an older Webstudio wrote still reads, in any shape and either version,
 // with every live field intact; the next save drops them. A switch or an ignore for a check that moved (img-alt,
 // token-value) is an ordinary live entry and stays.
 const RETIRED_CUSTOM = [

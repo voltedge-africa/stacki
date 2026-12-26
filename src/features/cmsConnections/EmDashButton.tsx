@@ -1,5 +1,5 @@
 // EmDash in Settings: a button in the CMS row, beside Payload and Custom CMS, that opens a dialog (EmDashDialog) with what
-// Stacki found in the project and, when EmDash is not there, a way to add it to this project. EmDash is detected from the
+// Webstudio found in the project and, when EmDash is not there, a way to add it to this project. EmDash is detected from the
 // project's own files; there is no key to paste. Content types are read from EmDash and only shown; nothing edits them.
 //
 // The project is read when the button mounts, so the connected mark shows without opening the dialog and the dialog

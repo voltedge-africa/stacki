@@ -7,7 +7,7 @@
 // address to load), the title bar's picker, and the page address the demo keeps in step.
 // So it lives here, in one store: one entry list and one chosen route per template file.
 import { useEffect, useSyncExternalStore } from 'react';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { request, routeFor } from '../project/projectClient';
 import { isTemplateRoute, parseTemplateEntries, type TemplateEntries } from './templateRoutes';
 

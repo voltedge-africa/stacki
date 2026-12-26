@@ -5,7 +5,7 @@
 // What an upgrade does is fixed by Studio's updater (studio/docs/releases.md): it stages the new release, then
 // replaces the whole `studio/` folder, keeping only the retained paths (`retainedPath`: `cloudflare/`, `.studio`,
 // `.wrangler`, `.studio-state` and `.env*` / `.dev.vars*`). Nothing is merged, and the previous folder is kept
-// whole under `.stacki/studio/updates`. So a project's own changes are never a reason to refuse: they are backed
+// whole under `.webstudio/studio/updates`. So a project's own changes are never a reason to refuse: they are backed
 // up first and the upgrade goes ahead. A "changed file" is only what the person may want to look at afterwards:
 //   - modifiedFile: a Studio file whose content differs from the release the project installed.
 //   - addedFile:    a file the release does not contain, outside the retained paths (the upgrade drops it).
@@ -29,7 +29,7 @@ export const STUDIO_UPGRADE_LIMITS = {
 
 /** Top-level folders the install regenerates; they never count as changes. */
 export const STUDIO_GENERATED_ROOTS = ['node_modules', 'dist', 'test-results'] as const;
-/** Where the last upgrade is recorded, inside the updater's own folder (`.stacki/studio/updates`). */
+/** Where the last upgrade is recorded, inside the updater's own folder (`.webstudio/studio/updates`). */
 export const STUDIO_UPGRADE_MANIFEST = 'last-upgrade.json';
 
 export type StudioVersionOrder = 'behind' | 'current' | 'ahead' | 'invalid';
@@ -55,7 +55,7 @@ export interface StudioUpgradeNote {
 }
 
 export type StudioUpgradeCheck =
-  /** Offline, no published release, or a version Stacki cannot compare: the box offers nothing. */
+  /** Offline, no published release, or a version Webstudio cannot compare: the box offers nothing. */
   | { readonly kind: 'unavailable' }
   | { readonly kind: 'current'; readonly version: string; readonly previous: StudioUpgradeNote | undefined }
   | { readonly kind: 'ready'; readonly installed: string; readonly latest: string; readonly previous: StudioUpgradeNote | undefined };
@@ -189,7 +189,7 @@ export function decideUpgrade(input: {
   }
 }
 
-/** The command that upgrades by hand, from the project folder: Studio's own updater, which `npm create stacki` is not (it leaves an installed Studio alone). */
+/** The command that upgrades by hand, from the project folder: Studio's own updater, which `npm create webstudio` is not (it leaves an installed Studio alone). */
 export function manualUpgradeCommand(latest: string): string {
   assert(parseStableVersion(latest) !== undefined, 'The manual command names an exact stable version');
   return `node studio/dist/cli.mjs update . ${latest} --replace-customizations`;

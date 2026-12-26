@@ -30,7 +30,7 @@ function registerAssetsListHandlers({
 }: Pick<MainHost, 'ipcMain' | 'showOpenDialog' | 'noteAppWrite' | 'send'>): void {
   ipcMain.handle('assets:list', async (_event, projectPath) => {
     // Which folders under public/ and src/ hold assets is the project's choice
-    // (.stacki/folders.json); by default, all of both.
+    // (.webstudio/folders.json); by default, all of both.
     const { entries, hasPublic } = await listAssetEntries(projectPath);
     return { entries, missing: !hasPublic };
   });
@@ -180,7 +180,7 @@ function registerAssetsMoveHandlers({
   });
 }
 
-// Component defaults import src/ files by path (.stacki/components.json), so they follow a file or folder that moves.
+// Component defaults import src/ files by path (.webstudio/components.json), so they follow a file or folder that moves.
 function relinkAfterMove(projectPath: string, from: string, to: string): void {
   const rel = (file: string) => toPosix(path.relative(path.resolve(projectPath), file));
   relinkMovedDefaultAssets(projectPath, [{ from: rel(from), to: rel(to) }]);

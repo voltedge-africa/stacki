@@ -1,4 +1,4 @@
-// Goal: `.stacki/roles.json` parses only into a bounded, unambiguous set of roles
+// Goal: `.webstudio/roles.json` parses only into a bounded, unambiguous set of roles
 // with an admin member whenever any role has members (a file with no members at all
 // is "unclaimed" and grants as no file does); old "developer"/"designer" values read as admin;
 // `can()` is always true for admin and exactly the grants for everyone else; and a
@@ -142,7 +142,7 @@ test('a project has as many roles, members and grants as it needs', () => {
   assert.deepEqual(parseProjectRolesSource(serializeProjectRoles(parsed)), parsed, 'all of it round-trips through the file');
 });
 
-test('GitHub and Stacki bounds on one login and one id still hold', () => {
+test('GitHub and Webstudio bounds on one login and one id still hold', () => {
   assert.throws(() => parseGitHubLogin('a'.repeat(ROLE_LIMITS.loginCharsMax + 1)), /1 to 39 characters/);
   assert.equal(parseGitHubLogin('a'.repeat(ROLE_LIMITS.loginCharsMax)).length, 39);
   assert.throws(() => parseProjectRoles(file([admin, { id: 'a'.repeat(ROLE_LIMITS.roleIdCharsMax + 1), name: 'W' }])), /1 to 40 characters/);

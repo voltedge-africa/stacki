@@ -3,14 +3,14 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 import type { MessageKey } from '../en/recovery';
 
 export const messages = {
-  'recovery.connection.body': 'अभी किए गए बदलाव सहेजे नहीं जाते। Stacki के जवाब देते ही काम अपने आप आगे बढ़ेगा।',
-  'recovery.connection.title': 'Stacki जवाब नहीं दे रहा',
+  'recovery.connection.body': 'अभी किए गए बदलाव सहेजे नहीं जाते। Webstudio के जवाब देते ही काम अपने आप आगे बढ़ेगा।',
+  'recovery.connection.title': 'Webstudio जवाब नहीं दे रहा',
   'recovery.pane.canvas': 'कैनवास',
   'recovery.pane.codeView': 'कोड व्यू',
   'recovery.pane.leftPanel': 'यह पैनल',
   'recovery.pane.rightPanel': 'यह पैनल',
   'recovery.reason.loadFailed': 'ऐप विंडो लोड नहीं हो सकी ({description}, कोड {code})।',
-  'recovery.reason.loopGuard': 'इसे {count} बार रीलोड किया गया और यह हर बार विफल रही, इसलिए Stacki ने कोशिश बंद कर दी।',
+  'recovery.reason.loopGuard': 'इसे {count} बार रीलोड किया गया और यह हर बार विफल रही, इसलिए Webstudio ने कोशिश बंद कर दी।',
   'recovery.reason.renderError': 'इंटरफ़ेस बनाते समय क्रैश हो गया: {message}',
   'recovery.reason.rendererGone': 'ऐप विंडो अचानक रुक गई ({reason})।',
   'recovery.screen.copied': 'कॉपी हो गया',
@@ -18,5 +18,5 @@ export const messages = {
   'recovery.screen.filesSafe': 'डिस्क पर आपकी प्रोजेक्ट फ़ाइलें नहीं बदली गईं।',
   'recovery.screen.openProject': 'दूसरा प्रोजेक्ट खोलें',
   'recovery.screen.reload': 'रीलोड करें',
-  'recovery.screen.title': 'Stacki को ठीक होना होगा',
+  'recovery.screen.title': 'Webstudio को ठीक होना होगा',
 } as const satisfies CatalogOf<MessageKey>;

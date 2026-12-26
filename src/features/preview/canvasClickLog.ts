@@ -56,7 +56,7 @@ export function canvasClickLogText(): string {
   const lines = entries.map(
     (entry) => `${Math.round(entry.atMs)}ms ${entry.outcome}${entry.code === undefined ? '' : ` ${entry.code}`} attempt=${entry.attempt}`,
   );
-  return ['Stacki canvas clicks (most recent last)', ...lines].join('\n');
+  return ['Webstudio canvas clicks (most recent last)', ...lines].join('\n');
 }
 
 /** Empties the log (tests, and nothing else). */

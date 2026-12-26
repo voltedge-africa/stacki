@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as Y from 'yjs';
 import { EditorHistory } from '../src/features/collaboration/editorHistory';
-import { toastBindingStale, toastTicket, type ToastBinding } from '../vendor/stacki/src/ui/toastRelevance';
+import { toastBindingStale, toastTicket, type ToastBinding } from '../vendor/webstudio/src/ui/toastRelevance';
 
 test('a step taken back, or a newer edit, ends the toast about it', async () => {
   const doc = new Y.Doc();

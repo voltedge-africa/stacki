@@ -1,4 +1,4 @@
-// A Stacki of a test's own: the real launcher as a program, with a stub server that uses the real session
+// A Webstudio of a test's own: the real launcher as a program, with a stub server that uses the real session
 // (desktop/scripts/stubServer.mts) and a stub shell that speaks Neutralino's protocol (fakeNeutralino.mts), in data folders
 // that nothing else uses. The program that would show a message writes it down instead. No window opens.
 
@@ -17,7 +17,7 @@ import { waitFor } from './waitFor.mts';
 type Running = Extract<InstanceRecord, { state: 'running' }>;
 
 export class DesktopRun {
-  readonly folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-launch-'));
+  readonly folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-launch-'));
   readonly data = path.join(this.folder, 'data');
   readonly app = path.join(this.folder, 'app');
   private readonly message = path.join(this.folder, 'message.txt');
@@ -53,7 +53,7 @@ export class DesktopRun {
   /** An app folder whose server and shell are the stubs; `server` names another server's command in the stub's place. */
   writeApp(folder: string, version: string, server: readonly string[] = [process.execPath, repoPath('desktop/scripts/stubServer.mts'), '--shell']): void {
     fs.mkdirSync(folder, { recursive: true });
-    const code = `process.env.STACKI_FAKE_SHELL = 'run'; import(${JSON.stringify(repoPath('test/helpers/fakeNeutralino.mts'))});`;
+    const code = `process.env.WEBSTUDIO_FAKE_SHELL = 'run'; import(${JSON.stringify(repoPath('test/helpers/fakeNeutralino.mts'))});`;
     fs.writeFileSync(path.join(folder, 'shell'), `#!${process.execPath}\n${code}\n`, { mode: 0o755 });
     const manifest = {
       version,

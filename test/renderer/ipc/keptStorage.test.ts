@@ -5,7 +5,7 @@
 // Methodology: the storage built over a stand-in for the browser's own, with a send the test answers or refuses and a
 // timer it runs by hand. Negative space: entries that are not the app's, a storage that is full, a change this page
 // made that is newer than the one arriving.
-/* eslint-disable stacki/no-null -- the browser's own Storage answers null for an absent entry, and its stand-in here must too. */
+/* eslint-disable webstudio/no-null -- the browser's own Storage answers null for an absent entry, and its stand-in here must too. */
 import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 import type { PreferenceChange } from '#dist/shared/ipc/keptPreferences.js';
@@ -66,8 +66,8 @@ function world(own: Readonly<Record<string, string>>, kept: Readonly<Record<stri
   return { browser, sent, server, storage, runTimers };
 }
 
-const TAB = 'stacki.settings.tab';
-const WIDTH = 'stacki.panel.width.left';
+const TAB = 'webstudio.settings.tab';
+const WIDTH = 'webstudio.panel.width.left';
 
 test('what the server keeps is in place at once, over what the browser had', () => {
   const { storage } = world({ [TAB]: 'general' }, { [TAB]: 'apps', [WIDTH]: '320' });
@@ -76,7 +76,7 @@ test('what the server keeps is in place at once, over what the browser had', () 
 });
 
 test('the first meeting sends what only the browser had; after it, what the server lacks was removed there', async () => {
-  const first = world({ [WIDTH]: '280', 'someone.elses': 'x', 'stacki.trace': 'edits' }, { [TAB]: 'apps' });
+  const first = world({ [WIDTH]: '280', 'someone.elses': 'x', 'webstudio.trace': 'edits' }, { [TAB]: 'apps' });
   await first.runTimers();
   assert.deepEqual(first.sent, [[{ key: WIDTH, value: '280' }]], 'only the app’s own preferences go up');
   assert.equal(first.storage.storage.getItem(WIDTH), '280');
@@ -87,7 +87,7 @@ test('the first meeting sends what only the browser had; after it, what the serv
   assert.deepEqual(second.sent, []);
   assert.equal(second.storage.storage.getItem(WIDTH), null);
   assert.equal(second.storage.storage.getItem('someone.elses'), 'x', 'an entry that is not the app’s is left alone');
-  assert.equal(second.storage.storage.getItem('stacki.trace'), 'edits', 'and so is a developer’s switch');
+  assert.equal(second.storage.storage.getItem('webstudio.trace'), 'edits', 'and so is a developer’s switch');
 });
 
 test('changes of one moment go up together, each key once with its last value', async () => {
@@ -97,7 +97,7 @@ test('changes of one moment go up together, each key once with its last value', 
   storage.storage.setItem(TAB, 'apps');
   storage.storage.setItem('someone.elses', '1');
   storage.storage.removeItem(TAB);
-  storage.storage.removeItem('stacki.never.there');
+  storage.storage.removeItem('webstudio.never.there');
   assert.deepEqual(sent, [], 'nothing is sent while the person drags');
   await runTimers();
   assert.deepEqual(sent, [[{ key: WIDTH, value: '301' }, { key: TAB }]]);

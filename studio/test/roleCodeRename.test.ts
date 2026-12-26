@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assertRenameAllowed } from '../src/features/roles/writeRules';
-import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/stacki/shared/properties/projectRoles';
+import { ADMIN_VIEW, DEFAULT_PROJECT_ROLES, roleViewOf } from '../vendor/webstudio/shared/properties/projectRoles';
 
 const CLIENT = roleViewOf(DEFAULT_PROJECT_ROLES, 'client');
 

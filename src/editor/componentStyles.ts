@@ -78,8 +78,8 @@ export function moveStyleCandidates(
 }
 
 /**
- * The stylesheets whose rules may move. A stylesheet the project locks (.stacki/styles.json, set from the
- * Selectors panel) keeps its rules: a lock says "Stacki leaves this sheet alone", which is how a project
+ * The stylesheets whose rules may move. A stylesheet the project locks (.webstudio/styles.json, set from the
+ * Selectors panel) keeps its rules: a lock says "Webstudio leaves this sheet alone", which is how a project
  * marks its utilities or a framework's files whatever their naming convention. The page's own `<style>`
  * tags are never locked. Both the choices and the move read only the sheets this returns.
  */

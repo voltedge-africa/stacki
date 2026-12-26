@@ -1,11 +1,11 @@
 // Recovery copies of a page about to lose most of itself (shared/engine/pageWipe.ts): the bytes
-// before the write, kept in the project's `.stacki/io/recovery/` so a page emptied by any route
+// before the write, kept in the project's `.webstudio/io/recovery/` so a page emptied by any route
 // (an undo, typed code, a large delete) can be had back by hand even after the editor's history
 // is gone.
 //
-// Why `.stacki/io/`: the project watcher ignores it (atomicWrite.ts, isAtomicTemporary), so a copy
-// never restarts the preview or reads as an outside edit, and Stacki's git exclusion names it
-// (electron/lib/projectExclusions.ts), so a copy is never committed. Not `.stacki/preview/`, which
+// Why `.webstudio/io/`: the project watcher ignores it (atomicWrite.ts, isAtomicTemporary), so a copy
+// never restarts the preview or reads as an outside edit, and Webstudio's git exclusion names it
+// (electron/lib/projectExclusions.ts), so a copy is never committed. Not `.webstudio/preview/`, which
 // the preview checkout deletes and recreates.
 //
 // Bounded: `copiesPerFileMax` per page and `copiesMax` in all, the oldest dropped first. A copy is
@@ -27,7 +27,7 @@ export const PAGE_RECOVERY_LIMITS = {
 export const RECOVERY_FOLDER = 'recovery';
 const COPY_SUFFIX = '.recovered';
 
-/** The project's recovery folder for `file`: `<project>/.stacki/io/recovery`. */
+/** The project's recovery folder for `file`: `<project>/.webstudio/io/recovery`. */
 export function recoveryDirectoryOf(file: string): string {
   return path.join(atomicDirectoryOf(file), RECOVERY_FOLDER);
 }
@@ -53,7 +53,7 @@ export function keepRecoveryCopy(file: string, bytes: Uint8Array, now: Date = ne
     assert(back.length === bytes.length, 'The recovery copy reads back at the length written');
     prune(directory, `${stem}.`);
   } catch (error: unknown) {
-    return err(`Stacki could not keep a recovery copy of ${relative}: ${String(error)}`);
+    return err(`Webstudio could not keep a recovery copy of ${relative}: ${String(error)}`);
   }
   return ok(target);
 }

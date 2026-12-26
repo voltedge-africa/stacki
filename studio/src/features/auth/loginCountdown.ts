@@ -1,4 +1,4 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 
 /**
  * The countdown's words in the visitor's language, chosen by the Worker. `waiting` holds a literal `{time}` the script

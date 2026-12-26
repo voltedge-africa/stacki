@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { CodeBlock } from '../../../vendor/stacki/src/ui/CodeBlock';
-import { languageNamed } from '../../../vendor/stacki/src/ui/codeLines';
+import { CodeBlock } from '../../../vendor/webstudio/src/ui/CodeBlock';
+import { languageNamed } from '../../../vendor/webstudio/src/ui/codeLines';
 
 // Render the useful Markdown subset without interpreting provider-authored HTML.
 export function ChatText({ text }: { readonly text: string }) {

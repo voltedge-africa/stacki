@@ -26,7 +26,7 @@ export function parseStoredEmbedSource(raw: unknown): string | undefined {
   return undefined;
 }
 
-const SELECTOR_FILTERS_KEY = 'stacki.styleEditor.selectorFilters';
+const SELECTOR_FILTERS_KEY = 'webstudio.styleEditor.selectorFilters';
 
 /** Which kinds of selector the well hides. Off by default: everything shows. */
 export type SelectorFilters = { readonly hideGlobals: boolean; readonly hideInherited: boolean };

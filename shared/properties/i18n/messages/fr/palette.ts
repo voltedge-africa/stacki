@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Créer une app',
   'palette.apps.action.connect': 'Charger une app depuis GitHub',
   'palette.apps.by': 'par {login}',
-  'palette.apps.empty.note': 'Les apps ajoutent des outils à Stacki : audits, cartes de chaleur, aides de contenu et plus.',
+  'palette.apps.empty.note': 'Les apps ajoutent des outils à Webstudio : audits, cartes de chaleur, aides de contenu et plus.',
   'palette.apps.empty.title': 'Aucune app pour l’instant',
   'palette.apps.loading': 'Chargement des apps…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -68,7 +68,7 @@ export const messages = {
   'palette.manage.labelDelete': 'Supprimer {name}',
   'palette.manage.labelDuplicate': 'Dupliquer {name}',
   'palette.manage.undoMetadataKept': 'Les fichiers sont rétablis. Les réglages du projet ont changé depuis, leurs entrées sont donc laissées telles quelles.',
-  'palette.remove.blocked': 'Ces endroits l’utilisent d’une façon que Stacki ne peut pas réécrire. Modifiez-les d’abord ; rien n’a été supprimé.',
+  'palette.remove.blocked': 'Ces endroits l’utilisent d’une façon que Webstudio ne peut pas réécrire. Modifiez-les d’abord ; rien n’a été supprimé.',
   'palette.remove.blockedTitle': '{name} ne peut pas encore être supprimé',
   'palette.remove.files': { one: '{name} va dans la corbeille.', other: '{name} et ses {count} composants vont dans la corbeille.' },
   'palette.remove.imports': { one: '{count} import est retiré :', other: '{count} imports sont retirés :' },

@@ -1,5 +1,5 @@
 // Settings → Folders, the CMS section: which content collections and data
-// files the CMS panel lists, saved under `cms` in `.stacki/folders.json`.
+// files the CMS panel lists, saved under `cms` in `.webstudio/folders.json`.
 // Collections come from the content config, as they always have; each can be
 // hidden from the panel. Data files are found automatically until the project
 // names them: the first add or remove starts from what was found, and "Reset to

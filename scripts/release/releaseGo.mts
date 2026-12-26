@@ -347,7 +347,7 @@ export function reportTag(outcome: TagOutcome, reporter: Reporter): void {
           '',
           `Commit \`${outcome.commitSha.slice(0, 7)}\`, pushed as ${outcome.refspecs.map((refspec) => `\`${refspec}\``).join(' and ')}.`,
           '',
-          'release.yml now builds it; "Release post" publishes create-stacki, waits for npm, deploys the site and verifies everything.',
+          'release.yml now builds it; "Release post" publishes create-webstudio, waits for npm, deploys the site and verifies everything.',
           `Watch: https://github.com/${SOURCE_REPOSITORY}/actions/workflows/release.yml`,
         ].join('\n'),
       );

@@ -54,7 +54,7 @@ const OVERSCAN_ROWS = 12;
 const FALLBACK_VIEW_PX = 600;
 // How long a drag rests on a closed folder before the folder opens to receive it.
 const DRAG_OPEN_DELAY_MS = 700;
-const DRAG_TYPE = 'application/x-stacki-files';
+const DRAG_TYPE = 'application/x-webstudio-files';
 const TREE_KEYS: ReadonlySet<string> = new Set(['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End', 'PageDown', 'PageUp']);
 
 export type Editing =

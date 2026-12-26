@@ -1,15 +1,15 @@
-// The plain `source` descriptor a Stacki-written loader carries, so Stacki's scan can tell its own loaders and their
+// The plain `source` descriptor a Webstudio-written loader carries, so Webstudio's scan can tell its own loaders and their
 // options apart from anyone else's without running them. The content config reader copies it out of the loader as
 // bounded JSON (electron/content/workers/introspect.mts); this parser is the only way back in.
 //
 // The contract later stages generate against:
-//   tableParser(options)  → a function with `source = { stacki: 1, kind: 'csv-file', delimiter, idColumn, header }`
+//   tableParser(options)  → a function with `source = { webstudio: 1, kind: 'csv-file', delimiter, idColumn, header }`
 //   tableFile(file, opts) → file()'s loader spread, plus the same `source` (the wrapper's own parser hides the first)
-//   sheetLoader(options)  → a loader named 'stacki-sheet' with
-//                           `source = { stacki: 1, kind: 'sheet-link', url, idColumn, delimiter, header, snapshot? }`
-//   restLoader(options)   → 'stacki-rest', `source = { stacki: 1, kind: 'rest-api', url, itemsPath, idField, headers, params,
+//   sheetLoader(options)  → a loader named 'webstudio-sheet' with
+//                           `source = { webstudio: 1, kind: 'sheet-link', url, idColumn, delimiter, header, snapshot? }`
+//   restLoader(options)   → 'webstudio-rest', `source = { webstudio: 1, kind: 'rest-api', url, itemsPath, idField, headers, params,
 //                            snapshot? }` (params: a key sent as a query parameter; snapshot: the committed copy's path)
-//   feedLoader(options)   → 'stacki-feed', `source = { stacki: 1, kind: 'rss-feed', url, itemsMax, idFrom, snapshot }`
+//   feedLoader(options)   → 'webstudio-feed', `source = { webstudio: 1, kind: 'rss-feed', url, itemsMax, idFrom, snapshot }`
 // Secrets appear only as `.env` names; a value never reaches a descriptor (facts §2).
 import { assert } from '../../core/assert';
 import { LIMITS } from '../../core/limits';
@@ -27,7 +27,7 @@ export const SOURCE_CONFIG_LIMITS = {
   feedItemsMax: FEED_LIMITS.itemsMax,
 } as const satisfies Record<string, number>;
 
-/** The version of the descriptor shape; a loader written by a newer Stacki is not guessed at. */
+/** The version of the descriptor shape; a loader written by a newer Webstudio is not guessed at. */
 export const SOURCE_CONFIG_VERSION = 1;
 
 // The delimiters the shared CSV codec reads (csvTypes.ts CSV_DELIMITERS), so every file it opens can become a source.
@@ -82,16 +82,16 @@ export type SourceConfig =
     };
 
 /** Why a descriptor was not accepted; the scan then treats the loader as somebody's own code. */
-export type SourceConfigProblem = 'not-stacki' | 'newer-version' | 'unknown-kind' | 'bad-field';
+export type SourceConfigProblem = 'not-webstudio' | 'newer-version' | 'unknown-kind' | 'bad-field';
 
-/** A loader's `source` descriptor as a typed config, or why it is not one of Stacki's. */
+/** A loader's `source` descriptor as a typed config, or why it is not one of Webstudio's. */
 export function parseSourceConfig(input: unknown): Result<SourceConfig, SourceConfigProblem> {
   const value = plainRecord(input);
-  if (value === undefined || value['stacki'] === undefined) {
-    return err('not-stacki');
+  if (value === undefined || value['webstudio'] === undefined) {
+    return err('not-webstudio');
   }
-  if (value['stacki'] !== SOURCE_CONFIG_VERSION) {
-    return err(typeof value['stacki'] === 'number' && value['stacki'] > SOURCE_CONFIG_VERSION ? 'newer-version' : 'bad-field');
+  if (value['webstudio'] !== SOURCE_CONFIG_VERSION) {
+    return err(typeof value['webstudio'] === 'number' && value['webstudio'] > SOURCE_CONFIG_VERSION ? 'newer-version' : 'bad-field');
   }
   if (Object.keys(value).length > SOURCE_CONFIG_LIMITS.descriptorKeysMax) {
     return err('bad-field');
@@ -174,7 +174,7 @@ function restConfig(value: Readonly<Record<string, unknown>>): Result<SourceConf
     return ok({ kind: 'rest-api', url, itemsPath, idField, headers, params });
   }
   const path = boundedText(snapshot, LIMITS.ipcPathCharsMax);
-  // The copy sits in the project's data folder as JSON; any other path is not one Stacki wrote.
+  // The copy sits in the project's data folder as JSON; any other path is not one Webstudio wrote.
   if (path === undefined || !/^src\/data\/[A-Za-z0-9_-]{1,128}\.snapshot\.json$/.test(path)) {
     return err('bad-field');
   }

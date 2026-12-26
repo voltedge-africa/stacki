@@ -6,12 +6,12 @@
 // query is (loopSourceEdit.ts). Settings.tsx holds it for the field's own
 // change, so the two land as one undo step.
 
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { writeFrontmatter } from '../../../vendor/stacki/shared/page/frontmatterSource';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import type { ImportNeed } from '../../../vendor/stacki/src/editor/dataSample';
-import { withCollectionQuery, withDataImport, type FrontmatterAddition, type FrontmatterPart } from '../../../vendor/stacki/src/editor/frontmatterAdditions';
-import { withEntryQuery, type EntryRead } from '../../../vendor/stacki/src/editor/entryQuery';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { writeFrontmatter } from '../../../vendor/webstudio/shared/page/frontmatterSource';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import type { ImportNeed } from '../../../vendor/webstudio/src/editor/dataSample';
+import { withCollectionQuery, withDataImport, type FrontmatterAddition, type FrontmatterPart } from '../../../vendor/webstudio/src/editor/frontmatterAdditions';
+import { withEntryQuery, type EntryRead } from '../../../vendor/webstudio/src/editor/entryQuery';
 import { applyEdits, parsePage } from '../source/source';
 import { frontmatterEdit } from './settingsEdits';
 

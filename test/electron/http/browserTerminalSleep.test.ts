@@ -1,7 +1,7 @@
 // Goal: a terminal nobody sees costs the page nothing and loses nothing. Hidden, its xterm leaves the page while the
 // server holds its text and what the shell prints meanwhile; shown, it is back with every line, at the line it was
 // scrolled to, and the shell still takes what is typed.
-// Method: launchStacki with this computer's Chromium and a real shell. The shell waits for a file the test makes once
+// Method: launchWebstudio with this computer's Chromium and a real shell. The shell waits for a file the test makes once
 // the terminal has left the page, so the second batch of lines is printed to a terminal that is not there.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import { test } from 'vite-plus/test';
 import { editorPage, EDITOR_VIEWPORT, makeSite, PROJECT_OPEN } from '../../helpers/editorInBrowser.ts';
 import { longTemporaryFolder } from '../../helpers/longTemporaryFolder.ts';
-import { launchStacki } from '../../helpers/stacki.ts';
+import { launchWebstudio } from '../../helpers/webstudio.ts';
 import { waitFor, waitForSteady } from '../../helpers/waitFor.mts';
 
 const posix = test.skipIf(process.platform === 'win32');
@@ -17,12 +17,12 @@ const DOCK_BUTTON = `document.querySelector('.titlebar button[aria-label*="ermin
 const ROWS = `[...document.querySelectorAll('.term-host .xterm-rows > div')].map((row) => row.textContent.trimEnd())`;
 
 posix('a hidden terminal leaves the page and comes back with every line, where it was scrolled to', async (context) => {
-  const root = longTemporaryFolder('stacki-terminal-sleep-');
+  const root = longTemporaryFolder('webstudio-terminal-sleep-');
   const site = makeSite(root);
   const go = path.join(root, 'go');
   const done = path.join(root, 'done');
-  const stacki = await launchStacki(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
-  const { page, until, send } = editorPage(stacki.page);
+  const webstudio = await launchWebstudio(context, { project: site, userData: path.join(root, 'data'), viewport: EDITOR_VIEWPORT });
+  const { page, until, send } = editorPage(webstudio.page);
   await until('the project is open', PROJECT_OPEN);
   await page.evaluate(`(window.suiteTyped = '', window.avb.onTerminalData((given) => { window.suiteTyped += given.data; }), true)`);
   await page.evaluate(`(${DOCK_BUTTON}.click(), true)`);
@@ -109,5 +109,5 @@ posix('a hidden terminal leaves the page and comes back with every line, where i
   const again = path.join(root, 'again');
   await type(`: > '${again}'`);
   await waitFor({ what: 'the same shell to take what is typed', read: () => fs.existsSync(again), until: (there) => there });
-  await stacki.close();
+  await webstudio.close();
 });

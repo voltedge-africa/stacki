@@ -5,7 +5,7 @@
 // server share electron/project/appStore.ts) and again in the editor, which
 // re-parses each summary off the wire. A manifest parsed once parses again to
 // the same value, so the editor's re-check never refuses what the host accepted:
-// the bug this pins is a Stacki connection (`provider: "hubspot"`) whose parsed
+// the bug this pins is a Webstudio connection (`provider: "hubspot"`) whose parsed
 // form says `connection`, which the editor read as a custom provider with no
 // client id and failed the whole Installed list.
 // Method: temporary projects on a real disk; the host's list and broken folders
@@ -20,17 +20,17 @@ import { createAppService } from '#dist/electron/project/appService.js';
 import { listInstalledFolders } from '#dist/electron/project/appStore.js';
 import { parseAppManifest, parseAppManifestSource, readAppsLockEntries } from '#dist/shared/properties/apps.js';
 import { joinBrokenRows, parseAppFoldersBroken, parseInstalledAppList } from '#dist/shared/properties/appFolders.js';
-// The running Stacki these tests stand in for: new enough for every fixture bundle.
-const STACKI_VERSION = '1.1.0';
+// The running Webstudio these tests stand in for: new enough for every fixture bundle.
+const WEBSTUDIO_VERSION = '1.1.0';
 
 const service = createAppService({
-  stackiVersion: STACKI_VERSION,
+  webstudioVersion: WEBSTUDIO_VERSION,
   fetch: () => Promise.reject(new Error('offline')),
   now: () => Date.parse('2026-11-10T12:00:00Z'),
 });
 
 function project(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-list-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-list-')));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   return root;
 }
@@ -40,9 +40,9 @@ function manifest(id: string, extra: Record<string, unknown> = {}): Record<strin
 }
 
 function writeFolder(root: string, fields: Record<string, unknown>): void {
-  const directory = path.join(root, '.stacki/apps', String(fields['id']));
+  const directory = path.join(root, '.webstudio/apps', String(fields['id']));
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(path.join(directory, 'stacki-app.json'), JSON.stringify(fields));
+  fs.writeFileSync(path.join(directory, 'webstudio-app.json'), JSON.stringify(fields));
   fs.writeFileSync(path.join(directory, 'index.html'), '<p>app</p>');
 }
 
@@ -52,7 +52,7 @@ const BAD_AUTH = {
     { id: 'crm', label: 'CRM', authorizeURL: 'https://crm.example/auth', tokenURL: 'https://crm.example/token', pkce: true, clientIdSetting: 'client-id' },
   ],
 };
-// A Stacki connection, which the old editor could not read back off the wire.
+// A Webstudio connection, which the old editor could not read back off the wire.
 const CONNECTION = { auth: [{ provider: 'hubspot', scopes: ['oauth', 'forms'] }], window: { mode: 'panel', width: 380, height: 640 } };
 
 // What the Apps panel shows: the editor's reading of the host's list, joined with the host's broken folders.
@@ -124,11 +124,11 @@ test('a parsed manifest parses again to itself: connections, custom providers, w
     const overHTTP = parseAppManifest(JSON.parse(JSON.stringify(once)));
     assert.equal(JSON.stringify(overHTTP), JSON.stringify(once), `${String(source['id'])} over HTTP`);
   }
-  // The parsed form is no way around the registry: a connection's endpoints are Stacki's own.
+  // The parsed form is no way around the registry: a connection's endpoints are Webstudio's own.
   const forged = { ...parseAppManifestSource(JSON.stringify(sources[0])) };
   const auth = forged.auth[0];
   assert.ok(auth !== undefined);
-  assert.throws(() => parseAppManifest({ ...forged, auth: [{ ...auth, tokenURL: 'https://evil.example/token' }] }), /takes its endpoints from Stacki/);
+  assert.throws(() => parseAppManifest({ ...forged, auth: [{ ...auth, tokenURL: 'https://evil.example/token' }] }), /takes its endpoints from Webstudio/);
   assert.throws(() => parseAppManifest({ ...forged, auth: [{ ...auth, provider: 'google' }] }), /provider and connection differ/);
 });
 
@@ -144,7 +144,7 @@ test('a bad lockfile entry breaks its own app; an unreadable lockfile is one row
     installedAt: '2026-11-01T00:00:00.000Z',
     source: { kind: 'file', fileName: `${id}.zip` },
   });
-  const lockFile = path.join(root, '.stacki/apps/apps.json');
+  const lockFile = path.join(root, '.webstudio/apps/apps.json');
   fs.writeFileSync(lockFile, JSON.stringify({ version: 1, apps: [entry('alpha'), { ...entry('beta'), sha256: 'nope' }, entry('gamma')] }));
   const listed = listInstalledFolders(root);
   assert.deepEqual(
@@ -158,7 +158,7 @@ test('a bad lockfile entry breaks its own app; an unreadable lockfile is one row
     listed.broken.map((row) => row.folder),
     ['beta'],
   );
-  assert.match(listed.broken[0]?.message ?? '', /Its entry in \.stacki\/apps\/apps\.json is invalid/);
+  assert.match(listed.broken[0]?.message ?? '', /Its entry in \.webstudio\/apps\/apps\.json is invalid/);
 
   // Listed twice: that app is broken, not the list.
   assert.deepEqual(

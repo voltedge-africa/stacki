@@ -1,4 +1,4 @@
-// Goal: Stacki opens every Astro project however it is structured. Whatever the shape, the
+// Goal: Webstudio opens every Astro project however it is structured. Whatever the shape, the
 // project scan and the class scan return a result (never throw), the result passes the
 // renderer's boundary parser, every page the project really has is listed, and a project
 // whose dependencies are missing says so as a structured warning.
@@ -16,7 +16,7 @@ import { shapes } from '../../helpers/projectShapes.ts';
 import { parseScanResult } from '#dist/shared/properties/projectScan.js';
 import { isAstroProject } from '#dist/electron/project/projectFiles.js';
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-shapes-user-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-shapes-user-'));
 const harness = serverHarness(userData);
 afterAll(() => {
   harness.dispose();

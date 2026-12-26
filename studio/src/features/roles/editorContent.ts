@@ -1,4 +1,4 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
 // What a limited role may change in a page's source (shared/properties/projectRoles.ts):
 // the check behind "Edit text" and "Change images", for edits that arrive as source
 // text rather than as a named action. The room runs it before it applies an edit
@@ -14,8 +14,8 @@ import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
 // must read the same before and after.
 //
 // Free of Node imports, like documentAccess.ts: the browser runs it too.
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { limitsStructure, type EditorPart } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { limitsStructure, type EditorPart } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { frontmatterRange } from '../source/frontmatter';
 import { parsePage, type ParserNode } from '../source/source';
 import { attributeSpans, imageAttributeChange, imageBindings, imageImportLines, isImageAttribute, literalStrings, type ImageBindings } from './editorImages';

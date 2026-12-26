@@ -13,7 +13,7 @@ import { FALLBACKS, isCssVariable, isFamilyName, type Fallback } from './fontNam
 
 export { FONT_PROVIDERS, type FontProvider } from './fontProviderRegistry';
 
-/** The online providers Stacki sets up: every provider Astro has except the person's own files (fontProviderRegistry.ts). */
+/** The online providers Webstudio sets up: every provider Astro has except the person's own files (fontProviderRegistry.ts). */
 export const ONLINE_PROVIDERS = ['google', 'fontsource', 'bunny', 'fontshare', 'adobe', 'npm', 'googleicons'] as const;
 export type OnlineProvider = (typeof ONLINE_PROVIDERS)[number];
 /** The online providers that need nothing but the family. */
@@ -82,7 +82,7 @@ export type FontFamilyView =
 export const FONTS_SUPPORT = ['supported', 'untested', 'missing'] as const;
 export type FontsSupportKind = (typeof FONTS_SUPPORT)[number];
 
-/** Whether the installed Astro is one Stacki has tested the Fonts API with; decided by what is installed. */
+/** Whether the installed Astro is one Webstudio has tested the Fonts API with; decided by what is installed. */
 export interface FontsSupport {
   readonly kind: FontsSupportKind;
   readonly version: string | undefined;
@@ -164,7 +164,7 @@ export interface FontProblem {
 }
 
 export const FONTS_BLOCKS = ['untested-astro', 'missing-astro', 'config-code', 'config-missing', 'config-unreadable'] as const;
-/** Why Stacki will only look: the plan's rule is to write nothing it has not tested or cannot read. */
+/** Why Webstudio will only look: the plan's rule is to write nothing it has not tested or cannot read. */
 export type FontsBlock = (typeof FONTS_BLOCKS)[number];
 
 export interface FontsState {

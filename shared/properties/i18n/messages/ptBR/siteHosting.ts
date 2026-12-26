@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Onde você publica',
-  'siteHosting.adapterOther': 'Este adaptador não é um dos que o Stacki instala, então é mantido como está escrito. Altere-o no código.',
+  'siteHosting.adapterOther': 'Este adaptador não é um dos que o Webstudio instala, então é mantido como está escrito. Altere-o no código.',
   'siteHosting.done.adapter': 'Adaptador de hospedagem definido como {adapter}.',
   'siteHosting.done.adapterServer': '{adapter} adicionado. Agora as páginas são criadas a cada visita, a menos que digam o contrário.',
   'siteHosting.done.mode': 'Modo de hospedagem definido como {mode}.',
   'siteHosting.done.noAdapter': 'Adaptador de hospedagem removido.',
-  'siteHosting.error.adapterOther': 'O adaptador deste site não é um dos que o Stacki instala. Altere-o no código.',
+  'siteHosting.error.adapterOther': 'O adaptador deste site não é um dos que o Webstudio instala. Altere-o no código.',
   'siteHosting.error.changed': 'O astro.config mudou desde esta revisão. Escolha de novo para ver a versão mais recente.',
-  'siteHosting.error.configCode': '{file} está escrito de um jeito que o Stacki não consegue alterar com segurança. Altere a hospedagem no código.',
+  'siteHosting.error.configCode': '{file} está escrito de um jeito que o Webstudio não consegue alterar com segurança. Altere a hospedagem no código.',
   'siteHosting.error.install': 'Não foi possível instalar o pacote {package}, então nada foi alterado.',
   'siteHosting.error.noConfig': 'Este site não tem um arquivo astro.config para alterar.',
   'siteHosting.error.remove': 'Não foi possível remover o pacote {package}, então ele continua instalado. Remova-o em Pacotes.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'Desfazer coloca o astro.config de volta.',
   'siteHosting.review.undoInstalled': 'Desfazer coloca o astro.config de volta. O pacote continua instalado.',
   'siteHosting.review.undoRemoved': 'Desfazer coloca o astro.config de volta, mas não o pacote removido: adicione-o de novo em Pacotes.',
-  'siteHosting.unavailable': 'A hospedagem é alterada no Stacki Desktop.',
+  'siteHosting.unavailable': 'A hospedagem é alterada no Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Alterar adaptador de hospedagem',
   'siteHosting.undo.mode': 'Alterar modo de hospedagem',
 } as const satisfies CatalogOf<MessageKey>;

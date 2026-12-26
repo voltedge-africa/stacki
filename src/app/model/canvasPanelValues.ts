@@ -52,7 +52,7 @@ export interface FramePanelInput {
   readonly defaults: ComponentRecipe;
 }
 
-// The canvas page is `.stacki/canvas/<id>.astro`, two folders below the project.
+// The canvas page is `.webstudio/canvas/<id>.astro`, two folders below the project.
 const CANVAS_TO_ROOT = '../../';
 
 export function framePanelValues(input: FramePanelInput): FramePanelValues {

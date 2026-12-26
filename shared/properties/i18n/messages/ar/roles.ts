@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': 'إعدادات المحرّر',
   'roles.feature.settingsFolders': 'المجلدات',
   'roles.feature.settingsCms': 'اتصالات CMS والوسائط',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': 'التعليمات المخفية',
   'roles.feature.settingsAudits': 'فحوصات التدقيق',
   'roles.delete.noMembers': 'لا يوجد فيه أعضاء.',
@@ -97,9 +97,9 @@ export const messages = {
   'roles.studio.role': 'الدور',
   'roles.studio.submit': 'دعوة',
   'roles.studio.cancel': 'إلغاء',
-  'roles.studio.noEmail': 'لا يرسل Stacki بريدًا إلكترونيًا. انسخ الرابط وأرسله بنفسك.',
+  'roles.studio.noEmail': 'لا يرسل Webstudio بريدًا إلكترونيًا. انسخ الرابط وأرسله بنفسك.',
   'roles.studio.signIn': 'يسجّلون الدخول عبر {link} بحساب {provider} ذاك.',
-  'roles.studio.accessReminder': 'اسمح لهذا الشخص أيضًا في سياسة Cloudflare Zero Trust Access لديك. لا يستطيع Stacki تعديلها.',
+  'roles.studio.accessReminder': 'اسمح لهذا الشخص أيضًا في سياسة Cloudflare Zero Trust Access لديك. لا يستطيع Webstudio تعديلها.',
   'roles.studio.passkeyLink': 'رابط دعوة لمرة واحدة، صالح حتى {date}. يظهر الآن فقط.',
   'roles.studio.copy': 'نسخ الرابط',
   'roles.studio.copied': 'تم النسخ',

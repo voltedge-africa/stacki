@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'vite-plus/test';
 import { handleLine, McpSession } from '#dist/electron/project/cli/mcpServer.js';
-import { COMMANDS, toolNameOf } from '#dist/shared/properties/cli/stackiCommands.js';
+import { COMMANDS, toolNameOf } from '#dist/shared/properties/cli/webstudioCommands.js';
 import { makeProject, readText, removeProjects, ROLES_FIXTURE } from '../../../helpers/cliProject.ts';
 
 afterEach(removeProjects);
@@ -66,42 +66,42 @@ test('tools/list is the command table for the owner, and every write tool tells 
 });
 
 test('a server pinned to a read-only role lists only the tools that role may run', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const session = new McpSession({ project: root, role: 'viewer' });
   const names = ((await send(session, { jsonrpc: '2.0', id: 3, method: 'tools/list' }))?.result?.tools ?? []).map((tool) => tool.name);
-  assert.ok(names.includes('stacki_schema') && names.includes('stacki_doctor'));
-  assert.ok(!names.includes('stacki_guides_set') && !names.includes('stacki_roles_add') && !names.includes('stacki_config_set'));
+  assert.ok(names.includes('webstudio_schema') && names.includes('webstudio_doctor'));
+  assert.ok(!names.includes('webstudio_guides_set') && !names.includes('webstudio_roles_add') && !names.includes('webstudio_config_set'));
 });
 
 test('tools/call plans by default, applies on request, and re-checks the role', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const owner = new McpSession({ project: root, role: 'admin' });
-  const plan = await send(owner, call(4, 'stacki_guides_set', { visible: true }));
+  const plan = await send(owner, call(4, 'webstudio_guides_set', { visible: true }));
   assert.equal(plan?.result?.structuredContent?.mode, 'plan');
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
-  const applied = await send(owner, call(5, 'stacki_guides_set', { visible: true, apply: true }));
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
+  const applied = await send(owner, call(5, 'webstudio_guides_set', { visible: true, apply: true }));
   assert.equal(applied?.result?.structuredContent?.mode, 'apply');
-  assert.ok(readText(root, '.stacki/guide.json') !== undefined);
+  assert.ok(readText(root, '.webstudio/guide.json') !== undefined);
   const viewer = new McpSession({ project: root, role: 'viewer' });
-  const denied = await send(viewer, call(6, 'stacki_breakpoints_add', { name: 'X', value: 100, unit: 'rem', apply: true }));
+  const denied = await send(viewer, call(6, 'webstudio_breakpoints_add', { name: 'X', value: 100, unit: 'rem', apply: true }));
   assert.equal(denied?.result?.isError, true);
   assert.equal(denied?.result?.structuredContent?.error?.code, 'role-denied');
-  assert.equal(readText(root, '.stacki/breakpoints.json'), undefined);
+  assert.equal(readText(root, '.webstudio/breakpoints.json'), undefined);
 });
 
 test('a tool input cannot change the pinned role or smuggle an option', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const viewer = new McpSession({ project: root, role: 'viewer' });
-  const reply = await send(viewer, call(7, 'stacki_guides_set', { visible: true, role: 'admin', apply: true }));
+  const reply = await send(viewer, call(7, 'webstudio_guides_set', { visible: true, role: 'admin', apply: true }));
   assert.equal(reply?.result?.structuredContent?.ok, false);
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
-  const bad = await send(new McpSession({ project: root, role: 'admin' }), call(8, 'stacki_guides_set', { opacity: 'loud' }));
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
+  const bad = await send(new McpSession({ project: root, role: 'admin' }), call(8, 'webstudio_guides_set', { opacity: 'loud' }));
   assert.equal(bad?.result?.structuredContent?.error?.code, 'usage');
 });
 
 test('error shapes: unknown tool, unknown method, invalid request and malformed JSON', async () => {
   const session = new McpSession({ project: makeProject() });
-  assert.equal((await send(session, call(9, 'stacki_nothing', {})))?.error?.code, -32602);
+  assert.equal((await send(session, call(9, 'webstudio_nothing', {})))?.error?.code, -32602);
   assert.equal((await send(session, { jsonrpc: '2.0', id: 10, method: 'nope' }))?.error?.code, -32601);
   assert.equal((await send(session, { id: 11, method: 'ping' }))?.error?.code, -32600);
   assert.equal(parseReply(await handleLine(session, '{not json'))?.error?.code, -32700);
@@ -109,33 +109,33 @@ test('error shapes: unknown tool, unknown method, invalid request and malformed 
 });
 
 test('resources list the key references and the current files', async () => {
-  const root = makeProject({ '.stacki/styles.json': '{ "version": 1 }\n' });
+  const root = makeProject({ '.webstudio/styles.json': '{ "version": 1 }\n' });
   const session = new McpSession({ project: root });
   const uris = ((await send(session, { jsonrpc: '2.0', id: 13, method: 'resources/list' }))?.result?.resources ?? []).map((resource) => resource.uri);
-  assert.ok(uris.includes('stacki://schema/guide'));
-  assert.ok(uris.includes('stacki://state/styles'));
-  assert.ok(!uris.includes('stacki://state/guide'), 'a file that does not exist has no state resource');
-  const read = await send(session, { jsonrpc: '2.0', id: 14, method: 'resources/read', params: { uri: 'stacki://schema/guide' } });
+  assert.ok(uris.includes('webstudio://schema/guide'));
+  assert.ok(uris.includes('webstudio://state/styles'));
+  assert.ok(!uris.includes('webstudio://state/guide'), 'a file that does not exist has no state resource');
+  const read = await send(session, { jsonrpc: '2.0', id: 14, method: 'resources/read', params: { uri: 'webstudio://schema/guide' } });
   assert.ok(JSON.stringify(read).includes('settings'));
 });
 
 test('a project with roles.json and no pinned role runs no tool: the server never falls back to admin', async () => {
-  const root = makeProject({ '.stacki/roles.json': ROLES_FIXTURE });
+  const root = makeProject({ '.webstudio/roles.json': ROLES_FIXTURE });
   const session = new McpSession({ project: root });
   const tools = (await send(session, { jsonrpc: '2.0', id: 15, method: 'tools/list' }))?.result?.tools ?? [];
   assert.equal(tools.length, 0);
-  const refused = await send(session, call(16, 'stacki_guides_set', { visible: true, apply: true }));
+  const refused = await send(session, call(16, 'webstudio_guides_set', { visible: true, apply: true }));
   assert.equal(refused?.result?.isError, true);
   assert.equal(refused?.result?.structuredContent?.error?.code, 'usage');
   assert.match(JSON.stringify(refused), /needs a role: start it with --role/);
-  assert.equal(readText(root, '.stacki/guide.json'), undefined);
+  assert.equal(readText(root, '.webstudio/guide.json'), undefined);
 });
 
 test('a deletion without yes tells the agent the tool inputs, not the shell flags', async () => {
   const root = makeProject();
   const session = new McpSession({ project: root });
-  await send(session, call(17, 'stacki_breakpoints_add', { name: 'Wide', value: 100, unit: 'rem', apply: true }));
-  const refused = await send(session, call(18, 'stacki_breakpoints_remove', { id: 'bp-1', apply: true }));
+  await send(session, call(17, 'webstudio_breakpoints_add', { name: 'Wide', value: 100, unit: 'rem', apply: true }));
+  const refused = await send(session, call(18, 'webstudio_breakpoints_remove', { id: 'bp-1', apply: true }));
   assert.equal(refused?.result?.structuredContent?.error?.code, 'confirmation-required');
   const text = JSON.stringify(refused);
   assert.match(text, /apply=true and yes=true/);
@@ -147,8 +147,8 @@ test('an apply that creates a settings file owes one resources/list_changed noti
   const session = new McpSession({ project: root });
   await send(session, { jsonrpc: '2.0', id: 19, method: 'resources/list' });
   assert.deepEqual(session.takeNotifications(), []);
-  await send(session, call(20, 'stacki_guides_set', { visible: true }));
+  await send(session, call(20, 'webstudio_guides_set', { visible: true }));
   assert.deepEqual(session.takeNotifications(), [], 'a plan changes nothing, so nothing is announced');
-  await send(session, call(21, 'stacki_guides_set', { visible: true, apply: true }));
+  await send(session, call(21, 'webstudio_guides_set', { visible: true, apply: true }));
   assert.deepEqual(session.takeNotifications(), [{ jsonrpc: '2.0', method: 'notifications/resources/list_changed' }]);
 });

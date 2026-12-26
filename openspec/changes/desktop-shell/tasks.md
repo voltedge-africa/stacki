@@ -20,7 +20,7 @@ Owner of the branch: agent B (thread "Thin client B"). Everything lives under `d
 
 ## 4. Links, packaging, updates
 
-- [x] 4.1 Register `stacki://` on Linux (.desktop), and write the macOS and Windows registrations; verify the Linux path delivers a link to a running instance
+- [x] 4.1 Register `webstudio://` on Linux (.desktop), and write the macOS and Windows registrations; verify the Linux path delivers a link to a running instance
 - [x] 4.2 Write packaging scripts and the manifest for where server bundle and runtime go; verify a runnable app folder and tarball on Linux
 - [x] 4.3 Implement the update check against a static manifest replacing the app folder on next launch; verify with a local manifest
 - [x] 4.4 Write `desktop/README.md` with layout, the server contract, signing needs and untested platforms; verify every command in it runs as written

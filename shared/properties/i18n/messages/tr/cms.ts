@@ -115,7 +115,7 @@ export const messages = {
   'cms.fileFields.undoAdd': 'Alan ekle',
   'cms.fileFields.undoRemove': 'Alanı sil',
   'cms.fileFields.undoReorder': 'Alanları yeniden sırala',
-  'cms.fileFields.unavailable': 'Dosya ayarlarını kullanmak için Stacki’yi yeniden başlatın.',
+  'cms.fileFields.unavailable': 'Dosya ayarlarını kullanmak için Webstudio’yi yeniden başlatın.',
   'cms.fileFields.value': 'Değer',
   'cms.fileFields.valueFalse': 'Yanlış',
   'cms.fileFields.valueTrue': 'Doğru',

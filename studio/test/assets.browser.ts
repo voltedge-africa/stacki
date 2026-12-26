@@ -111,7 +111,7 @@ try {
   await page.screenshot({ path: 'test-results/assets-mobile.png' });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
-  console.log('Assets: Stacki layout, folder creation, upload, thumbnail, rename, drag move, delete, reload, and mobile passed.');
+  console.log('Assets: Webstudio layout, folder creation, upload, thumbnail, rename, drag move, delete, reload, and mobile passed.');
 } finally {
   await browser.close();
 }

@@ -23,10 +23,10 @@ async function preparePackage(root: string): Promise<string> {
   const directory = path.join(root, 'node_modules/@example/kit/components');
   await mkdir(directory, { recursive: true });
   await symlink(path.resolve('node_modules/astro'), path.join(root, 'node_modules/astro'));
-  await mkdir(path.join(root, '.stacki'), { recursive: true });
+  await mkdir(path.join(root, '.webstudio'), { recursive: true });
   await writeFile(path.join(directory, 'Button.astro'), '<button>Package preview</button>');
   await writeFile(
-    path.join(root, '.stacki/component-sources.json'),
+    path.join(root, '.webstudio/component-sources.json'),
     JSON.stringify({
       version: 1,
       sources: [
@@ -60,10 +60,10 @@ async function prepareAssets(root: string): Promise<string> {
 test('Studio API bypasses site slash policy without changing page routing', { timeout: 90000 }, async (context) => {
   for (const trailingSlash of ['always', 'never', 'ignore'] as const) {
     await context.test(trailingSlash, async () => {
-      const root = await mkdtemp(path.join(os.tmpdir(), 'stacki-slashes-'));
+      const root = await mkdtemp(path.join(os.tmpdir(), 'webstudio-slashes-'));
       const port = await availablePort();
       await mkdir(path.join(root, 'src/pages'), { recursive: true });
-      await mkdir(path.join(root, '.stacki/studio/state'), { recursive: true });
+      await mkdir(path.join(root, '.webstudio/studio/state'), { recursive: true });
       await writeFile(path.join(root, 'package.json'), '{"type":"module"}');
       await writeFile(path.join(root, 'src/pages/about.astro'), '<h1>About</h1>');
       const componentDirectory = await preparePackage(root);
@@ -103,7 +103,7 @@ test('Studio API bypasses site slash policy without changing page routing', { ti
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             kind: 'componentSources',
-            base: await readFile(path.join(root, '.stacki/component-sources.json'), 'utf8'),
+            base: await readFile(path.join(root, '.webstudio/component-sources.json'), 'utf8'),
             source: '{"version":1,"sources":[]}',
           }),
         });

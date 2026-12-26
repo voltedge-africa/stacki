@@ -1,11 +1,11 @@
-// Opening a folder the person hands Stacki from outside the app: dropped on the window, dropped on the
+// Opening a folder the person hands Webstudio from outside the app: dropped on the window, dropped on the
 // app's icon (the Dock on macOS, the program or a shortcut on Windows and Linux), or named on the command
 // line. The contract of `project:inspectFolder` (the window drop asks what a folder is), of
 // `project:takeOpenedFolders` (the renderer collects the folders that arrived before it could listen) and of
 // the `project:folderOpened` push (one that arrives while it listens).
 //
 // Each answer is what "Open from folder" would have made of the same folder (`SiteFolderChoice` without
-// `canceled`), or why the path is not a folder Stacki can open. Main decides from the disk; the renderer only
+// `canceled`), or why the path is not a folder Webstudio can open. Main decides from the disk; the renderer only
 // routes the answer, so a path the renderer names is never trusted until main has looked at it.
 import { list, record } from '../core/boundary';
 import { parseSiteFolderChoice, type SiteFolderChoice } from './astroCopy';

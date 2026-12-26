@@ -1,7 +1,7 @@
 // The icon a Sanity schema gives a document type (`icon: UserIcon`), drawn from
 // Sanity's own icon set, as its Studio draws it: in the collection list, on a
 // reference's row, and in a list row with no picture of its own. A type whose
-// schema names no Sanity icon gets Stacki's collection icon. Each icon loads
+// schema names no Sanity icon gets Webstudio's collection icon. Each icon loads
 // the first time it is shown (`@sanity/icons` splits them), so a project's
 // icons cost only what it names.
 import { Icon as SanityIcon, icons, type IconSymbol } from '@sanity/icons';
@@ -14,7 +14,7 @@ export function SanityTypeIcon(props: { readonly symbol: string | undefined; rea
     return <CmsIcon size={props.size} />;
   }
   // Sanity draws on a 25-unit square with its own margin; a little larger
-  // matches the visual size of Stacki's icons beside it.
+  // matches the visual size of Webstudio's icons beside it.
   return <SanityIcon symbol={symbol} className="sanity-type-icon" style={{ fontSize: Math.round(props.size * 1.35) }} />;
 }
 

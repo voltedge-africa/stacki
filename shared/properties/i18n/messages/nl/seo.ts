@@ -37,7 +37,7 @@ export const messages = {
     'Een integratie die in dit bestand is ingesteld maakt robots.txt van haar opties, dus het wordt alleen-lezen getoond. Open de code om ze te wijzigen.',
   'seo.file.readOnly.other': 'Code maakt deze robots.txt, dus het wordt alleen-lezen getoond. Open de code om het te wijzigen.',
   'seo.file.readOnly.route':
-    'Deze code maakt robots.txt op een manier die Stacki niet veilig kan wijzigen, dus het wordt alleen-lezen getoond. Open de code om het te wijzigen.',
+    'Deze code maakt robots.txt op een manier die Webstudio niet veilig kan wijzigen, dus het wordt alleen-lezen getoond. Open de code om het te wijzigen.',
   'seo.file.writes': 'Wijzigingen worden naar dit bestand geschreven.',
   'seo.generated.approximate': 'Bij benadering',
   'seo.generated.approximateHelp': 'De voorvertoning kan afwijken: eigen code verandert dit.',
@@ -244,7 +244,7 @@ export const messages = {
   'seo.sitemap.advanced': 'Geavanceerd',
   'seo.sitemap.block.code':
     'De eigen code van je site bepaalt welke pagina’s worden vermeld, dus dit kan hier niet worden gewijzigd. Open het als code om het te wijzigen.',
-  'seo.sitemap.block.entryUnwritable': '{name} in {file} schrijft deze pagina op een manier die Stacki met rust laat. Open {file} om hem te verwijderen.',
+  'seo.sitemap.block.entryUnwritable': '{name} in {file} schrijft deze pagina op een manier die Webstudio met rust laat. Open {file} om hem te verwijderen.',
   'seo.sitemap.block.groupRoot': 'Deze pagina’s staan bovenaan de site, dus ze samen verbergen zou elke pagina verbergen. Verberg ze één voor één.',
   'seo.sitemap.block.groupShared':
     'Andere pagina’s delen deze map, dus de groep verbergen zou ook die verbergen. Verberg in plaats daarvan de map, of de pagina’s één voor één.',

@@ -19,7 +19,7 @@ import {
   type AppNetStreamOperation,
 } from '../../shared/properties/appNet';
 
-const RESTART = 'Restart Stacki to use this app feature.';
+const RESTART = 'Restart Webstudio to use this app feature.';
 
 /** One file call for an app, answered by the host's store. */
 export async function runAppFileCall(projectPath: string, appId: string, operation: AppFileOperation): Promise<AppsResult<AppFileAnswer>> {
@@ -64,7 +64,7 @@ export async function runAppNetStream(projectPath: string, appId: string, operat
 /** Hears an app's sign-in change (connected or disconnected, from any window); returns the stop. */
 export function onAppAuthChanged(listener: (appId: string) => void): () => void {
   if (typeof window.avb.onAppAuthChanged !== 'function') {
-    return () => undefined; // An older preload: nothing to hear until Stacki restarts.
+    return () => undefined; // An older preload: nothing to hear until Webstudio restarts.
   }
   return window.avb.onAppAuthChanged((data) => {
     let appId: string;

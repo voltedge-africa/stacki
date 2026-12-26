@@ -1,5 +1,5 @@
 // i18n-ignore-file: the refusals here are answers returned to the calling app (read by apps and agents), not text a person reads.
-// Desktop's commands for Stacki Apps (src/features/apps/appRpcHost.ts): each RPC
+// Desktop's commands for Webstudio Apps (src/features/apps/appRpcHost.ts): each RPC
 // method, as the editor's own UI does it. Selection is `setSelectedId` with the
 // navigator's reveal; panels are the rail's `setLeftTab` and the right tabs;
 // the canvas is the toolbar's device and the style panel's width request, and

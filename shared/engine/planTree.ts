@@ -1034,7 +1034,7 @@ function contentOf(bytes: ByteString, projection: ValidProjection, node: Project
 // --- Layout of new source --------------------------------------------------------
 //
 // The layout rule. A line break is whitespace, so it goes only where a browser
-// shows none, and only for code Stacki is writing:
+// shows none, and only for code Webstudio is writing:
 //
 // 1. Whitespace beside a block-level box, or at either edge of a block container,
 //    never renders. So a block element stands on its own lines wherever it goes,

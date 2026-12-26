@@ -79,7 +79,7 @@ test('the window, the clipboard and the tray use only methods the configuration 
     await window.focus(),
     await window.setBounds({ x: 1, y: 2, width: 1100, height: 700 }),
     await bridge.writeClipboardText('text'),
-    await bridge.setTray([{ id: 'open', text: 'Open Stacki' }]),
+    await bridge.setTray([{ id: 'open', text: 'Open Webstudio' }]),
   ];
   assert.ok(
     outcomes.every((outcome) => outcome.ok),
@@ -132,8 +132,8 @@ test('events arrive in the words of the bridge', async () => {
   fake.emit('windowClose');
   fake.emit('windowFullScreenEnter');
   fake.emit('newWindowRequest', 'https://example.com/');
-  fake.emit('trayMenuItemClicked', { id: 'open', text: 'Open Stacki' });
-  fake.emit('extClientConnect', 'stackiServer');
+  fake.emit('trayMenuItemClicked', { id: 'open', text: 'Open Webstudio' });
+  fake.emit('extClientConnect', 'webstudioServer');
   await waitFor({ what: 'the events', read: () => events.length, until: (count) => count >= 5 });
   assert.deepEqual(events, [
     { kind: 'focus' },

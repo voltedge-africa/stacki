@@ -27,7 +27,7 @@ interface Fixture {
 }
 
 function fixture(destroyed = false): Fixture {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-recovery-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-recovery-'));
   const calls: string[] = [];
   const copied: string[] = [];
   const clock: Fixture['clock'] = { now: 1_000_000, timers: [] };
@@ -104,7 +104,7 @@ test('a crashed renderer is reloaded, then after the allowance the recovery page
     );
     assert.match(page, /stopped unexpectedly \(crashed\)/);
     assert.match(page, /reloaded 3 times/);
-    assert.match(page, /stacki-recovery:\/\/reload/);
+    assert.match(page, /webstudio-recovery:\/\/reload/);
   } finally {
     fs.rmSync(world.directory, { recursive: true, force: true });
   }
@@ -160,16 +160,16 @@ test('the recovery links are handled, cancel the navigation, and Reload gives th
       world.recovery.handle(GONE);
     }
     world.calls.length = 0;
-    assert.equal(world.recovery.handleNavigation('stacki-recovery://open-project'), true);
-    assert.equal(world.recovery.handleNavigation('stacki-recovery://copy-details'), true);
+    assert.equal(world.recovery.handleNavigation('webstudio-recovery://open-project'), true);
+    assert.equal(world.recovery.handleNavigation('webstudio-recovery://copy-details'), true);
     assert.deepEqual(world.calls, ['open-project']);
     assert.match(world.copied[0] ?? '', /renderer-gone/);
-    assert.equal(world.recovery.handleNavigation('stacki-recovery://reload'), true);
+    assert.equal(world.recovery.handleNavigation('webstudio-recovery://reload'), true);
     assert.deepEqual(world.calls.slice(1), ['load-app']);
     world.recovery.handle(GONE);
     assert.equal(world.calls.at(-1), 'reload', 'a fresh allowance after the person reloaded');
     assert.equal(world.recovery.handleNavigation('https://example.com/'), false);
-    assert.equal(world.recovery.handleNavigation('stacki-recovery://unknown'), false);
+    assert.equal(world.recovery.handleNavigation('webstudio-recovery://unknown'), false);
   } finally {
     fs.rmSync(world.directory, { recursive: true, force: true });
   }
@@ -187,9 +187,9 @@ test('a destroyed window is left alone', () => {
 
 test('recoveryActionOf names only the three recovery actions', () => {
   for (const action of RECOVERY_ACTIONS) {
-    assert.equal(recoveryActionOf(`stacki-recovery://${action}`), action);
+    assert.equal(recoveryActionOf(`webstudio-recovery://${action}`), action);
   }
-  for (const other of ['', 'not a url', 'https://stacki-recovery//reload', 'stacki-recovery://reload/extra', 'file:///reload', 'javascript:alert(1)']) {
+  for (const other of ['', 'not a url', 'https://webstudio-recovery//reload', 'webstudio-recovery://reload/extra', 'file:///reload', 'javascript:alert(1)']) {
     assert.equal(recoveryActionOf(other), undefined, other);
   }
 });
@@ -209,7 +209,7 @@ test('the recovery page is built in every language, escapes what it is given, an
     assert.match(html, /default-src 'none'/);
     assert.match(html, locale === 'ar' || locale === 'he' ? /<html lang="[^"]+" dir="rtl">/ : /<html lang="[^"]+" dir="ltr">/, locale);
     for (const action of RECOVERY_ACTIONS) {
-      assert.match(html, new RegExp(`href="stacki-recovery://${action}"`), `${locale} ${action}`);
+      assert.match(html, new RegExp(`href="webstudio-recovery://${action}"`), `${locale} ${action}`);
     }
     if (locale !== 'en') {
       assert.notEqual(loaded.translate('recovery.screen.reload'), MAIN_ENGLISH.translate('recovery.screen.reload'), `${locale} is translated, not English`);

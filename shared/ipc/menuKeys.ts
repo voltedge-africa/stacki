@@ -102,7 +102,7 @@ export function stopSaveKey(page: Pick<Window, 'addEventListener'>, { platform, 
 }
 
 /** The message a canvas frame posts to the page for a menu key pressed inside it. */
-export const FRAME_MENU_KEY_MESSAGE = 'stacki:menu-key';
+export const FRAME_MENU_KEY_MESSAGE = 'webstudio:menu-key';
 
 /** The command in a frame's message, or undefined when `data` is not that message. */
 export function parseFrameMenuKey(data: unknown): TabMenuCommand | undefined {

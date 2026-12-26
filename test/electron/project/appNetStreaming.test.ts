@@ -53,7 +53,7 @@ async function editor(context: TestContext) {
   });
   const address = server.address();
   assert.ok(typeof address === 'object' && address !== null);
-  const uploads = longTemporaryFolder('stacki-app-uploads-');
+  const uploads = longTemporaryFolder('webstudio-app-uploads-');
   const streams = createAppNetStreams(() => uploads);
   const manifest = parseAppManifest({
     manifestVersion: 1,
@@ -90,8 +90,8 @@ async function editor(context: TestContext) {
         return {};
       };
       void run().then(
-        (value) => heard({ source: parent, data: { stacki: 'host', v: message.v, id: message.id, ok: true, value } }),
-        (error: unknown) => heard({ source: parent, data: { stacki: 'host', v: message.v, id: message.id, ok: false, error: { message: String(error) } } }),
+        (value) => heard({ source: parent, data: { webstudio: 'host', v: message.v, id: message.id, ok: true, value } }),
+        (error: unknown) => heard({ source: parent, data: { webstudio: 'host', v: message.v, id: message.id, ok: false, error: { message: String(error) } } }),
       );
     },
   };
@@ -104,7 +104,7 @@ async function editor(context: TestContext) {
     },
   };
   runInNewContext(appSdkSource(), { window, console, btoa, atob, TextEncoder, TextDecoder, Blob, ReadableStream });
-  const sdk = window['stacki'];
+  const sdk = window['webstudio'];
   assert.ok(isSdk(sdk));
   return { net: sdk.net, chunkSizes, uploads, streams };
 }

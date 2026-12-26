@@ -1031,7 +1031,7 @@ function lastPathWord(address: string): string {
   return word.replace(/\.[A-Za-z0-9]+$/, '');
 }
 
-// Expected failures arrive as messages, so a throw here is Stacki's own fault:
+// Expected failures arrive as messages, so a throw here is Webstudio's own fault:
 // a designer gets a sentence, and the detail goes to the console for whoever fixes it.
 function requestProblem(error: unknown, translate: Translator): string {
   console.error('Create page template:', error);

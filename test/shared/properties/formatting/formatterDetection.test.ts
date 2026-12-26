@@ -1,5 +1,5 @@
 // Goal: a project's formatter is found from every form its configuration takes (each Prettier config file name, the
-// package.json `prettier` key, Biome's four names, Vite+'s vite.config import and Oxfmt's files), a formatter Stacki
+// package.json `prettier` key, Biome's four names, Vite+'s vite.config import and Oxfmt's files), a formatter Webstudio
 // does not run (dprint, deno fmt) is named and never replaced, the manifest is read only after configs, and with nothing
 // found the setting applies (Prettier when installed, else none). The style comes from the formatter's own config,
 // then .editorconfig, then its defaults.
@@ -56,7 +56,7 @@ test('Vite+: a vite.config importing vite-plus, and each Oxfmt config file', () 
   assert.deepEqual(detectFormatter(facts({ rootNames: ['vite.config.ts'], configTexts: plain })), { kind: 'none' });
 });
 
-test('formatters Stacki does not run are named, before any manifest entry', () => {
+test('formatters Webstudio does not run are named, before any manifest entry', () => {
   for (const file of ['dprint.json', '.dprint.json', 'dprint.jsonc', '.dprint.jsonc']) {
     assert.deepEqual(detectFormatter(facts({ rootNames: [file], packageJson: { devDependencies: { prettier: '3' } } })), {
       kind: 'other',

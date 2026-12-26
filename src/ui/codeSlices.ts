@@ -1,5 +1,5 @@
 // Slicing for work that is proportional to the size of the text: syntax
-// coloring of a page of any length. Stacki has no size limit, so a coloring
+// coloring of a page of any length. Webstudio has no size limit, so a coloring
 // pass must never run as one synchronous block over the whole text. It cuts the
 // text into slices of whole lines, does a bounded amount of work per slice, and
 // lets the event loop run between slices, so the first window is colored at

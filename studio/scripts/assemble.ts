@@ -7,7 +7,7 @@ import { record, string } from '../src/shared/primitiveValidation';
 import { moduleRedirects, redirectModuleSpecifiers, relativeModule, type ModuleRedirects } from './moduleRedirects';
 import { syncTree, withVendorLock, writeIfChanged } from './vendorSync';
 
-// A project release contains this generated tree. In the Stacki repository it
+// A project release contains this generated tree. In the Webstudio repository it
 // is rebuilt from the canonical editor before every check, build and release.
 const studio = fileURLToPath(new URL('../', import.meta.url));
 const root = path.dirname(studio);
@@ -31,12 +31,12 @@ function paths(value: unknown): readonly string[] {
   });
 }
 
-const vendor = path.join(studio, 'vendor/stacki');
+const vendor = path.join(studio, 'vendor/webstudio');
 
 // Sources whose imports are rewritten. Anything else (CSS, JSON, the license) is copied byte for byte.
 const SCRIPT_SOURCE = /\.(?:tsx?|mts)$/;
 
-// The content reader's workers run as they are inside the user's project, by whatever Node it has, so vendor/stacki
+// The content reader's workers run as they are inside the user's project, by whatever Node it has, so vendor/webstudio
 // holds them as Desktop ships them (scripts/build/stageRuntime.ts): ES modules without types.
 const CONTENT_WORKER = /^(electron\/content\/workers\/\w+)\.mts$/;
 
@@ -52,7 +52,7 @@ function runnableWorker(file: string, source: string): string {
   }).outputText;
 }
 
-// The bytes one inventory entry becomes in vendor/stacki. An entry the `modules` map replaces is
+// The bytes one inventory entry becomes in vendor/webstudio. An entry the `modules` map replaces is
 // never written (moduleRedirects.ts); imports of it are rewritten here instead.
 async function assembledContent(file: string, adapters: ReadonlySet<string>, redirects: ModuleRedirects): Promise<string | Buffer> {
   const destination = path.join(vendor, file);
@@ -91,7 +91,7 @@ const development = await access(path.join(root, 'shared/ipc/preloadApi.ts')).th
   () => true,
   () => false,
 );
-if (record(parent)['name'] === 'stacki' && development) {
+if (record(parent)['name'] === 'webstudio' && development) {
   const adapters = new Set(paths(inventory['adapters']));
   const files = paths(inventory['files']);
   const version = string(record(parent)['version'], 50);
@@ -116,15 +116,15 @@ if (record(parent)['name'] === 'stacki' && development) {
   const assembledCount = contents.size;
   contents.set(
     'PROVENANCE.md',
-    `# Stacki shared source\n\nGenerated from the Stacki ${version} source tree. See docs/central-icons.md for separately licensed icon assets.\n` +
-      'Edit the canonical Stacki source or studio/adapters, then run npm run assemble.\n' +
+    `# Webstudio shared source\n\nGenerated from the Webstudio ${version} source tree. See docs/central-icons.md for separately licensed icon assets.\n` +
+      'Edit the canonical Webstudio source or studio/adapters, then run npm run assemble.\n' +
       'Each language’s message catalogs are merged into its index.ts (scripts/catalogBundle.ts).\n' +
       'scripts/shared-source.json records the included files and host adapter boundaries.\n',
   );
   // Locked and incremental (vendorSync.ts): concurrent assembles never leave the tree half written.
   await withVendorLock(path.join(studio, '.studio/assemble.lock'), async () => {
-    await syncTree(path.join(studio, 'vendor/stacki'), contents);
+    await syncTree(path.join(studio, 'vendor/webstudio'), contents);
     await writeIfChanged(path.join(studio, 'src/shared/release.json'), JSON.stringify({ version }, null, 2) + '\n');
   });
-  console.log(`Assembled ${assembledCount} files from ${files.length} shared sources for Stacki Studio ${version}.`);
+  console.log(`Assembled ${assembledCount} files from ${files.length} shared sources for Webstudio Studio ${version}.`);
 }

@@ -43,7 +43,7 @@ export interface CollectionFacts {
 }
 
 /**
- * What an EmDash content type holds, as its own schema says (never as Stacki would define it): the field shown as
+ * What an EmDash content type holds, as its own schema says (never as Webstudio would define it): the field shown as
  * the heading, the first image and the first rich text. Each is a field slug, or absent when the type has none.
  */
 export interface EmDashFacts {
@@ -112,7 +112,7 @@ type ContentSource = Extract<DataSource, { readonly kind: 'content-collection' }
 type EmDashSource = Extract<DataSource, { readonly kind: 'emdash' }>;
 
 // An EmDash page reads its entry when it is requested, the way EmDash documents (`getEmDashEntry`), so a change
-// in the CMS shows on the next request with no rebuild. It has no `getStaticPaths`: Stacki lists the entries to
+// in the CMS shows on the next request with no rebuild. It has no `getStaticPaths`: Webstudio lists the entries to
 // preview from EmDash itself (emdashPaths.ts). `decodeSlug` is EmDash's own, and a missing entry is a 404.
 function emdashPageText(input: TemplatePageInput, source: EmDashSource, facts: EmDashFacts): string {
   const slug = `Astro.params.${input.route.param}`;

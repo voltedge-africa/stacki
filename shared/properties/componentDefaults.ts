@@ -14,7 +14,7 @@ import {
   type WrittenTag,
 } from './componentDefaultValues';
 
-export const COMPONENT_DEFAULTS_FILE = '.stacki/components.json';
+export const COMPONENT_DEFAULTS_FILE = '.webstudio/components.json';
 /**
  * The bounds a recipe walk states (AGENTS.md §10). None of them caps a recipe: a recipe is the user's own project
  * content, so it may hold any number of components, children, levels and props (AGENTS.md rule 11). A level of nesting
@@ -48,7 +48,7 @@ export type RecipeChild = ComponentChild | ElementChild | LiteralChild;
  * How one field of a component is typed in, set where the field's name and tooltip are (the Properties panel): a
  * prop by its name, a slot as `slot:<name>` (`slot:default` for the content between the tags). Stored on the
  * component's own recipe under `editing`, and only while on: an absent key is off, and a field with nothing on and a
- * recipe with no field left go with it, so turning a setting on and off leaves the file as it was. Older Stacki
+ * recipe with no field left go with it, so turning a setting on and off leaves the file as it was. Older Webstudio
  * versions read a recipe key by key and skip `editing` (parseRecipe), so the file stays readable to them.
  */
 export const EDITING_SETTINGS = ['lineBreaks', 'richText'] as const;
@@ -237,10 +237,10 @@ export function parseDefaultsSource(source: string): Result<ComponentDefaults> {
     const input: unknown = JSON.parse(source);
     return ok(parseComponentDefaults(input));
   } catch (error: unknown) {
-    // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+    // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
     return err({
       code: 'invalid-defaults',
-      // i18n-ignore: the fallback for a thrown value that is not an Error, reached only by a hand-edited .stacki/components.json.
+      // i18n-ignore: the fallback for a thrown value that is not an Error, reached only by a hand-edited .webstudio/components.json.
       message: error instanceof Error ? error.message : 'Invalid component defaults',
     });
   }
@@ -438,7 +438,7 @@ function recipeResolver(config: ComponentDefaults, catalog: readonly DefaultComp
     const at = open.indexOf(target);
     if (at !== -1) {
       const path = [...open.slice(at), target].join(' → ');
-      // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+      // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
       return err({ code: 'recipe-cycle', message: `Default children form a cycle at ${target}: ${path}.` });
     }
     open.push(target);
@@ -454,7 +454,7 @@ function recipeResolver(config: ComponentDefaults, catalog: readonly DefaultComp
       if (component.slots.includes('default')) {
         return ok({ value: { kind: 'text', text: recipe.text }, nodes: 0, branches: 0, depth: 0 });
       }
-      // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+      // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
       return err({ code: 'missing-slot', message: `${target} has no default slot for text.` });
     }
     if (recipe.children === undefined) {
@@ -520,7 +520,7 @@ function recipeResolver(config: ComponentDefaults, catalog: readonly DefaultComp
     assert(depth <= storedNodes, 'Each resolver level enters a different stored node');
     const component = components.get(target);
     if (component === undefined) {
-      // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+      // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
       return err({ code: 'missing-component', message: `Component defaults reference ${target}.` });
     }
     const base = override.inherit === false ? {} : (config.components[target] ?? {});
@@ -551,7 +551,7 @@ function slotMissing(target: string, component: DefaultComponent, child: Resolve
     if (child.literal.trim() === '' || component.slots.includes('default')) {
       return undefined;
     }
-    // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+    // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
     return `${target} has no slot "default".`;
   }
   const slot = child.props['slot'] ?? 'default';
@@ -560,7 +560,7 @@ function slotMissing(target: string, component: DefaultComponent, child: Resolve
       return undefined;
     }
   }
-  // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+  // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
   return `${target} has no slot "${String(slot)}".`;
 }
 
@@ -572,7 +572,7 @@ function sizedBranch<T>(value: T, content: Sized<Content>): Sized<T> {
 function tooLarge(): Result<never> {
   return err({
     code: 'recipe-too-large',
-    // i18n-ignore: a refusal about a hand-edited .stacki/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
+    // i18n-ignore: a refusal about a hand-edited .webstudio/components.json recipe; callers throw it into the generic error path, which has no reference channel (leftover for the defaults area).
     message: 'Default children expand to more elements than one file can hold: a recipe inserts another too many times over.',
   });
 }

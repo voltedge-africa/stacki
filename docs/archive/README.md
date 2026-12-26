@@ -13,6 +13,6 @@ time (before the restructure into `src/features/`, `electron/<area>/` and
 | `editor-core-prompts.md` | The prompt pack that work was executed with |
 | `refactor-notes.md` | Notes from the performance refactor (formerly `REFACTOR.md` at the root) |
 
-The editor-core design itself, `docs/stacki-editor-core-plan.md`, stays in
+The editor-core design itself, `docs/webstudio-editor-core-plan.md`, stays in
 `docs/`: code comments cite it as "plan §". Its tracker,
 `docs/editor-core-tracker.md`, stays beside it while the work continues.

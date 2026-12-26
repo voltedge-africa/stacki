@@ -1,6 +1,6 @@
 // Goal: publish jobs return promptly and reject duplicate work.
 // Method: block the repository boundary and inspect HTTP progress without external services.
-import { ok } from '../vendor/stacki/shared/core/result';
+import { ok } from '../vendor/webstudio/shared/core/result';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -83,11 +83,11 @@ test('publish HTTP returns a job before the commit finishes and duplicate starts
 
 async function publishFixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-publish-http-'));
-  for (const directory of ['src/pages', 'public', '.stacki/studio/state', 'node_modules']) {
+  for (const directory of ['src/pages', 'public', '.webstudio/studio/state', 'node_modules']) {
     await mkdir(path.join(root, directory), { recursive: true });
   }
   await writeFile(path.join(root, 'src/pages/index.astro'), '<h1>Draft</h1>');
-  await writeFile(path.join(root, '.stacki/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
+  await writeFile(path.join(root, '.webstudio/studio/state/github-base.json'), JSON.stringify({ sha: 'a'.repeat(40) }));
   return root;
 }
 

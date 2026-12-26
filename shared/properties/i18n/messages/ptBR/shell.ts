@@ -23,7 +23,7 @@ export const messages = {
   'shell.canvas.tooLarge':
     'Esta página é maior do que o canvas consegue relacionar aos arquivos, então os cliques não conseguem selecionar. Selecione os elementos no Navegador.',
   'shell.canvas.unmarked':
-    'O canvas mostrou {file} sem as marcações do Stacki, então os cliques selecionam a página em vez dos elementos dela. Outro plugin do projeto pode estar carregando os arquivos .astro antes de o Stacki marcá-los. Recarregue o canvas e use Copiar detalhes se persistir.',
+    'O canvas mostrou {file} sem as marcações do Webstudio, então os cliques selecionam a página em vez dos elementos dela. Outro plugin do projeto pode estar carregando os arquivos .astro antes de o Webstudio marcá-los. Recarregue o canvas e use Copiar detalhes se persistir.',
   'shell.canvas.unreachable': 'O canvas parou de responder, então esse clique não selecionou nada. Recarregue o canvas para iniciá-lo de novo.',
   'shell.canvasText.componentText': 'Texto do componente · esta instância',
   'shell.canvasText.sharedContent': 'Conteúdo compartilhado do CMS · muda também os outros usos',
@@ -47,7 +47,7 @@ export const messages = {
   'shell.styleMove.title': 'Uma movimentação de estilos foi interrompida', // review
   'shell.styleMove.interrupted': 'A criação do componente {name} parou no meio. Nenhum estilo foi perdido.', // review
   'shell.styleMove.changed':
-    'A criação do componente {name} parou no meio, e alguns dos seus arquivos mudaram depois, então o Stacki não consegue concluí-la nem desfazê-la com exatidão. Nada será sobrescrito.', // review
+    'A criação do componente {name} parou no meio, e alguns dos seus arquivos mudaram depois, então o Webstudio não consegue concluí-la nem desfazê-la com exatidão. Nada será sobrescrito.', // review
   'shell.styleMove.files': 'Ver os arquivos', // review
   'shell.styleMove.left': 'Ainda não feito:', // review
   'shell.styleMove.done': 'Feito:', // review
@@ -147,7 +147,7 @@ export const messages = {
   'shell.publish.commitMessage': 'Mensagem do commit',
   'shell.publish.commitPlaceholder': 'Descreva suas alterações',
   'shell.publish.commitTitle': 'Fazer commit das alterações',
-  'shell.refusal.classAdd': 'O Stacki não conseguiu adicionar a classe “{name}”. Confira o nome da classe e tente de novo.',
+  'shell.refusal.classAdd': 'O Webstudio não conseguiu adicionar a classe “{name}”. Confira o nome da classe e tente de novo.',
   'shell.refusal.elementGone': 'O elemento não existe mais',
   'shell.refusal.noElement': 'Nenhum elemento está selecionado',
   'shell.refusal.notQueued': 'Não foi possível enfileirar a edição',
@@ -155,13 +155,13 @@ export const messages = {
   'shell.codeWindow.closingTag': 'Remova {tag} para salvar. Ele fecha o bloco antes da hora, então suas alterações só serão salvas depois que você o remover.',
   'shell.rejection.anchorAmbiguous': 'O arquivo mudou e vários elementos agora correspondem ao que você editou.',
   'shell.rejection.anchorMoved': 'O elemento que você editou não está mais onde estava.',
-  'shell.rejection.couldntApply': 'O Stacki não conseguiu aplicar esta edição. {reason}',
+  'shell.rejection.couldntApply': 'O Webstudio não conseguiu aplicar esta edição. {reason}',
   'shell.rejection.invalidPlacement': 'Essa alteração colocaria algo onde não pode ficar e quebraria a página, então nada foi gravado.',
   'shell.rejection.mergeConflict': 'Sua edição de código se sobrepõe a outra alteração no arquivo, então não foi mesclada.',
-  'shell.rejection.regionExternallyModified': 'Essa parte do arquivo foi alterada fora do Stacki.',
+  'shell.rejection.regionExternallyModified': 'Essa parte do arquivo foi alterada fora do Webstudio.',
   'shell.rejection.resourceLimit': 'A alteração excede um limite de tamanho.',
-  'shell.rejection.sourceInvalid': 'A página contém um erro de sintaxe que o Stacki precisa que seja resolvido antes de salvar esta edição.',
-  'shell.rejection.unsupportedOperation': 'O Stacki encontrou um erro do editor ao aplicar a alteração.',
+  'shell.rejection.sourceInvalid': 'A página contém um erro de sintaxe que o Webstudio precisa que seja resolvido antes de salvar esta edição.',
+  'shell.rejection.unsupportedOperation': 'O Webstudio encontrou um erro do editor ao aplicar a alteração.',
   'shell.rejection.writeFailed': 'Não foi possível gravar o arquivo.',
   'shell.rejection.writeRace': 'Outro programa gravou o arquivo no mesmo momento.',
   'shell.remove.alsoRemoved': {

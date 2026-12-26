@@ -1,4 +1,4 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import {
   forwardsRest,
   parseExtendsTag,
@@ -7,8 +7,8 @@ import {
   defaultSlotInline,
   htmlPropsOf,
   rendersHtml,
-} from '../../../vendor/stacki/electron/parse/astroComponentApi';
-import { inlineHtmlPropsOf } from '../../../vendor/stacki/electron/parse/htmlPropHosts';
+} from '../../../vendor/webstudio/electron/parse/astroComponentApi';
+import { inlineHtmlPropsOf } from '../../../vendor/webstudio/electron/parse/htmlPropHosts';
 import { componentSchemaAndForwards } from '../components/componentSchema';
 import { numericStyleBindings } from '../preview/numericStyleBindings';
 

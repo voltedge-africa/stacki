@@ -1,6 +1,6 @@
 // Every web source's controls in its read-only table's header, the same for a Google Sheet or CSV link, an API and a
 // feed: a quiet "Not updated" tag while the last Refresh failed (its tooltip: since when the rows are), Refresh (its
-// tooltip: "Last fetched …"; off in Studio, where its tooltip adds that it works in Stacki Desktop), and the source's
+// tooltip: "Last fetched …"; off in Studio, where its tooltip adds that it works in Webstudio Desktop), and the source's
 // menu (WebSourceMenu.tsx). The state comes from the listing (webRefresh.ts on the host) and moves with each Refresh
 // (useSourceRefresh.ts). Nothing here adds a paragraph: explanations are tooltips, outcomes are toasts.
 import { assert } from '../../../../../shared/core/assert';

@@ -1,4 +1,4 @@
-# Releasing Desktop, Studio, and create-stacki
+# Releasing Desktop, Studio, and create-webstudio
 
 > Releasing is `bun run release:preflight`, then `bun run release:ship --confirm`;
 > [release-runbook.md](./release-runbook.md) has the stages and what to do when one stops,
@@ -12,9 +12,9 @@ These are separate publication paths. A successful `Check` run publishes nothing
   Linux install checks and the Studio browser test, kept as that run's artifacts. A version tag
   starts `.github/workflows/release.yml`, which publishes exactly those files, and only when Check
   and the candidate are green on the tag's commit.
-- `.github/workflows/publish-create-stacki.yml` is dispatched from the same tested tag by
+- `.github/workflows/publish-create-webstudio.yml` is dispatched from the same tested tag by
   `.github/workflows/release-post.yml` once the desktop release is public.
-  See [create-stacki publication](./create-stacki.md) for authentication and registry verification.
+  See [create-webstudio publication](./create-webstudio.md) for authentication and registry verification.
 
 **What blocks a release, since 1.4.25** (owner decision after 1.4.24, which took 7 rounds of the
 full suite on GitHub after a green local gate):
@@ -66,7 +66,7 @@ include later changes.
 
 ## 1.4.34
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.34.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.34.
 - **Fixes**
   - assets: yield while joining paths; isolate test build caches
   - recording: start only once the region selector is off screen
@@ -76,7 +76,7 @@ include later changes.
 
 ## 1.4.33
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.33.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.33.
 - **Features**
   - studio: follow GitHub pushes through a signed webhook (#166)
   - roles: let a role send changes for review instead of publishing (#163)
@@ -94,7 +94,7 @@ include later changes.
 
 ## 1.4.32
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.32.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.32.
 - **Features**
   - cms: upload a video field to Bunny Stream, as an image is uploaded
   - cms: drag entries of a collection ordered by an order field (#149)
@@ -109,7 +109,7 @@ include later changes.
 
 ## 1.4.31
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.31.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.31.
 - **Features**
   - structure: wrap in a div or link with ⌘⌥G and ⌘⌥A
   - audits: rename lint audits, with clearer audit rows
@@ -130,9 +130,9 @@ include later changes.
 
 ## 1.4.30
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.30.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.30.
 - **Features**
-  - ai: show turns added to a session outside Stacki
+  - ai: show turns added to a session outside Webstudio
   - preview: component canvas frames hug their components
   - cms: show a site's Sanity before it is connected
   - audits: silence and restore findings; faster, clearer tool runs
@@ -146,19 +146,19 @@ include later changes.
 
 ## 1.4.29
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.29.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.29.
 - **Features**
   - lint-audits: Oxlint as a fourth tool, Vite projects only
   - variables: List / Tree view of the Variables panel's files
 - **Fixes**
   - ai: show Codex Plan mode questions in chat
   - ai: start OpenCode's native exe on Windows; no double quoting
-  - ai: draw Codex question controls with Stacki fills, not borders
+  - ai: draw Codex question controls with Webstudio fills, not borders
   - audits: the panel's add card offers ESLint, Stylelint, Lighthouse
 
 ## 1.4.28
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.28.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.28.
 - **Features**
   - lint-audits: contract for the project's own lint audits
   - lint-audits: main-process status, runs, plans and writes
@@ -194,7 +194,7 @@ include later changes.
   - lint-audits: remove a duplicated entry opener from the merge
   - audits: install note as a tooltip; Windows-safe lint tests
 - **Changes under the hood**
-  - cli: remove the stacki audits commands and their MCP tools
+  - cli: remove the webstudio audits commands and their MCP tools
   - audits: remove custom audits; keep a leftover file as is
   - audits: remove the built-in checks the lint tools cover
 - **Documentation**
@@ -207,7 +207,7 @@ include later changes.
 
 ## 1.4.27
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.27.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.27.
 - **Features**
   - blocks: one Block tag in the Navigator; section fields as chips
   - navigator: a loop's returned condition is a condition row
@@ -220,7 +220,7 @@ include later changes.
 
 ## 1.4.26
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.26.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.26.
 - **Features**
   - ai: open an earlier Claude Code session as a chat
   - apps: history.step makes one undo step of several changes
@@ -270,7 +270,7 @@ include later changes.
 
 ## 1.4.25
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.25.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.25.
 - **Features**
   - parse: read a loop with trailing join steps as a visual loop
   - props: show a loop's trailing steps as a read-only Then row
@@ -363,7 +363,7 @@ include later changes.
   - project: treat a project opened through a symlink as its real path
   - frontmatter: give asset thumbnails room inside their rows
   - seo: keep a notice's action button compact, centred in its card
-  - properties: walk large pages with Stacki's reader, not the compiler
+  - properties: walk large pages with Webstudio's reader, not the compiler
   - props: show an instance's values at every depth of the picker
   - create: swap the template's formatter for the chosen one
   - code-intel: contain an Astro compiler trap in the utility process
@@ -391,7 +391,7 @@ include later changes.
   - canvas: pick HTML prop text, keep section tint, no list dashes
   - canvas: blue ring on picked prop, keep owner fill, read defaults
   - richtext: an HTML block's preview hides the code under it
-  - frontmatter: code variable icon; Stacki query lines shown
+  - frontmatter: code variable icon; Webstudio query lines shown
   - props: flat rows for records, literals indented under their tag
   - props: import SegSwitch from src/ui after the fonts move
   - palette: component cards appear once and hold still on hover
@@ -447,7 +447,7 @@ include later changes.
 
 ## 1.4.24
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.24.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.24.
 - **Features**
   - cms: draw formatting in rich table cells
   - icons: add Central brackets-1 and open-quote-2 icons
@@ -485,7 +485,7 @@ include later changes.
   - ipc: add the preview restart contract
   - cms: fetch, plan, add, refresh and remove REST sources in main
   - preview: watch the files a running preview never loads
-  - preview: restart on request and stop only what Stacki started
+  - preview: restart on request and stop only what Webstudio started
   - i18n: add the preview server strings in 18 languages
   - settings: add Show server status, off by default
   - preview: restart the preview after config and package changes
@@ -591,7 +591,7 @@ include later changes.
 
 ## 1.4.23
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.23.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.23.
 - **Features**
   - git: remind to commit once work has stayed uncommitted
   - studio: split the editor bundle into hashed chunks
@@ -634,7 +634,7 @@ include later changes.
 
 ## 1.4.22
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.22.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.22.
 - **Features**
   - roles: add per-role editing options, up to read only
   - publish: add custom hosting and a staging destination
@@ -679,17 +679,17 @@ include later changes.
 - **Documentation**
   - publish: describe destinations and their safety checks
 - **CI and build**
-  - publish: publish create-stacki from a job that installs nothing
+  - publish: publish create-webstudio from a job that installs nothing
   - studio: share the new draft hook with Studio
 - **Maintenance**
   - security: pin actions, add SECURITY.md and CODEOWNERS
 
 ## 1.4.21
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.21.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.21.
 - **Features**
   - design: offer Design mode on Windows and Linux
-  - mcp: sign in to MCP servers from Stacki, without a terminal
+  - mcp: sign in to MCP servers from Webstudio, without a terminal
   - design: resize a frame's width like an artboard
   - canvas: lay out each level alone and default to This component
   - ai: add selected code to chat and keep every chip once sent
@@ -718,7 +718,7 @@ include later changes.
   - canvas: a class on the canvas html can always be removed
   - assets: give Compress an icon in the asset tile menu
   - audits: list broken links where fixed and outline the exact one
-  - canvas: keep the canvas file readable by Stacki 1.4.20
+  - canvas: keep the canvas file readable by Webstudio 1.4.20
   - canvas: undo instant class changes before each new render
   - canvas: box a lone frame that sits beside group boxes
   - preview: a thumbnail frame can no longer blank the canvas's image
@@ -740,7 +740,7 @@ include later changes.
 
 ## 1.4.20
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.20.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.20.
 - **Features**
   - defaults: line break and rich text editing settings
   - canvas: rich text blocks and + menu on the page
@@ -894,7 +894,7 @@ include later changes.
   - canvas: menu undo takes back placed images, dividers and lists
   - canvas: labels mark what a frame is given; empty fields stay empty
   - ui: a color swatch keeps its look under the pointer
-  - props: removing a rich text image removes the import Stacki added
+  - props: removing a rich text image removes the import Webstudio added
   - design: satisfy the interface checks the whole tree holds
   - design: keep the person's page, and answer the owner's reports
   - merge: replace the Design soaks' pauses and name a DOM element
@@ -926,7 +926,7 @@ include later changes.
 
 ## 1.4.19
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.19.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.19.
 - **Fixes**
   - release: ship vendored Studio sources without prose comments
   - check: give check:local's ESLint the gate's memory
@@ -935,7 +935,7 @@ include later changes.
   - studio: open projects with file names Studio cannot edit
   - style: property writes leave nested rules' declarations alone
   - git: never merge binary or deleted files as text
-  - create-stacki: fail when a typed setup question is cancelled
+  - create-webstudio: fail when a typed setup question is cancelled
   - preview: the loading line clears for a page that never answers
   - preview: leaving the width field untouched keeps the device
   - preview: tell a replacement page to hide its scrollbar
@@ -959,14 +959,14 @@ include later changes.
 
 ## 1.4.18
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.18.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.18.
 - **Features**
   - audits: flag px on by default; shorten the hidden-by-folder note
-  - welcome: open a project by dropping its folder on Stacki
+  - welcome: open a project by dropping its folder on Webstudio
   - rail: right-clicking a rail icon opens nothing
   - audits: custom audits model, regex guard and bounded matcher
   - audits: add, edit and test custom audits from the Audits panel
-  - cli: stacki audits list, presets, add, update, remove and test
+  - cli: webstudio audits list, presets, add, update, remove and test
 - **Fixes**
   - preview: canvas frames keep the breakpoint's whole width
   - preview: Desktop's outlines and guides sit on the page again
@@ -990,7 +990,7 @@ include later changes.
 
 ## 1.4.17
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.17.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.17.
 - **Features**
   - phone preview over the LAN, Dictation tab, Astro copy
   - ai: designer-friendly tool cards and a Running agents panel
@@ -1003,7 +1003,7 @@ include later changes.
 
 ## 1.4.16
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.16.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.16.
 - **Features**
   - ai: screenshots capture canvas outlines and the hover pin
   - ai: recording keeps its scrim; scrubber triangle; 16 frames
@@ -1022,7 +1022,7 @@ include later changes.
 
 ## 1.4.15
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.15.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.15.
 - **Features**
   - ai: redesign the subagent overview, flush-left command rows
   - props: loop settings for destructured .map(({ data }) => heads
@@ -1036,19 +1036,19 @@ include later changes.
 
 ## 1.4.14
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.14.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.14.
 - **Fixes**
   - preview: fall back to an OS port when all probed ports are reserved
 
 ## 1.4.13
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.13.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.13.
 - **Fixes**
   - studio: keep every demo file within stacki.build's 20 MB bound
 
 ## 1.4.12
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.12.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.12.
 - **Features**
   - voice: pure core for dictation: cleanup, dictionary, commands, session, waveform
   - ai: voice input in the chat box: hold to talk, hands-free, live waveform, cleanup, commands
@@ -1064,7 +1064,7 @@ include later changes.
   - app: Add elements panel, rail in Settings, roles cache and fixes
   - i18n: catalogs for the new features in every language
 - **Fixes**
-  - preview: cmd+R in the canvas refreshes the site, not Stacki
+  - preview: cmd+R in the canvas refreshes the site, not Webstudio
   - i18n: the rail tooltip's shortcut keeps its gap in right to left
   - studio: add, delete and reorder show before a slow render lands
 - **Documentation**
@@ -1072,7 +1072,7 @@ include later changes.
 
 ## 1.4.11
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.11.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.11.
 - **Features**
   - studio: one status row and a determinate bar on the boot screen
   - studio-setup: color shell commands in the install output
@@ -1087,7 +1087,7 @@ include later changes.
 
 ## 1.4.10
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.10.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.10.
 - **Features**
   - security: a Content Security Policy for the main window
 - **Fixes**
@@ -1098,7 +1098,7 @@ include later changes.
 
 ## 1.4.9
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.9.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.9.
 - **Features**
   - assets: list each asset file's modified time
   - editor: one drop model for canvas and Navigator drags
@@ -1154,7 +1154,7 @@ include later changes.
   - rail: drag rail icons into any order, kept per person
   - studio-auth: built-in provider config, policy, core callback path
   - studio: shared sign-in choices for Studio setup
-  - create-stacki: ask how people sign in to Studio
+  - create-webstudio: ask how people sign in to Studio
   - studio-auth: Google, SSO (OIDC) and Cloudflare Access providers
   - ui: shared PanelHeader with one set of header tokens
   - settings: chords for AI chat, Secrets, MCP; Back closes the file
@@ -1238,20 +1238,20 @@ include later changes.
 
 ## 1.4.8
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.8.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.8.
 - Style panel: every keyword control (display, position, alignment and the rest) can connect to a variable, and copy and paste keep variable chips as `var()` references.
 - Style panel: `=` opens the value editor on the value the field shows; committed and cleared values update in the same frame as the press; the Follow canvas toggle edits Base, and picking a breakpoint moves the canvas to it.
 - Delete a component together with its instances and imports, from the palette. Instance counts follow the open page as you edit.
 - Preview: the canvas resize handles work in preview mode, number keys switch breakpoints, and the Desktop device draws at its frame width, scaled to fit the pane, wherever no breakpoint applies.
 - A new `<style>` tag's rules have no blank lines, and deleting a `<style>` block never shows the error overlay.
-- Canvas: a scrubbed Fragment's outline wraps all its children; editing bound text writes back through function calls and parsed YAML; interact-mode link cards keep the page's own modal instead of flashing Stacki's.
+- Canvas: a scrubbed Fragment's outline wraps all its children; editing bound text writes back through function calls and parsed YAML; interact-mode link cards keep the page's own modal instead of flashing Webstudio's.
 - Navigator: pseudo-elements belong only to an HTML element.
 - Settings: the Desktop breakpoint input aligns with the other rows.
 - Releases are now built once and promoted: installers are built, signed and tested before the tag, and a version is tagged only when every check is green, so a test failure can no longer burn a version number (`npm run release:ship`, docs/release-runbook.md).
 
 ## 1.4.7
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.7.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.7.
 - 1.4.6 was tagged but never published: its release tests failed in the test harness, so 1.4.7 carries everything below plus that fix.
 - TypeScript prop manager: create and edit any prop shape, including discriminated unions, with per-option types, tooltips and defaults. Visibility, Default value and Tooltip can be set by conditions (Show, Hide and Required icon buttons, blue set-labels, a `{}` code view), and any prop can control any other.
 - Delete a prop across the whole site from a confirm dialog. Component code that still reads it keeps working through a constant, and one Undo restores everything.
@@ -1265,19 +1265,19 @@ include later changes.
 - The canvas recovers from an error page by itself. Zero-size elements get a crosshair and a tag.
 - Stylesheet locks are shown explicitly when selector usage is uncertain.
 - Page chooser rows keep their icon; CMS rows use the CMS icon and the Pages panel purple.
-- The Secrets tab edits each dev env file, and Stacki suggests the Sanity project a site's config files name and says when a site uses Sanity without a Sanity connection (PRs #86 and #87 by Sylvain Druaux).
+- The Secrets tab edits each dev env file, and Webstudio suggests the Sanity project a site's config files name and says when a site uses Sanity without a Sanity connection (PRs #86 and #87 by Sylvain Druaux).
 - The easing editor works for long curves.
 - A Label placeholder follows the variant's default, and a Card's `theme` and other inherited props show in the props panel.
 - Hover previews on variant dropdowns work in projects that use the Cloudflare adapter.
 - While editing text, the source tag shows only during the edit, below the element, and the element's top tag hides.
 - The breakpoint dropdown shows the canvas device icon.
-- CLI and MCP: `stacki breakpoints sync --value` works, `doctor` exits non-zero on errors, every command has its own `--help`, MCP sends tool-list notifications, and there is no default admin when roles exist.
+- CLI and MCP: `webstudio breakpoints sync --value` works, `doctor` exits non-zero on errors, every command has its own `--help`, MCP sends tool-list notifications, and there is no default admin when roles exist.
 - Fixes: one drag no longer writes duplicate `<style>` tags, stale selector chips no longer flicker, every scroll container keeps a stable scrollbar gutter, tests use less memory, and the canvas outline is faster in big loops.
 - Release tests: the soak driver presses the canvas, never a palette component picture loaded from the same dev server.
 
 ## 1.4.6
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.6.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.6.
 - TypeScript prop manager: create and edit any prop shape, including discriminated unions, with per-option types, tooltips and defaults. Visibility, Default value and Tooltip can be set by conditions (Show, Hide and Required icon buttons, blue set-labels, a `{}` code view), and any prop can control any other.
 - Delete a prop across the whole site from a confirm dialog. Component code that still reads it keeps working through a constant, and one Undo restores everything.
 - Attributes such as `aria-label`, and class lists, open in the visual conditions UI: If first, Computed in code, a Same-as shortcut and editable Computed parts.
@@ -1290,23 +1290,23 @@ include later changes.
 - The canvas recovers from an error page by itself. Zero-size elements get a crosshair and a tag.
 - Stylesheet locks are shown explicitly when selector usage is uncertain.
 - Page chooser rows keep their icon; CMS rows use the CMS icon and the Pages panel purple.
-- The Secrets tab edits each dev env file, and Stacki suggests the Sanity project a site's config files name and says when a site uses Sanity without a Sanity connection (PRs #86 and #87 by Sylvain Druaux).
+- The Secrets tab edits each dev env file, and Webstudio suggests the Sanity project a site's config files name and says when a site uses Sanity without a Sanity connection (PRs #86 and #87 by Sylvain Druaux).
 - The easing editor works for long curves.
 - A Label placeholder follows the variant's default, and a Card's `theme` and other inherited props show in the props panel.
 - Hover previews on variant dropdowns work in projects that use the Cloudflare adapter.
 - While editing text, the source tag shows only during the edit, below the element, and the element's top tag hides.
 - The breakpoint dropdown shows the canvas device icon.
-- CLI and MCP: `stacki breakpoints sync --value` works, `doctor` exits non-zero on errors, every command has its own `--help`, MCP sends tool-list notifications, and there is no default admin when roles exist.
+- CLI and MCP: `webstudio breakpoints sync --value` works, `doctor` exits non-zero on errors, every command has its own `--help`, MCP sends tool-list notifications, and there is no default admin when roles exist.
 - Fixes: one drag no longer writes duplicate `<style>` tags, stale selector chips no longer flicker, every scroll container keeps a stable scrollbar gutter, tests use less memory, and the canvas outline is faster in big loops.
 
 ## 1.4.5
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.5.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.5.
 - The same app as 1.4.4, which never became public: its release run failed in the test stage
   (`renderer/style/selectionPureRead`: the soak test's Vite server scanned `studio/demo/index.html`
   on a cold cache and the page never loaded). The test server now scans only the renderer entry.
   Everything below ships here, with the changes since 1.4.3.
-- **Breakpoints**: breakpoints are set per project and live in `.stacki/breakpoints.json`, shared by
+- **Breakpoints**: breakpoints are set per project and live in `.webstudio/breakpoints.json`, shared by
   Desktop and Studio. A Laptop breakpoint joins Tablet and Phone, you can add and remove your own
   (wider than Desktop too), and Desktop's frame width is configurable. Each card shows where its
   breakpoint is used (CSS files, style tags, components), and changing one can update the matching
@@ -1336,8 +1336,8 @@ include later changes.
 
 ## 1.4.4
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.4.
-- **Breakpoints**: breakpoints are set per project and live in `.stacki/breakpoints.json`, shared by
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.4.
+- **Breakpoints**: breakpoints are set per project and live in `.webstudio/breakpoints.json`, shared by
   Desktop and Studio. A Laptop breakpoint joins Tablet and Phone, you can add and remove your own
   (wider than Desktop too), and Desktop's frame width is configurable. Each card shows where its
   breakpoint is used (CSS files, style tags, components), and changing one can update the matching
@@ -1367,7 +1367,7 @@ include later changes.
 
 ## 1.4.3 Variable picker overhaul, hidden variables, faster style panel
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.3.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.3.
 - **Variable picker**: variables are offered by whether they fit the property's slot, and the
   Weight, Font, line height, letter spacing and text transform pickers filter by computed value.
   Suggestions are grouped, with view options and local and computed values; each row shows the
@@ -1375,7 +1375,7 @@ include later changes.
   dismissed picker always puts the original value back, and the popover is capped at 18rem in
   every host with more room and a clearer hierarchy between rows.
 - **Hidden variables**: a variable can be hidden from picker suggestions (the applied one still
-  shows). The choice lives in the new tracked file `.stacki/variables.json`
+  shows). The choice lives in the new tracked file `.webstudio/variables.json`
   (`{ "version": 1, "hiddenFromSuggestions": ["--name"] }`), shared by Desktop and Studio.
 - **Query dropdown**: the context dropdown groups its queries by where each is written, and Base
   lands the canvas where Base is in effect for the project's convention.
@@ -1395,12 +1395,12 @@ include later changes.
 ## 1.4.2 the 1.4.0 changes, through the Settings hover probe
 
 - The same app as 1.4.0, which never became public. 1.4.1 fixed the Windows `ELECTRON_RUN_AS_NODE`
-  probe crash, then failed on Linux (the create-stacki publish's test run) and Windows: the three
+  probe crash, then failed on Linux (the create-webstudio publish's test run) and Windows: the three
   "hovering the (i) shows a tooltip" checks in `renderer/app/settingsLayout` need pointer input that
   xvfb and Windows hidden windows never deliver. They run on macOS only now, as in
   `appUiKitTooltip`; the keyboard-focus check still runs everywhere. No app code changed. Everything
-  in the 1.4.0 and 1.4.1 entries ships here; Desktop, the Studio bundle and `create-stacki` are
-  aligned at 1.4.2 (`create-stacki` 1.4.0 is on npm; 1.4.1 was never published).
+  in the 1.4.0 and 1.4.1 entries ships here; Desktop, the Studio bundle and `create-webstudio` are
+  aligned at 1.4.2 (`create-webstudio` 1.4.0 is on npm; 1.4.1 was never published).
 - Lesson: a new probe that moves the pointer belongs in the macOS-only set from the start. Search the
   new tests for `sendInputEvent` before tagging.
 
@@ -1411,14 +1411,14 @@ include later changes.
   `renderer/publishing/branchChipLook`). They started Electron with `ELECTRON_RUN_AS_NODE` set to an
   empty string, which Windows still counts as set, so Electron ran as plain Node and `app` was
   undefined. Both now delete the variable. No app code changed. Everything in the 1.4.0 entry ships
-  here; Desktop, the Studio bundle and `create-stacki` are aligned at 1.4.1 (`create-stacki` 1.4.0 was
+  here; Desktop, the Studio bundle and `create-webstudio` are aligned at 1.4.1 (`create-webstudio` 1.4.0 was
   published with the same Studio at the old version).
 - Lesson: never set a spawned Electron's `ELECTRON_RUN_AS_NODE` to `''`; delete the key
   (`grep -rn "ELECTRON_RUN_AS_NODE: ''" test`).
 
 ## 1.4.0 Full translations, Payload CMS, git branch chip and faster first open
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.4.0.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.4.0.
 - **Languages**: the catalogs for Spanish, French, German and Brazilian Portuguese now cover the
   interface, not a part of it, and are split into one file per feature under
   `shared/properties/i18n/messages/<locale>/`. Menus and many error messages follow the Language
@@ -1438,7 +1438,7 @@ include later changes.
 
 ## 1.3.0 Settings, Secrets and MCP, audit ignores, languages and AI polish
 
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.3.0.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.3.0.
 - **Settings panel**: Secrets (`.env` values) and MCP server tabs for the project.
 - **Audits**: Raw values are editable in place; findings can be ignored per page and restored
   from an Ignored filter.
@@ -1448,7 +1448,7 @@ include later changes.
   permission answers dropped, message actions, lighter tool rows and a wider default panel.
 - **Editor**: loop-instance outline and create-component frontmatter fixes; Navigator scroll and
   icon fixes; a Skeleton primitive for instant UI.
-- `create-stacki` 1.3.0 follows when npm publishing is approved.
+- `create-webstudio` 1.3.0 follows when npm publishing is approved.
 
 ## 1.2.2 the 1.2.0 changes, through Windows
 
@@ -1456,7 +1456,7 @@ include later changes.
   but the Windows job failed. 1.2.1 fixed the first path assertion in the local-excludes ESLint
   test for `\` and left the second one (`notes/bad.js`) matching `/` only. Both now accept either
   separator. Everything in the 1.2.0 and 1.2.1 entries ships here; Desktop, the Studio bundle and
-  `create-stacki` are aligned at 1.2.2.
+  `create-webstudio` are aligned at 1.2.2.
 - The Studio source-watch test (`studio/test/sourceWatch.test.ts`) failed twice in the pre-push
   gate under load: macOS replays the events of fixture files written just before the watcher
   starts, and they arrive late. It now writes a sentinel file once the watcher is up and drops
@@ -1469,7 +1469,7 @@ include later changes.
 
 - The same app as 1.2.0, which never became public: Linux passed, but Windows, macOS and Studio's
   browser test failed. Everything in the 1.2.0 entry ships here; Desktop, the Studio bundle and
-  `create-stacki` are aligned at 1.2.1.
+  `create-webstudio` are aligned at 1.2.1.
 - **Studio undo after a drag**: pressing undo right after a navigator drop undid the step before
   the move, because the move's undo step exists only when the server answers. Undo now waits for
   the unanswered action (bounded at 3 seconds), and the Navigator forgets a shown move on any
@@ -1484,7 +1484,7 @@ include later changes.
 
 ## 1.2.0 AI panel overhaul, nested list props and Apps polish
 
-- Desktop, the Studio source bundle and `create-stacki` are all at 1.2.0. 1.1.9 never became
+- Desktop, the Studio source bundle and `create-webstudio` are all at 1.2.0. 1.1.9 never became
   public (its macOS job failed on a flaky probe), so its changes ship here.
 - **AI panel**: a Claude-desktop-style composer with model, effort and mode menus, a context
   ring with Compact, and queue and steer. `@` mentions files and skills as purple chips. Build an
@@ -1525,7 +1525,7 @@ include later changes.
   (`studio/test/settingsGroup.ts`). `npm run test:browser` reproduced the failure on a copy of
   the fixture site and passes after the fix. No app code changed.
 - Run `npm run test:browser` before tagging, as above: the Desktop gate does not run it.
-- `create-stacki` 1.1.9 follows when npm publishing is approved.
+- `create-webstudio` 1.1.9 follows when npm publishing is approved.
 
 ## 1.1.8 the 1.1.7 changes, through Windows and macOS
 
@@ -1537,14 +1537,14 @@ include later changes.
   Windows's hidden window never delivers (they run on macOS only, as the slide check runs locally only).
   macOS's theme test now waits, within a bound, for the click's re-render.
 - Only shared-property messages changed in the app; everything else is test code.
-- `create-stacki` 1.1.8 follows when npm publishing is approved; npm can trail Desktop.
+- `create-webstudio` 1.1.8 follows when npm publishing is approved; npm can trail Desktop.
 
 ## 1.1.7 the 1.1.0 changes and Central icons, public
 
 - Everything in 1.1.0, plus Central icons across the editor: selectors, locks, elements, style,
   layout, typography, variables, cursors and clip paths.
 - 1.1.6 was never tagged on GitHub; its macOS test fix ships here.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.1.7.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.1.7.
 
 ## 1.1.6 the 1.1.0 changes
 
@@ -1565,7 +1565,7 @@ include later changes.
 - The same app as 1.1.0. 1.1.3 never became public: GitHub's macOS runner never ran the hidden
   window's frames in the apps tab test, so its pill never turned its slide on. The test's windows
   now run without background throttling. No app code changed.
-- `create-stacki` stayed at 1.1.3.
+- `create-webstudio` stayed at 1.1.3.
 
 ## 1.1.3 the 1.1.0 changes, past two slow-runner tests
 
@@ -1573,8 +1573,8 @@ include later changes.
   only 20 ms, and on macOS the apps tab test read the pill a frame before its slide turned on.
   Both now wait, within a bound, for what they measure. Linux's install check also lost DNS
   for a moment. No app code changed.
-- `create-stacki` goes from 1.1.1 to 1.1.3; 1.1.2 was never published.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.1.3.
+- `create-webstudio` goes from 1.1.1 to 1.1.3; 1.1.2 was never published.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.1.3.
 
 ## 1.1.2 the 1.1.0 changes, through Windows and older Linux
 
@@ -1583,7 +1583,7 @@ include later changes.
   on Ubuntu 22.04 the popover dropdown probe missed its first press (it now presses again, within
   a bound) and one kit popup was read mid-scale (heights now match within a pixel). No app code
   changed.
-- `create-stacki` 1.1.2 was never published.
+- `create-webstudio` 1.1.2 was never published.
 
 ## 1.1.1 the 1.1.0 changes, through every platform's build
 
@@ -1592,31 +1592,31 @@ include later changes.
   passed the five-minute child limit on Windows (they now run in batches of 20 suites), and four
   new apps UI probes need pointer input and motion that Linux's hidden xvfb window never
   delivers (those checks run on macOS and Windows). No app code changed.
-- `create-stacki` 1.1.0 was published; 1.1.1 carries the same Studio at the new version.
-- Desktop, the Studio source bundle and `create-stacki` were aligned at 1.1.1.
+- `create-webstudio` 1.1.0 was published; 1.1.1 carries the same Studio at the new version.
+- Desktop, the Studio source bundle and `create-webstudio` were aligned at 1.1.1.
 
 ## 1.1.0 apps platform, Audits, Instructions and an AI panel
 
 - Apps: apps can read canvas layers and node references, watch edits as they happen, highlight
   canvas elements, outline deeply and drag to insert. The UI kit adds a confirm dialog, tooltips
-  and dropdowns with icons. An app can require a minimum Stacki version (`"stacki": ">=1.1.0"`),
+  and dropdowns with icons. An app can require a minimum Webstudio version (`"webstudio": ">=1.1.0"`),
   and the marketplace shows it. A bug that re-read the marketplace index is fixed.
 - Roles: pins are ordered per role, roles can be duplicated and deleted, and each app has its own
   access switch.
 - Audits panel: accessibility, SEO, launch checks, design tokens, style blocks, placeholders,
   find and replace, and Speed, configured under Settings → Audits and saved in
-  `.stacki/audits.json`.
+  `.webstudio/audits.json`.
 - Instructions (in Settings): edit the project's `.md` instructions in a CMS-style editor, listed in
-  `.stacki/instructions.json`.
+  `.webstudio/instructions.json`.
 - AI panel: chat with Claude or Codex through ACP, with guided install and sign-in, model and
   effort pickers in the composer, and keep or undo for each change.
 - Editing: conditional values and class lists, spread attributes, and an inline-styles chip whose
   branches are editable, one declaration per line. Prop settings share SeoProps editing and save
   automatically. The data picker offers instance values in collapsible sources.
-- Interface: three rail icon sets (Stacki, Phosphor, Custom), no flicker when switching panels,
+- Interface: three rail icon sets (Webstudio, Phosphor, Custom), no flicker when switching panels,
   a canvas that follows a resize live, and a smaller welcome split button.
 - Vercel: the connection installs the CLI and signs in, says why a step failed, and refreshes.
-- Desktop, the Studio source bundle and `create-stacki` were aligned at 1.1.0; 1.1.1 published it.
+- Desktop, the Studio source bundle and `create-webstudio` were aligned at 1.1.0; 1.1.1 published it.
 
 ## 1.0.24 the 1.0.23 changes, through the Windows build
 
@@ -1624,8 +1624,8 @@ include later changes.
   checked that the media-hosting keys file is owner-only (`0600`), but Windows has no POSIX
   permission bits and reports `0666` for any file. The check now runs off Windows only, as the
   Studio key tests already do; the keys are checked to be encrypted everywhere. No app code changed.
-- `create-stacki` 1.0.23 was never published; npm goes from 1.0.22 to 1.0.24.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.24.
+- `create-webstudio` 1.0.23 was never published; npm goes from 1.0.22 to 1.0.24.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.24.
 
 ## 1.0.23 media hosting, instant style previews, a live component grid
 
@@ -1637,7 +1637,7 @@ include later changes.
 - Style panel edits show on the canvas before the save lands, on Desktop and in Studio. This
   rewrites #77: previews keep Astro scoping, skip grouped rules and are undone if a save fails.
 - Search: the Components tab is a grid of live previews that render each component with its
-  `.stacki` defaults, filtered by component folder. This rewrites #76's screenshots. The other
+  `.webstudio` defaults, filtered by component folder. This rewrites #76's screenshots. The other
   tabs use the list again, tabs slide, and the last tab and folder are remembered.
 - Style selectors: lock a stylesheet or a whole folder so cleanup never removes from it.
 - Git panel: optional commit types (`feat`, `fix`, `content`, …), app dropdowns in place of the
@@ -1654,11 +1654,11 @@ include later changes.
   script carries a source marker.
 - The Studio demo bake sizes its build heap: on a 2 GB heap it silently shipped no component
   states, so prop changes did nothing on stacki.build. A lost probe is now logged.
-- Demo notices use Stacki's toasts.
+- Demo notices use Webstudio's toasts.
 - Update checks stay quiet on dropped connections and GitHub 5xx or 429 responses, and the File
   menu reports a running download.
 - Fixes eight regressions found by auditing the changes since 1.0.15.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.22.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.22.
 
 ## 1.0.21 the 1.0.16 changes, with undo after a reorder
 
@@ -1666,12 +1666,12 @@ include later changes.
   undo restored the page but the Navigator still showed the dragged order, because the drop's
   order was hidden rather than forgotten once the server answered, and the undo restored the
   exact source it was planned over. The order is now forgotten on the first source change.
-- `create-stacki` 1.0.20 shipped that Studio; 1.0.21 replaces it.
+- `create-webstudio` 1.0.20 shipped that Studio; 1.0.21 replaces it.
 - The browser test holds a touch past the drag threshold it reads from the Navigator, and finds
   the phone toolbar's single style and settings panel button.
 - `npm run verify` does not run the browser test; run `npm run test:browser` against the fixture
   site before tagging.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.21.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.21.
 
 ## 1.0.20 the 1.0.16 changes, published
 
@@ -1680,7 +1680,7 @@ include later changes.
   node off screen; it now waits for the page to hold at the landing spot (2 s, or three times the
   longest gap between its scroll events) and jumps once more after a glide.
 - On Windows a bake test imported by `D:\` path, which ESM refuses; it now uses a `file://` URL.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.20.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.20.
 
 ## 1.0.19 the 1.0.16 changes, through every platform's build
 
@@ -1692,29 +1692,29 @@ include later changes.
 - Every reveal now jumps instantly to an absolute landing spot, recomputed from the box and the
   scroller each time, so repeating it never moves the page. Desktop's Navigator reveal jumps
   rather than glides, as Studio's already did.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.19.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.19.
 
 ## 1.0.18 the 1.0.16 changes, through a clean checkout
 
-- The same app as 1.0.17, which never became public. Its Linux build and the `create-stacki`
+- The same app as 1.0.17, which never became public. Its Linux build and the `create-webstudio`
   workflow failed Studio's verify on a clean checkout: the demo bake tests borrowed Astro from the
   git-ignored `test/fixtures/site/node_modules`, copied a `dist/` that verify builds only after its
   tests, and shared one `node_modules` whose `.astro` and `.vite` caches parallel bakes overwrote.
 - The tests now install the fixture site and build the preview runtime once under a lock, and each
   test project gets its own `node_modules` of linked packages. Run on a fresh clone with no build
   and no fixture packages, Studio's verify passed 667/667 and the full gate 604/604.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.18.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.18.
 
 ## 1.0.17 the 1.0.16 changes, with a Studio bundle that installs
 
 - The same app as 1.0.16, which never became public. Its Studio bundle shipped
   `scripts/buildDemoAssets.ts`, which imports from `demo/`, a folder a release leaves out, so
   installing it failed Studio's type check and kept the old version. Installing the packed
-  `create-stacki` into a test site caught it before anything was published; both 1.0.16 workflows
+  `create-webstudio` into a test site caught it before anything was published; both 1.0.16 workflows
   were cancelled and the tag stays where it is.
 - The release collector now leaves that script out (`RELEASE_EXCLUDED_FILES`), and the demo-release
   test allows a file to import `demo/` only when the release really leaves it out.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.17.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.17.
 
 ## 1.0.16 the editor on stacki.build, instant reorders, touch and rem
 
@@ -1732,7 +1732,7 @@ include later changes.
   collapses by canvas width; Safari and iOS fixes; swipes scroll the Style panel.
 - Desktop: preview mode opens off-site redirects in the browser; the app is 28.8 MB smaller.
 - Each release uploads the optional Studio demo and asks stacki.build to rebuild.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.16.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.16.
 
 ## 1.0.15 collection fields stick, prop renames follow through
 
@@ -1745,7 +1745,7 @@ include later changes.
   the parent element.
 - Studio: the chat no longer stacks copies of its transcript (#74).
 - Pushing a version tag now also runs the Linux preflight.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.15.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.15.
 
 ## 1.0.14 the 1.0.13 Desktop release, through the Linux build
 
@@ -1753,7 +1753,7 @@ include later changes.
   two tests, and a tag is never moved. A reveal check read a smooth scroll the runner had paused
   10px in, and a chip width compared exactly differed by a pixel in Linux text rendering. Both
   tests are fixed; no app code changed.
-- `create-stacki` 1.0.13 is on npm, and it creates the same project as 1.0.14. It is republished
+- `create-webstudio` 1.0.13 is on npm, and it creates the same project as 1.0.14. It is republished
   when someone can approve the sign-in, so npm can trail Desktop by this one version.
 
 ## 1.0.13 page templates, moving frontmatter into components, prop settings
@@ -1773,7 +1773,7 @@ include later changes.
   Delete on `::before` or `::after` no longer deletes the parent element.
 - Code shown anywhere in the app is syntax highlighted, and the page dropdown matches the Pages
   panel's names. Switching CMS entries no longer flashes a slug error.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.13.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.13.
 
 ## 1.0.12 clip-path SVG paste is back, a new default shape, quieter undo
 
@@ -1788,7 +1788,7 @@ include later changes.
 - `npm run check:linux` runs before tagging and catches the causes of recent Linux build
   failures locally. v1.0.11's first Linux build failed on a menu measured mid-animation; the
   test now waits for the motion to settle.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.12.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.12.
 
 ## 1.0.11 style panel fixes: nested queries, live drags, !important, prop binding
 
@@ -1808,7 +1808,7 @@ include later changes.
 - Components: plain text connects to a string prop, the bind dot replaces the value or inserts at
   the caret, the Settings pop-up and Properties panel share one property editor, and double-clicking
   slotted text edits it on the page instead of opening the component.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.11.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.11.
 
 ## 1.0.10 new collections load in a running preview, clean new entries
 
@@ -1819,8 +1819,8 @@ include later changes.
 - A new Markdown entry starts as an empty `---`/`---` frontmatter, which was not recognised: the
   first field written added a second block above it, and new or duplicated entries kept `---`
   lines in their body. The empty block is now filled in place.
-- `create-stacki` 1.0.9 was never published. Desktop, the Studio source bundle and
-  `create-stacki` are aligned at 1.0.10.
+- `create-webstudio` 1.0.9 was never published. Desktop, the Studio source bundle and
+  `create-webstudio` are aligned at 1.0.10.
 
 ## 1.0.9 one-letter tags no longer crash the app
 
@@ -1831,8 +1831,8 @@ include later changes.
 - A render error now stays in the panel it happened in: the Style, Settings and Navigator panels,
   the app root and Studio's Style panel show what broke with a Try again button, and retry on
   their own when the selection or page changes.
-- 1.0.8 is superseded; its `create-stacki` was never published. Desktop, the Studio source
-  bundle and `create-stacki` are aligned at 1.0.9.
+- 1.0.8 is superseded; its `create-webstudio` was never published. Desktop, the Studio source
+  bundle and `create-webstudio` are aligned at 1.0.9.
 
 ## 1.0.8 typed classes land on the element, element tooltip
 
@@ -1842,7 +1842,7 @@ include later changes.
   HTML or SVG tag or the selected element's own tag; `.`, `#`, `[` and `:` stay as typed.
 - Resting on the element line above the selector field shows the whole element as chips: the
   tag and id grey, each class blue, every authored attribute purple.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.8.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.8.
 
 ## 1.0.7 loops that hold text, data picker marks
 
@@ -1854,7 +1854,7 @@ include later changes.
   contents, written back as it was.
 - The data picker marks where values come from: the component on its props heading, Astro on
   Content Collections, and the CMS mark on each collection.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.7.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.7.
 
 ## 1.0.6 a selection is revealed even when the smooth scroll stalls
 
@@ -1864,7 +1864,7 @@ selection stayed below the fold until it was selected again. The canvas now watc
 it starts and, when the page stops short of the element, jumps the rest of the way; a person
 who scrolls meanwhile is left alone. The reveal test halts the first smooth scroll itself, so
 the stall is reproduced on every platform. Version 1.0.5 has its tag but no Desktop release;
-Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.6 with the 1.0.4
+Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.6 with the 1.0.4
 changes below.
 
 ## 1.0.5 release correction
@@ -1876,7 +1876,7 @@ holds only files the repository carries, and the test asserts that none from the
 Linux, the reveal test also read a smooth scroll 9px into its way; it now waits until the
 element is on screen and the page has stopped, or the page has held still, within a bound.
 The app was not at fault. Version 1.0.4 has its tag but no Desktop release; Desktop, the
-Studio source bundle and `create-stacki` were to align at 1.0.5; they align at 1.0.6.
+Studio source bundle and `create-webstudio` were to align at 1.0.5; they align at 1.0.6.
 
 ## 1.0.4 component props, variable chooser, welcome screen
 
@@ -1901,7 +1901,7 @@ Studio source bundle and `create-stacki` were to align at 1.0.5; they align at 1
 - The data picker heads project collections "Content Collections" with the Astro logo, closed
   until opened, and pages through a list's entries.
 - Welcome screen: a slow WebGL background; readable text contrast across the app.
-- Desktop, the Studio source bundle and `create-stacki` were to align at 1.0.4; they align at 1.0.6.
+- Desktop, the Studio source bundle and `create-webstudio` were to align at 1.0.4; they align at 1.0.6.
 
 ## 1.0.3 Linux release correction
 
@@ -1910,7 +1910,7 @@ once and read the grid row's hover 300 ms later, while the grid editor, now a po
 panel, could still be easing into place on the slower Linux runner. The app was not at fault.
 The test now aims at the row where it is and moves again until the row reports `:hover`, a
 bounded number of times. Version 1.0.2 has its tag but no Desktop release; Desktop, the Studio
-source bundle and `create-stacki` are aligned at 1.0.3 with the 1.0.2 changes below.
+source bundle and `create-webstudio` are aligned at 1.0.3 with the 1.0.2 changes below.
 
 ## 1.0.2 pseudo-element layers, loop settings, Style panel fixes
 
@@ -1935,12 +1935,12 @@ source bundle and `create-stacki` are aligned at 1.0.3 with the 1.0.2 changes be
 - Grid, background, object-position, easing and clip-path editors open over the Style panel
   only; the clip-path editor reopens on the value it was given; a new effect layer opens on
   the first click; menu group headings are easier to read.
-- Desktop, the Studio source bundle and `create-stacki` were to align at 1.0.2; they align at 1.0.3.
+- Desktop, the Studio source bundle and `create-webstudio` were to align at 1.0.2; they align at 1.0.3.
 
 ## 1.0.1 content collection fixes, quieter guide
 
 - A content collection's list shows each entry's picture when its image field holds a root path
-  such as `/src/assets/images/staff.webp`: Stacki looks in public/ and then from the project
+  such as `/src/assets/images/staff.webp`: Webstudio looks in public/ and then from the project
   root, as Astro does.
 - Glob collections list their entries newest first, so a new entry is on top; data-file
   collections keep their file's order.
@@ -1950,13 +1950,13 @@ source bundle and `create-stacki` are aligned at 1.0.3 with the 1.0.2 changes be
   empty stops Astro's loader for the session) is resynced when a picker samples it: the Loop
   Source tree opens to its fields instead of "Reading one entry…" forever, and a loop's item can
   be bound again. A schema error is shown instead of nothing.
-- Removing a query Stacki wrote no longer leaves a stray `// stacki:query` line behind.
+- Removing a query Webstudio wrote no longer leaves a stray `// webstudio:query` line behind.
 - A loop whose callback returns several elements side by side stays a loop of elements instead of
   turning into a code block.
 - Turning the column guide on or off shows no toast; only a failed load or save does. Toast icons
   say their kind: white for information, green for success, orange for warnings, red for
   errors. The guide button keeps its fill while the guide shows.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.1.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.1.
 
 ## 1.0.0 collection lists, linked list settings, selectors panel
 
@@ -1986,7 +1986,7 @@ source bundle and `create-stacki` are aligned at 1.0.3 with the 1.0.2 changes be
   longer draws a second tag over the component's; variable tables keep their columns aligned.
 - Code style: Prettier at 160 columns, with no line, function or file length check
   (AGENTS.md).
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 1.0.0.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 1.0.0.
 
 ## 0.1.99 Windows release correction
 
@@ -1994,8 +1994,8 @@ The 0.1.98 release stopped at the Windows build: the collection-delete test reco
 trashed file with Windows path separators (`src\data\people.json`) and compared it with a
 forward-slash path. The app was not at fault. The test now compares project-relative paths with
 forward slashes on every platform. Version 0.1.98 remains an unpublished Desktop draft with its
-original tag (its `create-stacki` package was published); Desktop, the Studio source bundle and
-`create-stacki` are aligned at 0.1.99 with the 0.1.98 changes below.
+original tag (its `create-webstudio` package was published); Desktop, the Studio source bundle and
+`create-webstudio` are aligned at 0.1.99 with the 0.1.98 changes below.
 
 ## 0.1.98 content collection settings
 
@@ -2050,8 +2050,8 @@ original tag (its `create-stacki` package was published); Desktop, the Studio so
 - The CMS panel's + opens Settings at CMS connections; a Sanity connection is labelled Sanity.
 - Canvas text keeps the typed words on screen while a save is checked, and the title bar keeps
   room for the window buttons at any page zoom.
-- Stacki Studio gets all of it through its CMS route. Desktop, the Studio source bundle and
-  `create-stacki` are aligned at 0.1.97.
+- Webstudio Studio gets all of it through its CMS route. Desktop, the Studio source bundle and
+  `create-webstudio` are aligned at 0.1.97.
 
 ## 0.1.96 component text on the canvas, live CMS data, Studio parity
 
@@ -2070,16 +2070,16 @@ original tag (its `create-stacki` package was published); Desktop, the Studio so
   project module under `src/`, only an export called with no arguments). A loop item lists every
   field with its value and steps through entries; images show as thumbnails. The picker's rows
   are calmer: a quiet hover, a shallower indent, values without quotes.
-- Stacki Studio gets all of it: prop text editing and outlines on the canvas, saved through its
+- Webstudio Studio gets all of it: prop text editing and outlines on the canvas, saved through its
   own attribute edits, and the binding picker with the page's data (a new
   `/studio/api/sample-value` route runs the same bounded sample inside the dev server).
-- Studio keeps its own files under `.stacki/studio/`, which ignores its contents: drafts,
+- Studio keeps its own files under `.webstudio/studio/`, which ignores its contents: drafts,
   history and uploads in `state/`, update backups in `updates/`. An older `.studio-state/` or
-  `.stacki-studio/` moves there whole on first start.
+  `.webstudio-studio/` moves there whole on first start.
 - The Cloudflare template turns Observability off by default to avoid diagnostic logging
   charges (Studio's docs/cloudflare.md says how to apply it to an existing installation).
 - Fixes the Windows test that held back the 0.1.95 Desktop release. Desktop, the Studio source
-  bundle and `create-stacki` are aligned at 0.1.96.
+  bundle and `create-webstudio` are aligned at 0.1.96.
 
 ## 0.1.95 connected CMS and canvas editing
 
@@ -2100,15 +2100,15 @@ original tag (its `create-stacki` package was published); Desktop, the Studio so
   and dropdowns capped in height with search for long lists.
 - `consts.ts` lists are fields inside their file; canvas text, palette search, outlines and the
   canvas formatting toolbar carry the editing improvements made alongside.
-- Stacki Studio connects Sanity too, by pasted Editor key from the CMS panel's "Connect a CMS"
+- Webstudio Studio connects Sanity too, by pasted Editor key from the CMS panel's "Connect a CMS"
   row (Studio's docs/cloudflare.md, "CMS connections"). The Worker keeps keys encrypted in R2 and
   decrypts one only for the request that needs it; only GitHub Write or Admin collaborators may
   add or remove a connection. A local Studio keeps its connections in the user's home folder.
   Desktop and Studio answer every connected-CMS call with the same service.
-- Text fields holding a hex color use Stacki's color picker, with `{}` for any other value;
+- Text fields holding a hex color use Webstudio's color picker, with `{}` for any other value;
   SVG files preview as pictures.
 - New dependency `@sanity/icons` (docs/dependencies.md). Desktop, the Studio source bundle and
-  `create-stacki` are aligned at 0.1.95.
+  `create-webstudio` are aligned at 0.1.95.
 
 ## 0.1.94 Windows release corrections
 
@@ -2131,10 +2131,10 @@ expired before completion, so that package was not published. All release versio
   highlight. Supported variable and CMS edits retain their bindings and identify shared content.
 - Desktop and Studio share canvas interaction mode, delayed toolbar tooltips, readable page and
   template labels, searchable URL paths and safe page/folder renaming with conflict validation
-  and project link updates. Shared page order remains in `.stacki` metadata.
+  and project link updates. Shared page order remains in `.webstudio` metadata.
 - Published-site links resolve existing hosting destinations. Desktop includes PR #70's window
   navigation, external-link and sensitive-permission restrictions.
-- Desktop, the Studio source bundle and `create-stacki` are aligned at 0.1.93.
+- Desktop, the Studio source bundle and `create-webstudio` are aligned at 0.1.93.
 
 ## 0.1.92 standalone Studio verification
 
@@ -2151,12 +2151,12 @@ are aligned at 0.1.92, retaining the project-settings updates below.
 ## 0.1.91 project settings
 
 Opening a project without saved guide preferences now uses in-memory defaults without creating
-`.stacki/guide.json`. The first guide edit still saves the file, and readable legacy preferences
+`.webstudio/guide.json`. The first guide edit still saves the file, and readable legacy preferences
 still migrate. Missing, corrupt and inaccessible browser storage do not create a defaults file.
 
 Settings saves remain independent: slot component defaults, publish destinations and scripts,
-page order and component sources create their own `.stacki` files when first saved. Desktop and
-Studio read and write `.stacki/publish.json`; credentials remain in host authentication storage.
+page order and component sources create their own `.webstudio` files when first saved. Desktop and
+Studio read and write `.webstudio/publish.json`; credentials remain in host authentication storage.
 Regression tests exercise first saves without a metadata directory, named-slot insertion,
 stale-write protection and publish settings exchanged between the actual Desktop and Studio hosts.
 
@@ -2193,7 +2193,7 @@ Studio and the starter and includes the Mac packaging changes below.
 
 ## Separate Mac architectures
 
-Mac releases produce `Stacki-VERSION-arm64.dmg` and `Stacki-VERSION-x64.dmg`, plus
+Mac releases produce `Webstudio-VERSION-arm64.dmg` and `Webstudio-VERSION-x64.dmg`, plus
 matching `.zip` archives and blockmaps. Architecture-specific Electron binaries avoid the
 compressed universal binary's mid-file signature changes; download savings must be measured
 between consecutive signed builds with the same Electron version, not promised in advance.
@@ -2234,7 +2234,7 @@ A live rollout check also exposed Git status hydrating partial-clone blobs for f
 Status now reads only paths, modes and hashes; a real partial-clone test disconnects its remote
 and verifies that status succeeds without downloading the missing repository blobs.
 
-Version 0.1.86 retains the updates below and aligns Desktop, Studio and create-stacki.
+Version 0.1.86 retains the updates below and aligns Desktop, Studio and create-webstudio.
 The 0.1.85 npm workflow passed all tests and packaging but npm rejected its publishing
 identity with E404; no 0.1.85 package was published. npm remains a separate authorization step.
 
@@ -2328,10 +2328,10 @@ replacement release is 0.1.81; the original tag remains unchanged for diagnosis.
 
 ## 0.1.79 updates
 
-- New Astro and Lumos projects let you choose npm or pnpm. Stacki checks that the chosen
+- New Astro and Lumos projects let you choose npm or pnpm. Webstudio checks that the chosen
   manager is installed before creating the project and includes its lockfile in the first commit.
 - Selected starter templates use a white background with dark text and preserve their spacing.
-- Desktop, the Studio source bundle, and `npm create stacki@latest` share version 0.1.79,
+- Desktop, the Studio source bundle, and `npm create webstudio@latest` share version 0.1.79,
   including the editable merge review and Windows merge fixes from 0.1.78.
 
 ### 0.1.79 browser failure investigation

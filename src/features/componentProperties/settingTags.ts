@@ -1,8 +1,8 @@
 // A property's description, split into what the Properties panel shows as
 // separate fields: the tooltip (the words a designer reads on hover) and the
-// settings Stacki keeps as JSDoc tags on the same comment (propDocumentation.ts
+// settings Webstudio keeps as JSDoc tags on the same comment (propDocumentation.ts
 // reads them: `@min`, `@max`, `@decimals`, and the kind tag `@format`).
-// `@onLabel` and `@offLabel`, a switch's side names Stacki once wrote, are
+// `@onLabel` and `@offLabel`, a switch's side names Webstudio once wrote, are
 // legacy: Astro has no such thing for a boolean, so nothing reads them. They
 // stay out of the tooltip and are kept as written, and the tooltip field offers
 // to remove them (legacyTagsOf, withoutLegacyTags). The new-prop form writes the same tags, so a prop made
@@ -23,7 +23,7 @@ import { NUMBER_DECIMALS_MAX, readPropDocumentation, type NumberSettings } from 
 /** The tags the panel edits as fields of their own. */
 export const SETTING_TAG_NAMES = ['min', 'max', 'decimals', 'format'] as const;
 export type SettingTagName = (typeof SETTING_TAG_NAMES)[number];
-/** Tags Stacki once wrote and no longer reads: kept out of the tooltip, never written. */
+/** Tags Webstudio once wrote and no longer reads: kept out of the tooltip, never written. */
 export const LEGACY_TAG_NAMES = ['onLabel', 'offLabel'] as const;
 
 const TAG_LINE = new RegExp(`^\\s*@(${[...SETTING_TAG_NAMES, ...LEGACY_TAG_NAMES].join('|')})\\b`);

@@ -1,7 +1,7 @@
 /*
  * Whether the Assets panel shows one folder at a time or every asset in one grid, and the All assets grid's
  * type filter, remembered per project. Like the view and the sort (assetViewPreferences.ts) they are a person's
- * way of looking at the files, so they live in this app's local storage, never in a tracked `.stacki/` file.
+ * way of looking at the files, so they live in this app's local storage, never in a tracked `.webstudio/` file.
  *
  * Kept apart from the view and sort so a build that knows only those reads its own key unchanged. Stored as
  * a short list of [project, choice] pairs (projectPreference.ts): parsed like any input, bounded by project
@@ -11,7 +11,7 @@ import { useCallback, useState } from 'react';
 import { loadProjectPreference, saveProjectPreference, type PreferenceStorage, type ProjectPreferenceSpec } from '../../lib/projectPreference';
 import { ASSET_KIND_FILTER_DEFAULT, isAssetKindFilter, type AssetKindFilter } from './assetKinds';
 
-export const ASSET_SCOPES_KEY = 'stacki.assetsPanel.scope';
+export const ASSET_SCOPES_KEY = 'webstudio.assetsPanel.scope';
 
 /** Projects whose choice is remembered; the least recently changed is forgotten first. */
 export const ASSET_SCOPE_PROJECTS_MAX = 50;

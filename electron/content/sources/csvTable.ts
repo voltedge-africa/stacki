@@ -28,8 +28,8 @@ interface LoaderFacts {
 }
 
 /**
- * How a collection's loader reads its CSV, from the plain `source` descriptor Stacki's tableFile() and tableParser()
- * carry; undefined for any other loader. Whether the descriptor is trusted as Stacki's (the marker in the loader file)
+ * How a collection's loader reads its CSV, from the plain `source` descriptor Webstudio's tableFile() and tableParser()
+ * carry; undefined for any other loader. Whether the descriptor is trusted as Webstudio's (the marker in the loader file)
  * is the registry's question (loaderRecognition.ts): this only says how the rows are read.
  */
 export function csvSourceOptions(loader: unknown): CsvSourceOptions | undefined {

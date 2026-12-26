@@ -87,7 +87,7 @@ export function codeIntelCompletion(session: CodeIntelSession, words: Completion
 
 // A completion source says "nothing here" with null.
 function nothing(): Answer {
-  // eslint-disable-next-line stacki/no-null -- CodeMirror's CompletionSource answers null for no suggestions.
+  // eslint-disable-next-line webstudio/no-null -- CodeMirror's CompletionSource answers null for no suggestions.
   return null;
 }
 
@@ -130,7 +130,7 @@ function option(session: CodeIntelSession, item: CodeCompletion, question: Quest
         }
       }
       const element = describedElement(signature, documentation);
-      // eslint-disable-next-line stacki/no-null -- CodeMirror's info panel answers null for nothing to show.
+      // eslint-disable-next-line webstudio/no-null -- CodeMirror's info panel answers null for nothing to show.
       return element ?? null;
     },
     apply: (view, completion, from, to) => {
@@ -196,7 +196,7 @@ function unchangedThrough(view: EditorView, asked: string, edit: CodeEdit): bool
 
 // CodeMirror's option renderer says "nothing to draw" with null.
 function nothingDrawn() {
-  // eslint-disable-next-line stacki/no-null -- CodeMirror's option renderer answers null for nothing to draw.
+  // eslint-disable-next-line webstudio/no-null -- CodeMirror's option renderer answers null for nothing to draw.
   return null;
 }
 

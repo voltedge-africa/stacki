@@ -1,6 +1,6 @@
 // Putting a downloaded version in place: the whole app folder at once, the shell and the server together, so the two can
 // never be of different versions. `desktop/update/updates.ts` downloads and checks it; this runs at the next launch,
-// with the lock held and nothing of Stacki running.
+// with the lock held and nothing of Webstudio running.
 //
 // Folders are renamed and never copied, so the app folder is always one whole version. All of them are siblings:
 //

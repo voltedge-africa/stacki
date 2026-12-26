@@ -26,7 +26,7 @@ export function inLessMemory(fileName: string, code: string): string {
 }
 
 export const asciiChunks: Plugin = {
-  name: 'stacki-ascii-chunks',
+  name: 'webstudio-ascii-chunks',
   apply: 'build',
   generateBundle(_options, bundle) {
     for (const chunk of Object.values(bundle)) {

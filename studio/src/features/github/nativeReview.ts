@@ -4,9 +4,9 @@ import { studioGit, publishObject, type PublishGit } from '../publishing/publish
 import { studioRefused, studioResult, toResult, StudioFailure } from '../publishing/publishFailure';
 import type { PublishSource } from '../publishing/publishSource';
 import type { PublishConnection } from '../../shared/publishConnection';
-import type { Result } from '../../../vendor/stacki/shared/core/result';
-import { reviewBranch, type ReviewReceipt } from '../../../vendor/stacki/shared/properties/publishReview';
-import { openReview } from '../../../vendor/stacki/electron/project/publishReviewRequest';
+import type { Result } from '../../../vendor/webstudio/shared/core/result';
+import { reviewBranch, type ReviewReceipt } from '../../../vendor/webstudio/shared/properties/publishReview';
+import { openReview } from '../../../vendor/webstudio/electron/project/publishReviewRequest';
 import { overlaySource } from './nativePublish';
 
 interface ReviewOptions {

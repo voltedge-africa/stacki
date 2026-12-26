@@ -14,10 +14,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loopSourceEdit } from '../src/features/settings/loopSourceEdit';
 import { flatten, nodesOf } from '../src/features/source/source';
-import { emptyQuery, ITEM_FIELD, type LoopQuery } from '../vendor/stacki/src/editor/loopQuery';
+import { emptyQuery, ITEM_FIELD, type LoopQuery } from '../vendor/webstudio/src/editor/loopQuery';
 import { loopRun } from '../demo/loopOrder';
-import { readLoop } from '../vendor/stacki/src/editor/loopQueryRead';
-import { writtenListFields } from '../vendor/stacki/src/editor/loopLiteral';
+import { readLoop } from '../vendor/webstudio/src/editor/loopQueryRead';
+import { writtenListFields } from '../vendor/webstudio/src/editor/loopLiteral';
 
 const PAGE = `---
 import Icon from "@/components/Icon.astro";

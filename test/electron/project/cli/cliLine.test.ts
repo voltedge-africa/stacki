@@ -1,4 +1,4 @@
-// Goal: the `stacki` program a person or a script types works for every command in the table: each command documents itself, runs from a real
+// Goal: the `webstudio` program a person or a script types works for every command in the table: each command documents itself, runs from a real
 // command line against a scratch project, answers the documented exit code, writes nothing without --apply, and the defects found by the docs
 // review stay fixed (breakpoints sync with --value, doctor failing on errors, options before the command, role-filtered help, per-command help,
 // the component list without a cap, roles components with a positional path, a flag-named argument with the other one positional).
@@ -11,8 +11,8 @@ import path from 'node:path';
 import { afterEach, test } from 'vite-plus/test';
 import '#dist/electron/handlers/cliComponentCommands.js';
 import { main } from '#dist/electron/project/cli/cliMain.js';
-import { spellingOf, usageOf } from '#dist/shared/properties/cli/stackiArgs.js';
-import { COMMANDS } from '#dist/shared/properties/cli/stackiCommands.js';
+import { spellingOf, usageOf } from '#dist/shared/properties/cli/webstudioArgs.js';
+import { COMMANDS } from '#dist/shared/properties/cli/webstudioCommands.js';
 import { listOf } from '../../../helpers/cliApp.ts';
 import { dig, parseJson } from '../../../helpers/cliJson.ts';
 import { makeProject, readText, removeProjects, ROLES_FIXTURE } from '../../../helpers/cliProject.ts';
@@ -45,8 +45,8 @@ const SITE_FILES: Readonly<Record<string, string>> = {
   ].join('\n'),
   'src/components/Card.astro': '<div class="card">card</div>\n<style>\n@media screen and (max-width: 64rem) { .card { padding: 1rem; } }\n</style>\n',
   'src/pages/index.astro': "---\nimport Card from '../components/Card.astro';\n---\n<Card />\n",
-  '.stacki/roles.json': ROLES_FIXTURE,
-  '.stacki/styles.json': '{ "version": 1, "keep": ["is-*"] }\n',
+  '.webstudio/roles.json': ROLES_FIXTURE,
+  '.webstudio/styles.json': '{ "version": 1, "keep": ["is-*"] }\n',
 };
 
 function snapshot(root: string): ReadonlyMap<string, string> {
@@ -59,7 +59,7 @@ function snapshot(root: string): ReadonlyMap<string, string> {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const full = path.join(directory, entry.name);
       const relative = path.relative(root, full).split(path.sep).join('/');
-      if (relative === '.stacki/io') {
+      if (relative === '.webstudio/io') {
         continue; // Locks and the undo journal are the CLI's own bookkeeping, not the project.
       }
       if (entry.isDirectory()) {
@@ -129,7 +129,7 @@ test('every command documents itself: its usage line and each argument in "<comm
   const top = await run(root, ['--help']);
   assert.equal(top.code, 0);
   for (const spec of COMMANDS) {
-    assert.ok(top.output.includes(`stacki ${spec.words.join(' ')} `), `--help lists ${spec.words.join(' ')}`);
+    assert.ok(top.output.includes(`webstudio ${spec.words.join(' ')} `), `--help lists ${spec.words.join(' ')}`);
     const own = await run(root, [...spec.words, '--help']);
     assert.equal(own.code, 0, `${spec.words.join(' ')} --help`);
     assert.ok(own.output.includes(`Usage: ${usageOf(spec)}`), `${spec.words.join(' ')} --help prints its usage`);
@@ -182,19 +182,19 @@ test('help for a role lists only what the role may run, before or after the comm
   ]) {
     const help = await run(root, argv);
     assert.equal(help.code, 0);
-    assert.ok(help.output.includes('stacki doctor'), argv.join(' '));
-    assert.ok(!help.output.includes('stacki guides set'), `${argv.join(' ')} hides write commands`);
+    assert.ok(help.output.includes('webstudio doctor'), argv.join(' '));
+    assert.ok(!help.output.includes('webstudio guides set'), `${argv.join(' ')} hides write commands`);
     assert.ok(help.output.includes('role "viewer"'));
   }
   const denied = await run(root, ['breakpoints', 'sync', '--help', '--as-role', 'viewer']);
   assert.match(denied.output, /Role "viewer" may not run this command/);
   const group = await run(root, ['roles', '--help']);
   assert.equal(group.code, 0);
-  assert.ok(group.output.includes('stacki roles components hide'));
+  assert.ok(group.output.includes('webstudio roles components hide'));
 });
 
 test('doctor exits 1 when a settings file is refused, with the findings in the JSON, and 0 when healthy', async () => {
-  const root = makeProject({ ...SITE_FILES, '.stacki/breakpoints.json': '{ "version": 4, "desktop": "wide" }\n' });
+  const root = makeProject({ ...SITE_FILES, '.webstudio/breakpoints.json': '{ "version": 4, "desktop": "wide" }\n' });
   const sick = await run(root, ['doctor', '--json']);
   assert.equal(sick.code, 1);
   const envelope = parseJson(sick.output);
@@ -204,7 +204,7 @@ test('doctor exits 1 when a settings file is refused, with the findings in the J
   assert.equal(dig(envelope, 'result', 'errors'), 1);
   const text = await run(root, ['doctor']);
   assert.match(text.output, /breakpoints\.json/);
-  fs.rmSync(path.join(root, '.stacki/breakpoints.json'));
+  fs.rmSync(path.join(root, '.webstudio/breakpoints.json'));
   assert.equal((await run(root, ['doctor'])).code, 0);
 });
 
@@ -214,7 +214,7 @@ test('breakpoints sync moves the boundary and its media queries in rem, refuses 
   const plan = parseJson((await run(root, ['breakpoints', 'sync', 'laptop', '--value', '60', '--json'])).output);
   assert.equal(dig(plan, 'mode'), 'plan');
   const planned = listOf(dig(plan, 'files')).map((file) => dig(file, 'file'));
-  assert.deepEqual(planned, ['src/components/Card.astro', 'src/styles/global.css', '.stacki/breakpoints.json', '.stacki/breakpoint-sync.json']);
+  assert.deepEqual(planned, ['src/components/Card.astro', 'src/styles/global.css', '.webstudio/breakpoints.json', '.webstudio/breakpoint-sync.json']);
   assert.deepEqual(snapshot(root), before, 'the plan wrote nothing');
   const applied = await run(root, ['breakpoints', 'sync', 'laptop', '--value', '60', '--apply', '--json']);
   assert.equal(applied.code, 0, applied.output);
@@ -223,7 +223,7 @@ test('breakpoints sync moves the boundary and its media queries in rem, refuses 
   assert.ok(css.includes('(max-width: 60rem) { .b'), 'a px query of the same boundary is written in rem in a Lumos site');
   assert.ok(css.includes('(max-width: 48rem)'), 'another breakpoint is left alone');
   assert.ok((readText(root, 'src/components/Card.astro') ?? '').includes('max-width: 60rem'), 'a component <style> block moved too');
-  assert.equal(dig(parseJson(readText(root, '.stacki/breakpoints.json')), 'breakpoints', 0, 'value'), 60);
+  assert.equal(dig(parseJson(readText(root, '.webstudio/breakpoints.json')), 'breakpoints', 0, 'value'), 60);
   const again = await run(root, ['breakpoints', 'sync', 'laptop', '--value', '60', '--apply', '--json']);
   assert.equal(again.code, 0, 'the same sync again succeeds');
   assert.equal(dig(parseJson(again.output), 'applied'), false, 'and changes nothing');

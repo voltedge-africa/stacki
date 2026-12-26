@@ -4,7 +4,7 @@
 // answer through the shared parser, and map it with the same function the button uses.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parsePublishAvailability, publishButtonState } from '../vendor/stacki/shared/properties/publishState';
+import { parsePublishAvailability, publishButtonState } from '../vendor/webstudio/shared/properties/publishState';
 import { DEMO_COMMITS_START, DemoPublish } from '../demo/publish';
 
 function demoButton(publish: DemoPublish) {

@@ -1,4 +1,4 @@
-// Each of Astro's font providers as astro.config writes it: how Stacki reads the provider's own values back (an Adobe
+// Each of Astro's font providers as astro.config writes it: how Webstudio reads the provider's own values back (an Adobe
 // Fonts web project, an npm package) and how it writes the provider call and the entry's provider options. One row
 // per provider in `PROVIDER_CONFIG`, keyed by the registry's `SettableProvider`
 // (shared/properties/fonts/fontProviderRegistry.ts), so a provider without a reader or a writer is a compile error.
@@ -17,7 +17,7 @@ export interface ProviderCall {
   readonly provider: FontProvider;
   /** The call's one argument, when it has one. */
   readonly argument: ts.Expression | undefined;
-  /** More arguments than any of Astro's providers takes, or a spread: code Stacki keeps but does not read. */
+  /** More arguments than any of Astro's providers takes, or a spread: code Webstudio keeps but does not read. */
   readonly unusual: boolean;
 }
 

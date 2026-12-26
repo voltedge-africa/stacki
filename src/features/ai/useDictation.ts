@@ -1,5 +1,5 @@
 // Voice input for the composer. The words come from the platform's speech recognition
-// (Chromium's, inside Electron); everything around them is Stacki's:
+// (Chromium's, inside Electron); everything around them is Webstudio's:
 //
 //   - one button, two ways to use it: hold to talk (letting go ends it) or tap to latch
 //     hands-free (the next tap ends it), as a state machine (shared/properties/voice/voiceSession.ts);
@@ -487,7 +487,7 @@ export function useDictation(options: DictationOptions) {
     starting: state.kind === 'starting' || engineState.kind === 'loadingModel',
     /** The microphone has closed and Whisper is writing down the last words: the line stays, as a skeleton. */
     transcribing: engineState.kind === 'transcribing',
-    /** Stacki's Whisper engine's store, when it is the one that listens: the vocabulary toast writes to it. */
+    /** Webstudio's Whisper engine's store, when it is the one that listens: the vocabulary toast writes to it. */
     whisperStore: usesWhisper ? whisper.store : undefined,
     /** The model download a press started, as a whole percent, while it runs; the button draws it as a ring. */
     downloadPercent: engineState.kind === 'downloading' ? downloadPercent(engineState.receivedBytes, engineState.totalBytes) : undefined,

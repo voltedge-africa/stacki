@@ -5,10 +5,10 @@ import type { CatalogOf } from '../../../../core/i18n/catalog';
 export const messages = {
   'siteIntegrations.addItem': 'Add to {option}',
   'siteIntegrations.addItemPlaceholder': 'Add…',
-  'siteIntegrations.codeHelp': 'Worked out by code, so Stacki shows it but doesn’t change it. Open it as code to edit it.',
+  'siteIntegrations.codeHelp': 'Worked out by code, so Webstudio shows it but doesn’t change it. Open it as code to edit it.',
   'siteIntegrations.done.option': 'Add-on option saved.',
   'siteIntegrations.done.remove': 'Add-on taken out of astro.config.',
-  'siteIntegrations.error.code': 'This add-on is written in a way Stacki can’t change safely. Change it as code.',
+  'siteIntegrations.error.code': 'This add-on is written in a way Webstudio can’t change safely. Change it as code.',
   'siteIntegrations.error.undo': 'That add-on change couldn’t be undone. astro.config may have changed since.',
   'siteIntegrations.invalidNumber': '{option} takes a number.',
   'siteIntegrations.notDirect': 'This add-on is added by code (behind a condition, or in a list built by code), so it’s shown, not changed here.',

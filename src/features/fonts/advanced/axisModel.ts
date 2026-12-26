@@ -31,7 +31,7 @@ export const AXES: readonly AxisInfo[] = [
   { tag: 'FILL', name: 'fonts.advanced.axisName.fill', min: 0, max: 1, step: 0.01 },
 ];
 
-/** A custom axis Stacki has no table row for: a broad span with whole steps. */
+/** A custom axis Webstudio has no table row for: a broad span with whole steps. */
 const UNKNOWN_SPAN = { min: 0, max: 1000, step: 1 } as const;
 
 export function axisInfo(tag: string): AxisInfo | undefined {

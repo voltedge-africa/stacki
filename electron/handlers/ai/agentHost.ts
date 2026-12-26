@@ -22,7 +22,7 @@
 // Security: nothing runs before the person trusts the project (`ai:trust`,
 // remembered per project in the chat index); every new chat starts in the
 // agent's asking mode; the adapter's environment is the person's shell
-// environment with Stacki's own variables and any host agent session's removed.
+// environment with Webstudio's own variables and any host agent session's removed.
 import { spawn, type ChildProcess } from 'node:child_process';
 import {
   claudeBillingEnvironment,
@@ -157,11 +157,11 @@ type OptionsSource = 'defaults' | 'change';
 export const NEW_CHAT_TITLE = 'New chat';
 
 /**
- * What Stacki tells every adapter it can do, exactly. Only open ACP capabilities: `session.compaction`
+ * What Webstudio tells every adapter it can do, exactly. Only open ACP capabilities: `session.compaction`
  * makes Claude report `/compact` as `compaction_update` instead of a tool call, `session.notices` makes
  * it send warnings as `notice` updates, and `_meta.terminal_output_delta` makes it stream a command's
  * output. NOT `_meta.jetbrains` (the adapters send background-task data, the recommended effort and
- * native subagent sessions only to JetBrains AIR clients, and Stacki does not impersonate one), NOT
+ * native subagent sessions only to JetBrains AIR clients, and Webstudio does not impersonate one), NOT
  * `session.configOptions.boolean` (toggles stay two-choice selects). Codex also gets form elicitation.
  */
 export const CLIENT_CAPABILITIES = {
@@ -188,7 +188,7 @@ const BRANCH_READ_MS_MAX = 2_000;
  */
 const SIGN_IN_MESSAGE = /API Error: 401\b|authentication_error|Invalid authentication credentials|Please run \/login/i;
 
-/** How the host's own prompt of a turn was made: a person's message, or Stacki asking the agent to compact. */
+/** How the host's own prompt of a turn was made: a person's message, or Webstudio asking the agent to compact. */
 type TurnPurpose = 'message' | 'compaction';
 
 /**
@@ -317,7 +317,7 @@ class ChatRuntime {
   sessionId: string | undefined = undefined;
   /**
    * What session updates are while a `session/load` runs: replayed history. A chat's own history is already in its
-   * transcript, so it is ignored; a session opened from outside Stacki has none there yet, so it is recorded.
+   * transcript, so it is ignored; a session opened from outside Webstudio has none there yet, so it is recorded.
    */
   replay: Replay = { kind: 'live' };
   turn: TurnId | undefined = undefined;
@@ -869,7 +869,7 @@ export class AgentHost {
     if (built.value.blocks.length === 0) {
       return err({ code: 'busy', ...described('ai.error.writeFirst') });
     }
-    // `promptRequired` makes an adapter whose turn just ended say so instead of starting one Stacki cannot follow.
+    // `promptRequired` makes an adapter whose turn just ended say so instead of starting one Webstudio cannot follow.
     const answer = await process.connection.request(
       '_session/steering',
       { sessionId: runtime.sessionId, prompt: built.value.blocks, _meta: { steering: { idleBehavior: 'promptRequired' } } },
@@ -894,7 +894,7 @@ export class AgentHost {
         return ok({ turn, outcome: 'steered' });
       }
       case 'promptRequired': {
-        // The turn ended between Stacki's check and the adapter's: it is finishing, then this message is a prompt.
+        // The turn ended between Webstudio's check and the adapter's: it is finishing, then this message is a prompt.
         await runtime.untilIdle(AI_LIMITS.requestMsMax);
         if (runtime.turn !== undefined) {
           return err({ code: 'busy', ...described('ai.error.stillAnswering') });
@@ -903,7 +903,7 @@ export class AgentHost {
         return started.ok ? ok({ turn: started.value.turn, outcome: 'startedNewTurn' }) : started;
       }
       case 'startedNewTurn':
-        // An adapter that ignores the opt-in began a turn on its own; Stacki cannot follow it, so say so. The message is
+        // An adapter that ignores the opt-in began a turn on its own; Webstudio cannot follow it, so say so. The message is
         // still delivered, so it is shown and never queued for a second send.
         this.emit(runtime, [userEvent(turn, this.deps.now(), { text, attachments, sent: built.value.sent, mode: 'steer' }, this.pictureCopies(runtime))]);
         return err({ code: 'delivered', ...described('ai.error.separateTurn', { agent: AGENTS[runtime.agent].label }) });
@@ -1165,7 +1165,7 @@ export class AgentHost {
    * Opens the agent's session `sessionId` as `chat`, a chat made for it that has neither a session nor a transcript yet.
    * The agent replays the session's history (`session/load`), which becomes the chat's turns (replayRecorder.ts), and
    * the chat continues that same session from then on. A session left unrestricted asks again, as a fork does: full
-   * access is never carried into Stacki silently. On a failure the chat is the caller's to remove.
+   * access is never carried into Webstudio silently. On a failure the chat is the caller's to remove.
    */
   async importSession(root: string, chat: ChatId, sessionId: string): Promise<Result<{ readonly imported: true }, AiFailure>> {
     const opened = this.openChat(root, chat);
@@ -1226,7 +1226,7 @@ export class AgentHost {
   }
 
   /**
-   * Brings `chat` up to date with its agent session when the session was continued outside Stacki (the Claude app, a
+   * Brings `chat` up to date with its agent session when the session was continued outside Webstudio (the Claude app, a
    * terminal): the turns added there join the transcript, and the agent's process holds the whole conversation again,
    * so the next reply hears it. Asked when a chat is shown; a message asks the same before it is sent (`prompt`).
    * Nothing waits for it and nothing it finds is an error: a chat that cannot catch up stays as it was.
@@ -1381,7 +1381,7 @@ export class AgentHost {
     return undefined;
   }
 
-  /** After Stacki itself wrote to the session (a reply, an import, a catch-up), its new time is no news: it is the chat's mark. */
+  /** After Webstudio itself wrote to the session (a reply, an import, a catch-up), its new time is no news: it is the chat's mark. */
   private async noteSessionSeen(process: AgentProcess, runtime: ChatRuntime): Promise<void> {
     const sessionId = runtime.sessionId;
     const ready = await process.ready;
@@ -1397,7 +1397,7 @@ export class AgentHost {
     );
   }
 
-  // A session that was left unrestricted (opened from outside, or switched there elsewhere) asks again in Stacki:
+  // A session that was left unrestricted (opened from outside, or switched there elsewhere) asks again in Webstudio:
   // full access is never carried in silently.
   private async askAgainWhenUnrestricted(process: AgentProcess, runtime: ChatRuntime): Promise<void> {
     const mode = runtime.options.find((option) => option.category === 'mode' || option.id === 'mode');
@@ -1687,7 +1687,7 @@ export class AgentHost {
           protocolVersion: ACP_PROTOCOL_VERSION,
           clientCapabilities: agent === 'codex' ? { ...CLIENT_CAPABILITIES, elicitation: { form: {} } } : CLIENT_CAPABILITIES,
           // i18n-ignore: the client name sent to the agent, a brand.
-          clientInfo: { name: 'stacki', title: 'Stacki', version: this.deps.version },
+          clientInfo: { name: 'webstudio', title: 'Webstudio', version: this.deps.version },
         },
         AI_LIMITS.requestMsMax,
       )
@@ -1955,7 +1955,7 @@ export class AgentHost {
       this.releasePinPictures(runtime, turn);
     }
     runtime.release();
-    // The reply wrote to the session: that change is Stacki's own, not one a catch-up should load again for.
+    // The reply wrote to the session: that change is Webstudio's own, not one a catch-up should load again for.
     void this.noteSessionSeen(process, runtime);
     this.closeFinishedPinSession(process, runtime);
     this.releaseAwake(process);
@@ -2165,7 +2165,7 @@ export class AgentHost {
   }
 
   /**
-   * One update of a session's history, replayed while it is opened from outside Stacki. The chat-wide ones (commands,
+   * One update of a session's history, replayed while it is opened from outside Webstudio. The chat-wide ones (commands,
    * settings, the mode) apply as they would live; the conversation becomes transcript turns (replayRecorder.ts). The
    * agent's title, the change ledger, the timings and background tracking are left out: none of it happened here. A
    * catch-up's sieve keeps only the turns the chat does not hold.
@@ -2323,7 +2323,7 @@ export class AgentHost {
     const file = path.resolve(process.root, parsed.value.path);
     if (!inside(process.root, file)) {
       // i18n-ignore: a JSON-RPC answer read by the agent, not by a person.
-      return err({ code: -32602, message: 'Stacki reads files inside the project only.' });
+      return err({ code: -32602, message: 'Webstudio reads files inside the project only.' });
     }
     let text: string | undefined;
     try {
@@ -2355,7 +2355,7 @@ export class AgentHost {
     const file = path.resolve(process.root, parsed.value.path);
     if (runtime === undefined || !inside(process.root, file)) {
       // i18n-ignore: a JSON-RPC answer read by the agent, not by a person.
-      return err({ code: -32602, message: 'Stacki writes files inside the project only.' });
+      return err({ code: -32602, message: 'Webstudio writes files inside the project only.' });
     }
     this.noteWrite(runtime, file);
     runtime.ledger.noteTouch(file);
@@ -2919,7 +2919,7 @@ function spawnNativeAgent(command: CommandLine, root: string, environment: Reado
 }
 
 // Variables a host agent session sets for its own children: an adapter that
-// inherited them (Stacki run from a Claude Code terminal) would act as that session's child.
+// inherited them (Webstudio run from a Claude Code terminal) would act as that session's child.
 const HOST_SESSION_VARIABLES =
   /^(CLAUDECODE|CLAUDE_CODE_(ENTRYPOINT|SESSION_ID|CHILD_SESSION|MESSAGING_.*|HOST_.*|SSE_PORT|EXECPATH)|CLAUDE_PID|CODEX_THREAD_ID|CODEX_SANDBOX.*)$/;
 
@@ -2938,13 +2938,13 @@ export function pinsEnvironment(agent: AgentId, environment: Readonly<Record<str
 }
 
 /**
- * An agent process's environment: the person's shell's, without Stacki's own variables, Electron's, or a host agent
+ * An agent process's environment: the person's shell's, without Webstudio's own variables, Electron's, or a host agent
  * session's. A native agent (agentRegistry.ts) gets exactly this: it is the person's own program, not Node run by Electron.
  */
 export function agentProcessEnvironment(shell: Readonly<Record<string, string | undefined>>): Readonly<Record<string, string | undefined>> {
   const environment: Record<string, string | undefined> = {};
   for (const [key, value] of Object.entries(shell)) {
-    if (key.startsWith('STACKI_') || key.startsWith('ELECTRON_') || key.startsWith('VITE_') || HOST_SESSION_VARIABLES.test(key)) {
+    if (key.startsWith('WEBSTUDIO_') || key.startsWith('ELECTRON_') || key.startsWith('VITE_') || HOST_SESSION_VARIABLES.test(key)) {
       continue;
     }
     environment[key] = value;
@@ -2963,11 +2963,11 @@ export function adapterEnvironment(
   environment['ELECTRON_RUN_AS_NODE'] = '1';
   environment[cliVariable] = cli;
   // The adapter starts Claude sessions with `promptSuggestions: true` (adapter dist/v1/acp-agent.js:7571), which makes the CLI spend one
-  // extra model call per turn predicting the next prompt; Stacki shows none. The CLI reads this variable first (SDK sdk.d.ts: "the
+  // extra model call per turn predicting the next prompt; Webstudio shows none. The CLI reads this variable first (SDK sdk.d.ts: "the
   // env var wins over the setting") and the adapter passes its process environment through (acp-agent.js:7530), so it is set here
-  // for Stacki's adapter processes only, never in the person's own settings. Codex ignores it.
+  // for Webstudio's adapter processes only, never in the person's own settings. Codex ignores it.
   environment['CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION'] = 'false';
-  assert(!Object.keys(environment).some((key) => key.startsWith('STACKI_')), 'adapterEnvironment: no Stacki variable reaches an agent');
+  assert(!Object.keys(environment).some((key) => key.startsWith('WEBSTUDIO_')), 'adapterEnvironment: no Webstudio variable reaches an agent');
   assert(environment[cliVariable] === cli, 'adapterEnvironment: the adapter runs the person’s own CLI');
   return environment;
 }

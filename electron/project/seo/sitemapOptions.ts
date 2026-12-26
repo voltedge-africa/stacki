@@ -38,7 +38,7 @@ export function sitemapIntegration(model: SiteModel): SitemapIntegration | undef
 }
 
 export interface SitemapOptions {
-  /** `none`: no filter is written. `managed`: Stacki's settings file decides. `custom`: the site's code does. */
+  /** `none`: no filter is written. `managed`: Webstudio's settings file decides. `custom`: the site's code does. */
   readonly filter: 'none' | 'managed' | 'custom';
   readonly customPages:
     | { readonly kind: 'unset' }

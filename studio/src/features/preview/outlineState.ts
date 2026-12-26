@@ -1,6 +1,6 @@
-import { PLATFORM_LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import { parsePreviewMessage } from '../../../vendor/stacki/src/features/preview/previewMessages';
-import type { RectMap, SpacingMap } from '../../../vendor/stacki/src/features/preview/PreviewOverlays';
+import { PLATFORM_LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import { parsePreviewMessage } from '../../../vendor/webstudio/src/features/preview/previewMessages';
+import type { RectMap, SpacingMap } from '../../../vendor/webstudio/src/features/preview/PreviewOverlays';
 import { record, string } from '../../shared/validation';
 interface Target {
   readonly id: string;

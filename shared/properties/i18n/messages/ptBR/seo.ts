@@ -37,7 +37,7 @@ export const messages = {
     'Uma integração configurada neste arquivo cria o robots.txt a partir das suas opções, por isso ele aparece somente leitura. Abra o código para alterá-las.',
   'seo.file.readOnly.other': 'O código cria este robots.txt, por isso ele aparece somente leitura. Abra o código para alterá-lo.',
   'seo.file.readOnly.route':
-    'Este código cria o robots.txt de um jeito que o Stacki não consegue alterar com segurança, por isso ele aparece somente leitura. Abra o código para alterá-lo.',
+    'Este código cria o robots.txt de um jeito que o Webstudio não consegue alterar com segurança, por isso ele aparece somente leitura. Abra o código para alterá-lo.',
   'seo.file.writes': 'As alterações são gravadas neste arquivo.',
   'seo.generated.approximate': 'Aproximado',
   'seo.generated.approximateHelp': 'A pré-visualização pode ser diferente: código personalizado altera isto.',
@@ -244,7 +244,7 @@ export const messages = {
   'seo.sitemap.address.tooLong': 'Esse endereço é muito longo.',
   'seo.sitemap.advanced': 'Avançado',
   'seo.sitemap.block.code': 'O código do seu site decide quais páginas são listadas, então isso não pode ser mudado aqui. Abra-o como código para mudar.',
-  'seo.sitemap.block.entryUnwritable': '{name} em {file} escreve esta página de um jeito que o Stacki não altera. Abra {file} para removê-la.',
+  'seo.sitemap.block.entryUnwritable': '{name} em {file} escreve esta página de um jeito que o Webstudio não altera. Abra {file} para removê-la.',
   'seo.sitemap.block.groupRoot': 'Estas páginas ficam no topo do site, então ocultá-las juntas ocultaria todas as páginas. Oculte-as uma por uma.',
   'seo.sitemap.block.groupShared':
     'Outras páginas compartilham esta pasta, então ocultar o grupo as ocultaria também. Oculte a pasta em vez disso, ou as páginas uma por uma.',

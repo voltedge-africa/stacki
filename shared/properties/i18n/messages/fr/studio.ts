@@ -9,14 +9,14 @@ export const messages = {
   'studio.account.cursorChatShortcut': 'Chat du curseur (/)',
   'studio.account.cursorChatUnavailable': 'Disponible dans l’aperçu d’édition de page',
   'studio.account.github': 'Compte GitHub',
-  'studio.account.label': 'Compte Stacki',
+  'studio.account.label': 'Compte Webstudio',
   'studio.account.loading': 'Chargement du compte…',
   'studio.account.local': 'Développement local · connexion non requise',
-  'studio.account.menu': 'Menu du compte Stacki',
+  'studio.account.menu': 'Menu du compte Webstudio',
   'studio.account.signOut': 'Se déconnecter',
   'studio.account.signOutTitle': 'Se déconnecter de ce studio',
   'studio.account.signOutWait': 'Attendez la fin de l’enregistrement de vos modifications',
-  'studio.account.version': 'Stacki Studio {version}', // same
+  'studio.account.version': 'Webstudio Studio {version}', // same
   'studio.boot.checkingSession': 'Vérification de votre session…',
   'studio.attention.draftFailed.action': 'Réessayer l’enregistrement',
   'studio.attention.draftFailed.text': 'Le serveur n’a pas pu conserver votre brouillon. Vos modifications restent dans ce navigateur.',
@@ -97,7 +97,7 @@ export const messages = {
   'studio.login.neutral.unavailable':
     'La connexion est temporairement indisponible. Réessayez ci-dessous. Si le problème persiste, contactez le propriétaire du site.',
   'studio.login.problem.access': 'Votre compte GitHub a besoin d’un accès en écriture à ce dépôt. Acceptez son invitation, puis reconnectez-vous.',
-  'studio.login.problem.cancelled': 'L’autorisation GitHub a été annulée. Réessayez et autorisez Stacki Studio.',
+  'studio.login.problem.cancelled': 'L’autorisation GitHub a été annulée. Réessayez et autorisez Webstudio Studio.',
   'studio.login.problem.configuration':
     'La connexion GitHub nécessite l’intervention du propriétaire du site. Demandez-lui de vérifier les identifiants de la GitHub App et l’URL de rappel.',
   'studio.login.problem.email':
@@ -109,7 +109,7 @@ export const messages = {
   'studio.login.prompt': 'Connectez-vous pour modifier et publier votre site web.',
   'studio.login.ready': 'Vous pouvez réessayer de vous connecter ci-dessous.',
   'studio.login.reference': 'Référence : {reference}',
-  'studio.login.title': 'Connexion · Stacki Studio',
+  'studio.login.title': 'Connexion · Webstudio Studio',
   'studio.login.tryAgainIn': 'Réessayer dans {time}',
   'studio.login.welcomeHeading': 'Bienvenue dans votre studio',
   'studio.panel.close': 'Fermer le panneau',

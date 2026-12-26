@@ -1,5 +1,5 @@
 // What the renderer asks about an EmDash project. Desktop asks the main process, which reads the project's
-// own files and its local database (read only); Stacki Studio replaces this module with one that says EmDash
+// own files and its local database (read only); Webstudio Studio replaces this module with one that says EmDash
 // is not available there yet (studio/scripts/shared-source.json). Every reply is parsed before a component
 // sees it.
 import { parseIpcPayload } from '../../shared/ipc/ipcPayloads';

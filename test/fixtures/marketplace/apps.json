@@ -21,7 +21,7 @@
       "author": "hubot",
       "icon": "https://stacki.build/api/marketplace/icons/alt-text-check.svg",
       "categories": ["accessibility"],
-      "source": { "owner": "hubot", "repository": "stacki-alt-text", "asset": "alt-text-check.zip" },
+      "source": { "owner": "hubot", "repository": "webstudio-alt-text", "asset": "alt-text-check.zip" },
       "versions": [{ "version": "0.3.2", "tag": "0.3.2", "sha256": "3333333333333333333333333333333333333333333333333333333333333333" }]
     }
   ]

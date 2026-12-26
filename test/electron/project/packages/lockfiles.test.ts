@@ -1,4 +1,4 @@
-// Goal: every lockfile Stacki reads gives the version locked for each direct package and every installed package
+// Goal: every lockfile Webstudio reads gives the version locked for each direct package and every installed package
 // with whether it came from the public registry, so the security check sends only public packages and the list
 // shows what is installed even before node_modules exists. Method: one small lockfile per format, written the way
 // each manager writes it (npm 1 and 3, pnpm 6 and 9, Yarn classic and 2+, Bun's text lock), read against the
@@ -169,7 +169,7 @@ test('damaged, binary and oversized lockfiles are said to be so', () => {
 });
 
 test('conflicting lockfiles are reported, and the stronger one still decides', (context) => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lock-conflict-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-lock-conflict-')));
   context.onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'package.json'), '{}');
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}');

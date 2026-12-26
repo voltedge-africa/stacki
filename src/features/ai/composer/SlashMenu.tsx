@@ -1,4 +1,4 @@
-// The `/` menu above the composer: Stacki's commands, the active agent's skills and the agent's own
+// The `/` menu above the composer: Webstudio's commands, the active agent's skills and the agent's own
 // commands, each row an icon, the name, a one-line description and, for a skill, whether it is the
 // project's or the person's own. The editor keeps focus throughout (a press on a row is stopped from
 // taking it), so the highlight is controlled by the input, which routes the arrow keys, Enter, Tab and

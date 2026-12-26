@@ -18,11 +18,11 @@ import { projectPrefix, readHead } from './gitState';
 // left, and taken back out when that branch is next opened. They are never
 // lost and never travel to a branch they were not written on.
 //
-// The tag is what makes this safe: only a stash Stacki wrote is ever restored,
+// The tag is what makes this safe: only a stash Webstudio wrote is ever restored,
 // so someone's own `git stash` is left alone.
 // Tags already in people's stash lists name a detached HEAD `null`; the
 // spelling stays so those are still found.
-export const parkTag = (branch: string | undefined) => `stacki:park:${branch ?? 'null'}`;
+export const parkTag = (branch: string | undefined) => `webstudio:park:${branch ?? 'null'}`;
 
 export async function isDirty(projectPath: string) {
   const { stdout } = await git(projectPath, ['status', '--porcelain']);
@@ -64,9 +64,9 @@ async function preserveIgnoredPaths(projectPath: string): Promise<void> {
   // The whole repository (`:/`), by paths from its root: a stash takes in every folder, not only the project's own.
   const { stdout } = await git(projectPath, ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '--full-name', '-z', '--', ':/']);
   const paths = stdout.split('\0').filter(Boolean);
-  // Shared Stacki metadata must remain versioned; only its known generated
+  // Shared Webstudio metadata must remain versioned; only its known generated
   // directories belong in the local exclusions maintained by ensureExcluded.
-  const metadata = `${await projectPrefix(git, projectPath)}.stacki/`;
+  const metadata = `${await projectPrefix(git, projectPath)}.webstudio/`;
   const ignoredPaths = paths.filter((entry) => !entry.startsWith(metadata));
   if (!ensureExcluded(projectPath, { ignoredPaths })) {
     throw new Error('Could not preserve generated files before switching branches');
@@ -161,7 +161,7 @@ export async function readGitIdentity(projectPath: string) {
 export async function readGitParked(projectPath: string): Promise<string[]> {
   try {
     const { stdout } = await git(projectPath, ['stash', 'list', '--format=%gs']);
-    const tag = /stacki:park:(.+)$/;
+    const tag = /webstudio:park:(.+)$/;
     return [
       ...new Set(
         stdout

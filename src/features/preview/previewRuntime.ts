@@ -628,7 +628,7 @@ function gateEvent(token: Digest | undefined, refs: RuntimeRefs, request: Canvas
     (error: unknown) => {
       // The check itself failed (main unreachable): nothing vouches for the
       // rendering, so the event does not select.
-      console.error('[stacki] preview check failed:', error);
+      console.error('[webstudio] preview check failed:', error);
       refs.clicks.current?.refused({ kind: 'check-failed' });
     },
   );
@@ -642,7 +642,7 @@ function receiveClick(message: Extract<PreviewMessage, { readonly kind: 'click-n
   }
   let id: number;
   if (message.replay === undefined) {
-    // While a Stacki app captures canvas clicks, the click is the app's, not a selection (src/ui/canvasClickSlot.ts).
+    // While a Webstudio app captures canvas clicks, the click is the app's, not a selection (src/ui/canvasClickSlot.ts).
     if (takeCanvasClick({ path: message.path, occurrence: message.occurrence, x: message.x, y: message.y, box: message.box })) {
       return;
     }
@@ -680,7 +680,7 @@ function receiveClick(message: Extract<PreviewMessage, { readonly kind: 'click-n
       setters.setPendingSelection(undefined);
     },
     (error: unknown) => {
-      console.error('[stacki] preview check failed:', error);
+      console.error('[webstudio] preview check failed:', error);
       if (ladder.current(id)) {
         setters.setPendingSelection(undefined);
         ladder.failed(id, { kind: 'check-failed' });

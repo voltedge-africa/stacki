@@ -3,10 +3,10 @@
 //
 // What applies it, per agent, and why only Claude:
 //   - Claude Code reads `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (the percentage of the window at which auto-compaction triggers; it is in
-//     the installed adapter's bundled CLI). Stacki puts it in the environment of the adapter process it spawns (agentHost.ts), so
+//     the installed adapter's bundled CLI). Webstudio puts it in the environment of the adapter process it spawns (agentHost.ts), so
 //     it applies to adapters started after the choice, which is every new chat's first message after the adapter has idled out.
 //   - Codex compacts by a token count (`model_auto_compact_token_limit`), not a percentage, and the window is only known once a
-//     session reports it, after the process is spawned. Stacki sets nothing for Codex, so the setting is not offered for it.
+//     session reports it, after the process is spawned. Webstudio sets nothing for Codex, so the setting is not offered for it.
 import { assert } from '../../core/assert';
 import type { AgentId } from './agentIds';
 
@@ -22,7 +22,7 @@ export const AUTO_COMPACT_PRESETS = [50, 60, 70, 80, 90] as const;
 /** The environment variable Claude Code reads. */
 export const AUTO_COMPACT_VARIABLE = 'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE';
 
-/** Whether Stacki can apply the setting for this agent; the setting is hidden for an agent that cannot (autoCompactSupported). */
+/** Whether Webstudio can apply the setting for this agent; the setting is hidden for an agent that cannot (autoCompactSupported). */
 export function autoCompactSupported(agent: AgentId): boolean {
   return agent === 'claude';
 }

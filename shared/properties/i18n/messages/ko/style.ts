@@ -532,7 +532,7 @@ export const messages = {
   'style.provenanceList.usedValue': '사용된 값(소스가 목록에 없음)',
   'style.provenanceList.usedValueIn': '{condition}에서 사용된 값(소스가 목록에 없음)',
   'style.provenanceList.usedValueTip':
-    '페이지가 이 값을 사용하지만 여기 나열된 규칙 중 이를 만드는 규칙은 없습니다. 브라우저, 스크립트, 다른 쿼리 또는 Stacki가 읽을 수 없는 규칙에서 온 값일 수 있습니다.',
+    '페이지가 이 값을 사용하지만 여기 나열된 규칙 중 이를 만드는 규칙은 없습니다. 브라우저, 스크립트, 다른 쿼리 또는 Webstudio가 읽을 수 없는 규칙에서 온 값일 수 있습니다.',
   'style.radiusControl.borderRadius': '테두리 반경',
   'style.radiusControl.bottomLeft': '왼쪽 아래',
   'style.radiusControl.bottomRight': '오른쪽 아래',

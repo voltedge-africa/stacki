@@ -80,10 +80,10 @@ export const messages = {
     'Astro tidak ditemukan di node_modules. Memulai server akan menginstalnya secara otomatis — jika terus gagal, gunakan Tampilkan diagnostik untuk detailnya.',
   'preview.offline.noDeps.title': 'Dependensi proyek ini belum terinstal.',
   'preview.offline.noNode.detail':
-    'Astro membutuhkan Node.js untuk berjalan. Stacki mencari di path sistem, path login shell Anda, dan lokasi umum Homebrew, nvm, fnm, volta, asdf, dan mise, tetapi tidak menemukan apa pun. Instal Node, lalu mulai server lagi.',
+    'Astro membutuhkan Node.js untuk berjalan. Webstudio mencari di path sistem, path login shell Anda, dan lokasi umum Homebrew, nvm, fnm, volta, asdf, dan mise, tetapi tidak menemukan apa pun. Instal Node, lalu mulai server lagi.',
   'preview.offline.noNode.title': 'Node.js belum terinstal — atau tidak berada di tempat yang dapat dilihat aplikasi ini.',
   'preview.offline.nodeOld.detail':
-    'astro {astroVersion} membutuhkan Node {requires}. Instal Node yang lebih baru — jika Anda memakai pengelola versi, versi yang dipilihnya di folder proyek ini adalah yang akan dipakai Stacki.',
+    'astro {astroVersion} membutuhkan Node {requires}. Instal Node yang lebih baru — jika Anda memakai pengelola versi, versi yang dipilihnya di folder proyek ini adalah yang akan dipakai Webstudio.',
   'preview.offline.nodeOld.title': 'Node {version} terlalu lama untuk proyek ini.',
   'preview.offline.start': 'Mulai server pengembangan',
   'preview.offline.title': 'Pratinjau offline.',
@@ -100,7 +100,7 @@ export const messages = {
   'preview.phone.error.busy': 'Pratinjau sedang dimulai ulang. Coba lagi sebentar lagi.',
   'preview.phone.error.copy': 'Tidak dapat menyalin alamat.',
   'preview.phone.error.external':
-    'Pratinjau ini berjalan di terminal Anda sendiri, jadi Stacki tidak dapat membukanya di jaringan. Jalankan di sana dengan --host.',
+    'Pratinjau ini berjalan di terminal Anda sendiri, jadi Webstudio tidak dapat membukanya di jaringan. Jalankan di sana dengan --host.',
   'preview.phone.error.failed': 'Tidak dapat mengubah cara pratinjau disajikan: {message}',
   'preview.phone.error.noAddress': 'Komputer ini tidak berada di jaringan yang dapat dijangkau ponsel. Sambungkan ke jaringan Wi-Fi lalu coba lagi.',
   'preview.phone.error.noServer': 'Mulai pratinjau terlebih dahulu.',
@@ -120,7 +120,7 @@ export const messages = {
   'preview.server.busy': 'Pratinjau sedang dimulai ulang.',
   'preview.server.configInvalid': 'Konfigurasi Astro mengandung kesalahan, jadi pratinjau masih menampilkan versi terakhir yang berfungsi. {message}',
   'preview.server.dotLabel': '{status}. Opsi pratinjau',
-  'preview.server.external': 'Pratinjau ini berjalan di luar Stacki, jadi Stacki tidak bisa memulainya ulang.',
+  'preview.server.external': 'Pratinjau ini berjalan di luar Webstudio, jadi Webstudio tidak bisa memulainya ulang.',
   'preview.server.menu': 'Pratinjau',
   'preview.server.noOutput': 'Pratinjau belum menulis apa pun.',
   'preview.server.output': 'Tampilkan output server',

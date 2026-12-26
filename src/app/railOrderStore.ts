@@ -1,6 +1,6 @@
 // The rail order a person arranged, kept for the app as a whole in localStorage beside the other per-person
 // UI preferences (style/model/toolPreferences.ts, settings/settingsTab.ts). It is not the project's: it
-// follows the person into every project, never goes in `.stacki/` or any project directory, and a second
+// follows the person into every project, never goes in `.webstudio/` or any project directory, and a second
 // project window picks a change up through the `storage` event.
 //
 // Best-effort: missing, full, blocked or corrupt storage gives the default order and never stops the rail
@@ -12,7 +12,7 @@ import { createPersistedStore, useStoreValue } from '../ui/createStore';
 import { isDefaultRailOrder, parseStoredRailOrder, railOrderIds, resolveRailOrder, stringifyRailOrder, type RailOrder } from './railOrder';
 import { DEFAULT_RAIL_ORDER } from './railDefaults';
 
-export const RAIL_ORDER_KEY = 'stacki.rail.order';
+export const RAIL_ORDER_KEY = 'webstudio.rail.order';
 
 // One store for the whole window: the rail, the Settings panel's root and Editor settings all read it, so a drag or a reset shows in both at once.
 // Its value is the stored text (undefined for none). A write storage refuses is still the order in this window, and

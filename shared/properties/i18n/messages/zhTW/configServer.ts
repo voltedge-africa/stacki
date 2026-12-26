@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': '最大的伺服器島嶼請求',
   'configServer.islandBodySizeHelp': '伺服器島嶼可回傳的最大資料量，單位為位元組。預設為 1 MB。',
   'configServer.open': '開啟瀏覽器分頁',
-  'configServer.openHelp': 'Astro 自帶的伺服器啟動時開啟你的瀏覽器。Stacki 的預覽不需要這個。',
+  'configServer.openHelp': 'Astro 自帶的伺服器啟動時開啟你的瀏覽器。Webstudio 的預覽不需要這個。',
   'configServer.toolbarPlacement': '工具列位置',
   'configServer.toolbarPlacement.center': '底部置中',
   'configServer.toolbarPlacement.left': '左下角',

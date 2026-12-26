@@ -313,7 +313,7 @@ export interface ProjectFile {
  *
  * `git ls-files --cached --others --exclude-standard` is the right list and a
  * walk of the directory is not: it is what git tracks plus what it would track
- * if asked, and nothing that is ignored. So node_modules, dist and .stacki are
+ * if asked, and nothing that is ignored. So node_modules, dist and .webstudio are
  * absent for free, without this code having to know what any of them are, and
  * a project with its own unusual .gitignore is respected rather than
  * second-guessed.

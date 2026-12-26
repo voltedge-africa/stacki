@@ -55,12 +55,12 @@ export const openReview = Effect.fnUntraced(function* (
     endpoint,
     input.token,
     {
-      // i18n-ignore: the pull request title is written to GitHub for every collaborator, not shown in Stacki.
-      title: 'Review website changes from Stacki',
+      // i18n-ignore: the pull request title is written to GitHub for every collaborator, not shown in Webstudio.
+      title: 'Review website changes from Webstudio',
       head: input.branch,
       base: input.base,
-      // i18n-ignore: the pull request description is written to GitHub for every collaborator, not shown in Stacki.
-      body: 'Submitted from Stacki. This snapshot has not been deployed by Stacki. ' + 'Review and merge through the repository workflow.',
+      // i18n-ignore: the pull request description is written to GitHub for every collaborator, not shown in Webstudio.
+      body: 'Submitted from Webstudio. This snapshot has not been deployed by Webstudio. ' + 'Review and merge through the repository workflow.',
     },
     transport,
   );
@@ -121,7 +121,7 @@ async function sendReviewRequest(
       'Content-Type': 'application/json',
       'X-GitHub-Api-Version': '2022-11-28',
       // i18n-ignore: HTTP header value or request path, protocol text.
-      'User-Agent': 'Stacki',
+      'User-Agent': 'Webstudio',
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal,

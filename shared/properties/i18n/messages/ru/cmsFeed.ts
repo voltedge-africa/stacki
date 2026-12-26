@@ -14,7 +14,7 @@ export const messages = {
   'cmsFeed.notFeedSource': '{collection} — не источник-лента.',
   'cmsFeed.pageWithoutFeed': 'Эта страница не указывает ленту. Вставьте адрес самой ленты.',
   'cmsFeed.problem.badCharacter': 'В этой ленте есть символ, недопустимый для ленты (строка {line}, столбец {column}).',
-  'cmsFeed.problem.declarations': 'Эта лента объявляет собственные сущности, которые Stacki не читает из соображений безопасности.',
+  'cmsFeed.problem.declarations': 'Эта лента объявляет собственные сущности, которые Webstudio не читает из соображений безопасности.',
   'cmsFeed.problem.malformed': 'В разметке этой ленты есть ошибка (строка {line}, столбец {column}).',
   'cmsFeed.problem.notFeed': 'Эта ссылка открывает файл, но не ленту RSS или Atom.',
   'cmsFeed.problem.notUtf8': 'Эта лента — некорректный текст в UTF-8.',

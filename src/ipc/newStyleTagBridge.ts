@@ -1,4 +1,4 @@
-// Reads and writes the `newStyleLocations` section (with the older `newStyleTag` as its fallback) of `.stacki/styles.json` (shared/properties/newStyleLocations.ts)
+// Reads and writes the `newStyleLocations` section (with the older `newStyleTag` as its fallback) of `.webstudio/styles.json` (shared/properties/newStyleLocations.ts)
 // for the Style panel's writers and the Settings page. It lives in the IPC layer because both the
 // Style feature and the Settings page need it and neither may import the other's feature.
 //
@@ -30,7 +30,7 @@ async function readStored(projectPath: string): Promise<Stored> {
   return { keepList: parseStyleKeepList(input), source: stored.source };
 }
 
-/** The project's locations; the older single template for both scopes, or Stacki's default, when the file or the section is absent. */
+/** The project's locations; the older single template for both scopes, or Webstudio's default, when the file or the section is absent. */
 export async function readNewStyleLocations(projectPath: string): Promise<NewStyleLocations> {
   const stored = await readStored(projectPath);
   return effectiveNewStyleLocations(stored.keepList);

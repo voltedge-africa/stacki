@@ -42,7 +42,7 @@ export const messages = {
   'assets.connect.bunny.button': 'Bunny ile bağlan',
   'assets.connect.bunny.choose': 'Depolama bölgesi',
   'assets.connect.bunny.explain':
-    'Hesabınızın API anahtarını yapıştırın: Stacki depolama bölgelerinizi onunla bulur, sonra yalnızca seçilen bölgenin depolama parolasını şifreli olarak saklar. Hesap anahtarı saklanmaz.',
+    'Hesabınızın API anahtarını yapıştırın: Webstudio depolama bölgelerinizi onunla bulur, sonra yalnızca seçilen bölgenin depolama parolasını şifreli olarak saklar. Hesap anahtarı saklanmaz.',
   'assets.connect.bunny.find': 'Depolama bölgelerini bul',
   'assets.connect.bunny.keyLabel': 'Bunny hesap API anahtarı',
   'assets.connect.bunny.noZones': 'Bu hesapta henüz depolama bölgesi yok.',
@@ -73,7 +73,7 @@ export const messages = {
   'assets.connect.r2.button': 'Cloudflare ile bağlan',
   'assets.connect.r2.choose': 'Bucket', // same
   'assets.connect.r2.explain':
-    'Cloudflare, R2 okuma ve yazma belirteci hazır doldurulmuş olarak açılır. Belirteci oluşturup buraya yapıştırın: Stacki bucket’larınızı onunla bulur ve yalnızca o bucket’ın anahtarlarını şifreli olarak saklar.',
+    'Cloudflare, R2 okuma ve yazma belirteci hazır doldurulmuş olarak açılır. Belirteci oluşturup buraya yapıştırın: Webstudio bucket’larınızı onunla bulur ve yalnızca o bucket’ın anahtarlarını şifreli olarak saklar.',
   'assets.connect.r2.find': 'Bucket’ları bul',
   'assets.connect.r2.keyLabel': 'Cloudflare API belirteci',
   'assets.connect.r2.noBuckets': 'Bu belirteç hiçbir R2 bucket’ına erişemiyor. Önce bir bucket oluşturun veya belirtecin hesaplarını kontrol edin.',
@@ -247,7 +247,7 @@ export const messages = {
   'assets.source.addConnector': 'Bağlayıcı ekle',
   'assets.source.project': 'Proje',
   'assets.source.removeBody':
-    'Stacki bu sağlayıcıyı ve anahtarlarını unutur. Sağlayıcıdaki dosyalara dokunulmaz ve onlara giden bağlantılar çalışmaya devam eder.',
+    'Webstudio bu sağlayıcıyı ve anahtarlarını unutur. Sağlayıcıdaki dosyalara dokunulmaz ve onlara giden bağlantılar çalışmaya devam eder.',
   'assets.source.removeTitle': '{label} kaldırılsın mı?',
   'assets.source.switch': 'Kaynağı değiştir',
   'assets.tile.clickToEdit': '{path} — düzenlemek için tıklayın',

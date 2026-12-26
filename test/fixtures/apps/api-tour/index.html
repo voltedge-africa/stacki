@@ -3,24 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <title>API tour</title>
-    <link rel="stylesheet" href="__stacki/ui.css" />
-    <script src="stacki-sdk.js"></script>
-    <script src="__stacki/ui.js"></script>
+    <link rel="stylesheet" href="__webstudio/ui.css" />
+    <script src="webstudio-sdk.js"></script>
+    <script src="__webstudio/ui.js"></script>
     <style>
-      body { margin: 0; padding: var(--stacki-space-4); background: var(--stacki-bg-panel); color: var(--stacki-text); font: var(--stacki-font-size) var(--stacki-font); }
+      body { margin: 0; padding: var(--webstudio-space-4); background: var(--webstudio-bg-panel); color: var(--webstudio-text); font: var(--webstudio-font-size) var(--webstudio-font); }
     </style>
   </head>
   <body>
-    <stacki-tabs value="one" label="Show">
+    <webstudio-tabs value="one" label="Show">
       <button value="one">One</button>
       <button value="two">Two</button>
-    </stacki-tabs>
-    <stacki-dropdown value="b" label="Pick">
+    </webstudio-tabs>
+    <webstudio-dropdown value="b" label="Pick">
       <option value="a">First</option>
       <option value="b">Second</option>
-    </stacki-dropdown>
-    <stacki-switch label="Switch it" checked></stacki-switch>
-    <stacki-button variant="primary" id="again">Again</stacki-button>
+    </webstudio-dropdown>
+    <webstudio-switch label="Switch it" checked></webstudio-switch>
+    <webstudio-button variant="primary" id="again">Again</webstudio-button>
     <p id="state">Waiting</p>
     <script src="app.js"></script>
   </body>

@@ -4,21 +4,21 @@
 // textPieces.ts, newPropGesture.ts), and writes it through Desktop's request
 // drafting and planner (source/gestureWrite.ts). Each takes the page's text and
 // gives back its new text, or throws with the reason the change cannot be made.
-import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { LIMITS } from '../../../vendor/stacki/shared/core/limits';
-import type { Attr } from '../../../vendor/stacki/shared/page/pageNode';
-import { checkLoopHead, planVariableRename, type VariableRename } from '../../../vendor/stacki/shared/engine/variableRename';
-import { loopRenameGesture, nodeGesture, unwrapGesture, variableRenameGesture } from '../../../vendor/stacki/src/editor/editGestures';
-import { withAttributes } from '../../../vendor/stacki/src/editor/attributesBinding';
-import { findEditorNodeById } from '../../../vendor/stacki/src/editor/pageState';
-import type { EditorModel, EditorNode } from '../../../vendor/stacki/src/editor/pageView';
-import { readPropsDestructure } from '../../../vendor/stacki/src/editor/loopProps';
-import { readRestBinding, type PropDeclaration } from '../../../vendor/stacki/src/editor/propDeclaration';
-import { ASTRO_ASSETS } from '../../../vendor/stacki/src/features/palette/astroAssets';
-import type { NewPropHost } from '../../../vendor/stacki/src/features/props/newPropModel';
-import type { Rename, TagOption } from '../../../vendor/stacki/src/features/props/propNodeEditors';
-import type { TextPiece } from '../../../vendor/stacki/src/features/props/textConnect';
+import type { RoleView } from '../../../vendor/webstudio/shared/properties/projectRoles';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { LIMITS } from '../../../vendor/webstudio/shared/core/limits';
+import type { Attr } from '../../../vendor/webstudio/shared/page/pageNode';
+import { checkLoopHead, planVariableRename, type VariableRename } from '../../../vendor/webstudio/shared/engine/variableRename';
+import { loopRenameGesture, nodeGesture, unwrapGesture, variableRenameGesture } from '../../../vendor/webstudio/src/editor/editGestures';
+import { withAttributes } from '../../../vendor/webstudio/src/editor/attributesBinding';
+import { findEditorNodeById } from '../../../vendor/webstudio/src/editor/pageState';
+import type { EditorModel, EditorNode } from '../../../vendor/webstudio/src/editor/pageView';
+import { readPropsDestructure } from '../../../vendor/webstudio/src/editor/loopProps';
+import { readRestBinding, type PropDeclaration } from '../../../vendor/webstudio/src/editor/propDeclaration';
+import { ASTRO_ASSETS } from '../../../vendor/webstudio/src/features/palette/astroAssets';
+import type { NewPropHost } from '../../../vendor/webstudio/src/features/props/newPropModel';
+import type { Rename, TagOption } from '../../../vendor/webstudio/src/features/props/propNodeEditors';
+import type { TextPiece } from '../../../vendor/webstudio/src/features/props/textConnect';
 import {
   droppedForComponent,
   droppedForElement,
@@ -32,10 +32,10 @@ import {
   withImportsGesture,
   withPrunedImports,
   type ImportPaths,
-} from '../../../vendor/stacki/src/app/model/pageModelGestures';
-import { textPiecesGesture } from '../../../vendor/stacki/src/app/model/textPieces';
-import { newPropGesture } from '../../../vendor/stacki/src/app/model/newPropGesture';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
+} from '../../../vendor/webstudio/src/app/model/pageModelGestures';
+import { textPiecesGesture } from '../../../vendor/webstudio/src/app/model/textPieces';
+import { newPropGesture } from '../../../vendor/webstudio/src/app/model/newPropGesture';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
 import { relativeImport } from '../source/imports';
 import { pageOrigin, writeGesture } from '../source/gestureWrite';
 import type { Component, Project } from '../project/projectClient';

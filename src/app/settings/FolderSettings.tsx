@@ -1,5 +1,5 @@
 // Settings → Folders: which project folders each panel reads, saved in
-// `.stacki/folders.json` so Desktop and Studio read the same ones. A panel the
+// `.webstudio/folders.json` so Desktop and Studio read the same ones. A panel the
 // project never changed shows its defaults and writes nothing; the first add,
 // remove or reset creates the file. Pages are shown but fixed: they follow
 // `srcDir` in astro.config, where Astro routes from. The CMS section

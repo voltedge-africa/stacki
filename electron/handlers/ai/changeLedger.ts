@@ -363,7 +363,7 @@ export class ChangeLedger {
     const absolute = path.resolve(this.root, file);
     const relative = path.relative(this.root, absolute);
     if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
-      return undefined; // Outside the project: not Stacki's to undo.
+      return undefined; // Outside the project: not Webstudio's to undo.
     }
     return relative.split(path.sep).join('/');
   }

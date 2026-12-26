@@ -1,4 +1,4 @@
-// Goal: one Stacki holds the lock, a live one is never robbed of it, and a dead one never keeps it.
+// Goal: one Webstudio holds the lock, a live one is never robbed of it, and a dead one never keeps it.
 // Method: the lock functions on a temporary folder, with this process as the living holder and a child that has ended as
 // the dead one.
 
@@ -16,7 +16,7 @@ const SELF = referenceTo(process.pid);
 const MINE: InstanceRecord = { state: 'starting', launcher: SELF };
 
 function temporaryFolder(): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-lock-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-lock-'));
   onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true }));
   return folder;
 }

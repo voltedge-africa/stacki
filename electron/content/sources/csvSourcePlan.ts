@@ -2,10 +2,10 @@
 // shows exactly these (highlighted code), and Add writes exactly these: it plans again and refuses when the plan's
 // revision moved (the project changed while the dialog was open), so what was reviewed is what lands.
 //
-// Adding writes the collection into the content config (made when there is none), the loader file Stacki owns
+// Adding writes the collection into the content config (made when there is none), the loader file Webstudio owns
 // (src/loaders/table-file.ts, written once and kept when the person edited it), and for a new table its CSV file in
 // src/data/. Nothing else. Removing takes the collection out of the config, and the loader when nothing else uses it
-// and it is still as Stacki wrote it. The person's data file is never deleted.
+// and it is still as Webstudio wrote it. The person's data file is never deleted.
 import { createHash } from 'node:crypto';
 
 import { assert } from '../../../shared/core/assert';
@@ -93,7 +93,7 @@ export function planRemove(context: PlanContext, collection: string): Planned {
   const changes: FileChange[] = [{ file: context.configPath, before, after: removed.value.text }];
   const loader = readProjectFile(context.projectPath, LOADER);
   const dependents = LOADER_DEPENDENTS.some((file) => readProjectFile(context.projectPath, file) !== undefined);
-  // Only a loader nothing uses, still exactly as Stacki wrote it, goes; an edited one is the person's.
+  // Only a loader nothing uses, still exactly as Webstudio wrote it, goes; an edited one is the person's.
   if (removed.value.loaderUnused && !dependents && loader !== undefined && (loader === CSV_LOADER_SOURCE || isEarlierLoader(loader))) {
     changes.push({ file: LOADER, before: loader, after: undefined });
   }
@@ -200,8 +200,8 @@ function configChange(
   return ok({ file: path, before, after: added.value });
 }
 
-// The loader file: written when absent, left alone when it is Stacki's (as written, or edited by the person), and a
-// refusal when that path holds somebody else's file, which Stacki would not recognise as its loader.
+// The loader file: written when absent, left alone when it is Webstudio's (as written, or edited by the person), and a
+// refusal when that path holds somebody else's file, which Webstudio would not recognise as its loader.
 function loaderChange(projectPath: string): Result<FileChange, { readonly reason: PlanRefusal; readonly subject: string | undefined }> {
   const current = readProjectFile(projectPath, LOADER);
   if (current === undefined) {

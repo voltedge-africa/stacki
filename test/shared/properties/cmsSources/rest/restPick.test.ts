@@ -11,7 +11,7 @@ import { REST_SOURCE_LIMITS } from '#dist/shared/properties/cmsSources/rest/rest
 import { idOf, itemsAt, jsonDepthOf, parseReply, pickFields, restRows, restSlugOf } from '#dist/shared/properties/cmsSources/rest/restPick.js';
 import { detectFields, detectLists, fieldKeyOf, suggestAddress } from '#dist/shared/properties/cmsSources/rest/restDetect.js';
 
-// A reply's null, as JSON.parse makes it: data from a web address, not absence in Stacki's code.
+// A reply's null, as JSON.parse makes it: data from a web address, not absence in Webstudio's code.
 const JSON_NULL: unknown = JSON.parse('null');
 
 const prototypeIsClean = () => {

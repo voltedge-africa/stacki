@@ -29,7 +29,7 @@ export const messages = {
   'variables.error.prefixHeading': 'This heading is a name prefix, not a CSS comment.',
   'variables.error.rename': 'Could not rename that.',
   'variables.error.renamedTwice': '{name} is renamed twice in one go.',
-  'variables.error.restart': 'Stacki needs to be restarted before this can be used.',
+  'variables.error.restart': 'Webstudio needs to be restarted before this can be used.',
   'variables.error.restoreRename': 'Could not restore the rename.',
   'variables.error.restoreStylesheet': 'Could not restore that stylesheet.',
   'variables.error.ruleGone': '{selector} is no longer in {file}.',

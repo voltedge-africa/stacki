@@ -140,11 +140,11 @@ function connectionService(store: CmsConnectionStore, root: (projectPath: string
     }
     if (connection.kind === 'custom') {
       // A custom CMS saves canvas edits to its own endpoint; it has no content to browse.
-      throw new Error('Browsing this CMS in Stacki is not available yet.');
+      throw new Error('Browsing this CMS in Webstudio is not available yet.');
     }
     const token = store.secret(project, connection.id);
     if (token === undefined) {
-      throw new Error('Stacki could not read this connection’s key. Reconnect it in Settings.');
+      throw new Error('Webstudio could not read this connection’s key. Reconnect it in Settings.');
     }
     if (connection.kind === 'payload') {
       return payloadRemoteService(payloadTargetOf(connection, token), { named: connection.collections });

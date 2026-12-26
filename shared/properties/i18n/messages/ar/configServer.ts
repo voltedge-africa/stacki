@@ -17,7 +17,7 @@ export const messages = {
   'configServer.islandBodySize': 'أكبر طلب لجزيرة خادم',
   'configServer.islandBodySizeHelp': 'أكبر قدر من البيانات، بالبايت، يجوز لجزيرة خادم إرجاعه. الافتراضي 1 MB.',
   'configServer.open': 'فتح تبويب متصفح',
-  'configServer.openHelp': 'يفتح متصفحك عند بدء خادم Astro نفسه. معاينة Stacki لا تحتاج إلى ذلك.',
+  'configServer.openHelp': 'يفتح متصفحك عند بدء خادم Astro نفسه. معاينة Webstudio لا تحتاج إلى ذلك.',
   'configServer.toolbarPlacement': 'موضع شريط الأدوات',
   'configServer.toolbarPlacement.center': 'أسفل الوسط',
   'configServer.toolbarPlacement.left': 'أسفل اليسار',

@@ -43,7 +43,7 @@ interface Site {
 }
 
 function site(): Site {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-style-move-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-style-move-'));
   const userData = path.join(root, '.user');
   for (const folder of ['src/components', 'src/pages', 'src/styles', '.user']) {
     fs.mkdirSync(path.join(root, folder), { recursive: true });
@@ -233,7 +233,7 @@ test('the journal lives in the app’s logs folder, named after the project, and
     const logs = path.join(target.userData, 'logs');
     const names = fs.readdirSync(logs);
     assert.equal(names.length, 1);
-    assert.match(names[0] ?? '', /^stacki-style-move-[A-Za-z0-9]+-[0-9a-f]{8}-style-move\.json$/);
+    assert.match(names[0] ?? '', /^webstudio-style-move-[A-Za-z0-9]+-[0-9a-f]{8}-style-move\.json$/);
     assert.ok(!fs.readdirSync(target.root).some((name) => name.endsWith('style-move.json')), 'nothing written in the project for it');
     assert.ok(!fs.readdirSync(logs).some((name) => name.endsWith('.tmp')), 'no temporary file left behind');
   } finally {

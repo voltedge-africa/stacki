@@ -2,7 +2,7 @@
 // behave alike: one limit of one fetch per source per 30 seconds, refused with the same sentence; and one answer for
 // the table's header (WebSourceInfo: the address, when the rows shown were fetched, and whether a refresh failed since).
 // Each kind keeps its rows where its loader reads them; this module only reads their times. A feed keeps no failure
-// time beside its rows, so its failures are noted here, in Stacki's own cache folder (ignored by Git).
+// time beside its rows, so its failures are noted here, in Webstudio's own cache folder (ignored by Git).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -21,11 +21,11 @@ export const WEB_REFRESH_LIMITS = {
   refreshIntervalMsMin: 30_000,
   /** Sources whose last Refresh time is remembered, oldest forgotten first. */
   refreshTimesMax: 64,
-  /** A failure note is one number; anything larger is not Stacki's. */
+  /** A failure note is one number; anything larger is not Webstudio's. */
   noteBytesMax: 1024,
 } as const satisfies Record<string, number>;
 
-const NOTE_FOLDER = '.stacki/preview/sources';
+const NOTE_FOLDER = '.webstudio/preview/sources';
 const NOTE_VERSION = 1;
 
 // The last Refresh time of each source, by project and collection: a bounded map, oldest first.

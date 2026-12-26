@@ -49,7 +49,7 @@ export const collections = {
 };
 `;
 
-test('a new config holds the collection, its imports and Stacki’s loader', () => {
+test('a new config holds the collection, its imports and Webstudio’s loader', () => {
   assert.equal(
     newConfigText(TEAM),
     [
@@ -93,7 +93,7 @@ test('adding to a config keeps its bytes, reuses its z import and its indentatio
   assert.equal(tableFileOf(text, 'team'), 'src/data/team.csv');
 });
 
-test('a config with a name Stacki needs already in use takes the next constant, or is refused', () => {
+test('a config with a name Webstudio needs already in use takes the next constant, or is refused', () => {
   const taken = PLAIN.replace("import { glob } from 'astro/loaders';", "import { glob } from 'astro/loaders';\nconst team = 'a string';");
   const added = addCsvCollection(taken, TEAM, 'src/content.config.ts');
   assert.ok(added.ok);

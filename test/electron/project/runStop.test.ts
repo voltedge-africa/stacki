@@ -23,7 +23,7 @@ setInterval(() => {}, 1000);
 `;
 
 test('a cancel settles once the command and what it started have ended', async (context) => {
-  const folder = longTemporaryFolder('stacki-run-stop-');
+  const folder = longTemporaryFolder('webstudio-run-stop-');
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const idsFile = path.join(folder, 'ids.json');
   const controller = new AbortController();
@@ -36,7 +36,7 @@ test('a cancel settles once the command and what it started have ended', async (
 });
 
 test('a run past its time settles once the command and what it started have ended', async (context) => {
-  const folder = longTemporaryFolder('stacki-run-stop-');
+  const folder = longTemporaryFolder('webstudio-run-stop-');
   context.onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const idsFile = path.join(folder, 'ids.json');
   const running = runCreateCommand(process.execPath, ['-e', HANGING_TREE, idsFile], folder, undefined, { timeoutMs: 1500 });

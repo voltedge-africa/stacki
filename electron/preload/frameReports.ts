@@ -21,7 +21,7 @@ import {
   taggedPlaces,
   trackedPaths,
 } from './frameRegions';
-import { STACKI_CLASSES, classesForPath, ownClasses, rectsForPath, resetThinCache, spacingForPath } from './frameMeasure';
+import { WEBSTUDIO_CLASSES, classesForPath, ownClasses, rectsForPath, resetThinCache, spacingForPath } from './frameMeasure';
 import { revealPath } from './frameReveal';
 
 // The boxes as last reported, so the watcher below can tell whether the page
@@ -114,7 +114,7 @@ const followMotion = () => {
   }
   if (trackedMoved()) {
     stillFor = 0;
-    // The measurements that go stale with the boxes. Not the `stacki-opened`
+    // The measurements that go stale with the boxes. Not the `webstudio-opened`
     // class: painting it writes to the DOM, and a write on every frame of an
     // animation is a mutation storm answered by another measurement.
     resetThinCache();
@@ -343,7 +343,7 @@ export const scrollPathIntoView = (nodePath: string, occ: number): void => {
   revealPath(nodePath, occ);
 };
 
-// `stacki-opened` on the instance being edited — the one that was actually
+// `webstudio-opened` on the instance being edited — the one that was actually
 // double-clicked, not every copy of the component. It goes on the element(s)
 // the instance rendered at its top level, which for a component with one root
 // is that root; a component that renders two siblings marks both, because it
@@ -379,11 +379,11 @@ export const paintOpened = () => {
   }
   for (const element of openedEls) {
     if (!next.includes(element)) {
-      element.classList.remove('stacki-opened');
+      element.classList.remove('webstudio-opened');
     }
   }
   for (const element of next) {
-    element.classList.add('stacki-opened');
+    element.classList.add('webstudio-opened');
   }
   openedEls = next;
 };
@@ -527,7 +527,7 @@ const ownClassChange = (record: MutationRecord): boolean => {
   const before = classTokens(record.oldValue ?? undefined);
   const after = classTokens(record.target.getAttribute('class') ?? undefined);
   for (const token of [...before, ...after]) {
-    if (before.has(token) !== after.has(token) && !STACKI_CLASSES.has(token)) {
+    if (before.has(token) !== after.has(token) && !WEBSTUDIO_CLASSES.has(token)) {
       return false;
     }
   }

@@ -12,14 +12,14 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRooms } from '../src/features/collaboration/rooms';
 import { pageRenameRoute, persistPageRename } from '../src/features/pages/pageRenameServer';
-import { planPageRename } from '../vendor/stacki/electron/project/pageRenamePlan';
-import { applyPageRename } from '../vendor/stacki/electron/project/pageRenameWrite';
+import { planPageRename } from '../vendor/webstudio/electron/project/pageRenamePlan';
+import { applyPageRename } from '../vendor/webstudio/electron/project/pageRenameWrite';
 import { studioRenameWriter } from '../src/features/pages/pageRenameWriter';
 import { createGitWorkspaceFixture } from './gitWorkspaceFixture';
 import { readGitWorkspace, gitDraftHeaders } from '../src/features/history/gitWorkspaceStorage';
 import { gitWorkspaceRun, initializeGitWorkspace } from '../src/features/history/gitWorkspaceObjects';
 import { gitWorkspaceBranch } from '../src/features/history/gitWorkspaceContract';
-import { errorMessage } from '../vendor/stacki/shared/core/errorText';
+import { errorMessage } from '../vendor/webstudio/shared/core/errorText';
 
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-page-rename-'));

@@ -2,7 +2,7 @@
 // cannot run a project's node_modules and shows no Format (docs/formatting.md, "Studio"), so its code fields bind no key:
 // Shift+Option+F types what it types, as it did before.
 import type { Extension } from '@codemirror/state';
-import type { FormatFragment } from '../../../vendor/stacki/shared/properties/formatting/formatFragment';
+import type { FormatFragment } from '../../../vendor/webstudio/shared/properties/formatting/formatFragment';
 
 export interface FieldFormatTarget {
   readonly path: string;

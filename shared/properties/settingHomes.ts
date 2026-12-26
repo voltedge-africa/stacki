@@ -63,15 +63,15 @@ export const SETTING_HOMES = {
   'file:src/pages/robots.txt.ts': 'robots',
   'file:src/sitemap.settings.json': 'sitemap',
   'file:public/sitemap.xml': 'sitemap',
-  'file:.stacki/instructions.json': 'instructions',
+  'file:.webstudio/instructions.json': 'instructions',
   'file:.claude/agents': 'agents',
-  'file:.stacki/publish.json': 'publishing',
-  'file:.stacki/publish-destinations.json': 'publishing',
+  'file:.webstudio/publish.json': 'publishing',
+  'file:.webstudio/publish-destinations.json': 'publishing',
   'file:wrangler.jsonc': 'publishing',
   'file:src/pages': 'pageSettings',
-  'file:.stacki/folders.json': 'appSettings',
-  'file:.stacki/roles.json': 'appSettings',
-  // The interface language is Stacki's own, never the site's languages (`astro:i18n.*`, Config's).
+  'file:.webstudio/folders.json': 'appSettings',
+  'file:.webstudio/roles.json': 'appSettings',
+  // The interface language is Webstudio's own, never the site's languages (`astro:i18n.*`, Config's).
   'app:locale': 'appSettings',
 } as const satisfies Readonly<Record<SettingId, Exclude<SettingPanel, 'config'>>>;
 
@@ -100,11 +100,11 @@ export const PANEL_EXPOSURES: Readonly<Record<Exclude<SettingPanel, 'config'>, r
   robots: ['file:public/robots.txt', 'file:src/pages/robots.txt.ts'],
   secrets: ['file:.env', 'file:.gitignore', 'astro:env.schema', 'astro:env.validateSecrets'],
   mcp: ['file:.mcp.json'],
-  instructions: ['file:.stacki/instructions.json'],
+  instructions: ['file:.webstudio/instructions.json'],
   agents: ['file:.claude/agents'],
-  publishing: ['file:.stacki/publish.json', 'file:.stacki/publish-destinations.json', 'file:wrangler.jsonc'],
+  publishing: ['file:.webstudio/publish.json', 'file:.webstudio/publish-destinations.json', 'file:wrangler.jsonc'],
   pageSettings: ['file:src/pages'],
-  appSettings: ['file:.stacki/folders.json', 'file:.stacki/roles.json', 'app:locale'],
+  appSettings: ['file:.webstudio/folders.json', 'file:.webstudio/roles.json', 'app:locale'],
 };
 
 const NAMED_HOMES: ReadonlyMap<string, SettingPanel> = new Map(Object.entries(SETTING_HOMES));

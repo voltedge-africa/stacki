@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { flatten, type ParserNode } from '../source/source';
 import type { usePreview } from '../preview/usePreview';
-import { clearAssetRequest, getPendingAsset } from '../../../vendor/stacki/src/ui/assetPick';
+import { clearAssetRequest, getPendingAsset } from '../../../vendor/webstudio/src/ui/assetPick';
 import { pathFor, previewSelection } from './previewSelection';
 import { openingSelection } from './openingSelection';
 import type { StudioLocation } from './studioRouter';

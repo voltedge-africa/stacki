@@ -87,7 +87,7 @@ test('model ids and languages from storage or the wire', () => {
 
 test('the status reply: known models once each, bytes within the model size', () => {
   const good = {
-    directory: '/Users/me/Library/Application Support/Stacki/models/whisper',
+    directory: '/Users/me/Library/Application Support/Webstudio/models/whisper',
     models: [
       { id: 'base', install: { kind: 'partial', receivedBytes: 10, totalBytes: BASE_TOTAL } },
       { id: 'small', install: { kind: 'notInstalled' } },
@@ -120,7 +120,7 @@ test('download outcomes and progress', () => {
   assert.throws(() => parseDownloadProgress({ id: 'small', receivedBytes: 1, totalBytes: 1e12 }), /model size/);
 });
 
-const load = { kind: 'load', modelBase: `stacki-model://whisper/base/${base.revision}/`, devices: ['wasm', 'webgpu'], threads: 1 };
+const load = { kind: 'load', modelBase: `webstudio-model://whisper/base/${base.revision}/`, devices: ['wasm', 'webgpu'], threads: 1 };
 
 test('the worker accepts a pinned load and bounded audio, nothing else', () => {
   assert.deepEqual(parseToWorker(load), load);
@@ -128,16 +128,16 @@ test('the worker accepts a pinned load and bounded audio, nothing else', () => {
   const served = { ...load, modelBase: `http://127.0.0.1:47610/model/whisper/base/${base.revision}/` };
   assert.deepEqual(parseToWorker(served), served);
   assert.equal(modelRootOf(served.modelBase), 'http://127.0.0.1:47610/model/whisper/');
-  assert.equal(modelRootOf(load.modelBase), 'stacki-model://whisper/');
+  assert.equal(modelRootOf(load.modelBase), 'webstudio-model://whisper/');
   // Transformers.js looks for a model's processor only in a folder it takes for a local one.
   assert.equal(localModelFolder('http://127.0.0.1:47610/model/whisper/', 'http://127.0.0.1:47610'), '/model/whisper/');
-  assert.equal(localModelFolder('stacki-model://whisper/', 'stacki://app'), 'stacki-model://whisper/');
+  assert.equal(localModelFolder('webstudio-model://whisper/', 'webstudio://app'), 'webstudio-model://whisper/');
   assert.equal(modelRootOf('http://127.0.0.1:47610/asset/whisper/base/'), undefined);
   const audio = new Float32Array(16_000);
   assert.equal(parseToWorker({ kind: 'transcribe', requestId: 1, audio, language: 'auto' }).kind, 'transcribe');
   const bad = [
     { ...load, modelBase: 'https://example.com/model/' },
-    { ...load, modelBase: 'stacki-model://whisper/base/main/' },
+    { ...load, modelBase: 'webstudio-model://whisper/base/main/' },
     { ...load, modelBase: `http://127.0.0.1:47610/whisper/base/${base.revision}/` },
     { ...load, modelBase: `http://127.0.0.1:47610/model/whisper/base/${base.revision}/extra/` },
     { ...load, devices: ['cuda'] },
@@ -182,7 +182,7 @@ test('the page accepts the worker replies it knows, with bounded text and detail
 test('runtime errors become the failure the person can act on', () => {
   assert.equal(classifyWorkerError('RangeError: Array buffer allocation failed'), 'outOfMemory');
   assert.equal(classifyWorkerError('Error: no available backend found. ERR: [wasm] RuntimeError'), 'backendUnavailable');
-  assert.equal(classifyWorkerError('Error: Could not locate file: "stacki-model://whisper/base/x/config.json".'), 'modelMissing');
+  assert.equal(classifyWorkerError('Error: Could not locate file: "webstudio-model://whisper/base/x/config.json".'), 'modelMissing');
   assert.equal(classifyWorkerError('Error: failed to load model because protobuf parsing failed'), 'modelCorrupt');
   assert.equal(classifyWorkerError('Error: something else'), 'failed');
 });
@@ -228,7 +228,7 @@ test('the voice detector ships with each model, pinned to its own repository', (
 });
 
 test('the voice detector worker accepts the pinned model and bounded audio; the page accepts probabilities in range', () => {
-  const modelURL = `stacki-model://whisper/base/${base.revision}/vad/silero_vad.onnx`;
+  const modelURL = `webstudio-model://whisper/base/${base.revision}/vad/silero_vad.onnx`;
   assert.deepEqual(parseToVad({ kind: 'load', modelURL }), { kind: 'load', modelURL });
   const servedURL = `http://localhost:47610/model/whisper/base/${base.revision}/vad/silero_vad.onnx`;
   assert.deepEqual(parseToVad({ kind: 'load', modelURL: servedURL }), { kind: 'load', modelURL: servedURL });

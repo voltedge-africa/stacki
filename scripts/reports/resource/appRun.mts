@@ -2,7 +2,7 @@
 // the way a click starts it, by its own launcher with its own runtime, on a display, with data folders that nothing
 // else uses.
 //
-// The person's own Stacki is not touched: the launch has its own settings, cache and webview data (the XDG folders),
+// The person's own Webstudio is not touched: the launch has its own settings, cache and webview data (the XDG folders),
 // and keeps its secret key in a file instead of the keyring. The data home is a folder of links to the person's own,
 // all but the webview's: tools that keep themselves there (a Node version manager a site's dev server is started
 // through) still work, and the page's stored state is this launch's alone.
@@ -23,7 +23,7 @@ const POLL_MS = 5;
 const LAUNCH_MS_MAX = 60_000;
 const STOP_MS_MAX = 20_000;
 /** The name the packaged shell runs under, which is its window's class and the webview's data folder (desktop/scripts/packageApp.mts). */
-const SHELL_NAME = 'stacki';
+const SHELL_NAME = 'webstudio';
 
 type Running = Extract<InstanceRecord, { state: 'running' }>;
 
@@ -76,7 +76,7 @@ export function requireAppFolder(folder: string): AppFolder {
 
 export async function launchApp(options: LaunchOptions): Promise<RunningApp> {
   const configFolder = path.join(options.workFolder, 'config');
-  const dataFolder = path.join(configFolder, 'Stacki');
+  const dataFolder = path.join(configFolder, 'Webstudio');
   const messageFile = path.join(options.workFolder, 'message.txt');
   const environment = launchEnvironment(options, configFolder, messageFile);
   const [program, ...launcherArgs] = options.app.launcherCommand;
@@ -156,7 +156,7 @@ function launchEnvironment(options: LaunchOptions, configFolder: string, message
     XDG_CONFIG_HOME: configFolder,
     XDG_CACHE_HOME: path.join(options.workFolder, 'cache'),
     XDG_DATA_HOME: dataHome,
-    STACKI_SECRET_KEY: 'file',
+    WEBSTUDIO_SECRET_KEY: 'file',
     ...(options.inspectPort === undefined ? {} : { [INSPECT_PORT_VARIABLE]: String(options.inspectPort) }),
   };
 }
@@ -211,9 +211,9 @@ export function isWindowShown(display: string, pid: number): boolean {
   if (tree.status !== 0) {
     throw new Error(`xwininfo could not read display ${display}: ${tree.stderr.trim() || 'is it installed, and is the display there?'}`);
   }
-  // Each window of the shell's class: `0x200003 "Stacki": ("stacki" "Stacki")  1440x900+0+0  +80+50`.
+  // Each window of the shell's class: `0x200003 "Webstudio": ("webstudio" "Webstudio")  1440x900+0+0  +80+50`.
   const candidates = tree.stdout.split('\n').flatMap((line) => {
-    const found = /^\s*(0x[0-9a-f]+) .*\("stacki" "[^"]*"\)\s+(\d+)x(\d+)/i.exec(line);
+    const found = /^\s*(0x[0-9a-f]+) .*\("webstudio" "[^"]*"\)\s+(\d+)x(\d+)/i.exec(line);
     // The shell also keeps a small window of its own that is never shown; the page's is far larger.
     return found !== null && Number(found[2]) >= 200 && Number(found[3]) >= 200 ? [String(found[1])] : [];
   });

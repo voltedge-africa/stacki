@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'إنشاء تطبيق',
   'palette.apps.action.connect': 'تحميل تطبيق من GitHub',
   'palette.apps.by': 'بواسطة {login}',
-  'palette.apps.empty.note': 'تضيف التطبيقات أدوات إلى Stacki: التدقيق والخرائط الحرارية ومساعدات المحتوى وغيرها.',
+  'palette.apps.empty.note': 'تضيف التطبيقات أدوات إلى Webstudio: التدقيق والخرائط الحرارية ومساعدات المحتوى وغيرها.',
   'palette.apps.empty.title': 'لا توجد تطبيقات بعد',
   'palette.apps.loading': 'جارٍ تحميل التطبيقات…',
   'palette.apps.marketplace': 'المتجر',
@@ -78,7 +78,7 @@ export const messages = {
   'palette.manage.labelDelete': 'حذف {name}',
   'palette.manage.labelDuplicate': 'تكرار {name}',
   'palette.manage.undoMetadataKept': 'استُعيدت الملفات. تغيّرت إعدادات المشروع منذ ذلك الحين، لذلك تُركت مدخلاتها كما هي.',
-  'palette.remove.blocked': 'تستخدمه هذه الأماكن بطريقة لا يستطيع Stacki إعادة كتابتها. غيّرها أولًا؛ لم يُحذف شيء.',
+  'palette.remove.blocked': 'تستخدمه هذه الأماكن بطريقة لا يستطيع Webstudio إعادة كتابتها. غيّرها أولًا؛ لم يُحذف شيء.',
   'palette.remove.blockedTitle': 'لا يمكن حذف {name} بعد',
   'palette.remove.files': {
     zero: 'ينتقل {name} إلى سلة المهملات.',

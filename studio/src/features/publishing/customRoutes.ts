@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { readPackageScripts } from '../../../vendor/stacki/electron/project/publishCustom';
-import type { CustomPublishResult } from '../../../vendor/stacki/shared/properties/publishDeployLink';
+import { readPackageScripts } from '../../../vendor/webstudio/electron/project/publishCustom';
+import type { CustomPublishResult } from '../../../vendor/webstudio/shared/properties/publishDeployLink';
 import { Effect } from 'effect';
 import { answer, step, type PublishStepRejected } from './publishFailure';
 

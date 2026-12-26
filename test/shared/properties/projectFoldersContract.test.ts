@@ -1,4 +1,4 @@
-// Goal: `.stacki/folders.json` reads only project-relative, bounded,
+// Goal: `.webstudio/folders.json` reads only project-relative, bounded,
 // non-overlapping folders for each panel; a missing file or key reads exactly
 // the folders every panel used before folders were configurable; and the
 // Folders tab's add, remove and reset produce files that read back the same.
@@ -59,7 +59,7 @@ test('without a file, or without a key, every panel reads what it always read', 
   assert.deepEqual(readProjectFoldersSource(undefined), { kind: 'absent' });
   assert.equal(configOf({ kind: 'absent' }), undefined);
   assert.equal(configOf({ kind: 'invalid', message: 'x' }), undefined, 'an invalid file reads the defaults');
-  assert.equal(METADATA_FILES.folders, '.stacki/folders.json');
+  assert.equal(METADATA_FILES.folders, '.webstudio/folders.json');
 });
 
 test('good shapes parse', () => {
@@ -131,7 +131,7 @@ test('bad shapes and every bound fail with a message that says why', () => {
   folder('src/../etc', /cannot step out/);
   folder('src/./ui', /cannot step out/);
   folder('src/.hidden', /Hidden folders/);
-  folder('.stacki', /Hidden folders/);
+  folder('.webstudio', /Hidden folders/);
   folder('src/node_modules', /installed or built/);
   folder('src/dist', /installed or built/);
   folder('src/a"b', /characters a folder path cannot hold/);
@@ -146,7 +146,7 @@ test('bad shapes and every bound fail with a message that says why', () => {
   assert.throws(() => validateMetadata('folders', JSON.stringify({ version: 1, folders: { assets: ['../outside'] } })), /cannot step out/);
 });
 
-test('keys and panels a newer Stacki wrote are ignored for reading and kept on writing', () => {
+test('keys and panels a newer Webstudio wrote are ignored for reading and kept on writing', () => {
   const newer = { version: 1, theme: { accent: 'blue' }, folders: { widgets: ['src/widgets'], pages: ['src/routes'], components: ['src/ui'], __proto__x: 1 } };
   const config = parseProjectFolders(newer);
   assert.deepEqual(foldersFor('components', config), ['src/ui'], 'the panels it knows are read');

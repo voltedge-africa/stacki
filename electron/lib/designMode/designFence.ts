@@ -1,7 +1,7 @@
 // Design mode (experimental, removable: docs/design-mode/REMOVE.md): the fence that keeps it from writing to the
 // project.
 //
-// While Design mode is on, the window has a copy of the project open (the sandbox, in Stacki's own data folder),
+// While Design mode is on, the window has a copy of the project open (the sandbox, in Webstudio's own data folder),
 // and every panel works on that copy for real. Two checks hold the guarantee that nothing reaches past it, each
 // enough on its own for the paths it covers:
 //
@@ -10,7 +10,7 @@
 //      added after this list was written, is refused. A channel that runs must name the sandbox as its project,
 //      and may not climb out of it with `..`.
 //   2. Writes. `guardDesignWrites` wraps the main process's file system calls that create, change or remove a
-//      file. While the fence is up, each one must land inside the sandbox, Stacki's own data folder or the
+//      file. While the fence is up, each one must land inside the sandbox, Webstudio's own data folder or the
 //      temporary folder; any other target fails with EACCES before the call runs. This catches a write no request
 //      check foresaw: a handler that resolves a path its own way, a symlink, a helper deep in a panel's code path.
 //
@@ -31,7 +31,7 @@ export type DesignFenceState =
       readonly realRoot: string;
       /** What a refused request answers, in the person's language. */
       readonly refusal: string;
-      /** Where Stacki keeps its own data; writes there are the app's, not the project's. */
+      /** Where Webstudio keeps its own data; writes there are the app's, not the project's. */
       readonly appDataRoot: string;
     };
 
@@ -97,7 +97,7 @@ export const DESIGN_CHANNELS: ReadonlySet<string> = new Set([
   // Instructions are files in the copy; reading the AI panel's chats and taking a canvas picture write nothing.
   ...['instructions:list', 'instructions:read', 'instructions:create', 'instructions:createFolder', 'instructions:write'],
   ...['ai:screenshot', 'ai:chats', 'ai:chatRead', 'ai:chatImage', 'ai:mentions', 'ai:sections', 'ai:pinsRead', 'ai:autoCompactGet', 'agents:list'],
-  // The AI panel's chat list and comment pins live in Stacki's own data folder. The agent itself (prompt, steer,
+  // The AI panel's chat list and comment pins live in Webstudio's own data folder. The agent itself (prompt, steer,
   // setup, compact, review, remember) is refused: it runs programs that could write anywhere.
   ...['ai:chatCreate', 'ai:chatUpdate', 'ai:chatDelete', 'ai:chatFork', 'ai:chatMove', 'ai:cancel', 'ai:setOption', 'ai:record', 'ai:pinsWrite'],
   ...['mcp:read', 'mcp:readCodex', 'mcp:readText'],
@@ -268,7 +268,7 @@ function checkString(current: Exclude<DesignFenceState, { kind: 'off' }>, key: s
   }
   if (path.isAbsolute(value)) {
     // Also a route (`/blog`) in some requests: what is refused is a path into the project or another folder of
-    // the person's, never the copy, Stacki's own data or a page address.
+    // the person's, never the copy, Webstudio's own data or a page address.
     requireNotProject(current, value);
     return;
   }

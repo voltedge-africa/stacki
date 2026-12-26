@@ -1,7 +1,7 @@
 // `node:path` for the CSS variable engine in the demo page. The engine runs against an
 // in-memory project rooted at `/studio`, so POSIX paths are all it ever sees. Only the
 // functions it calls exist here; a call to any other fails the bundle, not the page.
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 
 const SEGMENTS_MAX = 256;
 

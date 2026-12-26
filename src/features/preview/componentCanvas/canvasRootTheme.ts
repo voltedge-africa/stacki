@@ -27,7 +27,7 @@ import { CANVAS_LIMITS } from '../../../../shared/properties/componentCanvas';
 export const ROOT_THEME_ATTRIBUTES = ['data-theme', 'data-color-scheme', 'data-color-mode', 'data-mode', 'data-bs-theme'] as const;
 
 /** The class the canvas's own styles and the editor know the canvas root by; always last on it. */
-export const CANVAS_ROOT_CLASS = 'stacki-designer';
+export const CANVAS_ROOT_CLASS = 'webstudio-designer';
 
 /** The names the frontmatter defines for the page's <html> and <body> to spread, each holding `class` at most once. */
 export const ROOT_BINDINGS = { html: 'canvasRootHtml', body: 'canvasRootBody' } as const;

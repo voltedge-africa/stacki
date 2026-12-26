@@ -1,4 +1,4 @@
-// Which pages are left out of a generated sitemap, and the small settings file that says so. When Stacki
+// Which pages are left out of a generated sitemap, and the small settings file that says so. When Webstudio
 // manages a site's @astrojs/sitemap, astro.config imports this file and filters with the same matching rule
 // as `isLeftOut` below (the config's own copy of it is written by electron/project/seo/sitemapConnect.ts), so
 // an editor changes data only, never configuration code.

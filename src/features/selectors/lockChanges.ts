@@ -1,4 +1,4 @@
-// How a lock click changes `.stacki/styles.json`, as pure functions over the
+// How a lock click changes `.webstudio/styles.json`, as pure functions over the
 // report and the keep list, so the panel writes each change as one witnessed
 // write (and one undo step) and the rules can be tested without a window.
 //

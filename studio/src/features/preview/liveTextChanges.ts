@@ -1,4 +1,4 @@
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { MAX_SOURCE } from '../../shared/validation';
 import { flatten, type ParserNode } from '../source/source';
 

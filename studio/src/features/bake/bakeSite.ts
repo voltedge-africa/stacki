@@ -7,10 +7,10 @@ import { createHash } from 'node:crypto';
 import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { err, ok, type Result } from '../../../vendor/stacki/shared/core/result';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { METADATA_FILES } from '../../../vendor/stacki/shared/properties/projectMetadata';
-import { scanStyleBlocks } from '../../../vendor/stacki/electron/previewServer/styleBlockScan';
+import { err, ok, type Result } from '../../../vendor/webstudio/shared/core/result';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
+import { METADATA_FILES } from '../../../vendor/webstudio/shared/properties/projectMetadata';
+import { scanStyleBlocks } from '../../../vendor/webstudio/electron/previewServer/styleBlockScan';
 import { assetCatalog } from '../assets/assetCatalog';
 import { scanProjectVariables } from '../variables/variableServer';
 import { scanProject, supportedPath, walk } from '../project/projectServer';
@@ -116,7 +116,7 @@ export async function planComponentProbes<T>(
     return { planned: await plan(root), failure: undefined };
   } catch (error: unknown) {
     const failure = `planning component probes failed: ${String(error)}`;
-    console.error(`[stacki bake] ${failure}`);
+    console.error(`[webstudio bake] ${failure}`);
     return { planned: undefined, failure };
   }
 }
@@ -145,7 +145,7 @@ async function buildWithProbes(options: BakeOptions, initial: BuildProbes | unde
     failure = built.error.message;
     // Said out loud: a bake that quietly loses its probes ships a demo that refuses
     // every component prop edit, and the site's build log is the one place to see why.
-    console.error(`[stacki bake] the build with component probes failed: ${failure}`);
+    console.error(`[webstudio bake] the build with component probes failed: ${failure}`);
     probes = withoutFailedPage(probes, built.error.message);
     await rm(outDir, { recursive: true, force: true });
   }
@@ -167,8 +167,8 @@ async function buildRecipes(options: BakeOptions, plan: ProbePlan, pages: Readon
   if (pages.size === 0) {
     return undefined;
   }
-  const folder = path.join(options.root, 'node_modules', '.stacki-bake');
-  const outDir = await mkdtemp(path.join(os.tmpdir(), 'stacki-recipes-'));
+  const folder = path.join(options.root, 'node_modules', '.webstudio-bake');
+  const outDir = await mkdtemp(path.join(os.tmpdir(), 'webstudio-recipes-'));
   try {
     const written = await writeRecipePages(folder, { ...plan, pages: new Map([...plan.pages].filter(([page]) => pages.has(page))) }, pages);
     const built = await buildWithProbes(options, written, outDir);

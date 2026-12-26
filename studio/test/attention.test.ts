@@ -3,7 +3,7 @@
 // causes, a repeated kind, an oversized server message, and the bound on how many causes are held.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGLISH_TRANSLATE } from '../vendor/stacki/shared/properties/i18n/englishTranslator';
+import { ENGLISH_TRANSLATE } from '../vendor/webstudio/shared/properties/i18n/englishTranslator';
 import {
   ATTENTION_DETAIL_CHARS_MAX,
   addCause,

@@ -7,7 +7,7 @@ export const messages = {
   'palette.apps.action.buildApp': 'Buat aplikasi',
   'palette.apps.action.connect': 'Muat Aplikasi dari GitHub',
   'palette.apps.by': 'oleh {login}',
-  'palette.apps.empty.note': 'Aplikasi menambahkan alat ke Stacki: audit, peta panas, pembantu konten, dan lainnya.',
+  'palette.apps.empty.note': 'Aplikasi menambahkan alat ke Webstudio: audit, peta panas, pembantu konten, dan lainnya.',
   'palette.apps.empty.title': 'Belum ada aplikasi',
   'palette.apps.loading': 'Memuat aplikasi…',
   'palette.apps.marketplace': 'Marketplace', // same
@@ -64,7 +64,7 @@ export const messages = {
   'palette.manage.labelDelete': 'Hapus {name}',
   'palette.manage.labelDuplicate': 'Duplikat {name}',
   'palette.manage.undoMetadataKept': 'File dipulihkan. Pengaturan proyek telah berubah sejak itu, jadi entrinya dibiarkan apa adanya.',
-  'palette.remove.blocked': 'Tempat-tempat ini memakainya dengan cara yang tidak dapat ditulis ulang Stacki. Ubah dulu; tidak ada yang dihapus.',
+  'palette.remove.blocked': 'Tempat-tempat ini memakainya dengan cara yang tidak dapat ditulis ulang Webstudio. Ubah dulu; tidak ada yang dihapus.',
   'palette.remove.blockedTitle': '{name} belum dapat dihapus',
   'palette.remove.files': { other: '{name} dan {count} komponennya dipindahkan ke Sampah.' },
   'palette.remove.imports': { other: '{count} impor darinya dihapus:' },

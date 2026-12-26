@@ -9,12 +9,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { CONTENT_WORKERS_ENV } from '../cms/cmsRuntime';
 import { cmsHandlers } from '../cms/cmsHost';
-import { documentId } from '../../../vendor/stacki/electron/content/astroRemoteService';
+import { documentId } from '../../../vendor/webstudio/electron/content/astroRemoteService';
 import { record } from '../../shared/validation';
 import { CONTENT_LIMITS, type ContentFieldPages } from './bakeSnapshot';
 
 /** The workers' text, embedded by the bundles that ship without the vendor tree. */
-declare const __STACKI_CONTENT_WORKERS__: Readonly<Record<string, string>> | undefined;
+declare const __WEBSTUDIO_CONTENT_WORKERS__: Readonly<Record<string, string>> | undefined;
 
 export interface BakedContent {
   /** `content:collections` as the handler answered it. */
@@ -40,11 +40,11 @@ export interface BakedRemote {
 /** Writes the embedded workers where the content reader looks, when this bundle has
  * them; source runs find them in the vendor tree. */
 async function stageWorkers(): Promise<string | undefined> {
-  if (typeof __STACKI_CONTENT_WORKERS__ === 'undefined') {
+  if (typeof __WEBSTUDIO_CONTENT_WORKERS__ === 'undefined') {
     return undefined;
   }
-  const folder = await mkdtemp(path.join(os.tmpdir(), 'stacki-content-workers-'));
-  for (const [name, text] of Object.entries(__STACKI_CONTENT_WORKERS__)) {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'webstudio-content-workers-'));
+  for (const [name, text] of Object.entries(__WEBSTUDIO_CONTENT_WORKERS__)) {
     if (/^[a-zA-Z]+\.mjs$/.test(name)) {
       await writeFile(path.join(folder, name), text);
     }

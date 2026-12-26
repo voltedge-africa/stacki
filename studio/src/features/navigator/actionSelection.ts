@@ -1,6 +1,6 @@
-import { selectionAfterDelete } from '../../../vendor/stacki/src/editor/treeSelection';
-import { parsePageModel } from '../../../vendor/stacki/shared/page/pageNode';
-import { assert } from '../../../vendor/stacki/shared/core/assert';
+import { selectionAfterDelete } from '../../../vendor/webstudio/src/editor/treeSelection';
+import { parsePageModel } from '../../../vendor/webstudio/shared/page/pageNode';
+import { assert } from '../../../vendor/webstudio/shared/core/assert';
 import { flatten, parsePage, type Edit, type ParserNode, type TreeAction } from '../source/source';
 
 // Parser IDs describe positions, so an insertion can change another person's

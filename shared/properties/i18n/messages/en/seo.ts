@@ -36,7 +36,7 @@ export const messages = {
   'seo.file.readOnly.integration':
     'An integration set up in this file makes robots.txt from its options, so it is shown read only. Open the code to change them.',
   'seo.file.readOnly.other': 'Code makes this robots.txt, so it is shown read only. Open the code to change it.',
-  'seo.file.readOnly.route': "This code makes robots.txt in a way Stacki can't change safely, so it is shown read only. Open the code to change it.",
+  'seo.file.readOnly.route': "This code makes robots.txt in a way Webstudio can't change safely, so it is shown read only. Open the code to change it.",
   'seo.file.writes': 'Changes are written to this file.',
   'seo.generated.approximate': 'Approximate',
   'seo.generated.approximateHelp': 'Preview may differ: custom code changes this.',
@@ -239,7 +239,7 @@ export const messages = {
   'seo.sitemap.address.tooLong': 'That address is too long.',
   'seo.sitemap.advanced': 'Advanced',
   'seo.sitemap.block.code': "Your site's own code decides which pages are listed, so this can't be changed here. Open it as code to change it.",
-  'seo.sitemap.block.entryUnwritable': '{name} in {file} writes this page in a way Stacki leaves alone. Open {file} to remove it.',
+  'seo.sitemap.block.entryUnwritable': '{name} in {file} writes this page in a way Webstudio leaves alone. Open {file} to remove it.',
   'seo.sitemap.block.groupRoot': 'These pages sit at the top of the site, so hiding them as one would hide every page. Hide them one by one.',
   'seo.sitemap.block.groupShared': 'Other pages share this folder, so hiding the group would hide them too. Hide the folder instead, or the pages one by one.',
   'seo.sitemap.block.insideHidden': "Its folder is hidden as a whole. Show the folder, then hide the pages you don't want.",

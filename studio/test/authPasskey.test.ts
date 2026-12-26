@@ -14,7 +14,7 @@ import { authRoutes } from '../src/features/auth/authRoutes';
 import { encodeBase64url, utf8Bytes } from '../src/features/auth/providers/base64url';
 import { verifySession } from '../src/features/auth/session';
 import { verifyPrincipal } from '../src/features/auth/principalSession';
-import { parseQualifiedIdentity } from '../vendor/stacki/shared/properties/memberIdentity';
+import { parseQualifiedIdentity } from '../vendor/webstudio/shared/properties/memberIdentity';
 import { CONFORMANCE, runAuthProviderConformance } from './authProviderConformance';
 import { contextFor, fakeNetwork, rolesFrom } from './builtInAuthFixtures';
 import { loginAttemptFixture } from './loginAttemptFixture';

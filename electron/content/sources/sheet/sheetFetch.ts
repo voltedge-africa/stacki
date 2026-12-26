@@ -1,4 +1,4 @@
-// Fetching a sheet source's CSV in Stacki (Desktop's main process): every request through safeFetch (SSRF-safe,
+// Fetching a sheet source's CSV in Webstudio (Desktop's main process): every request through safeFetch (SSRF-safe,
 // public https only, bounded), redirects followed here by hand under the same host rule the site's generated loader
 // keeps (sheetLoaderSource.ts `hostAllowed`): a Google link may land on Google's CSV download hosts, any other link
 // stays on its own host. Google's ways of saying "not shared" (a redirect to its sign-in, a 401 or 403, an HTML
@@ -60,7 +60,7 @@ export async function fetchSheetText(fetcher: SafeFetch, link: SheetLink, now: (
   let hop = first;
   for (let redirects = 0; redirects <= SHEET_FETCH_LIMITS.redirectsMax; redirects += 1) {
     if (!sheetHostAllowed(hop.hostname, first.hostname)) {
-      // Google sends an unshared sheet's export to its sign-in page; Stacki never follows it there.
+      // Google sends an unshared sheet's export to its sign-in page; Webstudio never follows it there.
       return err(google && hop.hostname.endsWith('.google.com') ? { kind: 'not-shared' } : { kind: 'moved-away' });
     }
     const remainingMs = deadlineMs - now();

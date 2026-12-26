@@ -4,7 +4,7 @@
 // seed, because the client's own cache holds CRDT ids from earlier visits, and a
 // freshly numbered copy of the same text would double it on merge.
 import * as Y from 'yjs';
-import { assert } from '../vendor/stacki/shared/core/assert';
+import { assert } from '../vendor/webstudio/shared/core/assert';
 import { actionSelection } from '../src/features/navigator/actionSelection';
 import { applyEdits, parseAction, type TreeAction } from '../src/features/source/source';
 import { structuralEdits } from '../src/features/source/sourceOperations';
@@ -60,7 +60,7 @@ export function seedUpdate(source: string, snapshotId: string): Uint8Array {
  * component insertion is planned like any other edit, and refused by `refusal` when
  * the bake has no template that renders it. */
 function unavailableAction(action: TreeAction): string | undefined {
-  return action.kind === 'paste' ? 'Paste is in the full Stacki app.' : undefined;
+  return action.kind === 'paste' ? 'Paste is in the full Webstudio app.' : undefined;
 }
 
 /** The recipes an insertion uses; undefined falls back to Studio's starter recipes. */

@@ -4,14 +4,14 @@ import type { MessageKey } from '../en/siteHosting';
 
 export const messages = {
   'siteHosting.adapter.fromHost': 'Waar je publiceert',
-  'siteHosting.adapterOther': 'Deze adapter is er niet een die Stacki installeert, dus hij blijft staan zoals geschreven. Wijzig hem in code.',
+  'siteHosting.adapterOther': 'Deze adapter is er niet een die Webstudio installeert, dus hij blijft staan zoals geschreven. Wijzig hem in code.',
   'siteHosting.done.adapter': 'Hostingadapter ingesteld op {adapter}.',
   'siteHosting.done.adapterServer': '{adapter} toegevoegd. Pagina’s worden nu bij elk bezoek gebouwd, tenzij ze iets anders aangeven.',
   'siteHosting.done.mode': 'Hostingmodus ingesteld op {mode}.',
   'siteHosting.done.noAdapter': 'Hostingadapter verwijderd.',
-  'siteHosting.error.adapterOther': 'De adapter van deze site is er niet een die Stacki installeert. Wijzig hem in code.',
+  'siteHosting.error.adapterOther': 'De adapter van deze site is er niet een die Webstudio installeert. Wijzig hem in code.',
   'siteHosting.error.changed': 'astro.config is gewijzigd sinds deze controle. Kies opnieuw om de nieuwste versie te zien.',
-  'siteHosting.error.configCode': '{file} is geschreven op een manier die Stacki niet veilig kan wijzigen. Wijzig de hosting in code.',
+  'siteHosting.error.configCode': '{file} is geschreven op een manier die Webstudio niet veilig kan wijzigen. Wijzig de hosting in code.',
   'siteHosting.error.install': 'Het pakket {package} kon niet worden geïnstalleerd, dus er is niets gewijzigd.',
   'siteHosting.error.noConfig': 'Deze site heeft geen astro.config-bestand om te wijzigen.',
   'siteHosting.error.remove': 'Het pakket {package} kon niet worden verwijderd en is dus nog geïnstalleerd. Verwijder het in Pakketten.',
@@ -29,7 +29,7 @@ export const messages = {
   'siteHosting.review.undo': 'Ongedaan maken zet astro.config terug.',
   'siteHosting.review.undoInstalled': 'Ongedaan maken zet astro.config terug. Het pakket blijft geïnstalleerd.',
   'siteHosting.review.undoRemoved': 'Ongedaan maken zet astro.config terug, maar niet het verwijderde pakket: voeg het opnieuw toe in Pakketten.',
-  'siteHosting.unavailable': 'Hosting wijzig je in Stacki Desktop.',
+  'siteHosting.unavailable': 'Hosting wijzig je in Webstudio Desktop.',
   'siteHosting.undo.adapter': 'Hostingadapter wijzigen',
   'siteHosting.undo.mode': 'Hostingmodus wijzigen',
 } as const satisfies CatalogOf<MessageKey>;

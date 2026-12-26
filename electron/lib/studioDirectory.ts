@@ -1,5 +1,5 @@
 // Whether a folder is an installed Astro Studio. Studio's own source (and the
-// Stacki editor it vendors) lives inside the website as `studio/`, but its
+// Webstudio editor it vendors) lives inside the website as `studio/`, but its
 // styles and code belong to the editor, never to the site. Its package identity
 // is checked, so an unrelated website folder named studio is still the site's.
 import * as fs from 'node:fs';
@@ -27,7 +27,7 @@ export function isStudioDirectory(directory: string, name: string): boolean {
       return false;
     }
     if ('name' in manifest) {
-      return manifest.name === '@stacki/studio';
+      return manifest.name === '@webstudio/studio';
     }
     return false;
   } catch {

@@ -16,7 +16,7 @@ test('duplicate selects its clone and remaps other collaborators to the same ori
   assert.equal(select('n0.0', false), 'n0.0');
   assert.equal(select('n0.1', false), 'n0.2');
 });
-test('deletion uses Stacki next, previous, parent, then empty selection rules', () => {
+test('deletion uses Webstudio next, previous, parent, then empty selection rules', () => {
   assert.equal(selection(source, { kind: 'delete', node: 'n0.1' })('n0.1', true), 'n0.1');
   assert.equal(selection(source, { kind: 'delete', node: 'n0.2' })('n0.2', true), 'n0.1');
   assert.equal(selection('<main><h1>Only</h1></main>', { kind: 'delete', node: 'n0.0' })('n0.0', true), 'n0');

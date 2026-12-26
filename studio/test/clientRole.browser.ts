@@ -59,7 +59,7 @@ try {
   assert.equal(await redoButton.isDisabled(), true, 'nothing is undone yet');
   await undoButton.click();
   await saved();
-  await page.frameLocator('iframe').getByRole('heading', { name: 'A shared Stacki editor', exact: true }).waitFor();
+  await page.frameLocator('iframe').getByRole('heading', { name: 'A shared Webstudio editor', exact: true }).waitFor();
   assert.equal(await readSource(), original);
   assert.equal(await undoButton.isDisabled(), true, 'the history is back at its start');
   assert.equal(await redoButton.isEnabled(), true, 'the undone edit can be redone');
@@ -133,7 +133,7 @@ async function openAccountMenu() {
   // A dismissed menu stays mounted while its exit motion plays, and its button still reads as expanded. A press then
   // only finishes closing it, which a script can manage and a person hardly can. So wait for the last menu to leave.
   await page.locator('.account-popover').waitFor({ state: 'detached' });
-  await page.getByLabel('Stacki account menu', { exact: true }).click();
+  await page.getByLabel('Webstudio account menu', { exact: true }).click();
 }
 async function switchRole(role: 'Client' | 'Admin') {
   await openAccountMenu();

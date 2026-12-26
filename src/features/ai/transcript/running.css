@@ -190,7 +190,7 @@
   padding: 0 6px 6px calc(6px + 12px + 6px + 7px + 6px);
 }
 /* A narrow panel gives the task the model's column: the model moves to the start of the summary line, so a title
-   such as "Release Stacki 1.4.14" stays whole at the AI panel's narrowest width. */
+   such as "Release Webstudio 1.4.14" stays whole at the AI panel's narrowest width. */
 .ai-running-model-inline {
   display: none;
 }

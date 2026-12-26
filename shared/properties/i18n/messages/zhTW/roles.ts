@@ -60,7 +60,7 @@ export const messages = {
   'roles.feature.settingsEditor': '編輯器設定',
   'roles.feature.settingsFolders': '資料夾',
   'roles.feature.settingsCms': 'CMS 與媒體連線',
-  'roles.feature.settingsStudio': 'Stacki Studio', // same
+  'roles.feature.settingsStudio': 'Webstudio Studio', // same
   'roles.feature.settingsInstructions': '隱藏的指示',
   'roles.feature.settingsAudits': '稽核檢查',
   'roles.delete.noMembers': '此角色沒有成員。',
@@ -90,9 +90,9 @@ export const messages = {
   'roles.studio.role': '角色',
   'roles.studio.submit': '邀請',
   'roles.studio.cancel': '取消',
-  'roles.studio.noEmail': 'Stacki 不會寄送電子郵件。請複製連結並自行傳送。',
+  'roles.studio.noEmail': 'Webstudio 不會寄送電子郵件。請複製連結並自行傳送。',
   'roles.studio.signIn': '對方需在 {link} 使用該 {provider} 帳戶登入。',
-  'roles.studio.accessReminder': '另外請在你的 Cloudflare Zero Trust Access 政策中允許此人。Stacki 無法編輯該政策。',
+  'roles.studio.accessReminder': '另外請在你的 Cloudflare Zero Trust Access 政策中允許此人。Webstudio 無法編輯該政策。',
   'roles.studio.passkeyLink': '一次性邀請連結，有效期限至 {date}。只會在此時顯示。',
   'roles.studio.copy': '複製連結',
   'roles.studio.copied': '已複製',

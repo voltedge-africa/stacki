@@ -19,7 +19,7 @@
 // least one (another union may still forbid it, which is that union's rule).
 // First Card's real shape, as a table; then the corpus: every `.astro` file in
 // the fixtures (the Lumos starter, the variant rules Button, the prop zoo), and
-// every directory listed in STACKI_CORPUS_DIRS (colon separated), which the
+// every directory listed in WEBSTUDIO_CORPUS_DIRS (colon separated), which the
 // author points at the projects named in docs/props-complex-shapes.md.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -227,7 +227,7 @@ function instanceMismatches(file: string, constituents: readonly ts.Type[]): rea
 }
 
 function corpusFiles(): readonly string[] {
-  const extra = (process.env['STACKI_CORPUS_DIRS'] ?? '').split(':').filter((entry) => entry !== '');
+  const extra = (process.env['WEBSTUDIO_CORPUS_DIRS'] ?? '').split(':').filter((entry) => entry !== '');
   return [...FIXTURE_DIRECTORIES, ...extra].flatMap((directory) => astroFiles(directory));
 }
 

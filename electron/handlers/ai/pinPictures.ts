@@ -6,11 +6,11 @@
 // Checked with Claude Code 2.1.332 against a local fake API: with the read rule below a subagent's Read put the
 // image into its own model request; without it the Read was refused.
 //
-// Bounds and privacy: the files are Stacki's own, under userData and never in the project; readable by this person
+// Bounds and privacy: the files are Webstudio's own, under userData and never in the project; readable by this person
 // only; at most one send's pictures per chat (`PIN_LIMITS.sendImagesMax`). A chat's pictures go when the turn that
 // carried them ends, unless a pin asked the person a question (the answer may start that pin again), and in any case
 // at the chat's next pin send, when the chat is deleted and when the agents stop. What a crash leaves behind is
-// removed once it is a day old; younger folders may be another running Stacki's.
+// removed once it is a day old; younger folders may be another running Webstudio's.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

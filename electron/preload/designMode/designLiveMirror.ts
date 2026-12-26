@@ -100,7 +100,7 @@ function report(): DesignCanvasMessage | undefined {
   if (sheets.length === 0 && elements.length === 0 && !variablesChanged) {
     return undefined;
   }
-  return { type: 'stacki:design-live', sheets, elements, variables };
+  return { type: 'webstudio:design-live', sheets, elements, variables };
 }
 
 /** Frames one preview is followed for: two seconds at 60 a second, past FOLLOW_MS even when frames run slow. */

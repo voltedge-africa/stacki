@@ -26,7 +26,7 @@ export function scanPassed(load: ScanLoad): boolean {
 const SETTING_EXAMPLE = `"settings": [
   { "id": "api-key", "label": "API key", "kind": "secret", "required": true }
 ]`;
-const READ_EXAMPLE = `const settings = await stacki.settings.get();
+const READ_EXAMPLE = `const settings = await webstudio.settings.get();
 fetch(url, { headers: { Authorization: \`Bearer \${settings['api-key']}\` } });`;
 
 export function SecretScanReport({ load, onRescan }: { readonly load: ScanLoad; readonly onRescan: () => void }) {
@@ -212,7 +212,7 @@ function ScanFindings({ scan }: { readonly scan: Extract<AppSecretScan, { readon
           </li>
         ))}
       </ul>
-      <p className="apps-note">{translateRich('apps.scan.moveKey', { file: <CodeInline text="stacki-app.json" /> })}</p>
+      <p className="apps-note">{translateRich('apps.scan.moveKey', { file: <CodeInline text="webstudio-app.json" /> })}</p>
       <CodeBlock text={SETTING_EXAMPLE} language="json" label={translate('apps.scan.declare')} />
       <p className="apps-note">{translate('apps.scan.thenRead')}</p>
       <CodeBlock text={READ_EXAMPLE} language="javascript" label={translate('apps.scan.readSetting')} />

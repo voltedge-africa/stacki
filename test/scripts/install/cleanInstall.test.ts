@@ -27,7 +27,7 @@ const TARGETS = [
 function resolvedBunLockfile(manifest: string): string | undefined {
   const active = process.env['npm_execpath'];
   const bun = active !== undefined && /(?:^|[\\/])bun(?:\.exe)?$/.test(active) ? active : 'bun';
-  const directory = mkdtempSync(join(tmpdir(), 'stacki-bun-lockfile-'));
+  const directory = mkdtempSync(join(tmpdir(), 'webstudio-bun-lockfile-'));
   try {
     for (const file of BUN_FILES) {
       copyFileSync(file, join(directory, file));
@@ -57,7 +57,7 @@ for (const [manifest, lockfile] of INPUTS) {
     const active = process.env['npm_execpath'];
     const npmCLI = active !== undefined && /\.c?js$/.test(active) ? active : undefined;
     const executable = npmCLI === undefined ? 'npm' : process.execPath;
-    const directory = mkdtempSync(join(tmpdir(), 'stacki-clean-install-'));
+    const directory = mkdtempSync(join(tmpdir(), 'webstudio-clean-install-'));
     try {
       copyFileSync(manifest, join(directory, 'package.json'));
       copyFileSync(lockfile, join(directory, 'package-lock.json'));

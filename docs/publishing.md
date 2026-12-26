@@ -24,7 +24,7 @@ still reject the push; the local commit remains available for review and a later
 Desktop disables each action when its destination is current. GitHub is current when there
 are no local changes and the branch matches its origin tracking reference. Hosting is checked
 separately against the exact source tree and settings from the last successful Desktop
-deployment. That confirmation survives restarts in Git's private `stacki-deployment.json`;
+deployment. That confirmation survives restarts in Git's private `webstudio-deployment.json`;
 it never becomes a project change. Deployments made outside Desktop are not assumed current.
 Unknown status and failed deployments keep the action available.
 
@@ -33,7 +33,7 @@ When every configured destination is current, Publish is disabled with an
 Publish settings accessible. Edits, completed publishing, and returning to the window refresh
 the status; periodic checks also catch Git operations outside the editor.
 
-Settings live in the tracked `.stacki/publish.json` file. Desktop and Studio read the same
+Settings live in the tracked `.webstudio/publish.json` file. Desktop and Studio read the same
 versioned schema, and Studio includes it in its GitHub commits and incoming synchronization.
 Publishing can import a single complete existing hosting link without opening settings.
 A settings conflict requires reloading rather than overwriting
@@ -42,12 +42,12 @@ someone else's changes.
 ## GitHub accounts
 
 Connect a repository from Publish settings or Desktop's branch menu. Install GitHub CLI, then
-choose **Add account** beside GitHub account. Stacki displays a one-time code and opens GitHub's
+choose **Add account** beside GitHub account. Webstudio displays a one-time code and opens GitHub's
 browser sign-in page. Choose the account to add there; the account picker refreshes when sign-in
 finishes. Cancelling stops the pending sign-in. Local Studio supports the same flow; hosted
 Studio uses its managed GitHub connection. Running `gh auth login` manually also works.
 In Publish settings, choose the account to use for this project.
-Stacki obtains that account's existing credential using `gh auth token --user`; it never calls
+Webstudio obtains that account's existing credential using `gh auth token --user`; it never calls
 `gh auth switch` or changes global Git configuration. The credential is passed only to the
 Git/GitHub child processes. A pinned account also applies to the branch menu's Push, Create,
 and Connect operations. The publish repository picker uses the selected account's credential.
@@ -72,8 +72,8 @@ deployment, so another project's account choice does not change this project's t
 Vercel needs an existing project ID and organization/team ID. These are available in
 `.vercel/project.json` after linking. Install the Vercel CLI in the site's development dependencies
 or on the publishing machine. Use `vercel login` locally or provide `VERCEL_TOKEN` on the server.
-Stacki supplies `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID` for every production deployment.
-Vercel performs its own deployment build after Stacki's local validation build.
+Webstudio supplies `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID` for every production deployment.
+Vercel performs its own deployment build after Webstudio's local validation build.
 
 Netlify needs one existing site (Netlify now calls it a project), saved as its site ID. Choose
 it from the list, press **Add site**, or paste the ID under Advanced. See [Netlify](#netlify).
@@ -83,15 +83,15 @@ Hosted Studio passes the optional Worker secrets `PUBLISH_CLOUDFLARE_API_TOKEN`,
 Wrangler; add `vercel` or `netlify-cli` to the site's development dependencies and rebuild the
 Studio image when selecting Vercel or Netlify.
 Credentials must be provisioned independently on each machine. They do not belong in
-`.stacki/publish.json`. No CLI is silently downloaded during a publish.
+`.webstudio/publish.json`. No CLI is silently downloaded during a publish.
 
 ## Netlify
 
 **Connect Netlify** installs the Netlify CLI (`netlify-cli`, one pinned and verified version) into
-Stacki's own tools folder, without sudo and without touching the site, unless the site has its own
+Webstudio's own tools folder, without sudo and without touching the site, unless the site has its own
 copy. It needs Node.js 22.13 or newer. Sign-in uses the CLI's own browser flow for programs without
 a terminal (`netlify login --request`, then `netlify login --check` until you approve). The CLI
-stores the token; Stacki never reads it. Because this sign-in has no terminal, the CLI keeps the
+stores the token; Webstudio never reads it. Because this sign-in has no terminal, the CLI keeps the
 token in its own config file rather than the system keychain. Running `netlify login` in a terminal
 also works, and `NETLIFY_AUTH_TOKEN` in the environment takes precedence for deploys and lists.
 To sign out, run `netlify logout`.
@@ -101,11 +101,11 @@ from `.netlify/state.json`. **Add site** creates the named site in the chosen te
 publishing needs its ID; nothing is uploaded until you publish. A name that is taken is refused,
 never swapped for another. Save the settings to keep the choice.
 
-Every deploy is a production deploy (`netlify deploy --prod --site <id> --json`). Stacki first
+Every deploy is a production deploy (`netlify deploy --prod --site <id> --json`). Webstudio first
 confirms the site with `netlify api getSite`, because the CLI, run without a terminal, creates a new
 site when it cannot read the one it was given; it also checks the ID the deploy reports.
 
-- With no build command in `netlify.toml`, Stacki uploads its own build (`--no-build --dir …`):
+- With no build command in `netlify.toml`, Webstudio uploads its own build (`--no-build --dir …`):
   `publish` from `netlify.toml`, else the Astro output folder. The project folder itself is never
   uploaded. Netlify's build does not run, so its plugins and `.netlify/v1/config.json` (for
   example the adapter's remote image patterns and cache headers) may not be applied.
@@ -114,14 +114,14 @@ site when it cannot read the one it was given; it also checks the ID the deploy 
   site: Netlify clears `.netlify/v1` first. `--dir` is passed only when no `publish` is set.
 
 Sites that render on demand need the `@astrojs/netlify` adapter (`npx astro add netlify`); Publish
-refuses another host's adapter before it builds. Stacki never creates or edits `netlify.toml`, and
+refuses another host's adapter before it builds. Webstudio never creates or edits `netlify.toml`, and
 never adds the adapter for you. If Netlify already builds this repository on push, stop those builds
-or choose “GitHub only” to avoid deploying twice. Settings that name `netlify` need a Stacki or
+or choose “GitHub only” to avoid deploying twice. Settings that name `netlify` need a Webstudio or
 Studio version with Netlify support: older versions refuse the whole file with “Choose Cloudflare
 Pages, Cloudflare Workers, Vercel, or no hosting” and leave it unchanged, so update every editor of
 a shared project first.
 
-“GitHub only” skips Stacki's direct deploy command. If Cloudflare, Vercel, Netlify, or GitHub Actions
+“GitHub only” skips Webstudio's direct deploy command. If Cloudflare, Vercel, Netlify, or GitHub Actions
 already deploys on push, that automation still runs. Disable the provider's automatic builds
 when using direct publishing to avoid duplicate deployments. Leave the provider set to
 “GitHub only / existing automation” to retain an existing Git-triggered deployment.
@@ -143,11 +143,11 @@ Each destination chooses its own hosting:
 The Publish menu lists production first, then each destination. Publishing one changes only that one.
 There is no approval step or required order.
 
-Stacki refuses to publish a destination that could change production or another destination, wherever it
+Webstudio refuses to publish a destination that could change production or another destination, wherever it
 can tell, and says why. It cannot see what a script or a deploy link does, or settings that exist only in a
-host's dashboard. Scripts see `STACKI_PUBLISH_ENV=staging` and `STACKI_PUBLISH_TARGET=staging` for every
-destination, plus `STACKI_PUBLISH_DESTINATION` with that destination's id. Production's scripts see
-`STACKI_PUBLISH_ENV=production`. See `docs/contracts.md` for the full list of checks.
+host's dashboard. Scripts see `WEBSTUDIO_PUBLISH_ENV=staging` and `WEBSTUDIO_PUBLISH_TARGET=staging` for every
+destination, plus `WEBSTUDIO_PUBLISH_DESTINATION` with that destination's id. Production's scripts see
+`WEBSTUDIO_PUBLISH_ENV=production`. See `docs/contracts.md` for the full list of checks.
 
 Studio names saved destinations in Publish settings but does not publish to them.
 
@@ -174,7 +174,7 @@ Choose a build script and up to eight package.json scripts before and after publ
 
 Scripts run sequentially inside the publish snapshot using `npm run`. A failed command stops
 subsequent commands. On Desktop and Studio, scripts run only for actions that deploy to hosting;
-after scripts run after all selected destinations succeed. `STACKI_PUBLISH_TARGET` tells hooks which action was selected. Use hooks for
+after scripts run after all selected destinations succeed. `WEBSTUDIO_PUBLISH_TARGET` tells hooks which action was selected. Use hooks for
 tasks such as search indexing or cache purging after a hosting deployment.
 Write idempotent hooks: Studio may rebuild a snapshot when GitHub changes concurrently.
 Generated source inside the temporary snapshot is not written back to the editor or GitHub.
@@ -199,7 +199,7 @@ projects without an extra checkout. Hosting snapshots retain their 10,000-file a
 limits because they duplicate source on disk. Both paths stream NUL-separated Git records with
 16 KiB per record, bounded buffering and a ten-minute inspection timeout. Snapshot sizes are
 checked against the captured Git blobs as well as working files. GitHub status uses the Git
-inspection budget, not the hosting snapshot budget. These are Stacki resource budgets;
+inspection budget, not the hosting snapshot budget. These are Webstudio resource budgets;
 GitHub and hosting providers may enforce additional limits.
 
 Studio supports up to 100,000 captured files / 8 GiB of source and 100 MiB per file. Hosting copies
@@ -249,7 +249,7 @@ Install current Wrangler, Vercel CLI or GitHub CLI and sign in once on the publi
 GitHub discovery lists healthy saved accounts; selecting one pins that username for this project.
 Discovery never switches the globally active GitHub account or Vercel team. Hosted Studio uses the
 server's provider connection; it cannot read a visitor's laptop credentials. Studio still uses its
-GitHub App for publishing. This is built into Stacki; no Codex connector is required.
+GitHub App for publishing. This is built into Webstudio; no Codex connector is required.
 
 Provider reads are bounded to 30 seconds per request, 1 MiB per response and 500 projects across at
 most twenty accounts (fifty Pages pages or five Vercel pages per account). Over-limit or unauthenticated responses show a retry/manual-setup path. Credentials

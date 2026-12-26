@@ -1,7 +1,7 @@
 // Writes the Config screen's catalog of astro.config options (shared/properties/generated/astroConfigCatalog.ts)
 // from the Astro installed in studio/node_modules: its Zod config schema, turned into JSON Schema by Zod itself,
 // and its documentation comments. Run it after upgrading Studio's Astro; the catalog test fails until it is run.
-// Loading Astro's schema module here is loading a dependency Stacki installs for itself, at development time; the
+// Loading Astro's schema module here is loading a dependency Webstudio installs for itself, at development time; the
 // app never loads a project's Astro or its config (it reads astro.config as text).
 // Usage: `node scripts/build/astroCatalog.mts` writes the module, and with `--check` exits 1 when it is stale.
 import { readFileSync, writeFileSync } from 'node:fs';

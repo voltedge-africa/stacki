@@ -163,7 +163,7 @@ export const messages = {
   'ui.multiSelect.remove': '{label}を削除',
   'ui.multiSelect.typeToFilter': '{label}: 入力して絞り込み',
   'ui.open': '開く',
-  'ui.overrideNote.title': '{owner} で開きます。Alt キーを押しながらクリックすると Stacki のピッカーを使用します。',
+  'ui.overrideNote.title': '{owner} で開きます。Alt キーを押しながらクリックすると Webstudio のピッカーを使用します。',
   'ui.overrideNote.via': '{owner} 経由',
   'ui.page.fallback': 'ページ',
   'ui.page.home': 'ホーム',

@@ -9,8 +9,8 @@ import { scanProject } from '../src/features/project/projectServer';
 import { parseProject } from '../src/features/project/projectClient';
 import { livePageTitles, projectPageLabel } from '../src/features/project/pageLabels';
 import { parsePage } from '../src/features/source/source';
-import { ENGLISH_TRANSLATE } from '../vendor/stacki/shared/properties/i18n/englishTranslator';
-import { LIMITS, PLATFORM_LIMITS } from '../vendor/stacki/shared/core/limits';
+import { ENGLISH_TRANSLATE } from '../vendor/webstudio/shared/properties/i18n/englishTranslator';
+import { LIMITS, PLATFORM_LIMITS } from '../vendor/webstudio/shared/core/limits';
 
 const file = 'src/pages/resources.astro';
 const source = (props: string) => `---

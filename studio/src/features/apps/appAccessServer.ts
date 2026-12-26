@@ -1,6 +1,6 @@
 // What apps reach beyond the editor, on the Studio server: project files
 // (`files.*`) and OAuth sign-ins (`auth.*`), with the same modules and rules as
-// Desktop's main process (vendor/stacki/electron/handlers/appAccessHandlers.ts):
+// Desktop's main process (vendor/webstudio/electron/handlers/appAccessHandlers.ts):
 // the file store refuses the same paths and keeps the same per-minute budget,
 // and the sign-in engine runs the same PKCE flow and seals tokens in the same
 // vault as secret settings (appSettingsVault.ts), never under the project.
@@ -21,20 +21,20 @@ import os from 'node:os';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
-import { createAppFileBudget, runAppFileOperation } from '../../../vendor/stacki/electron/project/appFilesStore';
-import { createAppSignIns, type AppSignIns } from '../../../vendor/stacki/electron/project/appSignIn';
-import { appNetFetch, createAppNetRate } from '../../../vendor/stacki/electron/project/appNetFetch';
-import { createAppNetStreams, type AppNetStreams } from '../../../vendor/stacki/electron/project/appNetStreams';
-import { parseAppNetRequest, parseAppNetStreamOperation } from '../../../vendor/stacki/shared/properties/appNet';
-import { listInstalledApps } from '../../../vendor/stacki/electron/project/appStore';
-import type { SecretVault } from '../../../vendor/stacki/electron/project/appSettingsStore';
-import { parseAppFileOperation } from '../../../vendor/stacki/shared/properties/appFiles';
-import { parseAuthProviderId } from '../../../vendor/stacki/shared/properties/appAuth';
-import { stackiBrokerOrigin } from '../../../vendor/stacki/shared/properties/appConnections';
-import { appsFailure, parseAppId, type AppManifest, type AppsResult } from '../../../vendor/stacki/shared/properties/apps';
-import { ReferencedError } from '../../../vendor/stacki/shared/properties/i18n/referencedError';
-import { appAccessFeature } from '../../../vendor/stacki/shared/properties/appsRpc';
-import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
+import { createAppFileBudget, runAppFileOperation } from '../../../vendor/webstudio/electron/project/appFilesStore';
+import { createAppSignIns, type AppSignIns } from '../../../vendor/webstudio/electron/project/appSignIn';
+import { appNetFetch, createAppNetRate } from '../../../vendor/webstudio/electron/project/appNetFetch';
+import { createAppNetStreams, type AppNetStreams } from '../../../vendor/webstudio/electron/project/appNetStreams';
+import { parseAppNetRequest, parseAppNetStreamOperation } from '../../../vendor/webstudio/shared/properties/appNet';
+import { listInstalledApps } from '../../../vendor/webstudio/electron/project/appStore';
+import type { SecretVault } from '../../../vendor/webstudio/electron/project/appSettingsStore';
+import { parseAppFileOperation } from '../../../vendor/webstudio/shared/properties/appFiles';
+import { parseAuthProviderId } from '../../../vendor/webstudio/shared/properties/appAuth';
+import { webstudioBrokerOrigin } from '../../../vendor/webstudio/shared/properties/appConnections';
+import { appsFailure, parseAppId, type AppManifest, type AppsResult } from '../../../vendor/webstudio/shared/properties/apps';
+import { ReferencedError } from '../../../vendor/webstudio/shared/properties/i18n/referencedError';
+import { appAccessFeature } from '../../../vendor/webstudio/shared/properties/appsRpc';
+import { can } from '../../../vendor/webstudio/shared/properties/projectRoles';
 import { requestRole } from '../roles/serverAccess';
 import { record } from '../../shared/validation';
 import { appsRefusal } from './appsRefusal';
@@ -48,7 +48,7 @@ export function appAccessRoutes(root: string, vault: SecretVault) {
   const netRate = createAppNetRate(() => Date.now());
   // Made with the first upload: most servers never see one.
   let uploads: string | undefined;
-  const netStreams = createAppNetStreams(() => (uploads ??= fs.mkdtempSync(path.join(os.tmpdir(), 'stacki-app-uploads-'))));
+  const netStreams = createAppNetStreams(() => (uploads ??= fs.mkdtempSync(path.join(os.tmpdir(), 'webstudio-app-uploads-'))));
   const routes = async (request: IncomingMessage, response: ServerResponse, pathname: string, readBody: () => Promise<string>): Promise<boolean> => {
     if (pathname === STUDIO_OAUTH_CALLBACK_PATH && request.method === 'GET') {
       const url = new URL(request.url ?? '/', 'http://studio');
@@ -231,9 +231,9 @@ function installedManifest(root: string, id: string): AppManifest {
 /** The page the browser shows after the callback: nothing the provider sent is echoed back. */
 function callbackPage(outcome: { readonly ok: boolean }): string {
   const message = outcome.ok
-    ? 'Signed in. You can close this window and return to Stacki Studio.'
-    : 'The sign-in did not finish. Return to Stacki Studio to see why.';
-  return `<!doctype html><meta charset="utf-8"><title>Stacki Studio</title><p style="font:16px system-ui;margin:3em">${message}</p>`;
+    ? 'Signed in. You can close this window and return to Webstudio Studio.'
+    : 'The sign-in did not finish. Return to Webstudio Studio to see why.';
+  return `<!doctype html><meta charset="utf-8"><title>Webstudio Studio</title><p style="font:16px system-ui;margin:3em">${message}</p>`;
 }
 
 function send(response: ServerResponse, value: unknown): void {
@@ -243,5 +243,5 @@ function send(response: ServerResponse, value: unknown): void {
 
 /** The connections broker: stacki.build, or a local `wrangler dev` for a Studio run in development. */
 export function studioBroker(): string {
-  return stackiBrokerOrigin(process.env, process.env['NODE_ENV'] === 'development' && !process.env['STUDIO_CONTAINER_TOKEN'] ? 'development' : 'release');
+  return webstudioBrokerOrigin(process.env, process.env['NODE_ENV'] === 'development' && !process.env['STUDIO_CONTAINER_TOKEN'] ? 'development' : 'release');
 }

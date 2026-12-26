@@ -1,6 +1,6 @@
 // What the CMS panel can do with one connected Sanity dataset, for a project at
 // `root`: the same answers whichever host asks. Desktop calls it from its IPC
-// handlers (cmsConnectionHandlers.ts) with a key it decrypted itself; Stacki
+// handlers (cmsConnectionHandlers.ts) with a key it decrypted itself; Webstudio
 // Studio calls it from its server with the key its Worker decrypted for the
 // request. Each read of the site's schema code is fresh, so a schema edit shows
 // without a restart.
@@ -115,7 +115,7 @@ export function cmsRemoteService(root: string, target: SanityDataset): CmsRemote
 
 /**
  * No network and a timed-out request read as what they are, not as fetch's own
- * words ("fetch failed"): Stacki works offline, and only the CMS waits for it.
+ * words ("fetch failed"): Webstudio works offline, and only the CMS waits for it.
  * The reference travels beside the English text so the panel can say it in the language on screen.
  */
 export function cmsFailureProblem(error: unknown): Described {

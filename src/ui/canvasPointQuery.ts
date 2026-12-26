@@ -1,5 +1,5 @@
 // Asking the canvas frame what is under a point (electron/preload/framePointQuery.ts),
-// for a Stacki app dragging one of its overlay items: the overlay layer holds the
+// for a Webstudio app dragging one of its overlay items: the overlay layer holds the
 // pointer, so the frame cannot report the drag as it reports a click. The
 // answer has a click's shape (canvasClickSlot.ts), so the Apps host resolves it
 // to a node exactly as it resolves a captured click. Desktop's canvas

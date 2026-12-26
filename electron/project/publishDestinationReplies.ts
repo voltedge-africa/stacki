@@ -112,7 +112,7 @@ function cloudflareCount(reply: Readonly<Record<string, unknown>>, name: 'total_
     return undefined;
   }
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-    throw new Error('Cloudflare counted its list in a form Stacki does not know.');
+    throw new Error('Cloudflare counted its list in a form Webstudio does not know.');
   }
   return value;
 }

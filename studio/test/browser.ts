@@ -45,7 +45,7 @@ try {
   await Promise.all([first.goto(url, { waitUntil: 'domcontentloaded' }), second.goto(url, { waitUntil: 'domcontentloaded' })]);
   await first.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
   await second.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
-  const accountMenu = first.getByLabel('Stacki account menu', { exact: true });
+  const accountMenu = first.getByLabel('Webstudio account menu', { exact: true });
   await accountMenu.waitFor();
   assert.equal(await first.locator('.account-menu img').count(), 0);
   await accountMenu.click();

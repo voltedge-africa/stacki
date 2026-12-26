@@ -29,7 +29,7 @@ works the same on macOS, Windows and Linux, in development and packaged builds.
   bundle does not change: the worker is created on the first press and imports Transformers.js lazily.
 - **Cost, install:** it is a devDependency (Vite bundles it, like React and CodeMirror), so
   electron-builder does not package its Node dependencies. `bun install` does fetch `onnxruntime-node`
-  (about 300 MB unpacked, its native binaries) because Transformers.js lists it; Stacki never loads it.
+  (about 300 MB unpacked, its native binaries) because Transformers.js lists it; Webstudio never loads it.
 - **Cost, download:** the model, once, into the app data folder: 97.8 MB (standard, `whisper-base`) or
   43.6 MB (small, `whisper-tiny`), 8-bit weights.
 - **Cost, CPU and memory:** one decode of the standard model holds one core for about 2.5 s; the worker
@@ -47,7 +47,7 @@ works the same on macOS, Windows and Linux, in development and packaged builds.
 | German | correct | more mistakes |
 
 Measured in a hidden Electron 44 window on an Apple M5 Pro, WebAssembly, one thread, through the
-production Vite build and the `stacki-model://` scheme. WebGPU on the 8-bit weights was no faster
+production Vite build and the `webstudio-model://` scheme. WebGPU on the 8-bit weights was no faster
 (2.4 s) and slower to start, so the worker tries WebAssembly first and WebGPU second. The first decode
 after loading takes about twice as long (4.8 s) while the runtime warms up.
 
@@ -55,7 +55,7 @@ Every file, size and SHA-256 is pinned in `shared/properties/voice/whisperModels
 computed from the downloaded files and equal the Git LFS object ids Hugging Face publishes.
 
 Threads: ONNX Runtime's threads need SharedArrayBuffer, which a window that is not cross-origin
-isolated does not have; Stacki's window is not (isolating it would need COOP/COEP headers on a
+isolated does not have; Webstudio's window is not (isolating it would need COOP/COEP headers on a
 `file://` page). The worker therefore runs one thread; `workerThreads` allows `min(4, cores - 1)` if
 the window ever becomes isolated.
 
@@ -69,7 +69,7 @@ the window ever becomes isolated.
    SHA-256, renames it into place, and writes `verified.json` last. An interrupted download resumes with
    a Range request. Failures are values (`DownloadFailure`) shown under the composer with Retry.
 3. The model lives in `<userData>/models/whisper/<model>/<revision>/`, never in a project. The worker
-   reads it through `stacki-model://` (`electron/app/dictationProtocol.ts`), which serves only the
+   reads it through `webstudio-model://` (`electron/app/dictationProtocol.ts`), which serves only the
    manifest's files of an installed model.
 4. The microphone is captured at 16 kHz by an AudioWorklet (`pcmCaptureWorklet.ts`) into a 30 s buffer.
    An energy detector cuts at pauses (`speechChunker.ts`); the audio before a pause is decoded once and
@@ -133,7 +133,7 @@ from the app's own files.
   without Silero the energy and zero-crossing detector gates alone.
 - **Guards.** Windows under 300 ms of speech are never decoded; short results (four words or fewer) need
   60 % speech and a mean probability of 0.7; a result needs an onset inside its window; known invented
-  phrases are dropped unless clearly spoken. With debug logging on (`localStorage['stacki.debug.dictation']
+  phrases are dropped unless clearly spoken. With debug logging on (`localStorage['webstudio.debug.dictation']
   = '1'`) every left-out text and its reason reaches the console, never storage. Measured: 0 words written
   over 30 s each of silence, pink room noise, brown hum, white fan noise, keyboard clicks, quiet music and
   background talk at -30 dB, while "This is a test." and the 8 s sample transcribe correctly.
@@ -147,8 +147,8 @@ from the app's own files.
 ## Accuracy benchmark and the quality tiers (November 2026)
 
 The person's verdict on whisper-base was that it wrote words they never said and lost to Apple's dictation.
-The benchmark below decides the default. Test set: 8 sentences with web and Stacki vocabulary (Astro,
-Stacki, Lumos, flex gap, navbar, semibold), each spoken by 3 macOS voices (Samantha, Daniel, Eddy), in three
+The benchmark below decides the default. Test set: 8 sentences with web and Webstudio vocabulary (Astro,
+Webstudio, Lumos, flex gap, navbar, semibold), each spoken by 3 macOS voices (Samantha, Daniel, Eddy), in three
 versions: clean, mixed with pink room noise, and followed by 2.5 s of room noise (the tail where "Top menu
 here." came from): 72 clips. One whole-utterance decode each, English, greedy, WebGPU, Apple M5 Pro, in a
 hidden Electron 44 window. "Words not said" counts every output word absent from the reference (misheard
@@ -161,7 +161,7 @@ names included; no clip produced extra sentences).
 | **Best (default)** | **whisper-large-v3-turbo, 4-bit/fp16 encoder and decoder** | **568.5 MB** | **2.6 %** | **3.4 %** | **3.0 %** | **24** | **0.57 s** |
 | (not shipped) | large-v3-turbo, fp16 encoder, 4-bit decoder | 1.6 GB | 2.6 % | 3.4 % | 2.6 % | 22 | 0.58 s |
 
-Turbo's remaining errors are the names "Stacki" ("Stacky") and "Lumos" ("Loomis"), which the built-in
+Turbo's remaining errors are the names "Webstudio" ("Stacky") and "Lumos" ("Loomis"), which the built-in
 vocabulary corrects (`BUILT_IN_VOCABULARY`). The 1.6 GB variant gains nothing that justifies three times the
 download. Turbo needs WebGPU to be this fast; without it the worker falls back to WebAssembly, and the first
 slow decode offers the Fast tier. Apple's on-device dictation (SFSpeechRecognizer) was not benchmarked: it

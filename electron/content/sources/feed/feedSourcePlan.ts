@@ -2,11 +2,11 @@
 // shows exactly these, and the write plans again and refuses when the plan's revision moved, so what was reviewed is
 // what lands (the same contract as the CSV source, csvSourcePlan.ts).
 //
-// Adding writes the collection into the content config (made when there is none), the loader file Stacki owns
-// (src/loaders/stacki-feed.ts, written once and kept when the person edited it) and, when the person keeps one, the
+// Adding writes the collection into the content config (made when there is none), the loader file Webstudio owns
+// (src/loaders/webstudio-feed.ts, written once and kept when the person edited it) and, when the person keeps one, the
 // snapshot of the posts the preview read (src/data/<collection>.snapshot.json), so the first build after adding has
 // posts even if the feed is down (facts §3: adding a source clears Astro's cache). Removing takes all three back out;
-// the loader only when nothing else uses it and it is still as Stacki wrote it.
+// the loader only when nothing else uses it and it is still as Webstudio wrote it.
 import { assert } from '../../../../shared/core/assert';
 import { err, ok, type Result } from '../../../../shared/core/result';
 import { kindSupport } from '../../../../shared/properties/cmsSources/astroSupport';
@@ -112,13 +112,13 @@ export function planRemoveFeed(context: PlanContext, collection: string): FeedPl
   }
   const changes: FileChange[] = [{ file: context.configPath, before, after: removed.value.text }];
   const loader = readProjectFile(context.projectPath, FEED_LOADER_PATH);
-  // Only a loader nothing uses, still exactly as Stacki wrote it, goes; an edited one is the person's.
+  // Only a loader nothing uses, still exactly as Webstudio wrote it, goes; an edited one is the person's.
   if (removed.value.loaderUnused && loader !== undefined && (loader === FEED_LOADER_TEXT || isEarlierLoader(loader))) {
     changes.push({ file: FEED_LOADER_PATH, before: loader, after: undefined });
   }
   const snapshot = config.snapshot === undefined ? undefined : readProjectFile(context.projectPath, config.snapshot);
   if (config.snapshot !== undefined && snapshot !== undefined) {
-    // The snapshot is Stacki's copy of the feed; it goes with the source and comes back with Undo.
+    // The snapshot is Webstudio's copy of the feed; it goes with the source and comes back with Undo.
     changes.push({ file: config.snapshot, before: snapshot, after: undefined });
   }
   return ok(changes);
@@ -149,8 +149,8 @@ function configChange(context: PlanContext, declaration: FeedDeclaration): Resul
   return ok({ file: configPath, before, after: added.value });
 }
 
-// The loader file: written when absent, left alone when it is Stacki's (as written, or edited by the person), and a
-// refusal when that path holds somebody else's file, which Stacki would not recognise as its loader.
+// The loader file: written when absent, left alone when it is Webstudio's (as written, or edited by the person), and a
+// refusal when that path holds somebody else's file, which Webstudio would not recognise as its loader.
 function loaderChange(projectPath: string): Result<FileChange, Refused> {
   const current = readProjectFile(projectPath, FEED_LOADER_PATH);
   if (current === undefined) {

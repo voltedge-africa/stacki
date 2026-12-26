@@ -48,7 +48,7 @@ export function previewWarmupIntegration(project: string) {
   let files: readonly string[] = [];
   let config: WarmupConfig = {};
   return {
-    name: 'stacki-preview-warmup',
+    name: 'webstudio-preview-warmup',
     hooks: {
       'astro:config:done': ({ config: done }: { readonly config: WarmupConfig }): void => {
         config = done;

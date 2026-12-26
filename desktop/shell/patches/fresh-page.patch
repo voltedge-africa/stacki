@@ -1,4 +1,4 @@
-Webstudio's one change to Neutralino's Linux window (desktop/README.md, "Our own Linux shell").
+Stacki's one change to Neutralino's Linux window (desktop/README.md, "Our own Linux shell").
 
 Why: a web page's process never gives its memory back to the system, so the editor can only come to rest in a new one.
 `window.freshPage` ends the page's process and loads an address in another; the window stays as it was.
@@ -13,7 +13,7 @@ index 3946f04..1e985a8 100644
      return output;
  }
  
-+// Webstudio: `window.freshPage` with `{ url }` ends the page's process and loads the address in a new one.
++// Stacki: `window.freshPage` with `{ url }` ends the page's process and loads the address in a new one.
 +// Without `url` it only says whether it can.
 +json freshPage(const json &input) {
 +    json output;
@@ -57,7 +57,7 @@ index 0d95254..86d8049 100755
  static webkit_uri_request_get_uri_func webkit_uri_request_get_uri = nullptr;
  static webkit_navigation_action_get_navigation_type_func webkit_navigation_action_get_navigation_type = nullptr;
  static webkit_policy_decision_ignore_func webkit_policy_decision_ignore = nullptr;
-+// Webstudio: absent from a libwebkit2gtk older than 2.34, so it is checked before use.
++// Stacki: absent from a libwebkit2gtk older than 2.34, so it is checked before use.
 +static void (*webkit_web_view_terminate_web_process)(WebKitWebView*) = nullptr;
  
  static void *dlib = nullptr;
@@ -75,7 +75,7 @@ index 0d95254..86d8049 100755
      webkit_web_view_load_uri((WebKitWebView*)(m_webview), url.c_str());
    }
  
-+  // Webstudio: ends the page's process and loads `url` in a new one. Main thread only.
++  // Stacki: ends the page's process and loads `url` in a new one. Main thread only.
 +  // False where the library cannot end the process, and then nothing is loaded.
 +  bool fresh_page(const std::string url) {
 +    if (!webkit_web_view_terminate_web_process) {
